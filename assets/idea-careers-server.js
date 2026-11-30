@@ -31,13 +31,17 @@
       node.hidden=false;
       node.removeAttribute("aria-hidden");
     });
-    document.querySelectorAll(".career-apply-action").forEach(button=>button.hidden=false);
+    document.querySelectorAll(".career-apply-action").forEach(button=>{button.hidden=active==="employer";});
 
     const seekerButton=$("modeSeeker");
     const employerButton=$("modeEmployer");
     if(seekerButton)seekerButton.className=active==="seeker"?"btn green":"btn secondary";
     if(employerButton)employerButton.className=active==="employer"?"btn green":"btn secondary";
   }
+  $("careerWorkspaceTabs")?.addEventListener("click",event=>{
+    const tab=event.target.closest("[data-career-tab-button]")?.dataset.careerTabButton;
+    if(tab==="seeker"||tab==="employer")setCareerMode(tab);
+  });
   const resumeForm=$("jobSeekerResumeForm"),matchBox=$("matchingJobs"),employerOrgForm=$("employerOrgForm");
   if(!section||!jobList||!form)return;
   jobList.replaceChildren();
@@ -338,18 +342,6 @@
       const skills=job.required_skills||[];
       if(skills.length){const skillLine=document.createElement("p");skillLine.textContent="Ko‘nikmalar: "+skills.join(", ");node.append(skillLine);}
       node.insertBefore(meta,node.children[1]||null);
-      const aiCompare=document.createElement("button");aiCompare.type="button";aiCompare.className="btn secondary";aiCompare.textContent="✦ AI bilan moslikni tahlil qilish";
-      aiCompare.addEventListener("click",async()=>{
-        if(!$("resumeAiConsent")?.checked){$("resumeAiResult").hidden=false;$("resumeAiResult").textContent="AI tahlili uchun avval rezyume bo‘limidagi rozilikni belgilang.";return;}
-        aiCompare.disabled=true;aiCompare.textContent="Tahlil qilinmoqda…";
-        try{
-          const resume=resumeForAI();
-          const vacancy=[job.title,job.company_name,job.description,job.required_skills?.join(", "),job.schedule_label].filter(Boolean).join("\\n");
-          const result=await callCareerAI({mode:"job_match",resume,vacancy});
-          const panel=document.createElement("div");panel.className="career-ai-result";panel.textContent=result;node.append(panel);
-        }catch(error){const panel=document.createElement("p");panel.className="notice";panel.textContent=error.message||"AI tahlili bajarilmadi.";node.append(panel);}
-        finally{aiCompare.disabled=false;aiCompare.textContent="✦ AI bilan moslikni tahlil qilish";}
-      });
       const contact=contactBlock(job);if(contact)node.append(contact);
       const actions=document.createElement("div");actions.className="card-actions";
       const apply=document.createElement("button");apply.className="btn btn-green";apply.type="button";
@@ -996,7 +988,7 @@
     const fields=[
       ["jobTitle",input.title.length>=3&&input.title.length<=100,"Vakansiya nomi 3–100 belgi bo‘lishi kerak."],
       ["jobLocation",input.location.length>=2&&input.location.length<=120,"Ish joyi 2–120 belgi bo‘lishi kerak."],
-      ["jobDescription",input.description.length>=40&&input.description.length<=5000,"Tavsif 40–5000 belgi bo‘lishi kerak."],
+      ["jobDescription",input.description.length>=40&&input.description.length<=3000,"Tavsif 40–3000 belgi bo‘lishi kerak."],
       ["jobSalary",!input.salary||input.salary.length<=120,"Maosh ma’lumotini 120 belgidan oshirmang."],
       ["jobSchedule",!input.schedule||input.schedule.length<=160,"Ish jadvalini 160 belgidan oshirmang."]
     ];
@@ -1026,7 +1018,7 @@
     if(!userId){status.textContent="AI yordamidan foydalanish uchun avval akkauntga kiring.";return;}
     if(!$("jobAiConsent")?.checked){status.textContent="Davom etishdan oldin AI xizmatiga yuborishga rozilikni belgilang.";return;}
     const title=clean($("jobTitle")?.value),description=clean($("jobDescription")?.value);
-    if(title.length<2||description.length<10){status.textContent="Avval lavozim va vazifalar haqida ma’lumot kiriting.";return;}
+    if(title.length<3||description.length<40){status.textContent="Avval kamida 3 belgili lavozim va 40 belgili vazifa matnini kiriting.";return;}
     const details=[
       ["Maosh",clean($("jobSalary")?.value)],
       ["Hudud",clean($("jobRegion")?.value)],
@@ -1043,6 +1035,7 @@
     try{
       const generated=(await callCareerAI({mode:"vacancy_improve",title,vacancy:[description,details].filter(Boolean).join("\n")})).trim();
       if(!generated)throw new Error("AI bo‘sh matn qaytardi. Qayta urinib ko‘ring.");
+      if(generated.length<40)throw new Error("AI matni juda qisqa. Vazifalar va talablarni batafsilroq kiriting.");
       if(generated.length>3000)throw new Error("AI tayyorlagan matn 3000 belgidan uzun. Matnni qisqartirib qayta urinib ko‘ring; mavjud matn o‘zgartirilmadi.");
       $("jobDescription").value=generated;
       $("jobDescription").dispatchEvent(new Event("input",{bubbles:true}));
@@ -1108,7 +1101,7 @@
   });
   const cabinetMode=new URLSearchParams(location.search).get("mode");
   setCareerMode(cabinetMode==="employer"?"employer":"seeker");
-  $("openEmployerOrg")?.addEventListener("click",()=>{const panel=$("employerOrgPanel");if(!panel)return;panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";if(userId)loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});});
+  $("openEmployerOrg")?.addEventListener("click",()=>{setCareerMode("employer");const panel=$("employerOrgPanel");if(!panel)return;panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";if(userId)loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});});
 
   $("refreshMatches")?.addEventListener("click",loadMatches);
   document.addEventListener("input",event=>{
