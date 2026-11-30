@@ -231,6 +231,16 @@
     const summary=$("jobResultSummary");
     if(summary)summary.textContent=visible.length+" ta vakansiya ko‘rsatildi. Jami "+jobs.length+" ta faol e’lon yuklandi.";
     updateCounts(visible.length);
+    const externalNode=card("Poyabzal ishlab chiqarish fabrikasiga ishga taklif",["Tashqi ish beruvchi — korxona nomi manbada ko‘rsatilmagan","Tikuvchi, yuk ortuvchi, vishivkachi, CorelDRAW dizayneri, mexanik usta va oddiy ishchi."]);
+    const externalMeta=document.createElement("div");externalMeta.className="career-meta";
+    ["Samarqand shahri, Spitamen Shoh ko‘chasi 153A (Family Park)","To‘liq ish kuni: 08:00–17:30","2 500 000–5 000 000 so‘m","Yosh talabi: 18–40","Joylangan: 30.11.2026, 11:02"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;externalMeta.append(chip);});
+    externalNode.insertBefore(externalMeta,externalNode.children[1]||null);
+    const externalDetails=document.createElement("p");externalDetails.className="career-description";externalDetails.textContent="Maosh har 15 kunda beriladi. Bir mahal ovqat va Pastdarg‘omdan avtobus xizmati mavjud. Ishga qabul holatini telefon orqali oldindan aniqlashtiring.";externalNode.append(externalDetails);
+    const externalContacts=document.createElement("div");externalContacts.className="notice";externalContacts.append(document.createTextNode("Aloqa uchun: "));
+    ["+998 93 945 45 65","+998 97 261 99 99","+998 97 912 88 78"].forEach((number,index)=>{if(index)externalContacts.append(document.createTextNode(" · "));const link=document.createElement("a");link.href="tel:"+number.replace(/[^0-9+]/g,"");link.textContent=number;link.style.color="var(--career-secondary)";link.style.fontWeight="700";externalContacts.append(link);});
+    externalNode.append(externalContacts);
+    const externalSource=document.createElement("p");externalSource.className="career-description";externalSource.append(document.createTextNode("Manba: "));const sourceLink=document.createElement("a");sourceLink.href="https://tg.me/samarqand_ish_bor_elonlar1/6432";sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="Samarqand ish e’loni (Telegram)";externalSource.append(sourceLink);externalNode.append(externalSource);
+    jobList.prepend(externalNode);
     if(!visible.length){empty(jobList,"Tanlangan filtrlar bo‘yicha vakansiya topilmadi. Filtrlarni o‘zgartirib ko‘ring.");}
     visible.forEach(job=>{
       const node=card(job.title,[job.company_name,job.description]);
