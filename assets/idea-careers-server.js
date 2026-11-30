@@ -204,6 +204,17 @@
     }
     return box;
   }
+  function isTestVacancy(job){
+    const title=clean(job.title).toLocaleLowerCase("uz-UZ");
+    const fields=[job.company_name,job.description,job.schedule_label,...(job.required_skills||[])].map(clean).filter(Boolean);
+    const placeholders=fields.some(value=>{
+      const text=value.toLocaleLowerCase("uz-UZ").trim();
+      return /^(appexs|nome|ish qilish|test|sss+|a{6,}|sdgdfg+)$/i.test(text)
+        || /^(a{6,}|s{5,}|[a-z]{2,}(g{3,}|d{3,}|f{3,})[a-z]*)$/i.test(text);
+    });
+    const pizzaTest=/^pizza(?: maker)?$/i.test(title) && (placeholders || fields.length<2);
+    return placeholders || pizzaTest;
+  }
   function renderJobs(){
     jobList.replaceChildren();
     const q=clean($("jobSearch")?.value).toLocaleLowerCase("uz-UZ");
@@ -221,6 +232,7 @@
       return amount;
     };
     const visible=jobs.filter(job=>{
+      if(isTestVacancy(job))return false;
       const hay=[job.title,job.company_name,job.region_label,job.district_label,job.location_label,job.description,job.schedule_label,employmentType(job.employment_type),...(job.required_skills||[])].join(" ").toLocaleLowerCase("uz-UZ");
       const location=[job.region_label,job.district_label,job.location_label].map(clean).join(" ").toLocaleLowerCase("uz-UZ");
       const salary=salaryNumber(job);
