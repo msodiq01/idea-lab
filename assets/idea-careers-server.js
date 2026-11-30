@@ -365,7 +365,32 @@
       });
       actions.append(apply);node.append(actions);jobList.append(node);
     });
+    applyVacancyCardPresentation();
     updateCounts(visible.length);
+  }
+  function applyVacancyCardPresentation(){
+    // Apply contrast directly to rendered cards so global theme CSS cannot
+    // turn headings dark on the dark vacancy-card background.
+    Array.from(jobList.children).forEach(node=>{
+      if(!node.classList.contains("card"))return;
+      node.classList.add("career-vacancy-card");
+      node.style.setProperty("color","#f4f6ff","important");
+      node.style.setProperty("-webkit-text-fill-color","#f4f6ff","important");
+      node.style.setProperty("opacity","1","important");
+      node.style.setProperty("visibility","visible","important");
+      node.querySelectorAll("*").forEach(el=>{
+        let color="#f4f6ff";
+        if(el.matches("a"))color="#8ee9dc";
+        else if(el.classList.contains("career-salary"))color="#8cf1df";
+        else if(el.classList.contains("career-chip"))color="#e0d9f5";
+        else if(el.matches("p,small,li,.notice"))color="#d4d8e8";
+        else if(el.matches("button"))color="#ffffff";
+        el.style.setProperty("color",color,"important");
+        el.style.setProperty("-webkit-text-fill-color",color,"important");
+        el.style.setProperty("opacity","1","important");
+        el.style.setProperty("visibility","visible","important");
+      });
+    });
   }
   function splitTags(value,max){
     return clean(value).split(",").map(x=>x.trim()).filter(Boolean).slice(0,max);
