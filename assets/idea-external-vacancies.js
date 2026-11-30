@@ -200,6 +200,8 @@
     }
   ];
 
+  window.IDEALAB_EXTERNAL_VACANCIES = jobs;
+
   function addText(parent, tag, value, className) {
     const node = document.createElement(tag);
     node.textContent = value;
