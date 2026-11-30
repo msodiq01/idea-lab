@@ -522,44 +522,81 @@
       matchBox.append(node);
     });
   }
-  async function loadMatches(){
-    if(!matchBox)return;
-    matchBox.replaceChildren();
-    if(!userId){empty(matchBox,"Mos vakansiyalarni ko‘rish uchun tizimga kiring va rezyume yarating.");return;}
-    const r=await data.listMatchingJobs();
-    if(!r.ok){empty(matchBox,errorText(r));return;}
-    const jobs=Array.isArray(r.data)?r.data:[];
-    if(!jobs.length)empty(matchBox,"Platformadagi tasdiqlangan vakansiyalar orasida mos ish topilmadi.");
-    jobs.forEach(job=>{
-      const reasons=Array.isArray(job.match_reasons)?job.match_reasons.filter(Boolean):[];
-      const scoreValue=Math.max(0,Math.min(100,Number(job.match_score)||0));
-      const node=card(job.title,[job.company_name,locationLabel(job),employmentType(job.employment_type),job.schedule_label||"",job.experience_years_min>0?"Eng kam tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.required_skills?.length?"Kerakli ko‘nikmalar: "+job.required_skills.join(", "):"",job.salary_label||"Maosh: kelishiladi"]);
-      node.classList.add("career-match-card");
-      const matchPanel=document.createElement("section");matchPanel.className="career-match-panel";matchPanel.setAttribute("aria-label","Vakansiya mosligi");
-      const matchTop=document.createElement("div");matchTop.className="career-match-top";
-      const matchLabel=document.createElement("strong");matchLabel.textContent="Rezyumega mosligi";
-      const score=document.createElement("span");score.className="career-match-score";score.textContent=scoreValue+"%";
-      matchTop.append(matchLabel,score);matchPanel.append(matchTop);
-      const track=document.createElement("div");track.className="career-match-track";track.setAttribute("role","meter");track.setAttribute("aria-label","Moslik foizi");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(scoreValue));
-      const fill=document.createElement("span");fill.className="career-match-fill";fill.style.width=scoreValue+"%";track.append(fill);matchPanel.append(track);
-      if(reasons.length){const why=document.createElement("div");why.className="career-match-reasons";const whyTitle=document.createElement("span");whyTitle.className="career-match-caption";whyTitle.textContent="Nega tavsiya qilindi?";why.append(whyTitle);const list=document.createElement("ul");reasons.forEach(reason=>{const li=document.createElement("li");li.textContent=reason;list.append(li);});why.append(list);matchPanel.append(why);}
-      const disclaimer=document.createElement("p");disclaimer.className="career-match-disclaimer";disclaimer.textContent="Moslik foizi yo‘naltiruvchi baho, ishga qabul qilish kafolati emas.";matchPanel.append(disclaimer);
-      node.append(matchPanel);
-      const contact=contactBlock(job);if(contact)node.append(contact);
-      const actions=document.createElement("div");actions.className="card-actions";
-      const apply=document.createElement("button");apply.className="btn green career-apply-action";apply.type="button";const alreadyApplied=appliedJobIds.has(job.id);apply.textContent=alreadyApplied?"Ariza yuborilgan":userId?"Ariza yuborish":"Kirish orqali ariza yuborish";apply.disabled=alreadyApplied;apply.hidden=activeMode==="employer";
-      apply.addEventListener("click",()=>{if(!userId){location.href="auth.html?next=career.html";return;}selectedJob=job;$("ilApplyTitle").textContent=job.title+" — ariza";$("ilApplyMessage").value="";applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});});
-      actions.append(apply);node.append(actions);matchBox.append(node);
-    });
-    const profile={
+  function currentResumeMatchProfile(){
+    return {
       desired_roles:splitTags($("resumeRoles")?.value||"",8),
       skill_tags:splitTags($("resumeSkills")?.value||"",30),
       experience_years:Number($("resumeYears")?.value||0),
       city:$("resumeCity")?.value||""
     };
-    renderExternalMatches(profile);
   }
-    async function loadModeration(){
+  async function loadMatches(){
+    if(!matchBox)return;
+    matchBox.replaceChildren();
+    if(!userId){empty(matchBox,"Mos vakansiyalarni ko‘rish uchun tizimga kiring va rezyume yarating.");return;}
+
+    const profile=currentResumeMatchProfile();
+    let platformLoaded=false;
+    try{
+      const result=await data.listMatchingJobs();
+      if(result?.ok){
+        const jobs=Array.isArray(result.data)?result.data:[];
+        jobs.forEach(job=>{
+          const reasons=Array.isArray(job.match_reasons)?job.match_reasons.filter(Boolean):[];
+          const scoreValue=Math.max(0,Math.min(100,Number(job.match_score)||0));
+          const node=card(job.title,[job.company_name,locationLabel(job),employmentType(job.employment_type),job.schedule_label||"",job.experience_years_min>0?"Eng kam tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.required_skills?.length?"Kerakli ko‘nikmalar: "+job.required_skills.join(", "):"",job.salary_label||"Maosh: kelishiladi"]);
+          node.classList.add("career-match-card");
+          const panel=document.createElement("section");panel.className="career-match-panel";panel.setAttribute("aria-label","Vakansiya mosligi");
+          const top=document.createElement("div");top.className="career-match-top";
+          const label=document.createElement("strong");label.textContent="Rezyumega mosligi";
+          const score=document.createElement("span");score.className="career-match-score";score.textContent=scoreValue+"%";
+          top.append(label,score);panel.append(top);
+          const track=document.createElement("div");track.className="career-match-track";track.setAttribute("role","meter");track.setAttribute("aria-label","Moslik foizi");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(scoreValue));
+          const fill=document.createElement("span");fill.className="career-match-fill";fill.style.width=scoreValue+"%";track.append(fill);panel.append(track);
+          if(reasons.length){
+            const why=document.createElement("div");why.className="career-match-reasons";
+            const whyTitle=document.createElement("span");whyTitle.className="career-match-caption";whyTitle.textContent="Nega tavsiya qilindi?";
+            const list=document.createElement("ul");reasons.forEach(reason=>{const li=document.createElement("li");li.textContent=reason;list.append(li);});
+            why.append(whyTitle,list);panel.append(why);
+          }
+          const disclaimer=document.createElement("p");disclaimer.className="career-match-disclaimer";disclaimer.textContent="Moslik foizi yo‘naltiruvchi baho, ishga qabul qilish kafolati emas.";panel.append(disclaimer);
+          node.append(panel);
+          const contact=contactBlock(job);if(contact)node.append(contact);
+          const actions=document.createElement("div");actions.className="card-actions";
+          const apply=document.createElement("button");apply.className="btn green career-apply-action";apply.type="button";
+          const alreadyApplied=appliedJobIds.has(job.id);apply.textContent=alreadyApplied?"Ariza yuborilgan":"Ariza yuborish";apply.disabled=alreadyApplied;apply.hidden=false;
+          apply.addEventListener("click",()=>{
+            if(!userId){location.href="auth.html?next=career.html";return;}
+            selectedJob=job;$("ilApplyTitle").textContent=job.title+" — ariza";$("ilApplyMessage").value="";
+            applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});
+          });
+          actions.append(apply);node.append(actions);matchBox.append(node);
+        });
+        platformLoaded=true;
+      }else{
+        const message=document.createElement("p");message.className="notice";
+        message.textContent="Platformadagi moslik xizmatiga vaqtincha ulanib bo‘lmadi. Tashqi e’lonlar ham tekshirilmoqda.";
+        matchBox.append(message);
+      }
+    }catch(error){
+      const message=document.createElement("p");message.className="notice";
+      message.textContent="Moslik xizmatida vaqtinchalik xatolik yuz berdi. Tashqi e’lonlar ham tekshirilmoqda.";
+      matchBox.append(message);
+    }
+
+    if(!platformLoaded){
+      const message=document.createElement("p");message.className="notice";
+      message.textContent="Platformada hozircha mos tasdiqlangan vakansiya topilmadi.";
+      matchBox.append(message);
+    }
+    renderExternalMatches(profile);
+    if(!matchBox.querySelector(".career-match-card")){
+      const message=document.createElement("p");message.className="notice";
+      message.textContent="Rezyume ma’lumotlarini to‘ldiring yoki kasb va ko‘nikmalarni aniqlashtiring — moslikni qayta hisoblash mumkin.";
+      matchBox.append(message);
+    }
+  }
+  async function loadModeration(){
     const panel=$("moderationPanel"),orgBox=$("moderationOrganizations"),jobBox=$("moderationJobs");
     if(!panel||!orgBox||!jobBox||!userId)return;
     const access=await data.isJobModerator();
@@ -1021,8 +1058,8 @@
   $("modeEmployer")?.addEventListener("click",()=>setCareerMode("employer"));
   const cabinetMode=new URLSearchParams(location.search).get("mode");
   setCareerMode(cabinetMode==="employer"?"employer":"seeker");
-  $("openEmployerOrg")?.addEventListener("click",()=>{if(!userId){location.href="auth.html?next=career.html";return;}$("employerOrgPanel").hidden=!$("employerOrgPanel").hidden;loadOrganizations();});
-  $("cancelEmployerOrg")?.addEventListener("click",()=>{$("employerOrgPanel").hidden=true;});
+  $("openEmployerOrg")?.addEventListener("click",()=>{if(!userId){location.href="auth.html?next=career.html";return;}const panel=$("employerOrgPanel");panel.hidden=!panel.hidden;panel.dataset.userOpened=panel.hidden?"":"true";if(!panel.hidden){loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
+  $("cancelEmployerOrg")?.addEventListener("click",()=>{const panel=$("employerOrgPanel");panel.hidden=true;panel.dataset.userOpened="";});
   $("refreshMatches")?.addEventListener("click",loadMatches);
   document.addEventListener("input",event=>{
     if(["jobSearch","jobLocationFilter","jobSalaryFilter","jobSort"].includes(event.target?.id)){event.stopImmediatePropagation();renderJobs();}
