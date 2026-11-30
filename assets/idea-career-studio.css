@@ -985,3 +985,38 @@ body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySec
     max-width:100%!important;
   }
 }
+
+
+/* Shared contrast contract for every dynamic Career Studio card, including
+   matching results, employer panels, applications and notifications. */
+main.wrap .career-card{
+  color:#f4f6ff!important;
+  -webkit-text-fill-color:#f4f6ff!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+main.wrap .career-card h1,
+main.wrap .career-card h2,
+main.wrap .career-card h3,
+main.wrap .career-card h4,
+main.wrap .career-card strong,
+main.wrap .career-card b{
+  color:#f4f6ff!important;
+  -webkit-text-fill-color:#f4f6ff!important;
+}
+main.wrap .career-card p,
+main.wrap .career-card small,
+main.wrap .career-card li,
+main.wrap .career-card .notice{
+  color:#d4d8e8!important;
+  -webkit-text-fill-color:#d4d8e8!important;
+}
+main.wrap .career-card a{
+  color:#8ee9dc!important;
+  -webkit-text-fill-color:#8ee9dc!important;
+  overflow-wrap:anywhere;
+}
+main.wrap .career-card button{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
