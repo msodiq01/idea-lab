@@ -18,7 +18,7 @@ const activityMigration = read("supabase/migrations/20261125220000_idea_app_job_
 const candidateAccess = read("supabase/migrations/20261125240000_idea_app_candidate_resume_access.sql");
 
 function scriptSources(html) {
-  return Array.from(html.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/g), match => match[1]);
+  return Array.from(html.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/g), match => match[1].split('?')[0]);
 }
 
 
