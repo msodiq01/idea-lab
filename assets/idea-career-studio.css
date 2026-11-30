@@ -1020,3 +1020,18 @@ main.wrap .career-card button{
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
 }
+
+
+/* Career layouts stay single-column on phones even before the shared shell
+   injects its navigation element. */
+@media(max-width:760px){
+  main.wrap .cards{
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+  }
+  main.wrap .cards>.card{
+    grid-column:1/-1!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+}
