@@ -247,19 +247,19 @@ test("interview status notifications accept the interview state in the database"
 test("vacancy description length is consistent across form, server and data gateway", () => {
   assert.match(page, /id="jobDescription" required minlength="40" maxlength="3000"/);
   assert.match(server, /Tavsif 40–3000 belgi bo‘lishi kerak/);
-  assert.match(data, /requiredText\\(input\\.description, 40, 3000\\)/);
+  assert.ok(data.includes("!requiredText(input.description, 40, 3000)"));
 });
 
 test("mobile vacancy cards use a single column and readable text contrast", () => {
   const css = read("assets/idea-career-studio.css");
-  assert.match(css, /#career-section #jobList\\.cards/);
-  assert.match(css, /grid-template-columns:minmax\\(0,1fr\\)!important/);
-  assert.match(css, /#career-section #jobList>\\.card h3/);
+  assert.ok(css.includes("#career-section #jobList.cards"));
+  assert.ok(css.includes("grid-template-columns:minmax(0,1fr)!important"));
+  assert.ok(css.includes("#career-section #jobList>.card h3"));
   assert.match(server, /applyVacancyCardPresentation\\(\\)/);
 });
 
 test("career workspace tabs synchronize seeker and employer actions", () => {
   assert.match(server, /careerWorkspaceTabs.*addEventListener/s);
-  assert.match(server, /button\\.hidden=active==="employer"/);
+  assert.ok(server.includes('button.hidden=active==="employer"'));
   assert.doesNotMatch(server, /resumeAiConsent|resumeAiResult|resumeForAI/);
 });
