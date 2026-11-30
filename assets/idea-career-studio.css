@@ -779,3 +779,20 @@ body:has(#il-global) #resume-section .form-grid>.field .employment-choices{min-w
   body:has(#il-global) .hero-actions,
   body:has(#il-global) .hero-actions:has(#modeSeeker){grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Compact, opt-in vacancy AI assistant */
+body:has(#il-global) .career-ai-details{margin:0}
+body:has(#il-global) .career-ai-compact-trigger{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:auto;max-width:100%;min-height:38px;padding:8px 13px;
+  border:1px solid rgba(151,112,255,.38);border-radius:999px;
+  background:rgba(38,25,68,.48);color:#e9e2ff;font-size:12px;font-weight:700;
+  line-height:1.35;cursor:pointer;list-style:none;
+}
+body:has(#il-global) .career-ai-compact-trigger::-webkit-details-marker{display:none}
+body:has(#il-global) .career-ai-compact-trigger::after{content:"＋";font-size:14px;opacity:.8}
+body:has(#il-global) .career-ai-details[open]>.career-ai-compact-trigger::after{content:"−"}
+body:has(#il-global) .career-ai-details>.career-ai-panel{margin:10px 0 0;padding:14px;border-radius:16px}
+@media(max-width:640px){
+ body:has(#il-global) .career-ai-compact-trigger{width:auto;min-height:40px;font-size:11px}
+}
