@@ -15,42 +15,34 @@
     const active=mode==="employer"?"employer":"seeker";
     activeMode=active;
 
-    // Switch only the role-specific navigation. Keep the main content sections
-    // explicitly visible so a mode change never leaves the page looking blank.
+    // Career Studio is a single workspace: never hide the resume, matching,
+    // vacancies, applications, posts, or notifications when switching roles.
     document.querySelectorAll("[data-career-flow]").forEach(node=>{
-      node.hidden=node.dataset.careerFlow!=="both"&&node.dataset.careerFlow!==active;
+      node.hidden=false;
+      node.removeAttribute("aria-hidden");
     });
     document.querySelectorAll(".career-apply-action").forEach(button=>{
-      button.hidden=active==="employer";
+      button.hidden=false;
     });
 
     const resumeSection=$("resume-section");
     const vacanciesSection=$("career-section");
-    const organizationPanel=$("employerOrgPanel");
-    const vacancyFormPanel=$("jobFormPanel");
-
-    if(resumeSection)resumeSection.hidden=active==="employer";
+    if(resumeSection)resumeSection.hidden=false;
     if(vacanciesSection){
       vacanciesSection.hidden=false;
       vacanciesSection.style.display="block";
       vacanciesSection.style.visibility="visible";
+      vacanciesSection.style.contentVisibility="visible";
     }
 
-    if(active==="seeker"){
-      if(organizationPanel)organizationPanel.hidden=true;
-      if(vacancyFormPanel)vacancyFormPanel.hidden=true;
-      if(typeof applicationPanel!=="undefined"){
-        applicationPanel.hidden=true;
-        selectedJob=null;
-      }
-    }else{
-      if(organizationPanel)organizationPanel.hidden=false;
-      if(vacancyFormPanel)vacancyFormPanel.hidden=true;
-      if(typeof applicationPanel!=="undefined"){
-        applicationPanel.hidden=true;
-        selectedJob=null;
-      }
-      if(userId&&typeof loadOrganizations==="function")loadOrganizations();
+    // Keep data-entry panels collapsed until the user explicitly opens them.
+    const organizationPanel=$("employerOrgPanel");
+    const vacancyFormPanel=$("jobFormPanel");
+    if(organizationPanel&&!organizationPanel.dataset.userOpened)organizationPanel.hidden=true;
+    if(vacancyFormPanel)vacancyFormPanel.hidden=true;
+    if(typeof applicationPanel!=="undefined"){
+      applicationPanel.hidden=true;
+      selectedJob=null;
     }
 
     const seekerButton=$("modeSeeker");
@@ -58,8 +50,7 @@
     if(seekerButton)seekerButton.className=active==="seeker"?"btn green":"btn secondary";
     if(employerButton)employerButton.className=active==="employer"?"btn green":"btn secondary";
 
-    const target=active==="employer"?(organizationPanel||vacanciesSection):(resumeSection||vacanciesSection);
-    if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:"smooth",block:"start"}));
+    if(active==="employer"&&userId&&typeof loadOrganizations==="function")loadOrganizations();
   }
   const resumeForm=$("jobSeekerResumeForm"),matchBox=$("matchingJobs"),employerOrgForm=$("employerOrgForm");
   if(!section||!jobList||!form)return;
