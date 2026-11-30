@@ -42,7 +42,7 @@
   if(!section||!jobList||!form)return;
   jobList.replaceChildren();
   const legacyEmployerPanel=$("employerApplications")?.closest(".section");
-  if(legacyEmployerPanel)legacyEmployerPanel.hidden=true;
+  if(legacyEmployerPanel){legacyEmployerPanel.hidden=false;legacyEmployerPanel.removeAttribute("aria-hidden");legacyEmployerPanel.style.display="";}
 
   // Keep the complete active-vacancies section immediately after resume matching.
   // This is the intended seeker flow on both desktop and mobile.
@@ -1067,8 +1067,8 @@
   });
   const cabinetMode=new URLSearchParams(location.search).get("mode");
   setCareerMode(cabinetMode==="employer"?"employer":"seeker");
-  $("openEmployerOrg")?.addEventListener("click",()=>{if(!userId){location.href="auth.html?next=career.html";return;}const panel=$("employerOrgPanel");panel.hidden=!panel.hidden;panel.dataset.userOpened=panel.hidden?"":"true";if(!panel.hidden){loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
-  $("cancelEmployerOrg")?.addEventListener("click",()=>{const panel=$("employerOrgPanel");panel.hidden=true;panel.dataset.userOpened="";});
+  $("openEmployerOrg")?.addEventListener("click",()=>{const panel=$("employerOrgPanel");if(!panel)return;panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";if(userId)loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});});
+
   $("refreshMatches")?.addEventListener("click",loadMatches);
   document.addEventListener("input",event=>{
     if(["jobSearch","jobLocationFilter","jobSalaryFilter","jobSort"].includes(event.target?.id)){event.stopImmediatePropagation();renderJobs();}
