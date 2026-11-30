@@ -130,9 +130,18 @@
     return [clean(job.region_label),clean(job.district_label),clean(job.location_label)].filter(Boolean).join(" · ")||"Hudud ko‘rsatilmagan";
   }
   function updateCounts(visibleCount=jobs.length){
-    const externalStats=[...jobList.querySelectorAll('[data-il-external-vacancy="true"]')].map(node=>({title:clean(node.dataset.ilTitle)||clean(node.querySelector('h3')?.textContent)||"Lavozim ko‘rsatilmagan",region_label:clean(node.dataset.ilRegion)||"Hudud ko‘rsatilmagan",district_label:clean(node.dataset.ilDistrict)||"Tuman ko‘rsatilmagan",company_name:clean(node.dataset.ilEmployer)||"Tashqi e’lon",openings_count:Number(node.dataset.ilOpenings)||1,published_at:clean(node.dataset.ilPublished)||null}));
+    const allExternal=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
+    const externalStats=allExternal.map(job=>({
+      title:clean(job.title)||"Lavozim ko‘rsatilmagan",
+      region_label:"Samarqand viloyati",
+      district_label:(clean(job.place).split("·")[1]||"Samarqand shahri").trim(),
+      company_name:"Tashqi e’lon",
+      openings_count:1,
+      published_at:(clean(job.date).match(/\d{2}\.\d{2}\.\d{4}/)?.[0]||"").split(".").reverse().join("-")||null
+    }));
+    const visibleExternalCount=jobList.querySelectorAll('[data-il-external-vacancy="true"]').length;
     const statsJobs=jobs.filter(job=>!isTestVacancy(job)).concat(externalStats);
-    const statsVisibleCount=visibleCount+externalStats.length;
+    const statsVisibleCount=visibleCount+visibleExternalCount;
     const statsSummary=$("jobResultSummary");if(statsSummary)statsSummary.textContent=statsVisibleCount+" ta vakansiya ko‘rsatildi. Jami "+statsJobs.length+" ta faol e’lon hisobga olindi.";
     if($("jobCount"))$("jobCount").textContent=String(statsJobs.length);
     const statsRows=$("vacancyStatsRows");
@@ -227,7 +236,7 @@
       if(!regions.size){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=4;cell.textContent="Hududiy statistika uchun vakansiya topilmadi.";cell.style.padding="10px";row.append(cell);regionRows.append(row);}
     }
   }
-    window.IDEALAB_REFRESH_VACANCY_STATS=()=>updateCounts(jobs.filter(job=>!isTestVacancy(job)).length);
+    window.IDEALAB_REFRESH_VACANCY_STATS=()=>renderJobs();
   function contactBlock(job){
     if(!job.contact_name&&!job.contact_phone)return null;
     const box=document.createElement("p");box.className="notice";
@@ -290,50 +299,24 @@
       const salary=externalSalary(job);
       return hay.includes(q)&&(!locationQuery||location.includes(locationQuery))&&(!f||kind===f)&&(!salaryFloor||(salary>0&&salary>=salaryFloor));
     });
-    if(sortMode==="title")visible.sort((a,b)=>clean(a.title).localeCompare(clean(b.title),"uz"));
-    else if(sortMode==="salary")visible.sort((a,b)=>salaryNumber(b)-salaryNumber(a));
-    const summary=$("jobResultSummary");
-    if(summary)summary.textContent=visible.length+" ta vakansiya ko‘rsatildi. Jami "+jobs.length+" ta faol e’lon yuklandi.";
-    updateCounts(visible.length);
-    const externalNode=card("Poyabzal ishlab chiqarish fabrikasiga ishga taklif",["Tashqi ish beruvchi — korxona nomi manbada ko‘rsatilmagan","Tikuvchi, yuk ortuvchi, vishivkachi, CorelDRAW dizayneri, mexanik usta va oddiy ishchi."]);
-    externalNode.dataset.ilExternalVacancy="true";externalNode.dataset.ilTitle="Poyabzal ishlab chiqarish fabrikasiga ishga taklif";externalNode.dataset.ilRegion="Samarqand viloyati";externalNode.dataset.ilDistrict="Samarqand shahri";externalNode.dataset.ilPublished="2026-11-30T11:02:00+05:00";
-    const externalMeta=document.createElement("div");externalMeta.className="career-meta";
-    ["Samarqand shahri, Spitamen Shoh ko‘chasi 153A (Family Park)","To‘liq ish kuni: 08:00–17:30","2 500 000–5 000 000 so‘m","Yosh talabi: 18–40","Joylangan: 30.11.2026, 11:02"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;externalMeta.append(chip);});
-    externalNode.insertBefore(externalMeta,externalNode.children[1]||null);
-    const externalDetails=document.createElement("p");externalDetails.className="career-description";externalDetails.textContent="Maosh har 15 kunda beriladi. Bir mahal ovqat va Pastdarg‘omdan avtobus xizmati mavjud. Ishga qabul holatini telefon orqali oldindan aniqlashtiring.";externalNode.append(externalDetails);
-    const externalContacts=document.createElement("div");externalContacts.className="notice";externalContacts.append(document.createTextNode("Aloqa uchun: "));
-    ["+998 93 945 45 65","+998 97 261 99 99","+998 97 912 88 78"].forEach((number,index)=>{if(index)externalContacts.append(document.createTextNode(" · "));const link=document.createElement("a");link.href="tel:"+number.replace(/[^0-9+]/g,"");link.textContent=number;link.style.color="var(--career-secondary)";link.style.fontWeight="700";externalContacts.append(link);});
-    externalNode.append(externalContacts);
-    const externalSource=document.createElement("p");externalSource.className="career-description";externalSource.append(document.createTextNode("Manba: "));const sourceLink=document.createElement("a");sourceLink.href="https://tg.me/samarqand_ish_bor_elonlar1/6432";sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="Samarqand ish e’loni (Telegram)";externalSource.append(sourceLink);externalNode.append(externalSource);
-    const olxNode=card("HR Specialist — kadrlar bo‘yicha mutaxassis",[
-      "Ish beruvchi: Amerika logistika kompaniyasi (kompaniya nomi e’londa ko‘rsatilmagan)",
-      "Vazifalar: xodim va haydovchilarni qidirish, vakansiyalar joylash, suhbatlar va ishga qabul jarayonini yuritish, hujjatlar bilan ishlash.",
-      "Talablar: HR sohasida kamida 1 yil tajriba, ingliz tili B2 yoki yuqori, kompyuter va hujjatlar bilan ishlash.",
-      "Ish vaqti: dushanba–shanba, 17:00–03:00. Ofisda ishlash.",
-      "Maosh: suhbatda kelishiladi. OLX kartasidagi 300–700 so‘m qiymati tavsifdagi ma’lumotga mos emas — ish beruvchidan aniqlashtiring.",
-      "Yosh talabi e’londa ko‘rsatilmagan. Kechki smena sabab 18+ ekanini ish beruvchidan tasdiqlash zarur; voyaga yetmaganlar uchun mos emas."
-    ]);
-    olxNode.dataset.ilExternalVacancy="true";olxNode.dataset.ilTitle="HR Specialist — kadrlar bo‘yicha mutaxassis";olxNode.dataset.ilRegion="Samarqand viloyati";olxNode.dataset.ilDistrict="Samarqand shahri";olxNode.dataset.ilPublished="2026-09-29T00:00:00+05:00";
-    const olxMeta=document.createElement("div");olxMeta.className="career-meta";
-    ["Samarqand shahri","Doimiy ish · to‘liq stavka","Joylangan: 29.09.2026","E’lon vaqti: manbada ko‘rsatilmagan"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;olxMeta.append(chip);});
-    olxNode.insertBefore(olxMeta,olxNode.children[1]||null);
-    const olxContact=document.createElement("p");olxContact.className="notice";olxContact.append(document.createTextNode("Aloqa: "));
-    const olxPhone=document.createElement("a");olxPhone.href="tel:+998955598111";olxPhone.textContent="+998 95 559 81 11";olxPhone.style.color="var(--career-secondary)";olxPhone.style.fontWeight="700";olxContact.append(olxPhone);olxNode.append(olxContact);
-    const olxSource=document.createElement("p");olxSource.className="career-description";olxSource.append(document.createTextNode("Manba: "));
-    const olxLink=document.createElement("a");olxLink.href="https://www.olx.uz/oz/obyavlenie/rabota/hr-specialist-specialist-otdela-kadrov-ID4tYG4.html";olxLink.target="_blank";olxLink.rel="noopener noreferrer";olxLink.textContent="OLX — HR Specialist e’loni";olxSource.append(olxLink);olxNode.append(olxSource);
-    jobList.prepend(olxNode);
-    jobList.prepend(externalNode);
-    externalVisible.forEach(job=>{
-      const node=window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD?.(job);
-      if(!node)return;
-      const status=document.createElement("p");
-      status.className="notice";
-      status.textContent="Tashqi e’lon — ish o‘rni holati ish beruvchi bilan qayta tasdiqlanmagan.";
-      node.insertBefore(status,node.children[1]||null);
-      jobList.append(node);
-    });
-    if(!visible.length&&!externalVisible.length){const emptyNotice=document.createElement("p");emptyNotice.className="empty";emptyNotice.textContent="Faol vakansiyalar topilmadi. Qidiruv va filtrlarni o‘zgartirib ko‘ring.";jobList.append(emptyNotice);}
-    visible.forEach(job=>{
+    const entries=[
+      ...externalVisible.map(job=>({kind:"external",job,title:clean(job.title),salary:externalSalary(job)})),
+      ...visible.map(job=>({kind:"internal",job,title:clean(job.title),salary:salaryNumber(job)}))
+    ];
+    if(sortMode==="title")entries.sort((a,b)=>a.title.localeCompare(b.title,"uz"));
+    else if(sortMode==="salary")entries.sort((a,b)=>b.salary-a.salary||a.title.localeCompare(b.title,"uz"));
+    entries.forEach(entry=>{
+      if(entry.kind==="external"){
+        const node=window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD?.(entry.job);
+        if(!node)return;
+        const status=document.createElement("p");
+        status.className="notice";
+        status.textContent="Tashqi e’lon — ish o‘rni holati ish beruvchi bilan qayta tasdiqlanmagan.";
+        node.insertBefore(status,node.children[1]||null);
+        jobList.append(node);
+        return;
+      }
+      const job=entry.job;
       const node=card(job.title,[job.company_name,job.description]);
       const paragraphs=node.querySelectorAll("p");if(paragraphs[1])paragraphs[1].className="career-description";
       const meta=document.createElement("div");meta.className="career-meta";
@@ -356,6 +339,7 @@
         $("ilApplyMessage").value="";applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});
       });
       actions.append(apply);node.append(actions);jobList.append(node);
+
     });
     applyVacancyCardPresentation();
     updateCounts(visible.length);
