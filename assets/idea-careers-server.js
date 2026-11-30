@@ -303,7 +303,7 @@
     const olxLink=document.createElement("a");olxLink.href="https://www.olx.uz/oz/obyavlenie/rabota/hr-specialist-specialist-otdela-kadrov-ID4tYG4.html";olxLink.target="_blank";olxLink.rel="noopener noreferrer";olxLink.textContent="OLX — HR Specialist e’loni";olxSource.append(olxLink);olxNode.append(olxSource);
     jobList.prepend(olxNode);
     jobList.prepend(externalNode);
-    if(!visible.length){empty(jobList,"Tanlangan filtrlar bo‘yicha vakansiya topilmadi. Filtrlarni o‘zgartirib ko‘ring.");}
+    if(!visible.length){const emptyNotice=document.createElement("p");emptyNotice.className="empty";emptyNotice.textContent="Server katalogida hozircha faol vakansiya topilmadi. Tashqi e’lonlar quyida ko‘rsatiladi; filtrlarni o‘zgartirib ko‘ring.";jobList.append(emptyNotice);}
     visible.forEach(job=>{
       const node=card(job.title,[job.company_name,job.description]);
       const paragraphs=node.querySelectorAll("p");if(paragraphs[1])paragraphs[1].className="career-description";
@@ -628,17 +628,23 @@
   async function loadJobs(){
     setStatus("Barcha faol vakansiyalar yuklanmoqda…");
     const pageSize=50;let offset=0,all=[];
-    while(true){
-      const r=await data.listPublicJobPosts({limit:pageSize,offset});
-      if(!r.ok){setStatus(errorText(r),true);jobs=[];renderJobs();return;}
-      const page=Array.isArray(r.data)?r.data:[];
-      all=all.concat(page);
-      if(page.length<pageSize)break;
-      offset+=pageSize;
+    try{
+      while(true){
+        const r=await data.listPublicJobPosts({limit:pageSize,offset});
+        if(!r?.ok){setStatus(errorText(r),true);jobs=[];renderJobs();return;}
+        const page=Array.isArray(r.data)?r.data:[];
+        all=all.concat(page);
+        if(page.length<pageSize)break;
+        offset+=pageSize;
+      }
+      jobs=all;
+      setStatus("Barcha faol vakansiyalar katalogi yangilandi.");
+      renderJobs();
+    }catch(error){
+      jobs=[];
+      setStatus(error?.message||"Vakansiyalarni serverdan yuklab bo‘lmadi. Tashqi e’lonlar saqlanib qoladi.",true);
+      renderJobs();
     }
-    jobs=all;
-    setStatus("Barcha faol vakansiyalar katalogi yangilandi.");
-    renderJobs();
   }
   async function loadOrganizations(){
     const select=$("jobOrganization");if(!select)return;
@@ -1051,7 +1057,14 @@
   });
   $("ilApplyCancel").addEventListener("click",()=>{applicationPanel.hidden=true;selectedJob=null;$("ilApplyFeedback").hidden=true;$("ilApplyFeedback").textContent="";});
   $("modeSeeker")?.addEventListener("click",()=>setCareerMode("seeker"));
-  $("modeEmployer")?.addEventListener("click",()=>setCareerMode("employer"));
+  $("modeEmployer")?.addEventListener("click",()=>{
+    setCareerMode("employer");
+    const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
+    if(orgPanel)orgPanel.hidden=false;
+    if(jobPanel)jobPanel.hidden=false;
+    loadOrganizations();
+    orgPanel?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
   const cabinetMode=new URLSearchParams(location.search).get("mode");
   setCareerMode(cabinetMode==="employer"?"employer":"seeker");
   $("openEmployerOrg")?.addEventListener("click",()=>{if(!userId){location.href="auth.html?next=career.html";return;}const panel=$("employerOrgPanel");panel.hidden=!panel.hidden;panel.dataset.userOpened=panel.hidden?"":"true";if(!panel.hidden){loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
@@ -1064,14 +1077,24 @@
     if(event.target?.id==="jobFilter"){event.stopImmediatePropagation();renderJobs();}
   },true);
 
+  async function renderSignedOutCareerPanels(){
+    // Keep every cabinet panel populated with a clear sign-in state,
+    // even when a visitor is not authenticated or Supabase is unavailable.
+    await Promise.all([loadOrganizations(),loadOwnedJobs(),loadMyApplications(),loadMyActivity()]);
+  }
+  function lockResumeForGuest(){
+    if(resumeForm)resumeForm.querySelectorAll("input,textarea,select,button").forEach(x=>x.disabled=true);
+    if(matchBox)empty(matchBox,"Moslikni hisoblash uchun akkauntga kiring va rezyume yarating.");
+  }
   async function start(){
-    // Render the public vacancy catalogue immediately. Public/external listings
-    // must remain visible even when Supabase configuration or authentication fails.
     jobs=Array.isArray(jobs)?jobs:[];
     renderJobs();
 
     if(!auth||!data){
-      setStatus("Backend modullari yuklanmagan. Ochiq vakansiyalar ro‘yxati ko‘rsatilmoqda.",true);
+      userId=null;
+      setStatus("Backend modullari yuklanmagan. Ochiq vakansiyalar va kabinet bo‘limlari ko‘rsatilmoqda.",true);
+      await renderSignedOutCareerPanels();
+      lockResumeForGuest();
       return;
     }
     let configured;
@@ -1079,29 +1102,29 @@
       configured=auth.getStatus()?.configured?{ok:true}:auth.configure(window.IDEALAB_CONFIG,window.supabase);
     }catch(error){configured={ok:false};}
     if(!configured?.ok){
-      setStatus("Supabase ulanmagan. Ochiq vakansiyalar ko‘rsatilmoqda; akkaunt xizmatlari vaqtincha ishlamasligi mumkin.",true);
+      userId=null;
+      setStatus("Supabase ulanmagan. Ochiq vakansiyalar ko‘rsatilmoqda; kabinet amallari uchun server ulanishi kerak.",true);
+      await renderSignedOutCareerPanels();
+      lockResumeForGuest();
       return;
     }
     try{
       const session=await auth.getSession();
-      userId=session.ok?session.data?.session?.user?.id||null:null;
+      userId=session?.ok?session.data?.session?.user?.id||null:null;
     }catch(error){
       userId=null;
       setStatus("Akkaunt holatini tekshirib bo‘lmadi. Ochiq vakansiyalar ko‘rsatilmoqda.",true);
     }
-    // Public vacancy loading is independent from optional cabinet features.
+
+    // Public vacancy loading and each cabinet panel are independent.
     await loadJobs();
+    await renderSignedOutCareerPanels();
     if(userId){
-      await loadOrganizations();
-      await loadOwnedJobs();
-      await loadMyApplications();
-      await loadMyActivity();
       await loadResume();
       await loadMatches();
       await loadModeration();
     }else{
-      if(resumeForm)resumeForm.querySelectorAll("input,textarea,select,button").forEach(x=>x.disabled=true);
-      if(matchBox)empty(matchBox,"Moslikni hisoblash uchun akkauntga kiring va rezyume yarating.");
+      lockResumeForGuest();
     }
   }
   start().catch(()=>setStatus("Karyera markazini yuklashda xatolik yuz berdi.",true));

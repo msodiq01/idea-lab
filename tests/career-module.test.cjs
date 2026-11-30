@@ -18,7 +18,7 @@ const activityMigration = read("supabase/migrations/20261125220000_idea_app_job_
 const candidateAccess = read("supabase/migrations/20261125240000_idea_app_candidate_resume_access.sql");
 
 function scriptSources(html) {
-  return Array.from(html.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/g), match => match[1]);
+  return Array.from(html.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/g), match => match[1].split('?')[0]);
 }
 
 
@@ -156,7 +156,8 @@ test("withdrawn applications and their private message are hidden from employers
 
 test("application notifications are visible in both seeker and employer modes", () => {
   assert.match(server, /myActivity\.dataset\.careerFlow="both"/);
-  assert.match(server, /node\.dataset\.careerFlow!=="both"&&node\.dataset\.careerFlow!==active/);
+  assert.match(server, /node\.hidden=false/);
+  assert.match(server, /document\.querySelectorAll\("\[data-career-flow\]"\)/);
   assert.match(server, /loadMyActivity\(\)/);
 });
 
@@ -186,4 +187,18 @@ test("vacancy form validates inputs, prevents duplicate submits and preserves dr
   assert.match(server, /Vakansiya nomi 3–100 belgi bo‘lishi kerak/);
   assert.match(server, /Tavsif 40–5000 belgi bo‘lishi kerak/);
   assert.match(server, /input\.experienceYearsMin<0\|\|input\.experienceYearsMin>50/);
+});
+
+
+test("vacancy empty state never clears external vacancy cards", () => {
+  assert.match(server, /emptyNotice\.className="empty"/);
+  assert.doesNotMatch(server, /if\(!visible\.length\)\{empty\(jobList/);
+});
+
+test("signed-out users still see employer, application and notification panel states", () => {
+  assert.match(server, /async function renderSignedOutCareerPanels\(\)/);
+  assert.match(server, /await Promise\.all\(\[loadOrganizations\(\),loadOwnedJobs\(\),loadMyApplications\(\),loadMyActivity\(\)\]\)/);
+  assert.match(server, /await renderSignedOutCareerPanels\(\)/);
+  assert.match(server, /if\(orgPanel\)orgPanel\.hidden=false/);
+  assert.match(server, /if\(jobPanel\)jobPanel\.hidden=false/);
 });
