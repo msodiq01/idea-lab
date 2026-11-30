@@ -56,8 +56,8 @@
       const response = await client.rpc(name, args);
       if (response && response.error) return fail("COMMAND_FAILED", response.error.message || "Amal bajarilmadi. Backend ruxsatlari yoki migratsiyalarini tekshiring.");
       return { ok: true, data: response ? response.data : null, error: null };
-    } catch (_) {
-      return fail("COMMAND_FAILED", "Backend amali bajarilmadi.");
+    } catch (error) {
+      return fail("COMMAND_FAILED", error && error.message ? error.message : "Backend amali bajarilmadi.");
     }
   }
 
