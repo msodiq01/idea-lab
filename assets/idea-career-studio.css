@@ -859,3 +859,16 @@ body:has(#il-global) main.wrap[data-career-workspace="employer"] #moderationPane
  body:has(#il-global) .career-workspace-tabs{grid-template-columns:1fr;gap:7px;padding:8px;margin:15px 0}
  body:has(#il-global) .career-workspace-tab{min-height:46px;justify-content:flex-start;padding:11px 13px}
 }
+
+/* Cabinet sections are dynamically inserted after the vacancy catalog by career runtime. */
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilMyPostsSection,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilMyApplicationsSection,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilMyActivitySection,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilEmployerDailyDashboard,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilCentralApplicationsPanel,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #ilMyApplicationsSection,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #ilMyActivitySection{display:none!important}
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #ilMyPostsSection{display:block!important}
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyPostsSection,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyApplicationsSection,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySection{display:block!important}
