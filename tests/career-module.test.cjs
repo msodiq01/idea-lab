@@ -305,3 +305,13 @@ test("job post RPC exposes one complete validated signature", () => {
   assert.match(jobPostRpcMigration, /p_contact_phone text/);
   assert.ok(page.includes("idea-data.js?v=20261130-career-audit-4"));
 });
+
+
+test("all Career Studio card grids stack on narrow screens without relying on shell injection", () => {
+  const css = read("assets/idea-career-studio.css");
+  assert.ok(css.includes("main.wrap .cards{"));
+  assert.ok(css.includes("grid-template-columns:minmax(0,1fr)!important"));
+  assert.ok(css.includes("main.wrap .cards>.card"));
+  assert.ok(read("career.html").includes("idea-shell.css?v=20261130-career-audit-1"));
+  assert.ok(read("career.html").includes("idea-shell.js?v=20261130-career-audit-1"));
+});
