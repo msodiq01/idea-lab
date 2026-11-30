@@ -496,7 +496,7 @@
     // Resume data has no age/student eligibility field. Keep listings with
     // explicit age or student exclusions out of automatic recommendations.
     // They remain visible in the full vacancy catalogue with their source details.
-    const eligibilityLimited=external.filter(job=>/(?:\b\d{1,2}\s*(?:[-–]\s*\d{1,2}|\+)\s*yosh|yosh talabi|talabalar?[^.]{0,50}(?:qabul qilinmaydi|murojaat qilmasin|qabul qilinmasligi))/i.test(String(job.details||"")));
+    const eligibilityLimited=external.filter(job=>/(?:\b\d{1,2}\s*(?:[-–]\s*\d{1,2}|\+)?\s*yosh|yosh talabi|talabalar?[^.]{0,50}(?:qabul qilinmaydi|murojaat qilmasin|qabul qilinmasligi))/i.test(String(job.details||"")));
     const eligible=external.filter(job=>!eligibilityLimited.includes(job));
     const matches=eligible.map(job=>({job,...scoreExternalVacancy(job,profile)}))
       .filter(item=>item.score>=25)
