@@ -229,9 +229,9 @@
     if(sortMode==="title")visible.sort((a,b)=>clean(a.title).localeCompare(clean(b.title),"uz"));
     else if(sortMode==="salary")visible.sort((a,b)=>salaryNumber(b)-salaryNumber(a));
     const summary=$("jobResultSummary");
-    if(summary)summary.textContent=(visible.length+1)+" ta vakansiya ko‘rsatildi (1 ta sinov e’loni). Jami "+jobs.length+" ta faol e’lon va 1 ta test e’lon.";
+    if(summary)summary.textContent=visible.length+" ta vakansiya ko‘rsatildi. Jami "+jobs.length+" ta faol e’lon yuklandi.";
     updateCounts(visible.length);
-    if(!visible.length){empty(jobList,"Haqiqiy vakansiya topilmadi. Quyida sinov e’loni ko‘rsatilmoqda.");}
+    if(!visible.length){empty(jobList,"Tanlangan filtrlar bo‘yicha vakansiya topilmadi. Filtrlarni o‘zgartirib ko‘ring.");}
     visible.forEach(job=>{
       const node=card(job.title,[job.company_name,job.description]);
       const paragraphs=node.querySelectorAll("p");if(paragraphs[1])paragraphs[1].className="career-description";
@@ -269,12 +269,6 @@
       actions.append(apply);node.append(actions);jobList.append(node);
     });
     updateCounts();
-    const testNode=card("Sinov uchun operator",["IDEA LAB — TEST","Vakansiya joylash tizimini tekshirish uchun sinov e’loni. Bu haqiqiy ish taklifi emas."]);
-    const testMeta=document.createElement("div");testMeta.className="career-meta";
-    ["Samarqand","To‘liq stavka","3 000 000 – 4 000 000 so‘m","TEST — haqiqiy vakansiya emas"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;testMeta.append(chip);});
-    testNode.insertBefore(testMeta,testNode.children[1]||null);
-    const testBadge=document.createElement("div");testBadge.className="notice";testBadge.textContent="TEST E’LON — ariza yuborish mavjud emas";testNode.append(testBadge);
-    jobList.prepend(testNode);
   }
   function splitTags(value,max){
     return clean(value).split(",").map(x=>x.trim()).filter(Boolean).slice(0,max);
