@@ -952,3 +952,12 @@ body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySec
  }
  body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList>.card{width:100%!important}
 }
+
+/* Definitive mobile catalog override: avoid global visibility/workspace selectors. */
+@media screen and (max-width:760px){
+ #career-section{display:block!important;visibility:visible!important;opacity:1!important;}
+ #jobResultSummary{display:block!important;visibility:visible!important;opacity:1!important;}
+ #jobList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;visibility:visible!important;opacity:1!important;overflow:visible!important;max-height:none!important;height:auto!important;}
+ #jobList>*{display:block!important;grid-column:1!important;width:100%!important;max-width:100%!important;visibility:visible!important;opacity:1!important;}
+ #jobList .card{width:100%!important;max-width:100%!important;}
+}
