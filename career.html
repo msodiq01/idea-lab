@@ -31,7 +31,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 @media(max-width:680px){.topbar-inner{align-items:flex-start;flex-direction:column}.navlinks{width:100%}.wrap{margin-top:18px}.hero{padding:24px}.form-grid,.cards,.searchrow{grid-template-columns:1fr}.section-head h2{font-size:20px}}
 </style>
 <link rel="stylesheet" href="assets/idea-visual-system.css">
-<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261130-mobile-contrast-4">
+<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261130-career-audit-1">
 </head>
 <body>
 
@@ -110,7 +110,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <div class="field full"><label for="jobSkills">Kerakli ko‘nikmalar (vergul bilan)</label><input id="jobSkills" maxlength="1600" placeholder="Excel, muloqot, rus tili"></div>
 <div class="field"><label for="jobContactName">Aloqa uchun mas’ul shaxs ismi *</label><input id="jobContactName" required minlength="2" maxlength="120" autocomplete="name" placeholder="Masalan, Ali Valiyev"></div>
 <div class="field"><label for="jobContactPhone">Aloqa telefon raqami *</label><input id="jobContactPhone" type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" pattern="\+?998[0-9 ()-]{9,16}" placeholder="+998 90 123 45 67"><p class="notice">Ushbu ism va telefon raqami vakansiya e’lonida hammaga ko‘rinadi. Faqat ish bo‘yicha bog‘lanish uchun mo‘ljallangan raqamni kiriting.</p></div>
-<div class="field full"><label for="jobDescription">Vazifalar va talablar *</label><textarea id="jobDescription" required minlength="10" maxlength="3000" placeholder="Ish vazifalari, malaka talablari va shartlarini aniq yozing."></textarea></div>
+<div class="field full"><label for="jobDescription">Vazifalar va talablar *</label><textarea id="jobDescription" required minlength="40" maxlength="3000" placeholder="Ish vazifalari, malaka talablari va shartlarini aniq yozing."></textarea></div>
 <div class="field full career-ai-assistant">
   <details class="career-ai-details">
     <summary class="career-ai-compact-trigger">✦ AI yordamida vakansiya matnini tayyorlash</summary>
@@ -174,10 +174,11 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
  document.getElementById("modeSeeker")?.addEventListener("click",()=>setTab("seeker"));
  document.getElementById("modeEmployer")?.addEventListener("click",()=>setTab("employer"));
  document.getElementById("openEmployerOrg")?.addEventListener("click",()=>setTab("employer"));
- setTab(new URLSearchParams(location.search).get("mode")==="employer"?"employer":"seeker");
+ const initialMode=new URLSearchParams(location.search).get("mode");
+ setTab(initialMode==="employer"||initialMode==="cabinet"?initialMode:"seeker");
 })();
 </script>
-<script src="assets/idea-careers-server.js?v=20261130-mobile-contrast-4"></script>
+<script src="assets/idea-careers-server.js?v=20261130-career-audit-1"></script>
 <script src="assets/idea-shell.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="assets/idea-motion.js"></script>
