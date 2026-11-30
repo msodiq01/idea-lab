@@ -289,3 +289,9 @@ test("vacancy statistics count all sourced listings and only count filtered card
   assert.match(server, /visibleExternalCount=jobList\.querySelectorAll/);
   assert.match(server, /statsJobs=jobs\.filter\(job=>!isTestVacancy\(job\)\)\.concat\(externalStats\)/);
 });
+
+
+test("career catalogue keeps an accessible empty state when no filter matches", () => {
+  assert.match(server, /if\(!entries\.length\)/);
+  assert.match(server, /emptyNotice\.className="empty"/);
+});
