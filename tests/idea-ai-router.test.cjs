@@ -54,7 +54,7 @@ test("vacancy AI request is opt-in and excludes contact and applicant data", () 
 
 
 test("vacancy AI sends complete job conditions but never employer contact fields", () => {
-  const match = careerSource.match(/async function draftVacancyWithAI\(\)\\s*\\{[\\s\\S]*?\\n  \\}/);
+  const match = careerSource.match(/async function draftVacancyWithAI\(\)\s*\{[\s\S]*?\n  \}/);
   assert.ok(match, "vacancy AI handler exists");
   for (const field of ["jobSalary", "jobRegion", "jobDistrict", "jobLocation", "jobOpenings", "jobType", "jobSkills", "jobExperienceYears", "jobSchedule"]) {
     assert.match(match[0], new RegExp(field));
