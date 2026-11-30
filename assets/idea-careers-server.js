@@ -493,9 +493,19 @@
   function renderExternalMatches(profile){
     const external=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
     if(!external.length)return;
-    const matches=external.map(job=>({job,...scoreExternalVacancy(job,profile)}))
+    // Resume data has no age/student eligibility field. Keep listings with
+    // explicit age or student exclusions out of automatic recommendations.
+    // They remain visible in the full vacancy catalogue with their source details.
+    const eligibilityLimited=external.filter(job=>/(?:\\b\\d{1,2}\\s*(?:[-–]\\s*\\d{1,2}|\\+)\\s*yosh|yosh talabi|talabalar?[^.]{0,50}(?:qabul qilinmaydi|murojaat qilmasin|qabul qilinmasligi))/i.test(String(job.details||"")));
+    const eligible=external.filter(job=>!eligibilityLimited.includes(job));
+    const matches=eligible.map(job=>({job,...scoreExternalVacancy(job,profile)}))
       .filter(item=>item.score>=25)
       .sort((a,b)=>b.score-a.score);
+    if(eligibilityLimited.length){
+      const note=document.createElement("p");note.className="notice";
+      note.textContent=eligibilityLimited.length+" ta tashqi e’lon yosh yoki talabalik bo‘yicha alohida talab qo‘ygani uchun avtomatik moslikka kiritilmadi. Barcha vakansiyalar bo‘limida e’lon shartlarini ko‘rishingiz mumkin.";
+      matchBox.append(note);
+    }
     if(!matches.length)return;
     const heading=document.createElement("h3");heading.className="career-match-source-heading";
     heading.textContent="Qo‘shimcha mos vakansiyalar — tashqi e’lonlar ("+matches.length+")";
