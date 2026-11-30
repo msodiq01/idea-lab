@@ -15,42 +15,28 @@
     const active=mode==="employer"?"employer":"seeker";
     activeMode=active;
 
-    // Career Studio is a single workspace: never hide the resume, matching,
-    // vacancies, applications, posts, or notifications when switching roles.
+    // Restore the original linear workspace: every section remains visible
+    // in document order; role buttons only change their active appearance.
+    ["resume-section","matching-section","career-section","ilMyPostsSection","ilMyApplicationsSection","ilMyActivitySection"].forEach(id=>{
+      const node=$(id);
+      if(node){
+        node.hidden=false;
+        node.removeAttribute("aria-hidden");
+        node.style.display="";
+        node.style.visibility="visible";
+        node.style.contentVisibility="visible";
+      }
+    });
     document.querySelectorAll("[data-career-flow]").forEach(node=>{
       node.hidden=false;
       node.removeAttribute("aria-hidden");
     });
-    document.querySelectorAll(".career-apply-action").forEach(button=>{
-      button.hidden=false;
-    });
-
-    const resumeSection=$("resume-section");
-    const vacanciesSection=$("career-section");
-    if(resumeSection)resumeSection.hidden=false;
-    if(vacanciesSection){
-      vacanciesSection.hidden=false;
-      vacanciesSection.style.display="block";
-      vacanciesSection.style.visibility="visible";
-      vacanciesSection.style.contentVisibility="visible";
-    }
-
-    // Keep data-entry panels collapsed until the user explicitly opens them.
-    const organizationPanel=$("employerOrgPanel");
-    const vacancyFormPanel=$("jobFormPanel");
-    if(organizationPanel&&!organizationPanel.dataset.userOpened)organizationPanel.hidden=true;
-    if(vacancyFormPanel)vacancyFormPanel.hidden=true;
-    if(typeof applicationPanel!=="undefined"){
-      applicationPanel.hidden=true;
-      selectedJob=null;
-    }
+    document.querySelectorAll(".career-apply-action").forEach(button=>button.hidden=false);
 
     const seekerButton=$("modeSeeker");
     const employerButton=$("modeEmployer");
     if(seekerButton)seekerButton.className=active==="seeker"?"btn green":"btn secondary";
     if(employerButton)employerButton.className=active==="employer"?"btn green":"btn secondary";
-
-    if(active==="employer"&&userId&&typeof loadOrganizations==="function")loadOrganizations();
   }
   const resumeForm=$("jobSeekerResumeForm"),matchBox=$("matchingJobs"),employerOrgForm=$("employerOrgForm");
   if(!section||!jobList||!form)return;
