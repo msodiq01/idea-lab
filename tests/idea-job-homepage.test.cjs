@@ -59,10 +59,11 @@ test("career document head has no literal escaped newline before favicon", () =>
   assert.ok(!page.includes("</title>\\n<link rel=\"icon\""), "literal backslash-n must not appear in HTML");
 });
 
-test("successful vacancy submission hides the form using the hidden property so it can reopen", () => {
+test("vacancy form stays visible before and after publishing", () => {
   const source = read("assets/idea-careers-server.js");
-  assert.match(source, /if\(\$\("jobFormPanel"\)\)\$\("jobFormPanel"\)\.hidden=true/);
-  assert.doesNotMatch(source, /jobFormPanel.*classList\.add\(["']hidden["']\)/);
+  assert.match(source, /if\(\$\("jobFormPanel"\)\)\{\$\("jobFormPanel"\)\.hidden=false/);
   const page = read("career.html");
-  assert.match(page, /jobFormPanel["']\)\.hidden=!document\.getElementById\(["']jobFormPanel["']\)\.hidden/);
+  assert.match(page, /id="jobFormPanel">/);
+  assert.doesNotMatch(page, /id="jobFormPanel" hidden/);
+  assert.match(page, /jobFormPanel["']\)\.scrollIntoView/);
 });
