@@ -16,6 +16,7 @@ const employerModeration = read("supabase/migrations/20261125200000_idea_app_emp
 const jobModeration = read("supabase/migrations/20261125230000_idea_app_job_vacancy_moderation.sql");
 const activityMigration = read("supabase/migrations/20261125220000_idea_app_job_application_notifications.sql");
 const interviewActivityMigration = read("supabase/migrations/20261130133429_allow_interview_job_activity_status.sql");
+const jobPostRpcMigration = read("supabase/migrations/20261130134322_harden_job_post_rpc_signature_and_description_validation.sql");
 const candidateAccess = read("supabase/migrations/20261125240000_idea_app_candidate_resume_access.sql");
 
 function scriptSources(html) {
@@ -294,4 +295,13 @@ test("vacancy statistics count all sourced listings and only count filtered card
 test("career catalogue keeps an accessible empty state when no filter matches", () => {
   assert.match(server, /if\(!entries\.length\)/);
   assert.match(server, /emptyNotice\.className="empty"/);
+});
+
+
+test("job post RPC exposes one complete validated signature", () => {
+  assert.match(jobPostRpcMigration, /drop function if exists public\.idea_lab_create_job_post/g);
+  assert.match(jobPostRpcMigration, /p_description text not between 40 and 3000/);
+  assert.match(jobPostRpcMigration, /p_contact_name text/);
+  assert.match(jobPostRpcMigration, /p_contact_phone text/);
+  assert.ok(page.includes("idea-data.js?v=20261130-career-audit-4"));
 });
