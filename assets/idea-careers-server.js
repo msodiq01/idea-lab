@@ -25,7 +25,12 @@
   const legacyEmployerPanel=$("employerApplications")?.closest(".section");
   if(legacyEmployerPanel)legacyEmployerPanel.hidden=true;
 
-  // Put the active vacancy list at the top of the job-seeker flow.
+  // Keep the complete active-vacancies section immediately after resume matching.
+  // This is the intended seeker flow on both desktop and mobile.
+  const matchingSection=$("matching-section");
+  if(matchingSection&&section&&matchingSection.nextElementSibling!==section){
+    matchingSection.insertAdjacentElement("afterend",section);
+  }
   const careerHead=section.querySelector(".section-head");
   const vacancySummary=$("jobResultSummary");
   if(careerHead&&vacancySummary&&jobList){
@@ -34,6 +39,9 @@
     vacancySummary.style.marginTop="14px";
     jobList.style.marginBottom="20px";
   }
+  section.style.display="block";
+  section.style.visibility="visible";
+  section.style.contentVisibility="visible";
   const notice=document.createElement("p");
   notice.className="notice";
   notice.setAttribute("role","status");
