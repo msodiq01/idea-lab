@@ -255,7 +255,7 @@ test("mobile vacancy cards use a single column and readable text contrast", () =
   assert.ok(css.includes("#career-section #jobList.cards"));
   assert.ok(css.includes("grid-template-columns:minmax(0,1fr)!important"));
   assert.ok(css.includes("#career-section #jobList>.card h3"));
-  assert.match(server, /applyVacancyCardPresentation\\(\\)/);
+  assert.ok(server.includes("applyVacancyCardPresentation();"));
 });
 
 test("career workspace tabs synchronize seeker and employer actions", () => {
