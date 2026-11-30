@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="IDEA LAB yagona shaxsiy boshqaruv markazi">
+<title>IDEA LAB | Boshqaruv markazi</title>
+<link rel="stylesheet" href="assets/idea-shell.css">
+<style>
+:root{--cc-bg:#f5f7fc;--cc-ink:#17243a;--cc-muted:#6b7890;--cc-line:#e4eaf3;--cc-purple:#5146e5;--cc-cyan:#0e9f9a}
+body{background:var(--cc-bg);color:var(--cc-ink)}
+.cc-wrap{width:min(1200px,calc(100% - 36px));margin:32px auto 70px}
+.cc-hero{padding:clamp(24px,4vw,42px);border:1px solid #e2e7f4;border-radius:24px;background:linear-gradient(115deg,#fff 0%,#f7f7ff 58%,#eef7ff 100%);box-shadow:0 12px 35px rgba(25,40,70,.06);position:relative;overflow:hidden}
+.cc-hero:after{content:"";position:absolute;right:-90px;top:-150px;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(81,70,229,.16),transparent 68%);pointer-events:none}
+.cc-kicker{font-size:10px;font-weight:850;letter-spacing:1.8px;color:var(--cc-purple)}
+.cc-hero h1{font-size:clamp(29px,4vw,45px);letter-spacing:-1.8px;margin:10px 0}
+.cc-hero p{max-width:700px;color:var(--cc-muted);font-size:13px;line-height:1.8}
+.cc-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cc-hero-actions a{display:inline-flex;padding:11px 15px;border-radius:11px;background:var(--cc-purple);color:#fff;font-size:11px;font-weight:800;text-decoration:none}
+.cc-hero-actions a.secondary{background:#fff;color:#59657c;border:1px solid var(--cc-line)}
+.cc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.cc-stat{background:#fff;border:1px solid var(--cc-line);border-radius:15px;padding:18px;box-shadow:0 7px 20px rgba(25,40,70,.035)}
+.cc-stat span{display:block;color:var(--cc-muted);font-size:10px;font-weight:700}
+.cc-stat strong{display:block;font-size:27px;letter-spacing:-1px;margin-top:8px}
+.cc-section{margin-top:24px}
+.cc-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.cc-section-head h2{font-size:19px;margin:0}
+.cc-section-head p{font-size:11px;color:var(--cc-muted);margin:5px 0 0}
+.cc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.cc-module{background:#fff;border:1px solid var(--cc-line);border-radius:16px;padding:18px;text-decoration:none;color:var(--cc-ink);display:flex;flex-direction:column;min-height:145px;transition:.18s}
+.cc-module:hover{transform:translateY(-3px);border-color:#d8d5ff;box-shadow:0 12px 26px rgba(25,40,70,.07)}
+.cc-icon{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#f0efff;color:var(--cc-purple);font-size:16px;margin-bottom:12px}
+.cc-module h3{font-size:13px;margin:0 0 6px}
+.cc-module p{font-size:10px;color:var(--cc-muted);line-height:1.6;margin:0}
+.cc-module small{margin-top:auto;padding-top:12px;color:var(--cc-purple);font-size:10px;font-weight:800}
+.cc-notice{margin-top:18px;padding:13px 15px;border:1px solid #f0dfba;border-radius:12px;background:#fff9ec;color:#84652d;font-size:10px;line-height:1.7}
+.cc-footer{text-align:center;margin-top:28px;color:#8994a8;font-size:10px}
+@media(max-width:850px){.cc-stats{grid-template-columns:repeat(2,1fr)}.cc-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.cc-wrap{width:calc(100% - 22px);margin-top:20px}.cc-grid{grid-template-columns:1fr}.cc-hero{padding:22px}.cc-stat{padding:15px}}
+</style>
+</head><body>
+<main class="cc-wrap">
+<section class="cc-hero">
+<div class="cc-kicker">IDEA LAB / PERSONAL WORKSPACE</div>
+<h1>Shaxsiy <span class="gradient">boshqaruv markazi</span></h1>
+<p>Platformadagi ishlaringiz, arizalaringiz va loyihalaringizga bitta nuqtadan kirish. Keyingi bosqichlarda bu markaz server ma’lumotlari va real vaqt yangilanishlari bilan kengaytiriladi.</p>
+<div class="cc-hero-actions"><a href="profile.html">Kabinetni ochish</a><a class="secondary" href="projects.html">Loyihalarni ko‘rish</a></div>
+</section>
+<section class="cc-stats" aria-label="Mahalliy ma'lumotlar hisoblagichlari">
+<div class="cc-stat"><span>Vakansiya arizalari</span><strong id="jobs">—</strong></div>
+<div class="cc-stat"><span>Jamoa arizalari</span><strong id="teams">—</strong></div>
+<div class="cc-stat"><span>Investor arizalari</span><strong id="invest">—</strong></div>
+<div class="cc-stat"><span>Saqlangan loyihalar</span><strong id="projects">—</strong></div>
+</section>
+<section class="cc-section"><div class="cc-section-head"><div><h2>Tezkor bo‘limlar</h2><p>Asosiy IDEA LAB xizmatlariga tez kirish</p></div></div>
+<div class="cc-grid">
+<a class="cc-module" href="applications.html"><div class="cc-icon">▤</div><h3>Arizalar markazi</h3><p>Yuborilgan va kiruvchi arizalarni ko‘rish, holatlarni kuzatish.</p><small>Markazni ochish →</small></a>
+<a class="cc-module" href="notifications.html"><div class="cc-icon">◉</div><h3>Bildirishnomalar</h3><p>Faoliyat, eslatmalar va ariza holati yangilanishlari.</p><small>Xabarlarni ko‘rish →</small></a>
+<a class="cc-module" href="teams.html#career-section"><div class="cc-icon">⌘</div><h3>Ish va karyera</h3><p>Vakansiyalarni ko‘rish, ish beruvchi va ish izlovchi oqimlari.</p><small>Vakansiyalar →</small></a>
+<a class="cc-module" href="specialists.html"><div class="cc-icon">✧</div><h3>Mutaxassislar</h3><p>Ko‘nikmalar va mutaxassisliklar orqali hamkorlarni izlash.</p><small>Katalog →</small></a>
+<a class="cc-module" href="projects.html"><div class="cc-icon">◇</div><h3>Loyihalar</h3><p>G‘oyalarni boshqarish, loyihalarni ko‘rish va yangi tashabbus boshlash.</p><small>Loyihalar →</small></a>
+<a class="cc-module" href="offers.html"><div class="cc-icon">⇄</div><h3>Talab va takliflar</h3><p>Hamkorlik, xizmat va resurs takliflarini ko‘rib chiqish.</p><small>Takliflar →</small></a>
+<a class="cc-module" href="marketplace.html"><div class="cc-icon">▦</div><h3>Global bozor</h3><p>Platformadagi resurslar va xizmatlar katalogiga kirish.</p><small>Bozor →</small></a>
+<a class="cc-module" href="investors.html"><div class="cc-icon">◈</div><h3>Investorlar</h3><p>Investitsiya yo‘nalishlari va loyihalar bilan tanishish.</p><small>Investorlar →</small></a>
+<a class="cc-module" href="index.html"><div class="cc-icon">⌂</div><h3>Platforma</h3><p>IDEA LAB bosh sahifasi va umumiy imkoniyatlar.</p><small>Bosh sahifa →</small></a>
+</div></section>
+<div class="cc-notice">Ma’lumotlar ko‘rsatkichi: bu versiya faqat joriy brauzerda saqlangan demo yozuvlarni sanaydi. Server bilan to‘liq sinxronlash, boshqa foydalanuvchilarga xabar yuborish va barcha modullarning real statistikasi hali alohida backend integratsiyasini talab qiladi.</div>
+<div class="cc-footer">IDEA LAB · G‘oya. Jamoa. Harakat. Natija.</div>
+</main>
+<script src="assets/idea-shell.js"></script>
+<script>
+(()=>{const read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x:[]}catch(e){return[]}};
+document.getElementById("jobs").textContent=read("jobApplications").length;
+document.getElementById("teams").textContent=read("teamApplications").length;
+document.getElementById("invest").textContent=read("investmentApplications").length;
+document.getElementById("projects").textContent=read("ideaLabFutureProjects").length;
+})();
+</script></body></html>
