@@ -961,3 +961,20 @@ body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySec
  #jobList>*{display:block!important;grid-column:1!important;width:100%!important;max-width:100%!important;visibility:visible!important;opacity:1!important;}
  #jobList .card{width:100%!important;max-width:100%!important;}
 }
+
+/* Mobile seeker catalog: override workspace visibility rules at equal specificity. */
+@media screen and (max-width:760px){
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #career-section,
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobResultSummary,
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList{
+  display:block!important;visibility:visible!important;opacity:1!important;content-visibility:visible!important;
+  max-height:none!important;height:auto!important;overflow:visible!important;
+ }
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+ }
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList>*{
+  display:block!important;visibility:visible!important;opacity:1!important;grid-column:1!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+ }
+}
