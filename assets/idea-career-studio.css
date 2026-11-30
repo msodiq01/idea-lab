@@ -980,26 +980,25 @@ body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySec
 }
 
 
-/* Mobile vacancy readability fix: force readable foreground on every card text node. */
+/* Mobile vacancy text fallback: intentionally does not depend on :has() support. */
 @media screen and (max-width:760px){
-  body:has(#il-global) #career-section #jobList,
-  body:has(#il-global) #career-section #jobList .card{
+  html body #career-section #jobList .card{
     color:#f4f6ff!important;
     -webkit-text-fill-color:#f4f6ff!important;
   }
-  body:has(#il-global) #career-section #jobList .card :is(h1,h2,h3,h4,p,span,strong,b,small,label,li,a,div){
+  html body #career-section #jobList .card *{
     color:#f4f6ff!important;
     -webkit-text-fill-color:currentColor!important;
     opacity:1!important;
     visibility:visible!important;
     text-shadow:none!important;
   }
-  body:has(#il-global) #career-section #jobList .card p,
-  body:has(#il-global) #career-section #jobList .card small{
+  html body #career-section #jobList .card p,
+  html body #career-section #jobList .card small{
     color:#d4d8e8!important;
     -webkit-text-fill-color:#d4d8e8!important;
   }
-  body:has(#il-global) #career-section #jobList .card a{
+  html body #career-section #jobList .card a{
     color:#8ee9dc!important;
     -webkit-text-fill-color:#8ee9dc!important;
   }
