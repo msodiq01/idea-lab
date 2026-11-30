@@ -605,3 +605,48 @@ body:has(.topbar) #resume-section .form-grid>.field .employment-choices{min-widt
  body:has(.topbar) .career-match-top{gap:7px}
  body:has(.topbar) .career-match-score{font-size:17px}
 }
+
+/* Normal-scale layout repair: keep Career Studio usable at 100% browser zoom
+   and on common laptop/tablet viewport widths. */
+@media (min-width:761px) and (max-width:1100px){
+  body:has(.topbar) .wrap{
+    width:calc(100% - 36px)!important;
+    max-width:1000px!important;
+  }
+  body:has(.topbar) .topbar-inner{
+    width:calc(100% - 36px);
+    max-width:1000px!important;
+    flex-wrap:wrap;
+    padding-inline:0!important;
+  }
+  body:has(.topbar) .navlinks{
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:thin;
+    padding-bottom:5px;
+  }
+  body:has(.topbar) .navlinks a{white-space:nowrap}
+  body:has(.topbar) .form-grid,
+  body:has(.topbar) .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  body:has(.topbar) .searchrow{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  body:has(.topbar) .searchrow>*:first-child{grid-column:1/-1}
+  body:has(.topbar) .field,
+  body:has(.topbar) .panel,
+  body:has(.topbar) .card{min-width:0}
+}
+@media (min-width:1101px){
+  body:has(.topbar) .searchrow{
+    grid-template-columns:minmax(220px,2fr) repeat(4,minmax(130px,1fr));
+  }
+  body:has(.topbar) .form-grid,
+  body:has(.topbar) .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
