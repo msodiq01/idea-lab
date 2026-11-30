@@ -52,7 +52,7 @@ test("shared IDEA LAB logo is wired into homepage and IDEA JOB header", () => {
   }
   const shell = read("assets/idea-shell.js");
   assert.ok(shell.includes('<img src="assets/idea-lab-logo.svg" alt="IDEA LAB">'), "the shared navigation must render the common logo");
-  assert.match(read("career.html"), /assets\\/idea-shell\\.js/);
+  assert.ok(read("career.html").includes("assets/idea-shell.js"));
 });
 
 test("career document head has no literal escaped newline before favicon", () => {
