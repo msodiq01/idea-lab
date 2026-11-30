@@ -266,22 +266,9 @@
     card.append(source);
     return card;
   }
-  function inject() {
-    const list = document.getElementById("jobList");
-    if (!list || list.querySelector('[data-il-external-source="community"]')) return;
-    jobs.forEach(job => list.append(buildCard(job)));
-    window.IDEALAB_REFRESH_VACANCY_STATS?.();
-  }
-  function start() {
-    const list = document.getElementById("jobList");
-    if (!list) return;
-    const observer = new MutationObserver(() => {
-      if (!list.querySelector('[data-il-external-source="community"]')) inject();
-      else window.IDEALAB_REFRESH_VACANCY_STATS?.();
-    });
-    observer.observe(list,{childList:true});
-    inject();
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
-  else start();
+  // The server-backed career page owns the single active-vacancies list.
+  // Export source data and the safe card renderer; do not append a second,
+  // unfiltered list directly to the DOM.
+  window.IDEALAB_EXTERNAL_VACANCIES = jobs;
+  window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD = buildCard;
 })();

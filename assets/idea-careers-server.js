@@ -270,6 +270,22 @@
       const salary=salaryNumber(job);
       return hay.includes(q)&&(!locationQuery||location.includes(locationQuery))&&(!f||employmentType(job.employment_type)===f)&&(!salaryFloor||salary>=salaryFloor);
     });
+    const externalJobs=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
+    const externalSalary=job=>{
+      const match=clean(job.pay).toLocaleLowerCase("uz-UZ").match(/(\d+(?:[.,]\d+)?)\s*(mln|million|млн|ming|тыс)?/i);
+      if(!match)return 0;
+      const amount=Number(match[1].replace(",","."));
+      if(!Number.isFinite(amount))return 0;
+      return /mln|million|млн/.test(match[2]||"")?amount*1000000:/ming|тыс/.test(match[2]||"")?amount*1000:amount;
+    };
+    const externalVisible=externalJobs.filter(job=>{
+      const hay=[job.title,job.place,job.pay,job.schedule,job.details,...(job.contacts||[]),job.telegram].join(" ").toLocaleLowerCase("uz-UZ");
+      const location=clean(job.place).toLocaleLowerCase("uz-UZ");
+      const schedule=clean(job.schedule).toLocaleLowerCase("uz-UZ");
+      const kind=/masofaviy|remote/.test(schedule)?"Masofaviy":/amaliyot|intern/.test(schedule)?"Amaliyot":/yarim|part.?time/.test(schedule)?"Yarim stavka":/to‘liq|to'liq|08:00|09:00|10:00|11:00/.test(schedule)?"To‘liq ish kuni":"";
+      const salary=externalSalary(job);
+      return hay.includes(q)&&(!locationQuery||location.includes(locationQuery))&&(!f||kind===f)&&(!salaryFloor||(salary>0&&salary>=salaryFloor));
+    });
     if(sortMode==="title")visible.sort((a,b)=>clean(a.title).localeCompare(clean(b.title),"uz"));
     else if(sortMode==="salary")visible.sort((a,b)=>salaryNumber(b)-salaryNumber(a));
     const summary=$("jobResultSummary");
@@ -303,7 +319,16 @@
     const olxLink=document.createElement("a");olxLink.href="https://www.olx.uz/oz/obyavlenie/rabota/hr-specialist-specialist-otdela-kadrov-ID4tYG4.html";olxLink.target="_blank";olxLink.rel="noopener noreferrer";olxLink.textContent="OLX — HR Specialist e’loni";olxSource.append(olxLink);olxNode.append(olxSource);
     jobList.prepend(olxNode);
     jobList.prepend(externalNode);
-    if(!visible.length){const emptyNotice=document.createElement("p");emptyNotice.className="empty";emptyNotice.textContent="Server katalogida hozircha faol vakansiya topilmadi. Tashqi e’lonlar quyida ko‘rsatiladi; filtrlarni o‘zgartirib ko‘ring.";jobList.append(emptyNotice);}
+    externalVisible.forEach(job=>{
+      const node=window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD?.(job);
+      if(!node)return;
+      const status=document.createElement("p");
+      status.className="notice";
+      status.textContent="Tashqi e’lon — ish o‘rni holati ish beruvchi bilan qayta tasdiqlanmagan.";
+      node.insertBefore(status,node.children[1]||null);
+      jobList.append(node);
+    });
+    if(!visible.length&&!externalVisible.length){const emptyNotice=document.createElement("p");emptyNotice.className="empty";emptyNotice.textContent="Faol vakansiyalar topilmadi. Qidiruv va filtrlarni o‘zgartirib ko‘ring.";jobList.append(emptyNotice);}
     visible.forEach(job=>{
       const node=card(job.title,[job.company_name,job.description]);
       const paragraphs=node.querySelectorAll("p");if(paragraphs[1])paragraphs[1].className="career-description";
@@ -340,7 +365,7 @@
       });
       actions.append(apply);node.append(actions);jobList.append(node);
     });
-    updateCounts();
+    updateCounts(visible.length);
   }
   function splitTags(value,max){
     return clean(value).split(",").map(x=>x.trim()).filter(Boolean).slice(0,max);
