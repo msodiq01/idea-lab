@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" class="career-page">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,9 +31,9 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 @media(max-width:680px){.topbar-inner{align-items:flex-start;flex-direction:column}.navlinks{width:100%}.wrap{margin-top:18px}.hero{padding:24px}.form-grid,.cards,.searchrow{grid-template-columns:1fr}.section-head h2{font-size:20px}}
 </style>
 <link rel="stylesheet" href="assets/idea-visual-system.css">
-<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261130-career-audit-2">
+<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261130-mobile-fix-1">
 </head>
-<body>
+<body class="career-page">
 
 <main class="wrap">
 <section class="hero">
@@ -43,7 +43,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <div class="career-hero-points" aria-label="Platforma imkoniyatlari">
 <span>AI yordamida tavsiyalar</span><span>Kasbiy moslik tahlili</span><span>Yagona boshqaruv kabineti</span>
 </div>
-<div class="hero-actions">
+<div class="hero-actions career-mode-actions">
 <button class="btn green" id="modeSeeker" type="button">Ish izlayapman</button>
 <button class="btn secondary" id="modeEmployer" type="button">Ish beruvchiman</button>
 <a class="btn secondary" href="#career-section">Vakansiyalarni ko‘rish</a>
@@ -178,7 +178,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
  setTab(initialMode==="employer"||initialMode==="cabinet"?initialMode:"seeker");
 })();
 </script>
-<script src="assets/idea-careers-server.js?v=20261130-career-audit-3"></script>
+<script src="assets/idea-careers-server.js?v=20261130-mobile-fix-1"></script>
 <script src="assets/idea-shell.js?v=20261130-career-audit-1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="assets/idea-motion.js"></script>
