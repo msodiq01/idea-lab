@@ -12,12 +12,54 @@
   let userId=null,jobs=[],ownedJobs=[],selectedJob=null,activeMode="seeker",appliedJobIds=new Set();
   const section=$("career-section"),jobList=$("jobList"),form=$("jobForm");
   function setCareerMode(mode){
-    const active=mode==="employer"?"employer":"seeker";activeMode=active;
-    document.querySelectorAll("[data-career-flow]").forEach(node=>{node.hidden=node.dataset.careerFlow!=="both"&&node.dataset.careerFlow!==active;});document.querySelectorAll(".career-apply-action").forEach(button=>{button.hidden=active==="employer";});
-    if(active==="seeker"){$("employerOrgPanel").hidden=true;$("jobFormPanel").hidden=true;}else if(typeof applicationPanel!=="undefined"){applicationPanel.hidden=true;selectedJob=null;}
-    $("modeSeeker").className=active==="seeker"?"btn green":"btn secondary";
-    if(active==="seeker"){const target=$("jobList");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}
-    $("modeEmployer").className=active==="employer"?"btn green":"btn secondary";
+    const active=mode==="employer"?"employer":"seeker";
+    activeMode=active;
+
+    // Switch only the role-specific navigation. Keep the main content sections
+    // explicitly visible so a mode change never leaves the page looking blank.
+    document.querySelectorAll("[data-career-flow]").forEach(node=>{
+      node.hidden=node.dataset.careerFlow!=="both"&&node.dataset.careerFlow!==active;
+    });
+    document.querySelectorAll(".career-apply-action").forEach(button=>{
+      button.hidden=active==="employer";
+    });
+
+    const resumeSection=$("resume-section");
+    const vacanciesSection=$("career-section");
+    const organizationPanel=$("employerOrgPanel");
+    const vacancyFormPanel=$("jobFormPanel");
+
+    if(resumeSection)resumeSection.hidden=active==="employer";
+    if(vacanciesSection){
+      vacanciesSection.hidden=false;
+      vacanciesSection.style.display="block";
+      vacanciesSection.style.visibility="visible";
+    }
+
+    if(active==="seeker"){
+      if(organizationPanel)organizationPanel.hidden=true;
+      if(vacancyFormPanel)vacancyFormPanel.hidden=true;
+      if(typeof applicationPanel!=="undefined"){
+        applicationPanel.hidden=true;
+        selectedJob=null;
+      }
+    }else{
+      if(organizationPanel)organizationPanel.hidden=false;
+      if(vacancyFormPanel)vacancyFormPanel.hidden=true;
+      if(typeof applicationPanel!=="undefined"){
+        applicationPanel.hidden=true;
+        selectedJob=null;
+      }
+      if(userId&&typeof loadOrganizations==="function")loadOrganizations();
+    }
+
+    const seekerButton=$("modeSeeker");
+    const employerButton=$("modeEmployer");
+    if(seekerButton)seekerButton.className=active==="seeker"?"btn green":"btn secondary";
+    if(employerButton)employerButton.className=active==="employer"?"btn green":"btn secondary";
+
+    const target=active==="employer"?(organizationPanel||vacanciesSection):(resumeSection||vacanciesSection);
+    if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:"smooth",block:"start"}));
   }
   const resumeForm=$("jobSeekerResumeForm"),matchBox=$("matchingJobs"),employerOrgForm=$("employerOrgForm");
   if(!section||!jobList||!form)return;
