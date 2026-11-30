@@ -650,3 +650,132 @@ body:has(.topbar) #resume-section .form-grid>.field .employment-choices{min-widt
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
+
+/* Mobile-first interaction and layout hardening for Career Studio. */
+@media (max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body:has(.topbar) .topbar{position:sticky!important;top:0;z-index:50}
+  body:has(.topbar) .topbar-inner{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    width:100%!important;max-width:none!important;min-height:0!important;
+    padding:10px 12px!important;gap:8px!important;
+  }
+  body:has(.topbar) .navlinks{
+    display:flex!important;flex-wrap:nowrap!important;align-items:center;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;
+    padding:2px 1px 8px!important;scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  }
+  body:has(.topbar) .navlinks a{
+    flex:0 0 auto!important;white-space:nowrap!important;
+    min-height:40px;display:inline-flex;align-items:center;
+    padding:9px 11px!important;font-size:12px!important;scroll-snap-align:start;
+  }
+  body:has(.topbar) .wrap{
+    width:calc(100% - 24px)!important;max-width:none!important;
+    margin:16px auto 40px!important;
+  }
+  body:has(.topbar) .hero{
+    width:100%;padding:20px 15px!important;border-radius:18px!important;
+  }
+  body:has(.topbar) .hero h1{
+    font-size:clamp(27px,8vw,38px)!important;line-height:1.12!important;
+    overflow-wrap:anywhere;
+  }
+  body:has(.topbar) .hero p{font-size:13px!important;line-height:1.6!important}
+  body:has(.topbar) .hero-actions{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:100%;gap:8px!important;
+  }
+  body:has(.topbar) .hero-actions:has(#modeSeeker){
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:100%!important;
+  }
+  body:has(.topbar) .hero-actions:has(#modeSeeker):before{grid-column:1/-1}
+  body:has(.topbar) .hero-actions .btn,
+  body:has(.topbar) #modeSeeker,
+  body:has(.topbar) #modeEmployer{
+    width:100%!important;min-width:0!important;max-width:100%;
+    min-height:44px!important;white-space:normal!important;
+    justify-content:center;text-align:center;padding:10px 8px!important;
+    font-size:11px!important;
+  }
+  body:has(.topbar) .section{margin-top:22px!important;min-width:0}
+  body:has(.topbar) .section-head{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:10px!important;
+  }
+  body:has(.topbar) .section-head h2{font-size:20px!important;line-height:1.25}
+  body:has(.topbar) .section-head p{font-size:12px!important}
+  body:has(.topbar) .section-head>.btn,
+  body:has(.topbar) .section-head>button{width:100%;white-space:normal!important}
+  body:has(.topbar) .panel,
+  body:has(.topbar) #matching-section,
+  body:has(.topbar) #resume-section,
+  body:has(.topbar) #ilMyApplicationsSection,
+  body:has(.topbar) #ilMyActivitySection{
+    width:100%;max-width:100%;min-width:0;
+    padding:14px!important;border-radius:16px!important;
+  }
+  body:has(.topbar) .form-grid,
+  body:has(.topbar) #resume-section .form-grid,
+  body:has(.topbar) #jobFormPanel .form-grid,
+  body:has(.topbar) #employerOrgPanel .form-grid,
+  body:has(.topbar) #ilCentralApplicationsPanel .form-grid,
+  body:has(.topbar) .cards,
+  body:has(.topbar) .searchrow{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    gap:11px!important;
+  }
+  body:has(.topbar) .field,
+  body:has(.topbar) .field.full,
+  body:has(.topbar) .form-grid>.field,
+  body:has(.topbar) .form-grid>.field.full{
+    grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  body:has(.topbar) .field input,
+  body:has(.topbar) .field select,
+  body:has(.topbar) .field textarea,
+  body:has(.topbar) .search,
+  body:has(.topbar) input,
+  body:has(.topbar) select,
+  body:has(.topbar) textarea{
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;min-height:46px!important;font-size:16px!important;
+  }
+  body:has(.topbar) .field textarea{min-height:110px!important}
+  body:has(.topbar) .employment-choices{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  body:has(.topbar) .employment-choices label{
+    min-width:0;min-height:44px;padding:9px!important;font-size:11px!important;
+    overflow-wrap:anywhere;
+  }
+  body:has(.topbar) .card{width:100%;max-width:100%;min-width:0;padding:15px!important}
+  body:has(.topbar) .card h3{font-size:16px!important;overflow-wrap:anywhere}
+  body:has(.topbar) .card-actions{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    width:100%;gap:8px!important;
+  }
+  body:has(.topbar) .card-actions>*,
+  body:has(.topbar) .card-actions .btn{width:100%!important;max-width:100%;white-space:normal!important}
+  body:has(.topbar) .career-meta{gap:6px}
+  body:has(.topbar) .career-chip{max-width:100%;overflow-wrap:anywhere}
+  body:has(.topbar) .career-match-top{display:flex;flex-wrap:wrap;align-items:flex-start}
+  body:has(.topbar) .career-match-reasons ul{display:flex;flex-direction:column;align-items:stretch}
+  body:has(.topbar) .career-match-reasons li{overflow-wrap:anywhere}
+  body:has(.topbar) .career-ai-panel{padding:14px!important}
+  body:has(.topbar) .career-ai-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+  body:has(.topbar) .career-ai-actions>*{width:100%!important}
+  body:has(.topbar) table{max-width:100%!important}
+  body:has(.topbar) footer{width:calc(100% - 24px)!important;margin:30px auto 0!important}
+}
+@media (max-width:380px){
+  body:has(.topbar) .wrap{width:calc(100% - 18px)!important}
+  body:has(.topbar) .employment-choices{grid-template-columns:minmax(0,1fr)!important}
+  body:has(.topbar) .hero-actions,
+  body:has(.topbar) .hero-actions:has(#modeSeeker){grid-template-columns:minmax(0,1fr)!important}
+}
