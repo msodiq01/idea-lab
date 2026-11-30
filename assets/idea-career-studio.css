@@ -910,3 +910,24 @@ body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySec
  body:has(#il-global) .panel{padding:13px!important}
  body:has(#il-global) .career-workspace-tabs{gap:5px!important}
 }
+
+
+/* Mobile vacancy catalog: cards must stack vertically; desktop grid remains two columns. */
+@media (max-width:760px){
+ body:has(#il-global) #jobList.cards,
+ body:has(#il-global) #matchingJobs.cards,
+ body:has(#il-global) #moderationJobs.cards,
+ body:has(#il-global) #moderationOrganizations.cards{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:12px!important;
+ }
+ body:has(#il-global) #jobList.cards>.card,
+ body:has(#il-global) #matchingJobs.cards>.card,
+ body:has(#il-global) #moderationJobs.cards>.card,
+ body:has(#il-global) #moderationOrganizations.cards>.card{
+  grid-column:1!important;
+  width:100%!important;
+  max-width:100%!important;
+ }
+}
