@@ -198,6 +198,26 @@
       contacts:["+998 90 635 35 35"],
       source:"https://tgregister.com/channel/Samarqand_ish_bor_elonlar"
     }
+    {
+      title:"Poyabzal ishlab chiqarish fabrikasiga ishchi va mutaxassislar",
+      date:"30.11.2026 · 11:02",
+      place:"Samarqand shahri · Spitamen Shoh ko‘chasi 153A (Family Park)",
+      pay:"2,5–5 mln so‘m",
+      schedule:"To‘liq ish kuni · 08:00–17:30",
+      details:"Tikuvchi, yuk ortuvchi, vishivkachi, CorelDRAW dizayneri, mexanik usta va oddiy ishchi kerak. Maosh har 15 kunda berilishi, bir mahal ovqat va Pastdarg‘omdan avtobus xizmati borligi e’londa ko‘rsatilgan. E’londa 18–40 yosh talabi bor; ishga qabul holati va shartlarni ish beruvchidan qayta tasdiqlang.",
+      contacts:["+998 93 945 45 65","+998 97 261 99 99","+998 97 912 88 78"],
+      source:"https://tg.me/samarqand_ish_bor_elonlar1/6432"
+    },
+    {
+      title:"HR Specialist — kadrlar bo‘yicha mutaxassis",
+      date:"29.09.2026 · vaqt ko‘rsatilmagan",
+      place:"Samarqand shahri",
+      pay:"Suhbatda kelishiladi",
+      schedule:"To‘liq ish kuni · dushanba–shanba · 17:00–03:00",
+      details:"Amerika logistika kompaniyasiga HR mutaxassisi kerak. Vazifalar: xodim va haydovchilarni qidirish, vakansiyalar joylash, suhbatlar va ishga qabul jarayonini yuritish, hujjatlar bilan ishlash. Talablar: HR sohasida kamida 1 yil tajriba, ingliz tili B2 yoki yuqori, kompyuter va hujjatlar bilan ishlash. E’londa yosh talabi ko‘rsatilmagan; tungi ish jadvali va qonuniy ish shartlarini ish beruvchi bilan aniqlashtiring.",
+      contacts:["+998 95 559 81 11"],
+      source:"https://www.olx.uz/oz/obyavlenie/rabota/hr-specialist-specialist-otdela-kadrov-ID4tYG4.html"
+    }
   ];
 
   window.IDEALAB_EXTERNAL_VACANCIES = jobs;
