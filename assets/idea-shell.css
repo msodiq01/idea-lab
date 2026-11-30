@@ -24,6 +24,7 @@ body>#il-global{position:sticky;top:0;z-index:1000;width:100%;background:rgba(25
 #il-global *{box-sizing:border-box}
 .il-top{width:min(var(--il-content),calc(100% - 48px));min-height:76px;margin:auto;display:flex;align-items:center;gap:28px}
 .il-brand{display:inline-flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:#18223a;font-weight:900;letter-spacing:-.8px;font-size:19px}
+.il-brand img{display:block;width:148px;height:40px;max-width:100%;object-fit:contain;object-position:left center}
 .il-brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;
  background:linear-gradient(145deg,#6d63f2,#4035c8);box-shadow:0 5px 12px rgba(81,70,229,.25);font-size:17px}
 .il-brand b{color:var(--il-primary)}
