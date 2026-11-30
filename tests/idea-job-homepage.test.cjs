@@ -6,13 +6,13 @@ const path = require("node:path");
 const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
-test("homepage makes IDEA JOB the primary product", () => {
+test("homepage presents career matching as an IDEA LAB section", () => {
   const page = read("index.html");
   assert.match(page, /id="idea-job-priority"/);
   assert.match(page, /Ish izlayapman/);
   assert.match(page, /Xodim izlayapman/);
   assert.match(page, /career\.html#career-section/);
-  assert.ok(page.indexOf('id="idea-job-priority"') < page.indexOf('id="ecosystem-map"'));
+  assert.ok(page.includes("IDEA LAB · ISH VA KARYERA"));\n  assert.ok(page.includes("Ish va karyera bo‘limiga o‘tish"));\n  assert.ok(page.indexOf('id="idea-job-priority"') < page.indexOf('id="ecosystem-map"'));
 });
 test("GSAP motion layer is loaded on homepage and career centre", () => {
   for (const page of [read("index.html"), read("career.html")]) {
@@ -42,7 +42,7 @@ test("career server module parses and its submit handler supports async operatio
   assert.match(source, /document\.addEventListener\("submit",\s*async\s+event\s*=>/);
 });
 
-test("shared IDEA LAB logo is wired into homepage and IDEA JOB header", () => {
+test("shared IDEA LAB logo is wired into homepage and Career Studio header", () => {
   const logo = read("assets/idea-lab-logo.svg");
   assert.ok(logo.includes('viewBox="0 0 240 64"'));
   assert.ok(logo.includes("<title id=") && logo.includes(">IDEA LAB</title>"));
