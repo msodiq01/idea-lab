@@ -99,11 +99,15 @@
     return [clean(job.region_label),clean(job.district_label),clean(job.location_label)].filter(Boolean).join(" · ")||"Hudud ko‘rsatilmagan";
   }
   function updateCounts(visibleCount=jobs.length){
-    if($("jobCount"))$("jobCount").textContent=String(jobs.length);
+    const externalStats=[...jobList.querySelectorAll('[data-il-external-vacancy="true"]')].map(node=>({title:clean(node.dataset.ilTitle)||clean(node.querySelector('h3')?.textContent)||"Lavozim ko‘rsatilmagan",region_label:clean(node.dataset.ilRegion)||"Hudud ko‘rsatilmagan",district_label:clean(node.dataset.ilDistrict)||"Tuman ko‘rsatilmagan",company_name:clean(node.dataset.ilEmployer)||"Tashqi e’lon",openings_count:Number(node.dataset.ilOpenings)||1,published_at:clean(node.dataset.ilPublished)||null}));
+    const statsJobs=jobs.filter(job=>!isTestVacancy(job)).concat(externalStats);
+    const statsVisibleCount=visibleCount+externalStats.length;
+    const statsSummary=$("jobResultSummary");if(statsSummary)statsSummary.textContent=statsVisibleCount+" ta vakansiya ko‘rsatildi. Jami "+statsJobs.length+" ta faol e’lon hisobga olindi.";
+    if($("jobCount"))$("jobCount").textContent=String(statsJobs.length);
     const statsRows=$("vacancyStatsRows");
     if(statsRows){
       statsRows.replaceChildren();
-      [["Jami faol e’lonlar",jobs.length],["Jami ish o‘rinlari",jobs.reduce((sum,job)=>sum+(Number(job.openings_count)||1),0)],["Filtrdan keyin ko‘rinayotgan e’lonlar",visibleCount],["E’lon joylangan hududlar",new Set(jobs.map(job=>clean(job.region_label)||clean(job.location_label)||"Hudud ko‘rsatilmagan")).size]].forEach(([label,value])=>{
+      [["Jami faol e’lonlar",statsJobs.length],["Jami ish o‘rinlari",statsJobs.reduce((sum,job)=>sum+(Number(job.openings_count)||1),0)],["Filtrdan keyin ko‘rinayotgan e’lonlar",statsVisibleCount],["E’lon joylangan hududlar",new Set(statsJobs.map(job=>clean(job.region_label)||clean(job.location_label)||"Hudud ko‘rsatilmagan")).size]].forEach(([label,value])=>{
         const row=document.createElement("tr"),left=document.createElement("td"),right=document.createElement("td");
         left.textContent=label;right.textContent=String(value);right.style.textAlign="right";
         [left,right].forEach(cell=>{cell.style.padding="10px";cell.style.borderTop="1px solid var(--border,rgba(255,255,255,.12))";});
@@ -111,7 +115,7 @@
       });
     }
     const employerTotals=new Map();
-    jobs.forEach(job=>{
+    statsJobs.forEach(job=>{
       const employer=clean(job.company_name)||"Tashkilot ko‘rsatilmagan";
       const totals=employerTotals.get(employer)||{posts:0,openings:0};
       totals.posts+=1;totals.openings+=Number(job.openings_count)||1;employerTotals.set(employer,totals);
@@ -135,7 +139,7 @@
       const key=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
       monthTotals.set(key,{label:date.toLocaleDateString("uz-UZ",{month:"long",year:"numeric"}),posts:0,openings:0});
     }
-    jobs.forEach(job=>{
+    statsJobs.forEach(job=>{
       const rawDate=job.published_at||job.created_at;
       if(!rawDate)return;
       const date=new Date(rawDate);if(Number.isNaN(date.getTime()))return;
@@ -154,7 +158,7 @@
       });
     }
     const regions=new Map();
-    jobs.forEach(job=>{
+    statsJobs.forEach(job=>{
       const region=clean(job.region_label)||"Hudud ko‘rsatilmagan";
       const district=clean(job.district_label)||clean(job.location_label)||"Tuman ko‘rsatilmagan";
       const key=region+"|||"+district;
@@ -162,7 +166,7 @@
       totals.posts+=1;totals.openings+=Number(job.openings_count)||1;regions.set(key,totals);
     });
     const professionTotals=new Map();
-    jobs.forEach(job=>{
+    statsJobs.forEach(job=>{
       const profession=clean(job.title)||"Lavozim ko‘rsatilmagan";
       const totals=professionTotals.get(profession)||{posts:0,openings:0};
       totals.posts+=1;totals.openings+=Number(job.openings_count)||1;professionTotals.set(profession,totals);
@@ -192,6 +196,7 @@
       if(!regions.size){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=4;cell.textContent="Hududiy statistika uchun vakansiya topilmadi.";cell.style.padding="10px";row.append(cell);regionRows.append(row);}
     }
   }
+    window.IDEALAB_REFRESH_VACANCY_STATS=()=>updateCounts(jobs.filter(job=>!isTestVacancy(job)).length);
   function contactBlock(job){
     if(!job.contact_name&&!job.contact_phone)return null;
     const box=document.createElement("p");box.className="notice";
@@ -244,6 +249,7 @@
     if(summary)summary.textContent=visible.length+" ta vakansiya ko‘rsatildi. Jami "+jobs.length+" ta faol e’lon yuklandi.";
     updateCounts(visible.length);
     const externalNode=card("Poyabzal ishlab chiqarish fabrikasiga ishga taklif",["Tashqi ish beruvchi — korxona nomi manbada ko‘rsatilmagan","Tikuvchi, yuk ortuvchi, vishivkachi, CorelDRAW dizayneri, mexanik usta va oddiy ishchi."]);
+    externalNode.dataset.ilExternalVacancy="true";externalNode.dataset.ilTitle="Poyabzal ishlab chiqarish fabrikasiga ishga taklif";externalNode.dataset.ilRegion="Samarqand viloyati";externalNode.dataset.ilDistrict="Samarqand shahri";externalNode.dataset.ilPublished="2026-11-30T11:02:00+05:00";
     const externalMeta=document.createElement("div");externalMeta.className="career-meta";
     ["Samarqand shahri, Spitamen Shoh ko‘chasi 153A (Family Park)","To‘liq ish kuni: 08:00–17:30","2 500 000–5 000 000 so‘m","Yosh talabi: 18–40","Joylangan: 30.11.2026, 11:02"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;externalMeta.append(chip);});
     externalNode.insertBefore(externalMeta,externalNode.children[1]||null);
@@ -260,6 +266,7 @@
       "Maosh: suhbatda kelishiladi. OLX kartasidagi 300–700 so‘m qiymati tavsifdagi ma’lumotga mos emas — ish beruvchidan aniqlashtiring.",
       "Yosh talabi e’londa ko‘rsatilmagan. Kechki smena sabab 18+ ekanini ish beruvchidan tasdiqlash zarur; voyaga yetmaganlar uchun mos emas."
     ]);
+    olxNode.dataset.ilExternalVacancy="true";olxNode.dataset.ilTitle="HR Specialist — kadrlar bo‘yicha mutaxassis";olxNode.dataset.ilRegion="Samarqand viloyati";olxNode.dataset.ilDistrict="Samarqand shahri";olxNode.dataset.ilPublished="2026-09-29T00:00:00+05:00";
     const olxMeta=document.createElement("div");olxMeta.className="career-meta";
     ["Samarqand shahri","Doimiy ish · to‘liq stavka","Joylangan: 29.09.2026","E’lon vaqti: manbada ko‘rsatilmagan"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;olxMeta.append(chip);});
     olxNode.insertBefore(olxMeta,olxNode.children[1]||null);
