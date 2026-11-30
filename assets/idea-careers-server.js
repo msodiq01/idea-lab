@@ -1065,12 +1065,44 @@
   },true);
 
   async function start(){
-    if(!auth||!data){setStatus("Backend modullari yuklanmagan. Sahifani yangilang.",true);return;}
-    const configured=auth.getStatus()?.configured?{ok:true}:auth.configure(window.IDEALAB_CONFIG,window.supabase);
-    if(!configured.ok){setStatus("Supabase konfiguratsiyasi yoki SDK yuklanmadi.",true);return;}
-    const session=await auth.getSession();
-    userId=session.ok?session.data?.session?.user?.id||null:null;
-    await loadOrganizations();await loadJobs();await loadOwnedJobs();await loadMyApplications();await loadMyActivity();await loadResume();await loadMatches();await loadModeration();
+    // Render the public vacancy catalogue immediately. Public/external listings
+    // must remain visible even when Supabase configuration or authentication fails.
+    jobs=Array.isArray(jobs)?jobs:[];
+    renderJobs();
+
+    if(!auth||!data){
+      setStatus("Backend modullari yuklanmagan. Ochiq vakansiyalar ro‘yxati ko‘rsatilmoqda.",true);
+      return;
+    }
+    let configured;
+    try{
+      configured=auth.getStatus()?.configured?{ok:true}:auth.configure(window.IDEALAB_CONFIG,window.supabase);
+    }catch(error){configured={ok:false};}
+    if(!configured?.ok){
+      setStatus("Supabase ulanmagan. Ochiq vakansiyalar ko‘rsatilmoqda; akkaunt xizmatlari vaqtincha ishlamasligi mumkin.",true);
+      return;
+    }
+    try{
+      const session=await auth.getSession();
+      userId=session.ok?session.data?.session?.user?.id||null:null;
+    }catch(error){
+      userId=null;
+      setStatus("Akkaunt holatini tekshirib bo‘lmadi. Ochiq vakansiyalar ko‘rsatilmoqda.",true);
+    }
+    // Public vacancy loading is independent from optional cabinet features.
+    await loadJobs();
+    if(userId){
+      await loadOrganizations();
+      await loadOwnedJobs();
+      await loadMyApplications();
+      await loadMyActivity();
+      await loadResume();
+      await loadMatches();
+      await loadModeration();
+    }else{
+      if(resumeForm)resumeForm.querySelectorAll("input,textarea,select,button").forEach(x=>x.disabled=true);
+      if(matchBox)empty(matchBox,"Moslikni hisoblash uchun akkauntga kiring va rezyume yarating.");
+    }
   }
   start().catch(()=>setStatus("Karyera markazini yuklashda xatolik yuz berdi.",true));
 })();
