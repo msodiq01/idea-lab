@@ -393,13 +393,35 @@
     const min=Number(input.minSalary||0),max=Number(input.maxSalary||0);
     if(input.minSalary!==""&&input.maxSalary!==""&&min>max){$("resumeSaveStatus").textContent="Maosh oralig‘ida eng kam qiymat yuqori qiymatdan oshmasligi kerak.";return;}
     const button=resumeForm.querySelector('[type="submit"]');button.disabled=true;
-    $("resumeSaveStatus").textContent="Rezyume saqlanmoqda…";
-    const r=await data.upsertJobSeekerProfile(input);
-    button.disabled=false;
-    if(!r.ok){$("resumeSaveStatus").textContent=errorText(r);return;}
-    $("resumeSaveStatus").textContent="Rezyume muvaffaqiyatli saqlandi.";
-    await loadMatches();
+    $("resumeSaveStatus").textContent="Rezyume xavfsiz tarzda akkauntingizga saqlanmoqda…";
+    try{
+      const r=await data.upsertJobSeekerProfile(input);
+      if(!r?.ok){
+        $("resumeSaveStatus").textContent="Saqlanmadi: "+errorText(r)+" Kiritgan ma’lumotlaringiz formadagi maydonlarda saqlanib turibdi — qayta urinib ko‘ring.";
+        return;
+      }
+      // Read-after-write verification: do not report success until the server returns the saved profile.
+      const check=await data.getMyJobSeekerProfile();
+      if(!check?.ok){
+        $("resumeSaveStatus").textContent="Serverga yuborildi, lekin saqlangan rezyumeni qayta tekshirib bo‘lmadi: "+errorText(check);
+        return;
+      }
+      const saved=Array.isArray(check.data)?check.data[0]:check.data;
+      if(!saved || saved.full_name!==input.fullName || !(saved.desired_roles||[]).length){
+        $("resumeSaveStatus").textContent="Saqlash tasdig‘i olinmadi. Ma’lumotlar serverdan qayta o‘qilmadi — qayta urinib ko‘ring.";
+        return;
+      }
+      fillResume(saved);
+      $("resumeSaveStatus").textContent="Rezyume server akkauntingizda saqlandi va tekshirildi. Mos vakansiyalar yangilanmoqda…";
+      await loadMatches();
+      $("resumeSaveStatus").textContent="Rezyume saqlandi va tekshirildi. Mos vakansiyalar qayta hisoblandi.";
+    }catch(error){
+      $("resumeSaveStatus").textContent="Saqlashda texnik xatolik: "+(error?.message||"noma’lum xatolik")+". Qayta urinib ko‘ring.";
+    }finally{
+      button.disabled=false;
+    }
   }
+  resumeForm?.addEventListener("submit",saveResume);
   async function loadMatches(){
     if(!matchBox)return;
     matchBox.replaceChildren();
