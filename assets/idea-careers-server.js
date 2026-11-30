@@ -1024,13 +1024,26 @@
     if(!$("jobAiConsent")?.checked){status.textContent="Davom etishdan oldin AI xizmatiga yuborishga rozilikni belgilang.";return;}
     const title=clean($("jobTitle")?.value),description=clean($("jobDescription")?.value);
     if(title.length<2||description.length<10){status.textContent="Avval lavozim va vazifalar haqida ma’lumot kiriting.";return;}
-    const details=["Bandlik turi: "+clean($("jobType")?.value),"Kerakli ko‘nikmalar: "+clean($("jobSkills")?.value),"Tajriba: "+clean($("jobExperienceYears")?.value)+" yil","Ish jadvali: "+clean($("jobSchedule")?.value)].filter(Boolean).join("\\n");
+    const details=[
+      ["Maosh",clean($("jobSalary")?.value)],
+      ["Hudud",clean($("jobRegion")?.value)],
+      ["Tuman / shahar",clean($("jobDistrict")?.value)],
+      ["Ish joyi",clean($("jobLocation")?.value)],
+      ["Ish o‘rinlari soni",clean($("jobOpenings")?.value)],
+      ["Bandlik turi",clean($("jobType")?.value)],
+      ["Kerakli ko‘nikmalar",clean($("jobSkills")?.value)],
+      ["Minimal tajriba",clean($("jobExperienceYears")?.value)+" yil"],
+      ["Ish jadvali",clean($("jobSchedule")?.value)]
+    ].filter(([,value])=>value).map(([label,value])=>label+": "+value).join("\n");
     const buttonText=button.textContent;button.disabled=true;button.textContent="AI tayyorlamoqda…";
-    status.textContent="Faqat vakansiyaning kasbiy tafsilotlari AI xizmatiga yuborilmoqda…";
+    status.textContent="Faqat vakansiya mazmuni va ish shartlari AI xizmatiga yuborilmoqda. Aloqa ma’lumotlari yuborilmaydi…";
     try{
-      const generated=await callCareerAI({mode:"vacancy_improve",title,vacancy:[description,details].filter(Boolean).join("\\n")});
-      $("jobDescription").value=generated.slice(0,3000);
-      status.textContent=generated.length>3000?"Matn 3000 belgiga moslab qisqartirildi. E’lonni tekshiring.":"Matn tayyor. Tekshiring va kerak bo‘lsa tahrirlang.";
+      const generated=(await callCareerAI({mode:"vacancy_improve",title,vacancy:[description,details].filter(Boolean).join("\n")})).trim();
+      if(!generated)throw new Error("AI bo‘sh matn qaytardi. Qayta urinib ko‘ring.");
+      if(generated.length>3000)throw new Error("AI tayyorlagan matn 3000 belgidan uzun. Matnni qisqartirib qayta urinib ko‘ring; mavjud matn o‘zgartirilmadi.");
+      $("jobDescription").value=generated;
+      $("jobDescription").dispatchEvent(new Event("input",{bubbles:true}));
+      status.textContent="Matn tayyor. Lavozim va ish shartlarini tekshiring, so‘ng oldindan ko‘ring.";
     }catch(error){status.textContent=error.message||"AI matnni tayyorlay olmadi.";}
     finally{button.disabled=false;button.textContent=buttonText;}
   }
