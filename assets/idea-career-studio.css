@@ -931,3 +931,24 @@ body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySec
   max-width:100%!important;
  }
 }
+
+/* Force mobile vacancy catalog to remain visible and stack cards */
+@media (max-width:760px){
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #career-section,
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobResultSummary,
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList,
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList>.card{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+ }
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:12px!important;
+ }
+ body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobList>.card{width:100%!important}
+}
