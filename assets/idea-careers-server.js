@@ -272,11 +272,11 @@
     });
     const externalJobs=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
     const externalSalary=job=>{
-      const match=clean(job.pay).toLocaleLowerCase("uz-UZ").match(/(\\d+(?:[.,]\\d+)?)\\s*(mln|million|млн|ming|тыs|тыс)?/i);
+      const match=clean(job.pay).toLocaleLowerCase("uz-UZ").match(/(\d+(?:[.,]\d+)?)\s*(mln|million|млн|ming|тыс|тыс)?/i);
       if(!match)return 0;
       const amount=Number(match[1].replace(",","."));
       if(!Number.isFinite(amount))return 0;
-      return /mln|million|млн/.test(match[2]||"")?amount*1000000:/ming|тыs|тыс/.test(match[2]||"")?amount*1000:amount;
+      return /mln|million|млн/.test(match[2]||"")?amount*1000000:/ming|тыс|тыс/.test(match[2]||"")?amount*1000:amount;
     };
     const externalVisible=externalJobs.filter(job=>{
       const hay=[job.title,job.place,job.pay,job.schedule,job.details,...(job.contacts||[]),job.telegram].join(" ").toLocaleLowerCase("uz-UZ");
