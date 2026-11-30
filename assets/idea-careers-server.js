@@ -112,7 +112,7 @@
   jobList.insertAdjacentElement("afterend",applicationPanel);
 
   function card(title,lines=[]){
-    const node=document.createElement("article");node.className="card";
+    const node=document.createElement("article");node.className="card career-card";
     const h=document.createElement("h3");h.textContent=title;node.append(h);
     lines.filter(Boolean).forEach(value=>{const p=document.createElement("p");p.textContent=value;node.append(p);});
     return node;
