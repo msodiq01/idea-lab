@@ -392,29 +392,7 @@
     if(response.error||!response.data?.result)throw new Error(response.data?.error||response.error?.message||"AI xizmati javob bermadi.");
     return String(response.data.result);
   }
-  function resumeForAI(){
-    return [
-      "Kasbiy yo‘nalish: "+clean($("resumeRoles")?.value),
-      "Ko‘nikmalar: "+clean($("resumeSkills")?.value),
-      "Tajriba (yil): "+clean($("resumeYears")?.value),
-      "Tajriba tavsifi: "+clean($("resumeExperience")?.value),
-      "Ta’lim: "+clean($("resumeEducation")?.value)
-    ].filter(Boolean).join("\\n");
-  }
-  const resumeAI=document.createElement("section");
-  resumeAI.className="career-ai-panel";
-  resumeAI.innerHTML='<div class="career-ai-heading"><span class="career-ai-kicker">IDEA LAB AI</span><strong>Rezyume tahlilchisi</strong></div><p class="career-ai-copy">Kasbiy ma’lumotlaringizni tahlil qilib, rezyumeni yaxshilash bo‘yicha tavsiyalar oling.</p><label class="career-ai-consent"><input id="resumeAiConsent" type="checkbox"> Ism, telefon va manzilsiz kasbiy ma’lumotlarim AI xizmatiga yuborilishiga roziman.</label><button class="btn secondary" id="resumeAiButton" type="button">✦ Rezyumeni AI bilan tahlil qilish</button><div id="resumeAiResult" class="career-ai-result" role="status" aria-live="polite" hidden></div>';
-  resumeForm?.insertAdjacentElement("afterend",resumeAI);
-  $("resumeAiButton")?.addEventListener("click",async()=>{
-    const output=$("resumeAiResult"),button=$("resumeAiButton");
-    if(!userId){output.hidden=false;output.textContent="Avval akkauntga kiring.";return;}
-    if(!$("resumeAiConsent").checked){output.hidden=false;output.textContent="Avval AI xizmatiga yuborishga rozilik bering.";return;}
-    const resume=resumeForAI();if(resume.length<20){output.hidden=false;output.textContent="Avval rezyume bo‘limidagi kasbiy ma’lumotlarni to‘ldiring.";return;}
-    button.disabled=true;output.hidden=false;output.textContent="AI rezyumeni tahlil qilmoqda…";
-    try{output.textContent=await callCareerAI({mode:"resume_review",resume});}
-    catch(error){output.textContent=error.message||"AI tahlili bajarilmadi.";}
-    finally{button.disabled=false;}
-  });
+  // Resume AI review panel removed to keep the resume workspace compact.
   async function loadResume(){
     if(!resumeForm)return;
     if(!userId){resumeForm.querySelectorAll("input,textarea,select,button").forEach(x=>x.disabled=true);$("resumeSaveStatus").textContent="Rezyumeni yaratish uchun avval IDEA LAB akkauntiga kiring.";return;}
