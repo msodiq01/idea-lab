@@ -380,7 +380,7 @@
       const skills = input.requiredSkills || [];
       const years = Number(input.experienceYearsMin || 0);
       if (!isUuid(input.organizationId) || !requiredText(input.title, 3, 100) ||
-          !requiredText(input.description, 10, 3000) || !requiredText(input.location, 2, 120) || !requiredText(input.region, 2, 80) || !requiredText(input.district, 2, 100) ||
+          !requiredText(input.description, 40, 3000) || !requiredText(input.location, 2, 120) || !requiredText(input.region, 2, 80) || !requiredText(input.district, 2, 100) ||
           !Number.isInteger(Number(input.openingsCount)) || Number(input.openingsCount) < 1 || Number(input.openingsCount) > 500 ||
           (input.salary || "").length > 120 || !types.includes(input.employmentType) ||
           !Array.isArray(skills) || skills.length > 20 ||
