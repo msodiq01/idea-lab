@@ -988,7 +988,7 @@
     try{
       const r=await data.createJobPost(input);
       if(!r.ok){setStatus(errorText(r),true);return;}
-      form.reset();clearJobDraft();if($("jobFormPanel"))$("jobFormPanel").hidden=true;
+      form.reset();clearJobDraft();if($("jobFormPanel")){$("jobFormPanel").hidden=false;$("jobFormPanel").style.display="";}
       setStatus("Vakansiya muvaffaqiyatli joylandi va ochiq katalogda avtomatik e’lon qilindi.");
       await loadJobs();await loadOwnedJobs();
     }finally{jobSubmitInFlight=false;if(submit)submit.disabled=false;}
