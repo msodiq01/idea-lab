@@ -305,6 +305,12 @@
     ];
     if(sortMode==="title")entries.sort((a,b)=>a.title.localeCompare(b.title,"uz"));
     else if(sortMode==="salary")entries.sort((a,b)=>b.salary-a.salary||a.title.localeCompare(b.title,"uz"));
+    if(!entries.length){
+      const emptyNotice=document.createElement("p");
+      emptyNotice.className="empty";
+      emptyNotice.textContent="Faol vakansiyalar topilmadi. Qidiruv va filtrlarni o‘zgartirib ko‘ring.";
+      jobList.append(emptyNotice);
+    }
     entries.forEach(entry=>{
       if(entry.kind==="external"){
         const node=window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD?.(entry.job);
