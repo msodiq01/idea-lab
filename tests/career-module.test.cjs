@@ -214,3 +214,25 @@ test("signed-out users still see employer, application and notification panel st
   assert.match(server, /if\(orgPanel\)orgPanel\.hidden=false/);
   assert.match(server, /if\(jobPanel\)jobPanel\.hidden=false/);
 });
+
+
+const matchingQualityMigration = read("supabase/migrations/20261130130000_improve_career_vacancy_matching_quality.sql");
+
+test("vacancy matching uses normalized whole-phrase role and skill matching", () => {
+  assert.match(matchingQualityMigration, /security invoker/i);
+  assert.match(matchingQualityMigration, /position\(' '\|\|btrim\(n\.role_norm\)/i);
+  assert.doesNotMatch(matchingQualityMigration, /lower\(roles\.role\) like '%'\|\|lower\(j\.title\)/i);
+  assert.match(matchingQualityMigration, /required_skills/i);
+  assert.match(matchingQualityMigration, /candidate_text/i);
+  assert.match(matchingQualityMigration, /experience_summary/i);
+  assert.match(matchingQualityMigration, /education_summary/i);
+  assert.match(matchingQualityMigration, /region_label/i);
+  assert.match(matchingQualityMigration, /district_label/i);
+  assert.match(matchingQualityMigration, /where role_hit or skill_hits>0/i);
+  assert.match(matchingQualityMigration, /order by w\.score desc,w\.published_at desc/i);
+});
+
+test("matching RPC remains private to authenticated users", () => {
+  assert.match(matchingQualityMigration, /revoke all on function public\.idea_lab_list_matching_jobs\(\) from public,anon/i);
+  assert.match(matchingQualityMigration, /grant execute on function public\.idea_lab_list_matching_jobs\(\) to authenticated/i);
+});
