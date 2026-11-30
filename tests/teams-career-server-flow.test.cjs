@@ -19,7 +19,7 @@ const careerGrants = read("supabase/migrations/20261117051855_idea_app_job_colum
 const careerTransition = read("supabase/migrations/20261128055529_allow_interview_application_transition.sql");
 
 function scriptSources(html) {
-  return Array.from(html.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/g), match => match[1]);
+  return Array.from(html.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/g), match => match[1].split('?')[0]);
 }
 
 test("teams and career server modules load after shared auth and data adapters", () => {
