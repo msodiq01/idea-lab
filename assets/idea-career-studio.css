@@ -872,3 +872,41 @@ body:has(#il-global) main.wrap[data-career-workspace="employer"] #ilMyPostsSecti
 body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyPostsSection,
 body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyApplicationsSection,
 body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySection{display:block!important}
+
+/* Final mobile usability pass: prevent overflow, reduce cramped controls, and improve touch targets. */
+@media (max-width:760px){
+ html:has(#il-global),body:has(#il-global){overflow-x:clip!important}
+ body:has(#il-global) main.wrap{box-sizing:border-box;width:calc(100% - 20px)!important;padding-inline:0!important}
+ body:has(#il-global) main.wrap *{box-sizing:border-box;min-width:0}
+ body:has(#il-global) .hero-actions:has(#modeSeeker){padding:7px!important;gap:7px!important}
+ body:has(#il-global) .hero-actions:has(#modeSeeker):before{font-size:9px;letter-spacing:.8px;padding:0 3px}
+ body:has(#il-global) .hero-actions:has(#modeSeeker) #modeSeeker,
+ body:has(#il-global) .hero-actions:has(#modeSeeker) #modeEmployer{min-width:0!important;width:100%!important}
+ body:has(#il-global) .career-workspace-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:7px!important}
+ body:has(#il-global) .career-workspace-tab{min-width:0!important;min-height:52px!important;padding:8px 5px!important;display:flex!important;flex-direction:column!important;gap:3px!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:11px!important;line-height:1.25!important}
+ body:has(#il-global) .career-workspace-tab span{font-size:9px!important}
+ body:has(#il-global) .section-head{gap:12px!important;align-items:flex-start!important}
+ body:has(#il-global) .section-head>*{min-width:0!important;max-width:100%!important}
+ body:has(#il-global) .section-head h2{font-size:clamp(19px,5.7vw,25px)!important;line-height:1.25!important;overflow-wrap:anywhere}
+ body:has(#il-global) .section-head p{font-size:12px!important;line-height:1.5!important;overflow-wrap:anywhere}
+ body:has(#il-global) .panel,body:has(#il-global) .card{width:100%!important;max-width:100%!important;overflow-wrap:anywhere}
+ body:has(#il-global) .form-grid,body:has(#il-global) .cards,body:has(#il-global) .searchrow{grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+ body:has(#il-global) .form-grid>* ,body:has(#il-global) .cards>* ,body:has(#il-global) .searchrow>*{grid-column:auto!important;width:100%!important;max-width:100%!important}
+ body:has(#il-global) .field{width:100%!important}
+ body:has(#il-global) .field input:not([type=checkbox]):not([type=radio]),body:has(#il-global) .field select,body:has(#il-global) .field textarea{width:100%!important;max-width:100%!important;min-height:44px!important;font-size:16px!important}
+ body:has(#il-global) .field textarea{min-height:100px!important;resize:vertical}
+ body:has(#il-global) .btn,body:has(#il-global) button:not(.career-workspace-tab){min-height:44px!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}
+ body:has(#il-global) table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important}
+ body:has(#il-global) pre,body:has(#il-global) code{max-width:100%!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+ body:has(#il-global) #matchingJobs .card,body:has(#il-global) #jobList .card{padding:14px!important}
+ body:has(#il-global) #jobList .card .btn{width:100%!important}
+ body:has(#il-global) #jobAiDraftButton,body:has(#il-global) #jobAiDraftButton button{width:100%!important}
+ body:has(#il-global) #careerStatisticsToggle{min-height:46px!important;gap:8px!important;text-align:left}
+ body:has(#il-global) .career-ai-compact-trigger{max-width:100%!important;white-space:normal!important;line-height:1.35}
+}
+@media (max-width:390px){
+ body:has(#il-global) .career-workspace-tab{font-size:10px!important;padding:7px 3px!important}
+ body:has(#il-global) .hero h1{font-size:clamp(25px,8vw,32px)!important}
+ body:has(#il-global) .panel{padding:13px!important}
+ body:has(#il-global) .career-workspace-tabs{gap:5px!important}
+}
