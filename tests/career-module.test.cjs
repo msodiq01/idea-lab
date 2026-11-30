@@ -272,3 +272,20 @@ test("all generated Career Studio cards receive a shared readable contrast class
   assert.ok(css.includes("main.wrap .career-card p"));
   assert.ok(css.includes("main.wrap .career-card a"));
 });
+
+
+test("external vacancies share the active catalogue filters and sorting instead of bypassing them", () => {
+  assert.doesNotMatch(server, /Poyabzal ishlab chiqarish fabrikasiga ishga taklif/);
+  assert.doesNotMatch(server, /HR Specialist — kadrlar bo‘yicha mutaxassis/);
+  assert.match(server, /const entries=\[/);
+  assert.match(server, /entries\.sort/);
+  const external = read("assets/idea-external-vacancies.js");
+  assert.match(external, /Poyabzal ishlab chiqarish fabrikasiga ishchi va mutaxassislar/);
+  assert.match(external, /HR Specialist — kadrlar bo‘yicha mutaxassis/);
+});
+
+test("vacancy statistics count all sourced listings and only count filtered cards as visible", () => {
+  assert.match(server, /const allExternal=Array\.isArray\(window\.IDEALAB_EXTERNAL_VACANCIES\)/);
+  assert.match(server, /visibleExternalCount=jobList\.querySelectorAll/);
+  assert.match(server, /statsJobs=jobs\.filter\(job=>!isTestVacancy\(job\)\)\.concat\(externalStats\)/);
+});
