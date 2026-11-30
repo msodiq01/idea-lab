@@ -422,14 +422,74 @@
     }
   }
   resumeForm?.addEventListener("submit",saveResume);
+  function normalizeMatchText(value){
+    return String(value||"").toLocaleLowerCase("uz-UZ")
+      .replace(/[ʻ’‘`]/g,"'")
+      .replace(/[^a-z0-9а-яёғқҳўү\s]/gi," ")
+      .replace(/\s+/g," ").trim();
+  }
+  function scoreExternalVacancy(job,profile){
+    const roles=(profile.desired_roles||[]).map(normalizeMatchText).filter(Boolean);
+    const skills=(profile.skill_tags||[]).map(normalizeMatchText).filter(Boolean);
+    const title=normalizeMatchText(job.title);
+    const details=normalizeMatchText(job.details);
+    const all=title+" "+details;
+    const reasons=[];let score=0;
+    const roleHit=roles.some(role=>title.includes(role)||role.split(" ").some(word=>word.length>3&&title.includes(word)));
+    if(roleHit){score+=35;reasons.push("Kasbiy yo‘nalishingiz vakansiya lavozimiga mos");}
+    const matchedSkills=skills.filter(skill=>skill.length>1&&all.includes(skill));
+    if(matchedSkills.length){score+=Math.min(35,Math.round(35*matchedSkills.length/Math.max(1,Math.min(skills.length,4))));reasons.push("Mos ko‘nikmalar: "+matchedSkills.slice(0,5).join(", "));}
+    const years=Number(profile.experience_years)||0;
+    const expMatch=years>0&&(/tajriba|yil/.test(details));
+    if(expMatch){score+=10;reasons.push("Tajriba ma’lumotingiz hisobga olindi");}
+    const city=normalizeMatchText(profile.city||"");
+    if(city&&(/samarqand|samarkand/.test(city))&&/samarqand|samarkand/.test(normalizeMatchText(job.place))){score+=10;reasons.push("Hudud mos: Samarqand");}
+    else if(city&&normalizeMatchText(job.place).includes(city)){score+=10;reasons.push("Hudud mos");}
+    const wanted=roles.join(" ");
+    if(/sotuv|menejer|administrator|operator|kassir|resepshn|buxgalter|tarbiyachi|oshpaz|farrosh|omborchi/.test(wanted)&&title){score+=5;}
+    return {score:Math.min(95,score),reasons};
+  }
+  function renderExternalMatches(profile){
+    const external=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
+    if(!external.length)return;
+    const matches=external.map(job=>({job,...scoreExternalVacancy(job,profile)}))
+      .filter(item=>item.score>=25)
+      .sort((a,b)=>b.score-a.score);
+    if(!matches.length)return;
+    const heading=document.createElement("h3");heading.className="career-match-source-heading";
+    heading.textContent="Qo‘shimcha mos vakansiyalar — tashqi e’lonlar ("+matches.length+")";
+    matchBox.append(heading);
+    matches.forEach(({job,score,reasons})=>{
+      const node=card(job.title,[job.place,"Joylangan: "+job.date,job.pay,job.schedule,job.details]);
+      node.classList.add("career-match-card","career-external-match-card");
+      const panel=document.createElement("section");panel.className="career-match-panel";
+      const top=document.createElement("div");top.className="career-match-top";
+      const label=document.createElement("strong");label.textContent="Rezyumega taxminiy mosligi";
+      const value=document.createElement("span");value.className="career-match-score";value.textContent=score+"%";
+      top.append(label,value);panel.append(top);
+      const track=document.createElement("div");track.className="career-match-track";track.setAttribute("role","meter");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(score));
+      const fill=document.createElement("span");fill.className="career-match-fill";fill.style.width=score+"%";track.append(fill);panel.append(track);
+      if(reasons.length){const list=document.createElement("ul");reasons.forEach(reason=>{const li=document.createElement("li");li.textContent=reason;list.append(li);});panel.append(list);}
+      const note=document.createElement("p");note.className="career-match-disclaimer";note.textContent="Tashqi e’lon. Moslik matndagi ma’lumotlar asosida taxmin qilindi; ish beruvchi bilan talablarni tasdiqlang.";panel.append(note);
+      node.append(panel);
+      const contact=document.createElement("p");contact.className="notice";
+      if(job.contacts?.length){contact.append(document.createTextNode("Aloqa: "));job.contacts.forEach((phone,index)=>{if(index)contact.append(document.createTextNode(" · "));const a=document.createElement("a");a.href="tel:"+phone.replace(/[^0-9+]/g,"");a.textContent=phone;contact.append(a);});}
+      else if(job.telegram){const a=document.createElement("a");a.href="https://t.me/"+job.telegram;a.target="_blank";a.rel="noopener noreferrer";a.textContent="@"+job.telegram;contact.append(document.createTextNode("Telegram: "),a);}
+      else contact.textContent="Ochiq aloqa ma’lumoti berilmagan.";
+      node.append(contact);
+      const source=document.createElement("a");source.href=job.source;source.target="_blank";source.rel="noopener noreferrer";source.textContent="Asl e’lonni ko‘rish";node.append(source);
+      matchBox.append(node);
+    });
+  }
   async function loadMatches(){
     if(!matchBox)return;
     matchBox.replaceChildren();
     if(!userId){empty(matchBox,"Mos vakansiyalarni ko‘rish uchun tizimga kiring va rezyume yarating.");return;}
     const r=await data.listMatchingJobs();
     if(!r.ok){empty(matchBox,errorText(r));return;}
-    if(!r.data?.length){empty(matchBox,"Hozircha rezyumengizga mos haqiqiy vakansiya topilmadi. Yangi e’lonlar joylashtirilganda shu yerda ko‘rinadi.");return;}
-    r.data.forEach(job=>{
+    const jobs=Array.isArray(r.data)?r.data:[];
+    if(!jobs.length)empty(matchBox,"Platformadagi tasdiqlangan vakansiyalar orasida mos ish topilmadi.");
+    jobs.forEach(job=>{
       const reasons=Array.isArray(job.match_reasons)?job.match_reasons.filter(Boolean):[];
       const scoreValue=Math.max(0,Math.min(100,Number(job.match_score)||0));
       const node=card(job.title,[job.company_name,locationLabel(job),employmentType(job.employment_type),job.schedule_label||"",job.experience_years_min>0?"Eng kam tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.required_skills?.length?"Kerakli ko‘nikmalar: "+job.required_skills.join(", "):"",job.salary_label||"Maosh: kelishiladi"]);
@@ -450,8 +510,15 @@
       apply.addEventListener("click",()=>{if(!userId){location.href="auth.html?next=career.html";return;}selectedJob=job;$("ilApplyTitle").textContent=job.title+" — ariza";$("ilApplyMessage").value="";applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});});
       actions.append(apply);node.append(actions);matchBox.append(node);
     });
+    const profile={
+      desired_roles:splitTags($("resumeRoles")?.value||"",8),
+      skill_tags:splitTags($("resumeSkills")?.value||"",30),
+      experience_years:Number($("resumeYears")?.value||0),
+      city:$("resumeCity")?.value||""
+    };
+    renderExternalMatches(profile);
   }
-  async function loadModeration(){
+    async function loadModeration(){
     const panel=$("moderationPanel"),orgBox=$("moderationOrganizations"),jobBox=$("moderationJobs");
     if(!panel||!orgBox||!jobBox||!userId)return;
     const access=await data.isJobModerator();
