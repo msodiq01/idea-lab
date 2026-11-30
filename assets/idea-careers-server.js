@@ -240,6 +240,22 @@
     ["+998 93 945 45 65","+998 97 261 99 99","+998 97 912 88 78"].forEach((number,index)=>{if(index)externalContacts.append(document.createTextNode(" · "));const link=document.createElement("a");link.href="tel:"+number.replace(/[^0-9+]/g,"");link.textContent=number;link.style.color="var(--career-secondary)";link.style.fontWeight="700";externalContacts.append(link);});
     externalNode.append(externalContacts);
     const externalSource=document.createElement("p");externalSource.className="career-description";externalSource.append(document.createTextNode("Manba: "));const sourceLink=document.createElement("a");sourceLink.href="https://tg.me/samarqand_ish_bor_elonlar1/6432";sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="Samarqand ish e’loni (Telegram)";externalSource.append(sourceLink);externalNode.append(externalSource);
+    const olxNode=card("HR Specialist — kadrlar bo‘yicha mutaxassis",[
+      "Ish beruvchi: Amerika logistika kompaniyasi (kompaniya nomi e’londa ko‘rsatilmagan)",
+      "Vazifalar: xodim va haydovchilarni qidirish, vakansiyalar joylash, suhbatlar va ishga qabul jarayonini yuritish, hujjatlar bilan ishlash.",
+      "Talablar: HR sohasida kamida 1 yil tajriba, ingliz tili B2 yoki yuqori, kompyuter va hujjatlar bilan ishlash.",
+      "Ish vaqti: dushanba–shanba, 17:00–03:00. Ofisda ishlash.",
+      "Maosh: suhbatda kelishiladi. OLX kartasidagi 300–700 so‘m qiymati tavsifdagi ma’lumotga mos emas — ish beruvchidan aniqlashtiring.",
+      "Yosh talabi e’londa ko‘rsatilmagan. Kechki smena sabab 18+ ekanini ish beruvchidan tasdiqlash zarur; voyaga yetmaganlar uchun mos emas."
+    ]);
+    const olxMeta=document.createElement("div");olxMeta.className="career-meta";
+    ["Samarqand shahri","Doimiy ish · to‘liq stavka","Joylangan: 29.09.2026","E’lon vaqti: manbada ko‘rsatilmagan"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;olxMeta.append(chip);});
+    olxNode.insertBefore(olxMeta,olxNode.children[1]||null);
+    const olxContact=document.createElement("p");olxContact.className="notice";olxContact.append(document.createTextNode("Aloqa: "));
+    const olxPhone=document.createElement("a");olxPhone.href="tel:+998955598111";olxPhone.textContent="+998 95 559 81 11";olxPhone.style.color="var(--career-secondary)";olxPhone.style.fontWeight="700";olxContact.append(olxPhone);olxNode.append(olxContact);
+    const olxSource=document.createElement("p");olxSource.className="career-description";olxSource.append(document.createTextNode("Manba: "));
+    const olxLink=document.createElement("a");olxLink.href="https://www.olx.uz/oz/obyavlenie/rabota/hr-specialist-specialist-otdela-kadrov-ID4tYG4.html";olxLink.target="_blank";olxLink.rel="noopener noreferrer";olxLink.textContent="OLX — HR Specialist e’loni";olxSource.append(olxLink);olxNode.append(olxSource);
+    jobList.prepend(olxNode);
     jobList.prepend(externalNode);
     if(!visible.length){empty(jobList,"Tanlangan filtrlar bo‘yicha vakansiya topilmadi. Filtrlarni o‘zgartirib ko‘ring.");}
     visible.forEach(job=>{
