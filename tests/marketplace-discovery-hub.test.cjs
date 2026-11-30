@@ -21,7 +21,7 @@ test("global marketplace groups the four distinct market destinations", () => {
     'href="investors.html"',
     'href="offers.html"'
   ]) assert.ok(html.includes(destination), "Missing market destination: " + destination);
-  assert.equal((html.match(/class="hub-card"/g) || []).length, 4);
+  assert.equal((html.match(/<a class="hub-card" href="(?:projects|exchange|investors|offers)\.html"/g) || []).length, 4);
 });
 
 test("marketplace hub remains responsive and uses the shared navigation shell", () => {
