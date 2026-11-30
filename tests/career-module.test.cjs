@@ -15,6 +15,7 @@ const employerGate = read("supabase/migrations/20261125190000_idea_app_employer_
 const employerModeration = read("supabase/migrations/20261125200000_idea_app_employer_moderation.sql");
 const jobModeration = read("supabase/migrations/20261125230000_idea_app_job_vacancy_moderation.sql");
 const activityMigration = read("supabase/migrations/20261125220000_idea_app_job_application_notifications.sql");
+const interviewActivityMigration = read("supabase/migrations/20261130133429_allow_interview_job_activity_status.sql");
 const candidateAccess = read("supabase/migrations/20261125240000_idea_app_candidate_resume_access.sql");
 
 function scriptSources(html) {
@@ -185,7 +186,7 @@ test("vacancy form validates inputs, prevents duplicate submits and preserves dr
   assert.match(server, /clearJobDraft\(\)/);
   assert.match(server, /restoreJobOrganizationDraft\(\)/);
   assert.match(server, /Vakansiya nomi 3–100 belgi bo‘lishi kerak/);
-  assert.match(server, /Tavsif 40–5000 belgi bo‘lishi kerak/);
+  assert.match(server, /Tavsif 40–3000 belgi bo‘lishi kerak/);
   assert.match(server, /input\.experienceYearsMin<0\|\|input\.experienceYearsMin>50/);
 });
 
@@ -235,4 +236,30 @@ test("vacancy matching uses normalized whole-phrase role and skill matching", ()
 test("matching RPC remains private to authenticated users", () => {
   assert.match(matchingQualityMigration, /revoke all on function public\.idea_lab_list_matching_jobs\(\) from public,anon/i);
   assert.match(matchingQualityMigration, /grant execute on function public\.idea_lab_list_matching_jobs\(\) to authenticated/i);
+});
+
+  
+test("interview status notifications accept the interview state in the database", () => {
+  assert.match(interviewActivityMigration, /job_application_activity_to_status_check/i);
+  assert.match(interviewActivityMigration, /'submitted'.*'interview'.*'accepted'.*'declined'.*'withdrawn'/s);
+});
+
+test("vacancy description length is consistent across form, server and data gateway", () => {
+  assert.match(page, /id="jobDescription" required minlength="40" maxlength="3000"/);
+  assert.match(server, /Tavsif 40–3000 belgi bo‘lishi kerak/);
+  assert.match(data, /requiredText\\(input\\.description, 40, 3000\\)/);
+});
+
+test("mobile vacancy cards use a single column and readable text contrast", () => {
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /#career-section #jobList\\.cards/);
+  assert.match(css, /grid-template-columns:minmax\\(0,1fr\\)!important/);
+  assert.match(css, /#career-section #jobList>\\.card h3/);
+  assert.match(server, /applyVacancyCardPresentation\\(\\)/);
+});
+
+test("career workspace tabs synchronize seeker and employer actions", () => {
+  assert.match(server, /careerWorkspaceTabs.*addEventListener/s);
+  assert.match(server, /button\\.hidden=active==="employer"/);
+  assert.doesNotMatch(server, /resumeAiConsent|resumeAiResult|resumeForAI/);
 });
