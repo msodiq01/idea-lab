@@ -16,6 +16,7 @@
     document.querySelectorAll("[data-career-flow]").forEach(node=>{node.hidden=node.dataset.careerFlow!=="both"&&node.dataset.careerFlow!==active;});document.querySelectorAll(".career-apply-action").forEach(button=>{button.hidden=active==="employer";});
     if(active==="seeker"){$("employerOrgPanel").hidden=true;$("jobFormPanel").hidden=true;}else if(typeof applicationPanel!=="undefined"){applicationPanel.hidden=true;selectedJob=null;}
     $("modeSeeker").className=active==="seeker"?"btn green":"btn secondary";
+    if(active==="seeker"){const target=$("jobList");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}
     $("modeEmployer").className=active==="employer"?"btn green":"btn secondary";
   }
   const resumeForm=$("jobSeekerResumeForm"),matchBox=$("matchingJobs"),employerOrgForm=$("employerOrgForm");
@@ -24,6 +25,15 @@
   const legacyEmployerPanel=$("employerApplications")?.closest(".section");
   if(legacyEmployerPanel)legacyEmployerPanel.hidden=true;
 
+  // Put the active vacancy list at the top of the job-seeker flow.
+  const careerHead=section.querySelector(".section-head");
+  const vacancySummary=$("jobResultSummary");
+  if(careerHead&&vacancySummary&&jobList){
+    careerHead.insertAdjacentElement("afterend",vacancySummary);
+    vacancySummary.insertAdjacentElement("afterend",jobList);
+    vacancySummary.style.marginTop="14px";
+    jobList.style.marginBottom="20px";
+  }
   const notice=document.createElement("p");
   notice.className="notice";
   notice.setAttribute("role","status");
