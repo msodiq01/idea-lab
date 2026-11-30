@@ -106,13 +106,16 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <div class="field"><label for="jobContactPhone">Aloqa telefon raqami *</label><input id="jobContactPhone" type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" pattern="\+?998[0-9 ()-]{9,16}" placeholder="+998 90 123 45 67"><p class="notice">Ushbu ism va telefon raqami vakansiya e’lonida hammaga ko‘rinadi. Faqat ish bo‘yicha bog‘lanish uchun mo‘ljallangan raqamni kiriting.</p></div>
 <div class="field full"><label for="jobDescription">Vazifalar va talablar *</label><textarea id="jobDescription" required minlength="10" maxlength="3000" placeholder="Ish vazifalari, malaka talablari va shartlarini aniq yozing."></textarea></div>
 <div class="field full career-ai-assistant">
-  <div class="career-ai-panel">
-    <div class="career-ai-heading"><span class="career-ai-kicker">IDEA LAB AI</span><strong>Vakansiya matnini aqlli tayyorlash</strong></div>
-    <p class="career-ai-copy">AI siz kiritgan lavozim, vazifalar va ish shartlari asosida e’lon matnini yaxshilaydi. Natijani joylashdan oldin o‘zingiz tekshirasiz.</p>
-    <label class="career-ai-consent"><input id="jobAiConsent" type="checkbox"> Vakansiya mazmuni tanlangan AI provayderiga yuborilishiga roziman. Aloqa ismi va telefon raqami yuborilmaydi.</label>
-    <div class="career-ai-actions"><button class="btn secondary" id="jobAiDraftButton" type="button">✦ AI bilan matnni tayyorlash</button><span id="jobAiDraftStatus" role="status" aria-live="polite">AI yordamidan foydalanish ixtiyoriy.</span></div>
-    <p class="career-ai-footnote">Rezyumelar, nomzod ma’lumotlari, tashkilot IDsi va aloqa telefonlari bu so‘rovga qo‘shilmaydi. AI xatosiz bo‘lishi kafolatlanmaydi.</p>
-  </div>
+  <details class="career-ai-details">
+    <summary class="career-ai-compact-trigger">✦ AI yordamida vakansiya matnini tayyorlash</summary>
+    <div class="career-ai-panel">
+      <div class="career-ai-heading"><span class="career-ai-kicker">IDEA LAB AI</span><strong>Vakansiya matnini aqlli tayyorlash</strong></div>
+      <p class="career-ai-copy">AI siz kiritgan lavozim, vazifalar va ish shartlari asosida e’lon matnini yaxshilaydi. Natijani joylashdan oldin o‘zingiz tekshirasiz.</p>
+      <label class="career-ai-consent"><input id="jobAiConsent" type="checkbox"> Vakansiya mazmuni tanlangan AI provayderiga yuborilishiga roziman. Aloqa ismi va telefon raqami yuborilmaydi.</label>
+      <div class="career-ai-actions"><button class="btn secondary" id="jobAiDraftButton" type="button">✦ AI bilan matnni tayyorlash</button><span id="jobAiDraftStatus" role="status" aria-live="polite">AI yordamidan foydalanish ixtiyoriy.</span></div>
+      <p class="career-ai-footnote">Rezyumelar, nomzod ma’lumotlari, tashkilot IDsi va aloqa telefonlari bu so‘rovga qo‘shilmaydi. AI xatosiz bo‘lishi kafolatlanmaydi.</p>
+    </div>
+  </details>
 </div>
 </div><div class="hero-actions"><button class="btn secondary" id="jobPreviewButton" type="button">Oldindan ko‘rish</button><button class="btn green" type="submit">Vakansiyani joylashtirish</button></div><div id="jobPreview" class="card" hidden aria-live="polite" style="margin-top:14px"></div>
 </form></div>
