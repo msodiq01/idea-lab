@@ -50,6 +50,12 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <button class="btn secondary" id="openEmployerOrg" data-career-flow="employer" type="button">Ish beruvchi profilini yaratish</button>
 </div>
 </section>
+<nav class="career-workspace-tabs" id="careerWorkspaceTabs" aria-label="Career bo‘limlari">
+  <button type="button" class="career-workspace-tab is-active" data-career-tab-button="seeker"><span>01</span> Ish qidirish</button>
+  <button type="button" class="career-workspace-tab" data-career-tab-button="employer"><span>02</span> Ish berish</button>
+  <button type="button" class="career-workspace-tab" data-career-tab-button="cabinet"><span>03</span> Mening kabinetim</button>
+</nav>
+<div class="career-statistics-toggle-wrap"><button type="button" class="career-statistics-toggle" id="careerStatisticsToggle" aria-expanded="false">⌁ Vakansiyalar statistikasi va tahlili <span>+</span></button></div>
 <section class="section" id="resume-section" data-career-flow="seeker">
 <div class="section-head"><div><h2>Mening rezyumem</h2><p>Rezyume shaxsiy saqlanadi. Ariza yuborganingizda tegishli ish beruvchi rezyume ma’lumotlaringizni ko‘ra oladi.</p></div></div>
 <div class="panel">
@@ -142,6 +148,35 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <script src="assets/idea-data.js"></script>
 <script>window.showForm=function(id){const el=document.getElementById(id);if(el)el.hidden=!el.hidden;};</script>
 <script src="assets/idea-external-vacancies.js?v=20261130-active-catalog-1"></script>
+<script>
+(function(){
+ const main=document.querySelector("main.wrap");
+ const tabs=document.getElementById("careerWorkspaceTabs");
+ const statsBtn=document.getElementById("careerStatisticsToggle");
+ if(!main||!tabs)return;
+ const setTab=(tab)=>{
+  main.dataset.careerWorkspace=tab;
+  tabs.querySelectorAll("[data-career-tab-button]").forEach(btn=>{
+   const active=btn.dataset.careerTabButton===tab;
+   btn.classList.toggle("is-active",active);
+   btn.setAttribute("aria-selected",String(active));
+  });
+ };
+ tabs.addEventListener("click",e=>{
+  const button=e.target.closest("[data-career-tab-button]");
+  if(button)setTab(button.dataset.careerTabButton);
+ });
+ statsBtn?.addEventListener("click",()=>{
+  const open=main.classList.toggle("career-statistics-open");
+  statsBtn.setAttribute("aria-expanded",String(open));
+  const suffix=statsBtn.querySelector("span");if(suffix)suffix.textContent=open?"−":"+";
+ });
+ document.getElementById("modeSeeker")?.addEventListener("click",()=>setTab("seeker"));
+ document.getElementById("modeEmployer")?.addEventListener("click",()=>setTab("employer"));
+ document.getElementById("openEmployerOrg")?.addEventListener("click",()=>setTab("employer"));
+ setTab(new URLSearchParams(location.search).get("mode")==="employer"?"employer":"seeker");
+})();
+</script>
 <script src="assets/idea-careers-server.js?v=20261130-active-catalog-1"></script>
 <script src="assets/idea-shell.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>

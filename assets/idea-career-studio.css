@@ -796,3 +796,79 @@ body:has(#il-global) .career-ai-details>.career-ai-panel{margin:10px 0 0;padding
 @media(max-width:640px){
  body:has(#il-global) .career-ai-compact-trigger{width:auto;min-height:40px;font-size:11px}
 }
+
+/* Career workspace simplification: three primary views, preserving all legacy panels and IDs. */
+body:has(#il-global) .career-workspace-tabs{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 8px;
+ padding:10px;border:1px solid rgba(190,170,255,.16);border-radius:18px;
+ background:rgba(17,16,31,.72);
+}
+body:has(#il-global) .career-workspace-tab{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ min-height:54px;padding:12px 15px;border:1px solid rgba(190,178,225,.15);
+ border-radius:13px;background:rgba(255,255,255,.035);color:#d3cde5;
+ font-size:13px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s,color .18s;
+}
+body:has(#il-global) .career-workspace-tab span{font-size:10px;letter-spacing:.08em;color:#8f89aa}
+body:has(#il-global) .career-workspace-tab.is-active{
+ background:linear-gradient(125deg,rgba(139,92,246,.24),rgba(84,227,212,.09));
+ border-color:rgba(167,139,250,.4);color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.15);
+}
+body:has(#il-global) .career-statistics-toggle-wrap{margin:10px 0}
+body:has(#il-global) .career-statistics-toggle{
+ display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;
+ padding:10px 14px;border:1px solid rgba(190,178,225,.15);border-radius:12px;
+ background:rgba(255,255,255,.025);color:#b8b2cc;font-size:11px;font-weight:750;cursor:pointer;
+}
+body:has(#il-global) .career-statistics-toggle span{font-size:16px;color:#a78bfa}
+body:has(#il-global) #vacancyStats,
+body:has(#il-global) #vacancyRegionPanel,
+body:has(#il-global) #vacancyProfessionPanel,
+body:has(#il-global) #vacancyEmployerPanel,
+body:has(#il-global) #vacancyTrendPanel{display:none!important}
+body:has(#il-global) main.wrap.career-statistics-open #vacancyStats,
+body:has(#il-global) main.wrap.career-statistics-open #vacancyRegionPanel,
+body:has(#il-global) main.wrap.career-statistics-open #vacancyProfessionPanel,
+body:has(#il-global) main.wrap.career-statistics-open #vacancyEmployerPanel,
+body:has(#il-global) main.wrap.career-statistics-open #vacancyTrendPanel{display:block!important}
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #employerOrgPanel,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #jobFormPanel,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #moderationPanel,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #resume-section,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #matching-section,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #jobSearch,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #jobLocationFilter,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #jobSalaryFilter,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #jobSort,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #jobFilter,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #jobList,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #jobResultSummary,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #resume-section,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #matching-section,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #career-section{display:none!important}
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #career-section #employerOrgPanel,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #career-section #jobFormPanel{display:none!important}
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyPostsSection,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyApplicationsSection,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySection,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilEmployerDailyDashboard,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilCentralApplicationsPanel{display:block!important}
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #moderationPanel,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #moderationPanel{display:none!important}
+@media(max-width:760px){
+ body:has(#il-global) .career-workspace-tabs{grid-template-columns:1fr;gap:7px;padding:8px;margin:15px 0}
+ body:has(#il-global) .career-workspace-tab{min-height:46px;justify-content:flex-start;padding:11px 13px}
+}
+
+/* Cabinet sections are dynamically inserted after the vacancy catalog by career runtime. */
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilMyPostsSection,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilMyApplicationsSection,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilMyActivitySection,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilEmployerDailyDashboard,
+body:has(#il-global) main.wrap[data-career-workspace="seeker"] #ilCentralApplicationsPanel,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #ilMyApplicationsSection,
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #ilMyActivitySection{display:none!important}
+body:has(#il-global) main.wrap[data-career-workspace="employer"] #ilMyPostsSection{display:block!important}
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyPostsSection,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyApplicationsSection,
+body:has(#il-global) main.wrap[data-career-workspace="cabinet"] #ilMyActivitySection{display:block!important}
