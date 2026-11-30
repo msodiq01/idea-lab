@@ -98,10 +98,11 @@
   function locationLabel(job){
     return [clean(job.region_label),clean(job.district_label),clean(job.location_label)].filter(Boolean).join(" · ")||"Hudud ko‘rsatilmagan";
   }
-  function updateCounts(visibleCount=statsJobs.length){
+  function updateCounts(visibleCount=jobs.length){
     const externalStats=[...jobList.querySelectorAll('[data-il-external-vacancy="true"]')].map(node=>({title:clean(node.dataset.ilTitle)||clean(node.querySelector('h3')?.textContent)||"Lavozim ko‘rsatilmagan",region_label:clean(node.dataset.ilRegion)||"Hudud ko‘rsatilmagan",district_label:clean(node.dataset.ilDistrict)||"Tuman ko‘rsatilmagan",company_name:clean(node.dataset.ilEmployer)||"Tashqi e’lon",openings_count:Number(node.dataset.ilOpenings)||1,published_at:clean(node.dataset.ilPublished)||null}));
     const statsJobs=jobs.filter(job=>!isTestVacancy(job)).concat(externalStats);
     const statsVisibleCount=visibleCount+externalStats.length;
+    const statsSummary=$("jobResultSummary");if(statsSummary)statsSummary.textContent=statsVisibleCount+" ta vakansiya ko‘rsatildi. Jami "+statsJobs.length+" ta faol e’lon hisobga olindi.";
     if($("jobCount"))$("jobCount").textContent=String(statsJobs.length);
     const statsRows=$("vacancyStatsRows");
     if(statsRows){
