@@ -197,7 +197,7 @@
       details:"E’londa qizlar uchun resepshn lavozimi ko‘rsatilgan. Aniq talablar, yosh mezoni va ish sharoitlarini ish beruvchi bilan oldindan aniqlashtiring.",
       contacts:["+998 90 635 35 35"],
       source:"https://tgregister.com/channel/Samarqand_ish_bor_elonlar"
-    }
+    },
     {
       title:"Poyabzal ishlab chiqarish fabrikasiga ishchi va mutaxassislar",
       date:"30.11.2026 · 11:02",
