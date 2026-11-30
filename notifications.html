@@ -32,9 +32,18 @@ body{background:#f4f7fc;color:#17243a;font-family:Inter,Arial,sans-serif}.op-wra
    const rows=Array.isArray(result.data)?result.data:[];
    status.textContent=rows.length+" ta server yozuvi";root.replaceChildren();
    if(!rows.length){empty("Hozircha server bildirishnomalari yo‘q.");return;}
+   const statusLabels={submitted:"Yuborildi",interview:"Suhbatga taklif",accepted:"Qabul qilindi",declined:"Rad etildi",withdrawn:"Qaytarib olindi"};
    rows.forEach(item=>{
-    const card=node("article","op-item"),row=node("div","op-row"),title=node("b","",item.title||item.event_title||"Faoliyat yangilandi"),pill=node("span","op-pill",item.is_read===true||item.read_at?"O‘qilgan":"Yangi");
-    row.append(title,pill);card.append(row,node("p","",item.message||item.description||"Ariza holati yangilandi."),node("small","op-muted",item.created_at?new Date(item.created_at).toLocaleString("uz-UZ"):"Sana ko‘rsatilmagan"));
+    const jobTitle=item.job_title||"Vakansiya";
+    const companyName=item.company_name||"Ish beruvchi";
+    const fromStatus=statusLabels[item.from_status]||item.from_status||"Yangi ariza";
+    const toStatus=statusLabels[item.to_status]||item.to_status||"Holat yangilandi";
+    const titleText=(item.event_type==="submitted"?"Yangi ariza: ":"Ariza holati: ")+jobTitle;
+    const messageText=item.event_type==="submitted"
+     ?"Yangi nomzod "+companyName+" vakansiyasiga ariza yubordi."
+     :"Ariza holati "+fromStatus+" → "+toStatus+".";
+    const card=node("article","op-item"),row=node("div","op-row"),title=node("b","",titleText),pill=node("span","op-pill",item.is_read===true||item.read_at?"O‘qilgan":"Yangi");
+    row.append(title,pill);card.append(row,node("p","",messageText),node("small","op-muted",item.created_at?new Date(item.created_at).toLocaleString("uz-UZ"):"Sana ko‘rsatilmagan"));
     const id=item.activity_id||item.id;
     if(id&&!(item.is_read===true||item.read_at)){
      const btn=node("button","op-btn alt","O‘qilgan deb belgilash");btn.type="button";
