@@ -300,7 +300,7 @@ test("career catalogue keeps an accessible empty state when no filter matches", 
 
 test("job post RPC exposes one complete validated signature", () => {
   assert.match(jobPostRpcMigration, /drop function if exists public\.idea_lab_create_job_post/g);
-  assert.match(jobPostRpcMigration, /p_description text not between 40 and 3000/);
+  assert.match(jobPostRpcMigration, /p_description is null or char_length\(btrim\(p_description\)\) not between 40 and 3000/);
   assert.match(jobPostRpcMigration, /p_contact_name text/);
   assert.match(jobPostRpcMigration, /p_contact_phone text/);
   assert.ok(page.includes("idea-data.js?v=20261130-career-audit-4"));
