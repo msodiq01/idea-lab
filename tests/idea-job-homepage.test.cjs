@@ -12,7 +12,9 @@ test("homepage presents career matching as an IDEA LAB section", () => {
   assert.match(page, /Ish izlayapman/);
   assert.match(page, /Xodim izlayapman/);
   assert.match(page, /career\.html#career-section/);
-  assert.ok(page.includes("IDEA LAB · ISH VA KARYERA"));\n  assert.ok(page.includes("Ish va karyera bo‘limiga o‘tish"));\n  assert.ok(page.indexOf('id="idea-job-priority"') < page.indexOf('id="ecosystem-map"'));
+  assert.ok(page.includes("IDEA LAB · ISH VA KARYERA"));
+  assert.ok(page.includes("Ish va karyera bo‘limiga o‘tish"));
+  assert.ok(page.indexOf('id="idea-job-priority"') < page.indexOf('id="ecosystem-map"'));
 });
 test("GSAP motion layer is loaded on homepage and career centre", () => {
   for (const page of [read("index.html"), read("career.html")]) {
