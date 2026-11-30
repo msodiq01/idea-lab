@@ -204,7 +204,7 @@ test("sourced announcements render inside the active vacancy catalogue and share
   assert.doesNotMatch(external, /new MutationObserver/);
   assert.match(server, /const externalJobs=Array\.isArray\(window\.IDEALAB_EXTERNAL_VACANCIES\)/);
   assert.match(server, /const externalVisible=externalJobs\.filter/);
-  assert.match(server, /externalVisible\.forEach\(job=>/);
+  assert.ok(server.includes('kind:"external"'));
   assert.match(server, /updateCounts\(visible\.length\)/);
   assert.match(server, /Tashqi e’lon — ish o‘rni holati ish beruvchi bilan qayta tasdiqlanmagan/);
 });
