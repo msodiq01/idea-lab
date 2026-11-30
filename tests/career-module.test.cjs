@@ -195,6 +195,18 @@ test("vacancy empty state never clears external vacancy cards", () => {
   assert.doesNotMatch(server, /if\(!visible\.length\)\{empty\(jobList/);
 });
 
+test("sourced announcements render inside the active vacancy catalogue and share its filters", () => {
+  const external = read("assets/idea-external-vacancies.js");
+  assert.match(external, /window\.IDEALAB_EXTERNAL_VACANCIES = jobs/);
+  assert.match(external, /window\.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD = buildCard/);
+  assert.doesNotMatch(external, /new MutationObserver/);
+  assert.match(server, /const externalJobs=Array\.isArray\(window\.IDEALAB_EXTERNAL_VACANCIES\)/);
+  assert.match(server, /const externalVisible=externalJobs\.filter/);
+  assert.match(server, /externalVisible\.forEach\(job=>/);
+  assert.match(server, /updateCounts\(visible\.length\)/);
+  assert.match(server, /Tashqi e’lon — ish o‘rni holati ish beruvchi bilan qayta tasdiqlanmagan/);
+});
+
 test("signed-out users still see employer, application and notification panel states", () => {
   assert.match(server, /async function renderSignedOutCareerPanels\(\)/);
   assert.match(server, /await Promise\.all\(\[loadOrganizations\(\),loadOwnedJobs\(\),loadMyApplications\(\),loadMyActivity\(\)\]\)/);
