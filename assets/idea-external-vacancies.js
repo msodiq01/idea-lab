@@ -211,6 +211,7 @@
     const card = document.createElement("article");
     card.className = "card";
     card.dataset.ilExternalVacancy = "true";
+    card.dataset.ilExternalSource = "community";
     card.dataset.ilTitle = job.title;
     card.dataset.ilRegion = "Samarqand viloyati";
     card.dataset.ilDistrict = (job.place.split("·")[1] || job.place.replace("Samarqand viloyati","").replace("Samarqand shahri","").trim() || "Samarqand shahri").trim();
@@ -265,7 +266,7 @@
   }
   function inject() {
     const list = document.getElementById("jobList");
-    if (!list || list.querySelector("[data-il-external-vacancy]")) return;
+    if (!list || list.querySelector('[data-il-external-source="community"]')) return;
     jobs.forEach(job => list.append(buildCard(job)));
     window.IDEALAB_REFRESH_VACANCY_STATS?.();
   }
@@ -273,7 +274,7 @@
     const list = document.getElementById("jobList");
     if (!list) return;
     const observer = new MutationObserver(() => {
-      if (!list.querySelector("[data-il-external-vacancy]")) inject();
+      if (!list.querySelector('[data-il-external-source="community"]')) inject();
       else window.IDEALAB_REFRESH_VACANCY_STATS?.();
     });
     observer.observe(list,{childList:true});
