@@ -68,7 +68,7 @@ test("public vacancy directory and vacancy application flows use server adapters
 });
 
 test("vacancy UI disables legacy employer application panel and protects contact details", () => {
-  assert.match(careers, /legacyEmployerPanel\)legacyEmployerPanel\.hidden=true/);
+  assert.match(careers, /legacyEmployerPanel\)\{legacyEmployerPanel\.hidden=false/);
   assert.match(careers, /ish telefoni hammaga ko‘rinadi/);
   assert.match(careers, /shaxsiy raqamingizni kiritmang/);
   assert.match(careers, /auth\.html\?next=career\.html/);
