@@ -51,3 +51,16 @@ test("vacancy AI request is opt-in and excludes contact and applicant data", () 
   assert.match(match[0], /mode:\s*"vacancy_improve"/);
   assert.doesNotMatch(match[0], /jobContactName|jobContactPhone|resume|candidate/i);
 });
+
+
+test("vacancy AI sends complete job conditions but never employer contact fields", () => {
+  const match = careerSource.match(/async function draftVacancyWithAI\(\)\\s*\\{[\\s\\S]*?\\n  \\}/);
+  assert.ok(match, "vacancy AI handler exists");
+  for (const field of ["jobSalary", "jobRegion", "jobDistrict", "jobLocation", "jobOpenings", "jobType", "jobSkills", "jobExperienceYears", "jobSchedule"]) {
+    assert.match(match[0], new RegExp(field));
+  }
+  assert.match(match[0], /join\("\\n"\)/);
+  assert.doesNotMatch(match[0], /jobContactName|jobContactPhone|resume|candidate/i);
+  assert.match(match[0], /generated\.length>3000/);
+  assert.doesNotMatch(match[0], /generated\.slice\(0,3000\)/);
+});
