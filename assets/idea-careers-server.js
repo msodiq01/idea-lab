@@ -274,7 +274,7 @@
     ["Samarqand","To‘liq stavka","3 000 000 – 4 000 000 so‘m","TEST — haqiqiy vakansiya emas"].forEach(label=>{const chip=document.createElement("span");chip.className="career-chip";chip.textContent=label;testMeta.append(chip);});
     testNode.insertBefore(testMeta,testNode.children[1]||null);
     const testBadge=document.createElement("div");testBadge.className="notice";testBadge.textContent="TEST E’LON — ariza yuborish mavjud emas";testNode.append(testBadge);
-    jobList.append(testNode);
+    jobList.prepend(testNode);
   }
   function splitTags(value,max){
     return clean(value).split(",").map(x=>x.trim()).filter(Boolean).slice(0,max);
