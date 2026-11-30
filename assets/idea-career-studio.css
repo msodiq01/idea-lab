@@ -567,3 +567,41 @@ body:has(.topbar) #resume-section .form-grid>.field .employment-choices{min-widt
   body:has(.topbar) #resume-section .form-grid>.field.full{grid-column:1}
   body:has(.topbar) #resume-section .form-grid>.field{padding:14px}
 }
+
+
+/* Mobile polish for vacancy discovery, match cards and resume workflow */
+@media(max-width:620px){
+ body:has(.topbar) .wrap{width:calc(100% - 24px)!important;max-width:none!important}
+ body:has(.topbar) .topbar-inner{gap:8px!important}
+ body:has(.topbar) .topbar-inner>*{min-width:0}
+ body:has(.topbar) .navlinks{max-width:100%;-webkit-overflow-scrolling:touch}
+ body:has(.topbar) .hero{padding:21px 16px!important}
+ body:has(.topbar) .hero-actions{display:grid!important;grid-template-columns:1fr 1fr!important}
+ body:has(.topbar) .hero-actions .btn{width:100%;min-width:0}
+ body:has(.topbar) #jobList,
+ body:has(.topbar) .cards,
+ body:has(.topbar) .form-grid{grid-template-columns:minmax(0,1fr)!important}
+ body:has(.topbar) .card,
+ body:has(.topbar) .career-match-card,
+ body:has(.topbar) .career-match-panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ body:has(.topbar) .career-match-top{align-items:flex-start;flex-wrap:wrap}
+ body:has(.topbar) .career-match-score{font-size:18px}
+ body:has(.topbar) .career-match-panel{padding:13px!important}
+ body:has(.topbar) .career-match-panel a,
+ body:has(.topbar) .card a{overflow-wrap:anywhere;word-break:break-word}
+ body:has(.topbar) .btn,
+ body:has(.topbar) button,
+ body:has(.topbar) [type=submit]{min-height:44px!important}
+ body:has(.topbar) #matching-section,
+ body:has(.topbar) #resume-section{padding:14px!important}
+ body:has(.topbar) .searchrow{grid-template-columns:minmax(0,1fr)!important}
+ body:has(.topbar) .searchrow>*{min-width:0}
+ body:has(.topbar) input,
+ body:has(.topbar) select,
+ body:has(.topbar) textarea{font-size:16px!important}
+}
+@media(max-width:380px){
+ body:has(.topbar) .hero-actions{grid-template-columns:1fr!important}
+ body:has(.topbar) .career-match-top{gap:7px}
+ body:has(.topbar) .career-match-score{font-size:17px}
+}
