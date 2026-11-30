@@ -263,3 +263,12 @@ test("career workspace tabs synchronize seeker and employer actions", () => {
   assert.ok(server.includes('button.hidden=active==="employer"'));
   assert.doesNotMatch(server, /resumeAiConsent|resumeAiResult|resumeForAI/);
 });
+
+
+test("all generated Career Studio cards receive a shared readable contrast class", () => {
+  assert.match(server, /node\.className="card career-card"/);
+  const css = read("assets/idea-career-studio.css");
+  assert.ok(css.includes("main.wrap .career-card h3"));
+  assert.ok(css.includes("main.wrap .career-card p"));
+  assert.ok(css.includes("main.wrap .career-card a"));
+});
