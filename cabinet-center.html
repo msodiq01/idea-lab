@@ -73,5 +73,14 @@ document.getElementById("jobs").textContent=read("jobApplications").length;
 document.getElementById("teams").textContent=read("teamApplications").length;
 document.getElementById("invest").textContent=read("investmentApplications").length;
 document.getElementById("projects").textContent=read("ideaLabFutureProjects").length;
+const feed=document.getElementById("ccActivity"),items=[];
+const add=(title,detail,date)=>items.push({title,detail,date});
+read("jobApplications").concat(read("teamApplications"),read("investmentApplications")).forEach(x=>add("Ariza yozuvi",x.title||x.position||x.projectTitle||"Ariza",x.createdAt));
+read("ideaLabManagementTasks").forEach(x=>add("Vazifa",x.title||"Vazifa",x.dueDate||x.due));
+read("ideaLabFutureProjects").forEach(x=>add("Loyiha",x.title||"Tashabbus",x.createdAt||x.due));
+items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+feed.replaceChildren();
+if(!items.length){const empty=document.createElement("div");empty.className="cc-activity-empty";empty.textContent="Hozircha mahalliy faoliyat yozuvlari yo‘q. Ariza yuborganingiz yoki loyiha qo‘shganingizdan keyin bu yerda ko‘rinadi.";feed.append(empty);}
+items.slice(0,8).forEach(x=>{const card=document.createElement("article");card.className="cc-activity-item";const dot=document.createElement("span");dot.className="cc-activity-dot";const body=document.createElement("div");const title=document.createElement("b");title.textContent=x.title;const detail=document.createElement("p");detail.textContent=x.detail;const date=document.createElement("small");date.textContent=x.date?String(x.date).slice(0,10):"Sana mavjud emas";body.append(title,detail,date);card.append(dot,body);feed.append(card);});
 })();
 </script></body></html>
