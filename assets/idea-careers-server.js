@@ -859,9 +859,9 @@
       });
       node.append(editContact,contactEditor);
       const actions=document.createElement("div");actions.className="card-actions";
-      if(job.status!=="rejected"){
+      if(job.status==="published"||job.status==="closed"){
         const toggle=document.createElement("button");toggle.className="btn";toggle.type="button";
-        toggle.textContent=job.status==="published"?"Vakansiyani yopish":job.status==="pending_review"?"Darhol e’lon qilish":"Vakansiyani qayta ochish";
+        toggle.textContent=job.status==="published"?"Vakansiyani yopish":"Vakansiyani qayta ochish";
         toggle.addEventListener("click",async()=>{
           toggle.disabled=true;
           const nextStatus=job.status==="published"?"closed":"published";
@@ -870,6 +870,8 @@
           await loadJobs();await loadOwnedJobs();
         });
         actions.append(toggle);
+      }else if(job.status==="pending_review"){
+        const waiting=document.createElement("p");waiting.className="notice";waiting.textContent="Vakansiya moderator tekshiruvida. Tasdiqlanmaguncha uni mustaqil ravishda e’lon qilib bo‘lmaydi.";node.append(waiting);
       }
       if(job.status==="published"||job.status==="closed"){
         const view=document.createElement("button");view.className="btn secondary";view.type="button";view.textContent="Arizalarni ko‘rish";
