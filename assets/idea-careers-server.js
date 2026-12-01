@@ -102,7 +102,7 @@
     const label=field?.querySelector("label");if(label)label.textContent="Ish beruvchi tashkilot *";
   }
   const phoneField=$("employerPhone")?.closest(".field");if(phoneField)phoneField.remove();
-  const formHint=document.createElement("p");formHint.className="notice";formHint.textContent="Vakansiya joylashtirish uchun IDEA LAB’da faol tashkilot egasi bo‘lishingiz kerak. Joylangan vakansiya moderator kutuvisiz darhol ochiq katalogda chiqadi. Aloqa uchun mas’ul shaxs ismi va ish telefon raqami ochiq e’londa ko‘rinadi; faqat ish uchun mo‘ljallangan raqamni kiriting.";
+  const formHint=document.createElement("p");formHint.className="notice";formHint.textContent="Vakansiya joylashtirish uchun IDEA LAB’da faol tashkilot egasi bo‘lishingiz kerak. Yuborilgan vakansiya moderator tekshiruviga tushadi; tasdiqlangach ochiq katalogda ko‘rinadi. Aloqa uchun mas’ul shaxs ismi va ish telefon raqami ochiq e’londa ko‘rinadi; faqat ish uchun mo‘ljallangan raqamni kiriting.";
   form.insertBefore(formHint,form.firstChild);
 
   const applicationPanel=document.createElement("div");
@@ -999,7 +999,7 @@
       const r=await data.createJobPost(input);
       if(!r.ok){setStatus(errorText(r),true);return;}
       form.reset();clearJobDraft();if($("jobFormPanel")){$("jobFormPanel").hidden=false;$("jobFormPanel").style.display="";}
-      setStatus("Vakansiya muvaffaqiyatli joylandi va ochiq katalogda avtomatik e’lon qilindi.");
+      setStatus("Vakansiya moderator tekshiruviga yuborildi. Tasdiqlangach ochiq katalogda ko‘rinadi.");
       await loadJobs();await loadOwnedJobs();
     }finally{jobSubmitInFlight=false;if(submit)submit.disabled=false;}
   }
