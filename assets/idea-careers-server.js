@@ -767,15 +767,24 @@
     interviews.forEach(item=>interviewBox.append(card(item.candidate_name||"Nomzod",[item.job_title||"Vakansiya",item.company_name||"Ish beruvchi","Holat: Suhbatga taklif"])));
     const today=new Date();today.setHours(0,0,0,0);
     const followups=[],contacted=[];
-    for(const item of centralApplicationsCache){
-      const result=await data.getEmployerApplicationNote(item.application_id);
-      if(!result.ok)continue;
+    const activeApplications=centralApplicationsCache.filter(item=>["submitted","interview","accepted"].includes(item.status));
+    const noteResults=await Promise.all(activeApplications.map(async item=>{
+      try{return {item,result:await data.getEmployerApplicationNote(item.application_id)};}
+      catch(error){return {item,result:{ok:false,error}};}
+    }));
+    let noteLoadErrors=0;
+    noteResults.forEach(({item,result})=>{
+      if(!result?.ok){noteLoadErrors++;return;}
       const note=Array.isArray(result.data)?result.data[0]:result.data;
-      if(note?.contacted_at){contacted.push({item,note});continue;}
+      if(note?.contacted_at){contacted.push({item,note});return;}
       const date=note?.next_contact_date;
-      if(!date)continue;
+      if(!date)return;
       const dateKey=String(date).slice(0,10),dateValue=new Date(dateKey+"T00:00:00"),diff=Math.round((dateValue-today)/86400000);
-      followups.push({item,note,dateKey,diff});
+      if(!Number.isNaN(dateValue.getTime()))followups.push({item,note,dateKey,diff});
+    });
+    if(noteLoadErrors){
+      const warning=document.createElement("p");warning.className="notice";warning.textContent=noteLoadErrors+" ta nomzodning ichki qaydi yuklanmadi. Qayta yangilang.";
+      followBox.append(warning);
     }
     followups.sort((a,b)=>a.diff-b.diff);
     const due=followups.filter(x=>x.diff<=0),upcoming=followups.filter(x=>x.diff>0);
@@ -890,7 +899,7 @@
     const applications=Array.isArray(r.data)?r.data:[];
     if(!applications.length){empty(box,"Bu vakansiya uchun hali ariza kelib tushmagan.");return;}
     applications.forEach(item=>{
-      const statusLabels={submitted:"Ko‘rib chiqilmoqda",accepted:"Qabul qilindi",declined:"Rad etildi",withdrawn:"Qaytarib olindi"};
+      const statusLabels={submitted:"Ko‘rib chiqilmoqda",interview:"Suhbatga taklif",accepted:"Qabul qilindi",declined:"Rad etildi",withdrawn:"Qaytarib olindi"};
       const candidateLines=[
         item.candidate_city||"",
         item.candidate_roles?.length?"Kasblar: "+item.candidate_roles.join(", "):"",
