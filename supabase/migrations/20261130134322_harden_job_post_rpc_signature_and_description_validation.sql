@@ -75,7 +75,7 @@ begin
     coalesce(btrim(p_salary_label),''),btrim(p_location_label),p_employment_type,
     coalesce(p_required_skills,'{}'),coalesce(p_experience_years_min,0),
     coalesce(btrim(p_schedule_label),''),p_openings_count,
-    btrim(p_region_label),btrim(p_district_label),'published',now(),
+    btrim(p_region_label),btrim(p_district_label),'pending_review',null,
     btrim(p_contact_name),btrim(p_contact_phone)
   ) returning id into v_id;
 
