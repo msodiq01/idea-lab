@@ -842,11 +842,27 @@
     const box=$("ilMyJobPosts"),requests=$("ilJobOwnerApplications");box.replaceChildren();requests.replaceChildren();
     if(!userId){empty(box,"Vakansiyalarni boshqarish uchun akkauntga kiring.");empty(requests,"Ish beruvchi kabineti uchun akkauntga kiring.");ownedJobs=[];centralApplicationsCache=[];renderCentralApplications();updateCounts();return;}
     const r=await data.listMyJobPosts();
-    if(!r.ok){empty(box,errorText(r));ownedJobs=[];return;}
+    if(!r.ok){
+      ownedJobs=[];centralApplicationsCache=[];
+      empty(box,errorText(r));empty(requests,"Arizalar ro‘yxatini yuklab bo‘lmadi.");
+      renderCentralApplications();await renderEmployerDailyDashboard();return;
+    }
     ownedJobs=Array.isArray(r.data)?r.data:[];
     centralApplicationsCache=[];
-    const appResults=await Promise.all(ownedJobs.filter(job=>job.status==="published"||job.status==="closed").map(async job=>{const apps=await data.listJobPostApplications(job.job_post_id);return apps.ok&&Array.isArray(apps.data)?apps.data.map(item=>({...item,job_title:job.title,company_name:job.company_name})):[]}));
-    centralApplicationsCache=appResults.flat();renderCentralApplications();await renderEmployerDailyDashboard();
+    const visibleJobs=ownedJobs.filter(job=>job.status==="published"||job.status==="closed");
+    const appResults=await Promise.all(visibleJobs.map(async job=>{
+      try{
+        const apps=await data.listJobPostApplications(job.job_post_id);
+        return apps.ok&&Array.isArray(apps.data)?{rows:apps.data.map(item=>({...item,job_title:job.title,company_name:job.company_name})),failed:false}:{rows:[],failed:true};
+      }catch(_){return {rows:[],failed:true};}
+    }));
+    centralApplicationsCache=appResults.flatMap(result=>result.rows);
+    renderCentralApplications();await renderEmployerDailyDashboard();
+    const failedApplicationLists=appResults.filter(result=>result.failed).length;
+    if(failedApplicationLists){
+      const warning=document.createElement("p");warning.className="notice";warning.textContent=failedApplicationLists+" ta vakansiya bo‘yicha arizalar yuklanmadi. Ma’lumotlarni qayta yangilang.";
+      box.append(warning);
+    }
     if(!ownedJobs.length)empty(box,"Siz hali vakansiya joylashtirmagansiz.");
     for(const job of ownedJobs){
       const labels={pending_review:"Tekshiruvda",published:"Ochiq",closed:"Yopilgan",rejected:"Rad etilgan"};
@@ -1093,8 +1109,17 @@
   },true);
   $("ilRefreshCareerData")?.addEventListener("click",async event=>{
     const button=event.currentTarget;button.disabled=true;button.textContent="Yangilanmoqda…";
-    try{await Promise.all([loadJobs(),loadOwnedJobs(),loadMyApplications(),loadMyActivity(),loadMatches()]);}
-    finally{button.disabled=false;button.textContent="Ma’lumotlarni yangilash";}
+    const results=await Promise.allSettled([loadJobs(),loadOwnedJobs(),loadMyApplications(),loadMyActivity(),loadMatches()]);
+    const failed=results.filter(result=>result.status==="rejected").length;
+    button.disabled=false;button.textContent="Ma’lumotlarni yangilash";
+    if(failed)setCareerMode(activeMode);
+    const status=$("careerNotice");
+    if(status){
+      status.textContent=failed
+        ?failed+" ta ma’lumot bo‘limi yangilanmadi. Internetni tekshirib, qayta urinib ko‘ring."
+        :"Career ma’lumotlari yangilandi.";
+      status.style.borderColor=failed?"rgba(255,100,124,.65)":"rgba(22,199,181,.35)";
+    }
   });
   $("ilApplyCancel").addEventListener("click",()=>{applicationPanel.hidden=true;selectedJob=null;$("ilApplyFeedback").hidden=true;$("ilApplyFeedback").textContent="";});
   $("modeSeeker")?.addEventListener("click",()=>setCareerMode("seeker"));
