@@ -31,7 +31,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 @media(max-width:680px){.topbar-inner{align-items:flex-start;flex-direction:column}.navlinks{width:100%}.wrap{margin-top:18px}.hero{padding:24px}.form-grid,.cards,.searchrow{grid-template-columns:1fr}.section-head h2{font-size:20px}}
 </style>
 <link rel="stylesheet" href="assets/idea-visual-system.css">
-<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261130-mobile-fix-1">
+<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261201-vacancy-visibility-1">
 </head>
 <body class="career-page">
 
@@ -174,11 +174,50 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
  document.getElementById("modeSeeker")?.addEventListener("click",()=>setTab("seeker"));
  document.getElementById("modeEmployer")?.addEventListener("click",()=>setTab("employer"));
  document.getElementById("openEmployerOrg")?.addEventListener("click",()=>setTab("employer"));
+ // Dynamic quick links are inserted by the Career runtime, so handle them
+ // through delegation and switch to the matching workspace before scrolling.
+ document.addEventListener("click",event=>{
+  const link=event.target.closest('a[href="#career-section"],a[href="#ilMyPostsSection"],a[href="#ilMyApplicationsSection"],a[href="#ilMyActivitySection"]');
+  if(!link)return;
+  const target=link.getAttribute("href");
+  if(target==="#career-section")setTab("seeker");
+  else if(target==="#ilMyPostsSection")setTab("employer");
+  else setTab("cabinet");
+ });
  const initialMode=new URLSearchParams(location.search).get("mode");
  setTab(initialMode==="employer"||initialMode==="cabinet"?initialMode:"seeker");
 })();
 </script>
-<script src="assets/idea-careers-server.js?v=20261130-mobile-fix-1"></script>
+<script src="assets/idea-careers-server.js?v=20261201-vacancy-visibility-1"></script>
+<script>
+/* Safe fallback: keep source-backed external vacancies visible if the server
+   directory request fails or the Career renderer cannot complete. */
+(function(){
+ const list=document.getElementById("jobList");
+ const summary=document.getElementById("jobResultSummary");
+ const records=window.IDEALAB_EXTERNAL_VACANCIES;
+ const build=window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD;
+ if(!list||!Array.isArray(records)||typeof build!=="function")return;
+ if(list.querySelector('[data-il-external-vacancy="true"]'))return;
+ const fragment=document.createDocumentFragment();
+ let rendered=0;
+ records.forEach(job=>{
+  try{
+   const card=build(job);
+   if(!card)return;
+   const status=document.createElement("p");
+   status.className="notice";
+   status.textContent="Tashqi e’lon — ish o‘rni holati ish beruvchi bilan qayta tasdiqlanmagan.";
+   card.insertBefore(status,card.children[1]||null);
+   fragment.append(card);
+   rendered++;
+  }catch(error){/* skip one malformed source row without losing the rest */}
+ });
+ if(!rendered)return;
+ list.replaceChildren(fragment);
+ if(summary)summary.textContent=rendered+" ta tashqi vakansiya ko‘rsatildi. Ichki e’lonlar serverdan alohida yuklanadi.";
+})();
+</script>
 <script src="assets/idea-shell.js?v=20261130-career-audit-1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="assets/idea-motion.js"></script>
