@@ -12,7 +12,7 @@
       if (!entry.isIntersecting) return;
       observer.unobserve(entry.target);
       gsap.to(entry.target,{opacity:1,y:0,duration:.72,ease:"power2.out",clearProps:"willChange"});
-    }),{threshold:.12,rootMargin:"0px 0px -35px 0px"});
+    }),{threshold:0,rootMargin:"80px 0px 80px 0px"});
     targets.forEach(target => observer.observe(target));
   } else if (gsap) gsap.to(targets,{opacity:1,y:0,duration:.6,stagger:.06,ease:"power2.out"});
   const paths = document.querySelectorAll("#idea-job-priority .job-flow-art path");
