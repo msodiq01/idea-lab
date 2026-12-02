@@ -260,6 +260,49 @@
     const pizzaTest=/^pizza(?: maker)?$/i.test(title) && (placeholders || fields.length<2);
     return placeholders || pizzaTest;
   }
+  function buildExternalVacancyFallback(job){
+    const node=document.createElement("article");
+    node.className="card career-vacancy-card";
+    node.dataset.ilExternalVacancy="true";
+    const heading=document.createElement("h3");
+    heading.textContent=clean(job.title)||"Lavozim ko‘rsatilmagan";
+    node.append(heading);
+    const meta=document.createElement("p");
+    meta.textContent=[job.place,"Joylangan: "+job.date,job.pay,job.schedule].filter(Boolean).join(" · ");
+    node.append(meta);
+    const details=document.createElement("p");
+    details.className="career-description";
+    details.textContent=clean(job.details);
+    node.append(details);
+    const contact=document.createElement("p");
+    contact.className="notice";
+    const phones=Array.isArray(job.contacts)?job.contacts:[];
+    if(phones.length){
+      contact.append(document.createTextNode("Aloqa: "));
+      phones.forEach((phone,index)=>{
+        if(index)contact.append(document.createTextNode(" · "));
+        const link=document.createElement("a");
+        link.href="tel:"+String(phone).replace(/[^0-9+]/g,"");
+        link.textContent=phone;
+        contact.append(link);
+      });
+    }else if(job.telegram){
+      const link=document.createElement("a");
+      link.href="https://t.me/"+encodeURIComponent(job.telegram);
+      link.target="_blank";link.rel="noopener noreferrer";
+      link.textContent="@"+job.telegram;
+      contact.append(document.createTextNode("Telegram: "),link);
+    }else contact.textContent="Ochiq aloqa manbada ko‘rsatilmagan.";
+    node.append(contact);
+    const source=document.createElement("p");
+    source.className="career-description";
+    const link=document.createElement("a");
+    link.href=job.source;link.target="_blank";link.rel="noopener noreferrer";
+    link.textContent="Asl e’lon / manba";
+    source.append(document.createTextNode("Manba: "),link);
+    node.append(source);
+    return node;
+  }
   function renderJobs(){
     jobList.replaceChildren();
     const q=clean($("jobSearch")?.value).toLocaleLowerCase("uz-UZ");
