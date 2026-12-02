@@ -1321,3 +1321,34 @@ body.career-page #resume-section #resumeSaveStatus{
   body.career-page .resume-form-time{grid-column:2;margin:0;justify-self:start}
   body.career-page #resume-section #jobSeekerResumeForm .employment-choices{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Resume form sections: chunk related questions into four easy scanning groups. */
+body.career-page #resume-section #jobSeekerResumeForm .resume-group-heading{
+  grid-column:1/-1;display:flex;align-items:center;gap:12px;
+  margin:13px 0 1px;padding:13px 15px;
+  border:1px solid rgba(167,139,250,.15);border-radius:14px;
+  background:linear-gradient(100deg,rgba(139,92,246,.09),rgba(255,255,255,.012));
+}
+body.career-page #resume-section #jobSeekerResumeForm .resume-group-heading>span{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+  border-radius:10px;background:rgba(139,92,246,.16);
+  border:1px solid rgba(167,139,250,.25);color:#c8bcff;
+  font-size:11px;font-weight:850;letter-spacing:.04em;
+}
+body.career-page #resume-section #jobSeekerResumeForm .resume-group-heading strong{
+  display:block;color:#eee9fb;font-size:13px;font-weight:800;line-height:1.4;
+}
+body.career-page #resume-section #jobSeekerResumeForm .resume-group-heading small{
+  display:block;margin-top:2px;color:#9994ae;font-size:11px;line-height:1.45;
+}
+body.career-page #resume-section #jobSeekerResumeForm .form-grid>.field input::placeholder,
+body.career-page #resume-section #jobSeekerResumeForm .form-grid>.field textarea::placeholder{
+  color:#77738e;opacity:1;
+}
+body.career-page #resume-section #jobSeekerResumeForm .form-grid>.field:focus-within>label{
+  color:#c5b9ff!important;
+}
+@media(max-width:760px){
+  body.career-page #resume-section #jobSeekerResumeForm .resume-group-heading{margin:9px 0 0;padding:11px 12px}
+}
