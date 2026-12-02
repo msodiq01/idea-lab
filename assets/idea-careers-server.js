@@ -922,8 +922,17 @@
       node.dataset.applicationStatus=item.status||"unknown";
       if(item.status==="submitted"){
         const button=document.createElement("button");button.className="btn secondary";button.type="button";button.textContent="Arizani qaytarib olish";
-        button.addEventListener("click",async()=>{button.disabled=true;const x=await data.withdrawJobApplication(item.application_id);if(!x.ok||x.data!==true){alert(errorText(x));button.disabled=false;return;}await loadMyApplications();await loadMyActivity();});
-        node.append(button);
+        const confirmPanel=document.createElement("div");confirmPanel.className="il-withdraw-confirm";confirmPanel.hidden=true;
+        const confirmText=document.createElement("p");confirmText.textContent="Arizani qaytarib olishni tasdiqlaysizmi? Bu amal ish beruvchiga yuborilgan arizangizni bekor qiladi.";
+        const confirmActions=document.createElement("div");confirmActions.className="card-actions";
+        const confirmButton=document.createElement("button");confirmButton.className="btn secondary";confirmButton.type="button";confirmButton.textContent="Ha, qaytarib olish";
+        const cancelButton=document.createElement("button");cancelButton.className="btn green";cancelButton.type="button";cancelButton.textContent="Yo‘q, qoldirish";
+        button.setAttribute("aria-expanded","false");
+        button.addEventListener("click",()=>{confirmPanel.hidden=!confirmPanel.hidden;button.setAttribute("aria-expanded",confirmPanel.hidden?"false":"true");});
+        cancelButton.addEventListener("click",()=>{confirmPanel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();});
+        confirmButton.addEventListener("click",async()=>{confirmButton.disabled=true;cancelButton.disabled=true;confirmButton.textContent="Qaytarilmoqda…";const x=await data.withdrawJobApplication(item.application_id);if(!x.ok||x.data!==true){alert(errorText(x));confirmButton.disabled=false;cancelButton.disabled=false;confirmButton.textContent="Ha, qaytarib olish";return;}await loadMyApplications();await loadMyActivity();});
+        confirmActions.append(confirmButton,cancelButton);confirmPanel.append(confirmText,confirmActions);
+        node.append(button,confirmPanel);
       }
       const historyButton=document.createElement("button");historyButton.className="btn secondary";historyButton.type="button";historyButton.textContent="Ariza tarixi";
       const historyPanel=document.createElement("div");historyPanel.className="form-panel";historyPanel.hidden=true;
