@@ -1382,3 +1382,12 @@ body.career-page #resume-section #resumeNextButton:disabled{opacity:.65}
  body.career-page #resume-section .resume-next-step{align-items:stretch;flex-direction:column;gap:11px;padding:13px}
  body.career-page #resume-section #resumeNextButton{width:100%}
 }
+
+
+/* Application message helper: live length and clear validation feedback. */
+body.career-page .il-apply-message-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:7px;color:#aaa7c2;font-size:11px;
+}
+body.career-page #ilApplyMessageCount{font-variant-numeric:tabular-nums;white-space:nowrap}
+body.career-page #ilApplySubmit:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
