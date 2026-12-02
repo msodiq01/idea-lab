@@ -417,3 +417,15 @@ test("resume form uses a clear professional hierarchy and responsive low-frictio
   assert.match(css, /employment-choices\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /resumeSaveStatus/);
 });
+
+
+test("resume form groups personal details, career direction, experience and work conditions", () => {
+  const resumeForm = page.slice(page.indexOf('<form id="jobSeekerResumeForm">'), page.indexOf('</form>', page.indexOf('<form id="jobSeekerResumeForm">')));
+  assert.equal((resumeForm.match(/class="resume-group-heading"/g)||[]).length, 4);
+  assert.match(resumeForm, /Shaxsiy ma’lumotlar/);
+  assert.match(resumeForm, /Kasbiy yo‘nalish/);
+  assert.match(resumeForm, /Tajriba va ta’lim/);
+  assert.match(resumeForm, /Ish shartlari/);
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /\.resume-group-heading/);
+});
