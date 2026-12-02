@@ -401,7 +401,7 @@ test("seeker application history supports accessible status filters and live res
   assert.match(server, /button\.dataset\.status===selected/);
   assert.match(server, /aria-pressed/);
   assert.match(server, /aria-live/);
-  assert.match(server, /data\.applicationStatus=item\.status/);
+  assert.match(server, /node\.dataset\.applicationStatus=item\.status/);
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /il-seeker-application-filters/);
   assert.match(css, /\[data-application-status\]\[hidden\]/);
