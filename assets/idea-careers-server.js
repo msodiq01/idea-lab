@@ -842,7 +842,7 @@
     const r=await data.listMyJobApplications();
     if(!r.ok){seekerApplicationCount=0;updateSeekerCabinet();if($("jobApplicationCount"))$("jobApplicationCount").textContent="0";empty(box,errorText(r));return;}
     const applications=Array.isArray(r.data)?r.data:[];
-    appliedJobIds=new Set(applications.map(item=>item.job_post_id).filter(Boolean));
+    appliedJobIds=new Set((Array.isArray(r.data)?r.data:[]).map(item=>item.job_post_id).filter(Boolean));
     renderJobs();
     seekerApplicationCount=applications.length;
     updateSeekerCabinet();
