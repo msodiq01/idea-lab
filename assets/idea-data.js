@@ -455,7 +455,7 @@
       const skills = input.requiredSkills || [];
       const years = Number(input.experienceYearsMin || 0);
       const openings = Number(input.openingsCount || 1);
-      const digits = String(input.contactPhone || "").replace(/\\D/g, "");
+      const digits = String(input.contactPhone || "").replace(/\D/g, "");
       if (!isUuid(input.jobPostId) || !requiredText(input.title, 3, 100) ||
           !requiredText(input.description, 40, 3000) || !requiredText(input.location, 2, 120) ||
           !requiredText(input.region, 2, 80) || !requiredText(input.district, 2, 100) ||
