@@ -336,3 +336,15 @@ test("reopening a closed vacancy requests moderator review instead of direct pub
   assert.ok(migration.includes("p_status='pending_review' and j.status='closed'"));
   assert.ok(migration.includes("status in ('closed','pending_review') and idea_private.has_job_application(id)"));
 });
+
+
+test("employer application centre supports vacancy filtering, quick status chips and one-tap reset", () => {
+  assert.ok(server.includes('id="ilCentralApplicationVacancy"'));
+  assert.ok(server.includes('id="ilCentralApplicationQuickFilters"'));
+  assert.ok(server.includes('id="ilClearCentralApplicationFilters"'));
+  assert.ok(server.includes('item.job_post_id===vacancy'));
+  assert.ok(server.includes('aria-pressed'));
+  assert.ok(server.includes('renderCentralApplications();'));
+  assert.ok(css.includes(".il-app-filter-chip.is-active"));
+  assert.ok(css.includes("@media(max-width:760px)"));
+});
