@@ -1391,3 +1391,13 @@ body.career-page .il-apply-message-meta{
 }
 body.career-page #ilApplyMessageCount{font-variant-numeric:tabular-nums;white-space:nowrap}
 body.career-page #ilApplySubmit:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
+
+
+/* Prevent accidental withdrawal of a submitted job application. */
+body.career-page .il-withdraw-confirm{
+  margin-top:12px;padding:13px 14px;border:1px solid rgba(255,190,110,.28);
+  border-radius:14px;background:rgba(255,190,110,.055);
+}
+body.career-page .il-withdraw-confirm p{margin:0 0 10px;color:#e5e1f1;font-size:13px;line-height:1.55}
+body.career-page .il-withdraw-confirm .card-actions{display:flex;flex-wrap:wrap;gap:8px}
+body.career-page .il-withdraw-confirm button{min-height:40px}
