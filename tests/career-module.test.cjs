@@ -303,7 +303,7 @@ test("job post RPC exposes one complete validated signature", () => {
   assert.match(jobPostRpcMigration, /p_description is null or char_length\(btrim\(p_description\)\) not between 40 and 3000/);
   assert.match(jobPostRpcMigration, /p_contact_name text/);
   assert.match(jobPostRpcMigration, /p_contact_phone text/);
-  assert.ok(page.includes("idea-data.js?v=20261130-career-audit-4"));
+  assert.ok(page.includes("idea-data.js?v=20261202-employer-edit-1"));
 });
 
 
@@ -319,20 +319,20 @@ test("all Career Studio card grids stack on narrow screens without relying on sh
 
 test("employer vacancy editing uses a validated server RPC and sends edits back through moderation", () => {
   const migration = read("supabase/migrations/20261202110000_idea_app_employer_vacancy_editing.sql");
-  assert.match(data, /updateJobPost\\(input = \\{\\}\\)/);
-  assert.match(data, /idea_lab_update_job_post/);
-  assert.match(server, /ilVacancyEditForm/);
-  assert.match(server, /Qayta ko‘rib chiqishga yuborish/);
+  assert.ok(data.includes("updateJobPost(input = {})"));
+  assert.ok(data.includes("idea_lab_update_job_post"));
+  assert.ok(server.includes("ilVacancyEditForm"));
+  assert.ok(server.includes("Qayta ko‘rib chiqishga yuborish"));
   assert.match(migration, /security definer/i);
-  assert.match(migration, /j\\.created_by=auth\\.uid\\(\\)/i);
-  assert.match(migration, /status='pending_review'/i);
-  assert.match(migration, /idea_private\\.has_job_application\\(id\\)/i);
+  assert.ok(migration.includes("j.created_by=auth.uid()"));
+  assert.ok(migration.includes("status='pending_review'"));
+  assert.ok(migration.includes("idea_private.has_job_application(id)"));
   assert.match(migration, /already has applications/i);
 });
 
 test("reopening a closed vacancy requests moderator review instead of direct publication", () => {
   const migration = read("supabase/migrations/20261202110000_idea_app_employer_vacancy_editing.sql");
-  assert.match(server, /job\\.status==="closed"\\?"pending_review"/);
-  assert.match(migration, /p_status='pending_review' and j\\.status='closed'/i);
-  assert.match(migration, /status in \\('closed','pending_review'\\) and idea_private\\.has_job_application\\(id\\)/i);
+  assert.ok(server.includes('const nextStatus=job.status==="published"?"closed":"pending_review";'));
+  assert.ok(migration.includes("p_status='pending_review' and j.status='closed'"));
+  assert.ok(migration.includes("status in ('closed','pending_review') and idea_private.has_job_application(id)"));
 });
