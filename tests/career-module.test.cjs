@@ -348,3 +348,11 @@ test("employer application centre supports vacancy filtering, quick status chips
   assert.ok(read("assets/idea-career-studio.css").includes(".il-app-filter-chip.is-active"));
   assert.ok(read("assets/idea-career-studio.css").includes("@media(max-width:760px)"));
 });
+
+test("career matching respects seeker availability and preferred employment types", () => {
+  assert.match(server, /availability_status:\$\("resumeAvailability"\)\?\.value\|\|"open"/);
+  assert.match(server, /if\(profile\.availability_status==="unavailable"\)/);
+  assert.match(server, /employment_types:Array\.from\(\$\("resumeEmploymentTypes"\)/);
+  assert.match(server, /const typeSignals=\{/);
+  assert.match(server, /Bandlik turi mos:/);
+});
