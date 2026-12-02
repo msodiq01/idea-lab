@@ -489,8 +489,9 @@
     if(nextButton&&!nextButton.dataset.bound){
       nextButton.dataset.bound="true";
       nextButton.addEventListener("click",()=>{
-        const index=checks.findIndex(done=>!done),target=guidance[index]?.id;
-        const field=target==="resumeEmploymentTypes"?$("resumeEmploymentTypes"):$ (target);
+        const latestChecks=[Boolean(clean($("resumeFullName")?.value)),Boolean(clean($("resumeCity")?.value)),splitTags($("resumeRoles")?.value||"",8).length>0,splitTags($("resumeSkills")?.value||"",30).length>0,Boolean(clean($("resumeExperience")?.value)||Number($("resumeYears")?.value||0)>0),Boolean(clean($("resumeEducation")?.value)),Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))];
+        const index=latestChecks.findIndex(done=>!done),target=guidance[index]?.id;
+        const field=target==="resumeEmploymentTypes"?$("resumeEmploymentTypes"):$(target);
         if(!field)return;
         field.scrollIntoView({behavior:"smooth",block:"center"});
         const focusTarget=target==="resumeEmploymentTypes"?field.querySelector('input[type="checkbox"]'):field;
