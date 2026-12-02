@@ -161,6 +161,58 @@
     notice.style.borderColor=isError?"rgba(255,100,124,.65)":"rgba(22,199,181,.35)";
   }
   function errorText(result){return result?.error?.message||"Server amali bajarilmadi. Qayta urinib ko‘ring.";}
+  function attachJobChat(node,applicationId){
+    if(!node||!applicationId||!data?.listJobChatMessages||!data?.sendJobChatMessage)return;
+    const toggle=document.createElement("button");toggle.className="btn secondary il-job-chat-toggle";toggle.type="button";toggle.textContent="Muloqotni ochish";
+    const panel=document.createElement("section");panel.className="il-job-chat-panel";panel.hidden=true;
+    const heading=document.createElement("div");heading.className="il-job-chat-heading";
+    const title=document.createElement("strong");title.textContent="Ish beruvchi bilan muloqot";
+    const refresh=document.createElement("button");refresh.className="btn secondary";refresh.type="button";refresh.textContent="Yangilash";
+    heading.append(title,refresh);
+    const messages=document.createElement("div");messages.className="il-job-chat-messages";messages.setAttribute("aria-live","polite");
+    const form=document.createElement("form");form.className="il-job-chat-form";
+    const input=document.createElement("textarea");input.rows=3;input.maxLength=2000;input.required=true;input.placeholder="Xabaringizni yozing (1–2000 belgi)…";input.setAttribute("aria-label","Muloqot xabari");
+    const meta=document.createElement("div");meta.className="il-job-chat-meta";meta.textContent="0 / 2000";
+    const send=document.createElement("button");send.className="btn green";send.type="submit";send.textContent="Yuborish";send.disabled=true;
+    const status=document.createElement("p");status.className="il-job-chat-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+    input.addEventListener("input",()=>{const length=clean(input.value).length;meta.textContent=length+" / 2000";send.disabled=length<1||length>2000;});
+    form.append(input,meta,send,status);panel.append(heading,messages,form);
+    let loading=false;
+    async function loadMessages(){
+      if(loading)return;loading=true;refresh.disabled=true;toggle.disabled=true;
+      messages.replaceChildren();const pending=document.createElement("p");pending.className="empty";pending.textContent="Xabarlar yuklanmoqda…";messages.append(pending);
+      try{
+        const result=await data.listJobChatMessages(applicationId);
+        if(!result.ok){empty(messages,errorText(result));return;}
+        const entries=Array.isArray(result.data)?result.data:[];
+        messages.replaceChildren();
+        if(!entries.length){empty(messages,"Hozircha xabar yo‘q. Birinchi xabarni yuborishingiz mumkin.");return;}
+        entries.forEach(entry=>{
+          const own=entry.sender_id===userId;
+          const bubble=document.createElement("article");bubble.className="il-job-chat-bubble"+(own?" is-own":"");
+          const who=document.createElement("strong");who.textContent=own?"Siz":(activeMode==="employer"?"Nomzod":"Ish beruvchi");
+          const body=document.createElement("p");body.textContent=entry.body||"";
+          const time=document.createElement("time");const date=new Date(entry.created_at);time.textContent=Number.isNaN(date.getTime())?"":date.toLocaleString("uz-UZ");
+          bubble.append(who,body,time);messages.append(bubble);
+        });
+        messages.scrollTop=messages.scrollHeight;
+      }catch(error){empty(messages,error?.message||"Xabarlarni yuklab bo‘lmadi.");}
+      finally{loading=false;refresh.disabled=false;toggle.disabled=false;}
+    }
+    toggle.setAttribute("aria-expanded","false");
+    toggle.addEventListener("click",async()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",panel.hidden?"false":"true");toggle.textContent=panel.hidden?"Muloqotni ochish":"Muloqotni yopish";if(!panel.hidden&&!panel.dataset.loaded){await loadMessages();panel.dataset.loaded="true";}});
+    refresh.addEventListener("click",loadMessages);
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();const body=clean(input.value);if(!body||body.length>2000)return;
+      send.disabled=true;refresh.disabled=true;status.textContent="Xabar yuborilmoqda…";
+      try{
+        const result=await data.sendJobChatMessage(applicationId,body);
+        if(!result.ok){status.textContent=errorText(result);send.disabled=false;refresh.disabled=false;return;}
+        input.value="";meta.textContent="0 / 2000";status.textContent="Xabar yuborildi.";await loadMessages();
+      }catch(error){status.textContent=error?.message||"Xabar yuborilmadi. Qayta urinib ko‘ring.";send.disabled=false;refresh.disabled=false;}
+    });
+    node.append(toggle,panel);
+  }
   function employmentType(raw){
     const found=Object.entries(typeLabels).find(([key])=>key===raw);return found?found[1]:"Boshqa";
   }
@@ -938,6 +990,7 @@
       const historyPanel=document.createElement("div");historyPanel.className="form-panel";historyPanel.hidden=true;
       historyButton.addEventListener("click",async()=>{historyPanel.hidden=!historyPanel.hidden;if(historyPanel.hidden||historyPanel.dataset.loaded==="true")return;historyButton.disabled=true;const h=await data.listJobApplicationStatusHistory(item.application_id);historyButton.disabled=false;if(!h.ok){empty(historyPanel,errorText(h));return;}const entries=Array.isArray(h.data)?h.data:[];if(!entries.length){empty(historyPanel,"Ariza statusi bo‘yicha tarix hali mavjud emas.");historyPanel.dataset.loaded="true";return;}entries.forEach(entry=>historyPanel.append(card("Status o‘zgarishi",[entry.old_status?(statusLabels[entry.old_status]||entry.old_status):"Ariza yaratildi","Yangi: "+(statusLabels[entry.new_status]||entry.new_status),new Date(entry.changed_at).toLocaleString("uz-UZ")])));historyPanel.dataset.loaded="true";});
       node.append(historyButton,historyPanel);
+      if(!["withdrawn","declined"].includes(item.status))attachJobChat(node,item.application_id);
       cards.push({node,item});box.append(node);
     });
     applyStatusFilter("all");
@@ -1060,6 +1113,7 @@
       const historyPanel=document.createElement("div");historyPanel.className="form-panel";historyPanel.hidden=true;
       historyToggle.addEventListener("click",async()=>{historyPanel.hidden=!historyPanel.hidden;if(historyPanel.hidden||historyPanel.dataset.loaded==="true")return;historyToggle.disabled=true;const h=await data.listJobApplicationStatusHistory(item.application_id);historyToggle.disabled=false;if(!h.ok){empty(historyPanel,errorText(h));return;}const entries=Array.isArray(h.data)?h.data:[];if(!entries.length){empty(historyPanel,"Status o‘zgarishlari tarixi yo‘q.");historyPanel.dataset.loaded="true";return;}entries.forEach(entry=>historyPanel.append(card("Status o‘zgarishi",[entry.old_status?(labels[entry.old_status]||entry.old_status):"Ariza yaratildi","Yangi: "+(labels[entry.new_status]||entry.new_status),new Date(entry.changed_at).toLocaleString("uz-UZ")])));historyPanel.dataset.loaded="true";});
       node.append(historyToggle,historyPanel);
+      if(!["withdrawn","declined"].includes(item.status))attachJobChat(node,item.application_id);
       if(item.status==="submitted"||item.status==="interview"){
         const actions=document.createElement("div");actions.className="card-actions";
         (item.status==="submitted"?[["Suhbatga taklif","interview"],["Qabul qilish","accepted"],["Rad etish","declined"]]:[["Qabul qilish","accepted"],["Rad etish","declined"]]).forEach(([label,nextStatus])=>{
