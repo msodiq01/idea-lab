@@ -136,8 +136,18 @@
   const applicationPanel=document.createElement("div");
   applicationPanel.className="form-panel";
   applicationPanel.hidden=true;
-  applicationPanel.innerHTML='<h3 id="ilApplyTitle">Vakansiyaga ariza</h3><p class="notice">Ariza yuborilganda ism-familiya, kasb yo‘nalishi, ko‘nikmalar, ta’lim va tajriba ma’lumotlaringiz ushbu ish beruvchiga ko‘rinadi. Telefon, pasport yoki uy manzilingizni kiritmang.</p><div id="ilApplyFeedback" class="notice" role="status" aria-live="polite" hidden></div><form id="ilApplyForm"><div class="field"><label for="ilApplyMessage">Ish beruvchiga xabar (10–2000 belgi)</label><textarea id="ilApplyMessage" required minlength="10" maxlength="2000" rows="5" placeholder="Tajriba, qiziqish va mosligingiz haqida yozing. Telefon, manzil yoki boshqa maxfiy ma’lumotlarni kiritmang."></textarea></div><button class="btn btn-green" type="submit">Ariza yuborish</button><button class="btn btn-secondary" id="ilApplyCancel" type="button">Bekor qilish</button></form>';
+  applicationPanel.innerHTML='<h3 id="ilApplyTitle">Vakansiyaga ariza</h3><p class="notice">Ariza yuborilganda ism-familiya, kasb yo‘nalishi, ko‘nikmalar, ta’lim va tajriba ma’lumotlaringiz ushbu ish beruvchiga ko‘rinadi. Telefon, pasport yoki uy manzilingizni kiritmang.</p><div id="ilApplyFeedback" class="notice" role="status" aria-live="polite" hidden></div><form id="ilApplyForm"><div class="field"><label for="ilApplyMessage">Ish beruvchiga xabar (10–2000 belgi)</label><textarea id="ilApplyMessage" required minlength="10" maxlength="2000" rows="5" placeholder="Tajriba, qiziqish va mosligingiz haqida yozing. Telefon, manzil yoki boshqa maxfiy ma’lumotlarni kiritmang."></textarea><div class="il-apply-message-meta"><small id="ilApplyMessageHint">Kamida 10 ta belgi kiriting.</small><small id="ilApplyMessageCount" aria-live="polite">0 / 2000</small></div></div><button class="btn btn-green" id="ilApplySubmit" type="submit" disabled>Ariza yuborish</button><button class="btn btn-secondary" id="ilApplyCancel" type="button">Bekor qilish</button></form>';
   jobList.insertAdjacentElement("afterend",applicationPanel);
+  const applyMessage=$("ilApplyMessage"),applySubmit=$("ilApplySubmit");
+  function updateApplyMessageState(){
+    const length=clean(applyMessage?.value).length;
+    const count=$("ilApplyMessageCount"),hint=$("ilApplyMessageHint");
+    if(count)count.textContent=length+" / 2000";
+    if(hint)hint.textContent=length<10?"Yana "+(10-length)+" ta belgi kiriting.":"Xabar yuborishga tayyor.";
+    if(applySubmit)applySubmit.disabled=length<10||length>2000;
+  }
+  applyMessage?.addEventListener("input",updateApplyMessageState);
+  updateApplyMessageState();
 
   function card(title,lines=[]){
     const node=document.createElement("article");node.className="card career-card";
@@ -415,7 +425,7 @@
       apply.addEventListener("click",()=>{
         if(!userId){location.href="auth.html?next=career.html";return;}
         selectedJob=job;$("ilApplyTitle").textContent=job.title+" — ariza";
-        $("ilApplyMessage").value="";applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});
+        $("ilApplyMessage").value="";$("ilApplyFeedback").hidden=true;$("ilApplyFeedback").textContent="";updateApplyMessageState();applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});
       });
       actions.append(apply);node.append(actions);jobList.append(node);
 
@@ -1359,7 +1369,10 @@
       event.preventDefault();event.stopImmediatePropagation();
       if(!selectedJob)return;
       const message=clean($("ilApplyMessage").value);
-      const feedback=$("ilApplyFeedback");feedback.hidden=false;feedback.textContent="";feedback.style.borderColor="";
+      const feedback=$("ilApplyFeedback");
+      if(message.length<10||message.length>2000){
+        feedback.hidden=false;feedback.textContent="Xabar 10–2000 belgidan iborat bo‘lishi kerak.";feedback.style.borderColor="rgba(255,100,124,.65)";updateApplyMessageState();return;
+      }feedback.hidden=false;feedback.textContent="";feedback.style.borderColor="";
       const button=event.target.querySelector('[type="submit"]');button.disabled=true;
       const originalText=button.textContent;button.textContent="Yuborilmoqda…";
       try{
@@ -1367,7 +1380,7 @@
         if(!r.ok){feedback.textContent=errorText(r);feedback.style.borderColor="rgba(255,100,124,.65)";return;}
         feedback.textContent="Arizangiz muvaffaqiyatli yuborildi. Holatini “Mening ish arizalarim” bo‘limidan kuzatishingiz mumkin.";
         feedback.style.borderColor="rgba(22,199,181,.35)";
-        selectedJob=null;event.target.reset();
+        selectedJob=null;event.target.reset();updateApplyMessageState();
         // The database has accepted the application. Refresh failures must not
         // turn a successful submission into a misleading "failed" message.
         const refreshResults=await Promise.allSettled([loadMyApplications(),loadMyActivity(),loadMatches()]);
@@ -1378,7 +1391,7 @@
         feedback.textContent="Ariza yuborishda vaqtinchalik xatolik yuz berdi. Internetni tekshirib, qayta urinib ko‘ring.";
         feedback.style.borderColor="rgba(255,100,124,.65)";
       }finally{
-        button.disabled=false;button.textContent=originalText;
+        button.textContent=originalText;updateApplyMessageState();
       }
     }
   },true);
