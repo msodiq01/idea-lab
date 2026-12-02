@@ -1102,6 +1102,18 @@ main.wrap .career-card button{
 }
 
 
+/* Seeker cabinet overview: clear progress and three simple next actions. */
+body.career-page #ilSeekerCabinetOverview{scroll-margin-top:104px}
+body.career-page .il-seeker-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+body.career-page .il-seeker-overview-card{min-width:0;padding:19px;border:1px solid rgba(167,145,255,.18);border-radius:17px;background:linear-gradient(145deg,rgba(34,31,66,.92),rgba(17,24,43,.96));display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+body.career-page .il-seeker-overview-label{font-size:12px;color:#bdb5df;font-weight:700}
+body.career-page .il-seeker-overview-card>strong{font-size:clamp(26px,4vw,34px);line-height:1.1;color:#fff}
+body.career-page .il-seeker-overview-card p{font-size:13px;line-height:1.55;color:#c5c5d8;margin:0;min-height:40px}
+body.career-page .il-seeker-overview-card .btn{margin-top:auto}
+body.career-page .il-seeker-progress{height:8px;width:100%;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1)}
+body.career-page .il-seeker-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7968ff,#27d7bd);transition:width .2s ease}
+body.career-page .il-cabinet-live{font-size:11px;color:#a9f0df;border:1px solid rgba(39,215,189,.25);border-radius:99px;padding:7px 11px;background:rgba(39,215,189,.07)}
+@media(max-width:640px){body.career-page .il-seeker-overview-grid{grid-template-columns:minmax(0,1fr)}body.career-page .il-seeker-overview-card{padding:16px}body.career-page .il-seeker-overview-card p{min-height:0}}
 /* Employer application centre: compact, touch-friendly filters and quick status chips. */
 body.career-page .il-app-filter-grid{
   grid-template-columns:repeat(4,minmax(0,1fr));
