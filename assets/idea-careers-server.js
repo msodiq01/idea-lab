@@ -95,6 +95,23 @@
   myActivity.dataset.careerFlow="both";
   myActivity.innerHTML='<div class="section-head"><div><h2>Bildirishnomalar</h2><p>Ariza holati va ish beruvchi javoblari haqidagi yangilanishlar.</p></div></div><div id="ilMyJobActivity" class="cards"></div>';
   section.append(myActivity);
+
+  // A single, calm overview for job seekers: resume readiness, applications and updates.
+  const seekerCabinet=document.createElement("section");
+  seekerCabinet.id="ilSeekerCabinetOverview";
+  seekerCabinet.className="section il-seeker-cabinet";
+  seekerCabinet.dataset.careerFlow="cabinet";
+  seekerCabinet.innerHTML='<div class="section-head"><div><h2>Ish izlovchi kabineti</h2><p>Rezyumeingiz, arizalaringiz va ish beruvchilardan kelgan javoblar — bitta joyda.</p></div><span class="il-cabinet-live">Shaxsiy kabinet</span></div><div class="il-seeker-overview-grid"><article class="il-seeker-overview-card il-seeker-resume-card"><span class="il-seeker-overview-label">Rezyume tayyorligi</span><strong id="ilSeekerResumePercent">0%</strong><div class="il-seeker-progress" role="progressbar" aria-label="Rezyume tayyorligi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ilSeekerResumeProgress"></span></div><p id="ilSeekerResumeHint">Rezyumeni to‘ldiring — mos vakansiyalar aniqroq tanlanadi.</p><button class="btn secondary" type="button" data-seeker-cabinet-target="resume">Rezyumeni to‘ldirish</button></article><article class="il-seeker-overview-card"><span class="il-seeker-overview-label">Yuborilgan arizalar</span><strong id="ilSeekerApplicationCount">0</strong><p>Arizalaringiz holatini va ish beruvchi javobini kuzating.</p><button class="btn secondary" type="button" data-seeker-cabinet-target="applications">Arizalarimni ko‘rish</button></article><article class="il-seeker-overview-card"><span class="il-seeker-overview-label">Yangi bildirishnomalar</span><strong id="ilSeekerUnreadCount">0</strong><p>Suhbat taklifi va ariza holati o‘zgarishlarini shu yerda ko‘ring.</p><button class="btn secondary" type="button" data-seeker-cabinet-target="activity">Bildirishnomalarni ochish</button></article><article class="il-seeker-overview-card il-seeker-match-card"><span class="il-seeker-overview-label">Sizga mos imkoniyatlar</span><strong>Vakansiyalar</strong><p>Rezyumeingiz asosida mos ishlarni ko‘rib chiqing.</p><button class="btn green" type="button" data-seeker-cabinet-target="matches">Mos vakansiyalarni ko‘rish</button></article></div>';
+  section.append(seekerCabinet);
+  seekerCabinet.addEventListener("click",event=>{
+    const target=event.target.closest("[data-seeker-cabinet-target]")?.dataset.seekerCabinetTarget;
+    if(!target)return;
+    const destinations={resume:["seeker","resume-section"],matches:["seeker","matching-section"],applications:["cabinet","ilMyApplicationsSection"],activity:["cabinet","ilMyActivitySection"]};
+    const destination=destinations[target];if(!destination)return;
+    setCareerMode(destination[0]);
+    $(destination[1])?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
   const quickNav=document.createElement("div");
   quickNav.className="hero-actions";
   quickNav.innerHTML='<a class="btn secondary" href="#career-section">Ochiq vakansiyalar</a><a class="btn secondary" href="#ilMyPostsSection" data-career-flow="employer">Mening e’lonlarim</a><a class="btn secondary" href="#ilMyApplicationsSection" data-career-flow="seeker">Arizalarim</a><a class="btn secondary" href="#ilMyActivitySection" data-career-flow="both">Bildirishnomalar</a>';
@@ -428,6 +445,31 @@
   function splitTags(value,max){
     return clean(value).split(",").map(x=>x.trim()).filter(Boolean).slice(0,max);
   }
+  function updateSeekerCabinet(applicationCount,unreadCount){
+    if(Number.isFinite(applicationCount))seekerApplicationCount=applicationCount;
+    if(Number.isFinite(unreadCount))seekerUnreadCount=unreadCount;
+    const checks=[
+      Boolean(clean($("resumeFullName")?.value)),
+      Boolean(clean($("resumeCity")?.value)),
+      splitTags($("resumeRoles")?.value||"",8).length>0,
+      splitTags($("resumeSkills")?.value||"",30).length>0,
+      Boolean(clean($("resumeExperience")?.value)||Number($("resumeYears")?.value||0)>0),
+      Boolean(clean($("resumeEducation")?.value)),
+      Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))
+    ];
+    const completed=checks.filter(Boolean).length,percent=Math.round(completed/checks.length*100);
+    const value=$("ilSeekerResumePercent"),bar=$("ilSeekerResumeProgress"),track=bar?.parentElement;
+    if(value)value.textContent=percent+"%";
+    if(bar)bar.style.width=percent+"%";
+    if(track)track.setAttribute("aria-valuenow",String(percent));
+    const hint=$("ilSeekerResumeHint");
+    if(hint)hint.textContent=percent===100?"Asosiy ma’lumotlar to‘liq. Rezyumeni yangilab turishni unutmang.":completed+" / "+checks.length+" ta asosiy bo‘lim to‘ldirilgan. Qolgan ma’lumotlarni kiriting.";
+    if($("ilSeekerApplicationCount"))$("ilSeekerApplicationCount").textContent=String(seekerApplicationCount);
+    if($("ilSeekerUnreadCount"))$("ilSeekerUnreadCount").textContent=String(seekerUnreadCount);
+  }
+  let seekerApplicationCount=0,seekerUnreadCount=0;
+  resumeForm?.addEventListener("input",()=>updateSeekerCabinet());
+  resumeForm?.addEventListener("change",()=>updateSeekerCabinet());
   function fillResume(profile){
     if(!resumeForm||!profile)return;
     $("resumeFullName").value=profile.full_name||"";
@@ -459,6 +501,7 @@
     const profile=Array.isArray(r.data)?r.data[0]:r.data;
     if(profile){fillResume(profile);$("resumeSaveStatus").textContent="Saqlangan rezyume yuklandi.";}
     else $("resumeSaveStatus").textContent="Rezyumeni to‘ldirib saqlang — mos vakansiyalar shundan keyin ko‘rinadi.";
+    updateSeekerCabinet();
   }
   async function saveResume(event){
     event.preventDefault();
@@ -501,6 +544,7 @@
       }
       fillResume(saved);
       $("resumeSaveStatus").textContent="Rezyume server akkauntingizda saqlandi va tekshirildi. Mos vakansiyalar yangilanmoqda…";
+      updateSeekerCabinet();
       await loadMatches();
       $("resumeSaveStatus").textContent="Rezyume saqlandi va tekshirildi. Mos vakansiyalar qayta hisoblandi.";
     }catch(error){
@@ -789,12 +833,14 @@
   }
   async function loadMyApplications(){
     const box=$("ilMyJobApplications");box.replaceChildren();
-    if(!userId){if($("jobApplicationCount"))$("jobApplicationCount").textContent="0";empty(box,"Arizalaringizni ko‘rish uchun akkauntga kiring.");return;}
+    if(!userId){seekerApplicationCount=0;updateSeekerCabinet();if($("jobApplicationCount"))$("jobApplicationCount").textContent="0";empty(box,"Arizalaringizni ko‘rish uchun akkauntga kiring.");return;}
     const r=await data.listMyJobApplications();
-    if(!r.ok){if($("jobApplicationCount"))$("jobApplicationCount").textContent="0";empty(box,errorText(r));return;}
+    if(!r.ok){seekerApplicationCount=0;updateSeekerCabinet();if($("jobApplicationCount"))$("jobApplicationCount").textContent="0";empty(box,errorText(r));return;}
     appliedJobIds=new Set((Array.isArray(r.data)?r.data:[]).map(item=>item.job_post_id).filter(Boolean));
     renderJobs();
-    if($("jobApplicationCount"))$("jobApplicationCount").textContent=String((r.data||[]).length);
+    seekerApplicationCount=Array.isArray(r.data)?r.data.length:0;
+    updateSeekerCabinet();
+    if($("jobApplicationCount"))$("jobApplicationCount").textContent=String(seekerApplicationCount);
     if(!r.data?.length){empty(box,"Hozircha ish vakansiyalariga ariza yubormagansiz.");return;}
     r.data.forEach(item=>{
       const node=card(item.job_title,[item.company_name,"Holat: "+(statusLabels[item.status]||item.status),"Yuborilgan: "+new Date(item.submitted_at).toLocaleString("uz-UZ")]);
@@ -813,9 +859,11 @@
   async function loadMyActivity(){
     const box=$("ilMyJobActivity");if(!box)return;
     box.replaceChildren();
-    if(!userId){empty(box,"Bildirishnomalarni ko‘rish uchun akkauntga kiring.");return;}
+    if(!userId){seekerUnreadCount=0;updateSeekerCabinet();empty(box,"Bildirishnomalarni ko‘rish uchun akkauntga kiring.");return;}
     const r=await data.listMyJobActivity();
-    if(!r.ok){empty(box,errorText(r));return;}
+    if(!r.ok){seekerUnreadCount=0;updateSeekerCabinet();empty(box,errorText(r));return;}
+    seekerUnreadCount=(Array.isArray(r.data)?r.data:[]).filter(item=>!item.read_at).length;
+    updateSeekerCabinet();
     if(!r.data?.length){empty(box,"Hozircha yangi bildirishnoma yo‘q.");return;}
     r.data.forEach(item=>{
       const labels={submitted:"Yangi ariza kelib tushdi",interview:"Suhbatga taklif qilindingiz",accepted:"Arizangiz qabul qilindi",declined:"Arizangiz rad etildi",withdrawn:"Ariza qaytarib olindi"};
