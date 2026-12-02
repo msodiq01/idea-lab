@@ -1103,6 +1103,10 @@ main.wrap .career-card button{
 
 
 /* Seeker cabinet overview: clear progress and three simple next actions. */
+body.career-page main.wrap[data-career-workspace="seeker"] #ilSeekerCabinetOverview,
+body.career-page main.wrap[data-career-workspace="employer"] #ilSeekerCabinetOverview{display:none!important}
+body.career-page main.wrap[data-career-workspace="cabinet"] #ilSeekerCabinetOverview{display:block!important}
+
 body.career-page #ilSeekerCabinetOverview{scroll-margin-top:104px}
 body.career-page .il-seeker-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 body.career-page .il-seeker-overview-card{min-width:0;padding:19px;border:1px solid rgba(167,145,255,.18);border-radius:17px;background:linear-gradient(145deg,rgba(34,31,66,.92),rgba(17,24,43,.96));display:flex;flex-direction:column;align-items:flex-start;gap:10px}
