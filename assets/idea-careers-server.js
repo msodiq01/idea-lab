@@ -12,35 +12,34 @@
   let userId=null,jobs=[],ownedJobs=[],selectedJob=null,activeMode="seeker",appliedJobIds=new Set();
   const section=$("career-section"),jobList=$("jobList"),form=$("jobForm");
   function setCareerMode(mode){
-    const active=mode==="employer"?"employer":"seeker";
+    const active=["seeker","employer","cabinet"].includes(mode)?mode:"seeker";
     activeMode=active;
+    const main=document.querySelector("main.wrap");
+    if(main)main.dataset.careerWorkspace=active;
 
-    // Restore the original linear workspace: every section remains visible
-    // in document order; role buttons only change their active appearance.
-    ["resume-section","matching-section","career-section","ilMyPostsSection","ilMyApplicationsSection","ilMyActivitySection"].forEach(id=>{
-      const node=$(id);
-      if(node){
-        node.hidden=false;
-        node.removeAttribute("aria-hidden");
-        node.style.display="";
-        node.style.visibility="visible";
-        node.style.contentVisibility="visible";
-      }
+    // Keep the three workspace controls and CSS visibility rules in sync.
+    $("careerWorkspaceTabs")?.querySelectorAll("[data-career-tab-button]").forEach(button=>{
+      const selected=button.dataset.careerTabButton===active;
+      button.classList.toggle("is-active",selected);
+      button.setAttribute("aria-selected",String(selected));
     });
-    document.querySelectorAll("[data-career-flow]").forEach(node=>{
-      node.hidden=false;
-      node.removeAttribute("aria-hidden");
+    document.querySelectorAll(".career-apply-action").forEach(button=>{
+      button.hidden=active==="employer";
     });
-    document.querySelectorAll(".career-apply-action").forEach(button=>{button.hidden=active==="employer";});
-
     const seekerButton=$("modeSeeker");
     const employerButton=$("modeEmployer");
     if(seekerButton)seekerButton.className=active==="seeker"?"btn green":"btn secondary";
     if(employerButton)employerButton.className=active==="employer"?"btn green":"btn secondary";
+
+    const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
+    if(active==="employer"){
+      if(orgPanel){orgPanel.hidden=false;orgPanel.removeAttribute("aria-hidden");}
+      if(jobPanel){jobPanel.hidden=false;jobPanel.removeAttribute("aria-hidden");}
+    }
   }
   $("careerWorkspaceTabs")?.addEventListener("click",event=>{
     const tab=event.target.closest("[data-career-tab-button]")?.dataset.careerTabButton;
-    if(tab==="seeker"||tab==="employer")setCareerMode(tab);
+    if(["seeker","employer","cabinet"].includes(tab))setCareerMode(tab);
   });
   const resumeForm=$("jobSeekerResumeForm"),matchBox=$("matchingJobs"),employerOrgForm=$("employerOrgForm");
   if(!section||!jobList||!form)return;
@@ -1265,7 +1264,7 @@
     orgPanel?.scrollIntoView({behavior:"smooth",block:"start"});
   });
   const cabinetMode=new URLSearchParams(location.search).get("mode");
-  setCareerMode(cabinetMode==="employer"?"employer":"seeker");
+  setCareerMode(cabinetMode==="employer"||cabinetMode==="cabinet"?cabinetMode:"seeker");
   $("openEmployerOrg")?.addEventListener("click",()=>{setCareerMode("employer");const panel=$("employerOrgPanel");if(!panel)return;panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";if(userId)loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});});
 
   $("refreshMatches")?.addEventListener("click",loadMatches);
