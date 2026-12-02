@@ -500,6 +500,9 @@ test("career application chat is available to application participants with safe
   assert.match(server, /if\(!\["withdrawn","declined"\]\.includes\(item\.status\)\)attachJobChat/);
   assert.match(server, /il-job-chat-messages/);
   assert.match(server, /Xabar yuborildi/);
+  assert.match(server, /il-job-chat-privacy/);
+  assert.match(server, /telefon raqami, uy manzili, parol yoki pasport ma’lumotlarini yubormang/);
+  assert.match(read("assets/idea-career-studio.css"), /\.il-job-chat-privacy/);
   assert.match(jobChatMigration, /sender_id=\(select auth\.uid\(\)\)/i);
   assert.match(jobChatMigration, /a\.applicant_id=auth\.uid\(\) or j\.created_by=auth\.uid\(\)/i);
   assert.match(jobChatMigration, /char_length\(btrim\(p_body\)\) not between 1 and 2000/i);
