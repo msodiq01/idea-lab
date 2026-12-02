@@ -180,11 +180,11 @@
     form.append(input,meta,send,status);panel.append(heading,privacy,messages,form);
     let loading=false;
     async function loadMessages(){
-      if(loading)return;loading=true;refresh.disabled=true;toggle.disabled=true;
+      if(loading)return false;loading=true;refresh.disabled=true;toggle.disabled=true;
       messages.replaceChildren();const pending=document.createElement("p");pending.className="empty";pending.textContent="Xabarlar yuklanmoqda…";messages.append(pending);
       try{
         const result=await data.listJobChatMessages(applicationId);
-        if(!result.ok){empty(messages,errorText(result));return;}
+        if(!result.ok){empty(messages,errorText(result));return false;}
         const entries=Array.isArray(result.data)?result.data:[];
         messages.replaceChildren();
         if(!entries.length){empty(messages,"Hozircha xabar yo‘q. Birinchi xabarni yuborishingiz mumkin.");return;}
@@ -197,11 +197,12 @@
           bubble.append(who,body,time);messages.append(bubble);
         });
         messages.scrollTop=messages.scrollHeight;
-      }catch(error){empty(messages,error?.message||"Xabarlarni yuklab bo‘lmadi.");}
+        return true;
+      }catch(error){empty(messages,error?.message||"Xabarlarni yuklab bo‘lmadi.");return false;}
       finally{loading=false;refresh.disabled=false;toggle.disabled=false;}
     }
     toggle.setAttribute("aria-expanded","false");
-    toggle.addEventListener("click",async()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",panel.hidden?"false":"true");toggle.textContent=panel.hidden?"Muloqotni ochish":"Muloqotni yopish";if(!panel.hidden&&!panel.dataset.loaded){await loadMessages();panel.dataset.loaded="true";}});
+    toggle.addEventListener("click",async()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",panel.hidden?"false":"true");toggle.textContent=panel.hidden?"Muloqotni ochish":"Muloqotni yopish";if(!panel.hidden&&!panel.dataset.loaded){const loaded=await loadMessages();if(loaded)panel.dataset.loaded="true";}});
     refresh.addEventListener("click",loadMessages);
     form.addEventListener("submit",async event=>{
       event.preventDefault();const body=clean(input.value);if(!body||body.length>2000)return;
