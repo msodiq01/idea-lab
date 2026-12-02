@@ -499,6 +499,7 @@ test("career application chat is available to application participants with safe
   assert.match(server, /data\.listJobChatMessages\(applicationId\)/);
   assert.match(server, /if\(loading\)return false/);
   assert.match(server, /const loaded=await loadMessages\(\);if\(loaded\)panel\.dataset\.loaded="true"/);
+  assert.match(server, /if\(!entries\.length\)\{empty\(messages,"Hozircha xabar yo‘q\. Birinchi xabarni yuborishingiz mumkin\."\);return true;\}/);
   assert.match(server, /data\.sendJobChatMessage\(applicationId,body\)/);
   assert.match(server, /if\(!\["withdrawn","declined"\]\.includes\(item\.status\)\)attachJobChat/);
   assert.match(server, /il-job-chat-messages/);
