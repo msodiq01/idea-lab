@@ -356,3 +356,19 @@ test("career matching respects seeker availability and preferred employment type
   assert.match(server, /const typeSignals=\{/);
   assert.match(server, /Bandlik turi mos:/);
 });
+
+test("seeker cabinet consolidates resume readiness, applications, notifications and matching shortcuts", () => {
+  assert.match(server, /id="ilSeekerCabinetOverview"/);
+  assert.match(server, /id="ilSeekerResumePercent"/);
+  assert.match(server, /id="ilSeekerApplicationCount"/);
+  assert.match(server, /id="ilSeekerUnreadCount"/);
+  assert.match(server, /data-seeker-cabinet-target="resume"/);
+  assert.match(server, /data-seeker-cabinet-target="matches"/);
+  assert.match(server, /data-seeker-cabinet-target="applications"/);
+  assert.match(server, /data-seeker-cabinet-target="activity"/);
+  assert.match(server, /function updateSeekerCabinet\(/);
+  assert.match(server, /seekerUnreadCount=\(Array\.isArray\(r\.data\)\?r\.data:\[\]\)\.filter\(item=>!item\.read_at\)\.length/);
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /\.il-seeker-overview-grid/);
+  assert.match(css, /@media\(max-width:640px\)\{body\.career-page \.il-seeker-overview-grid/);
+});
