@@ -1401,3 +1401,36 @@ body.career-page .il-withdraw-confirm{
 body.career-page .il-withdraw-confirm p{margin:0 0 10px;color:#e5e1f1;font-size:13px;line-height:1.55}
 body.career-page .il-withdraw-confirm .card-actions{display:flex;flex-wrap:wrap;gap:8px}
 body.career-page .il-withdraw-confirm button{min-height:40px}
+
+
+/* Application-linked private chat between the candidate and the employer. */
+body.career-page .il-job-chat-toggle{margin-top:10px}
+body.career-page .il-job-chat-panel{
+  margin-top:12px;padding:14px;border:1px solid rgba(151,112,255,.24);
+  border-radius:16px;background:rgba(17,14,31,.72);min-width:0
+}
+body.career-page .il-job-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+body.career-page .il-job-chat-heading strong{font-size:14px;color:#f3efff}
+body.career-page .il-job-chat-messages{display:flex;flex-direction:column;gap:9px;max-height:320px;overflow-y:auto;padding:2px 2px 10px}
+body.career-page .il-job-chat-bubble{
+  align-self:flex-start;max-width:min(88%,560px);padding:10px 12px;border:1px solid rgba(255,255,255,.09);
+  border-radius:13px 13px 13px 4px;background:rgba(255,255,255,.045);overflow-wrap:anywhere
+}
+body.career-page .il-job-chat-bubble.is-own{
+  align-self:flex-end;border-color:rgba(139,105,255,.3);border-radius:13px 13px 4px 13px;
+  background:rgba(105,76,190,.16)
+}
+body.career-page .il-job-chat-bubble strong{display:block;margin-bottom:4px;font-size:11px;color:#c6b5ff}
+body.career-page .il-job-chat-bubble p{margin:0;color:#f0edf8;white-space:pre-wrap;line-height:1.5;font-size:13px}
+body.career-page .il-job-chat-bubble time{display:block;margin-top:6px;color:#9d96ae;font-size:10px;text-align:right}
+body.career-page .il-job-chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+body.career-page .il-job-chat-form textarea{grid-column:1/-1;width:100%;min-height:76px;resize:vertical}
+body.career-page .il-job-chat-meta{font-size:11px;color:#aaa2ba;font-variant-numeric:tabular-nums}
+body.career-page .il-job-chat-status{grid-column:1/-1;min-height:16px;margin:0;color:#bdb3d1;font-size:12px}
+body.career-page .il-job-chat-form button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:640px){
+ body.career-page .il-job-chat-panel{padding:11px}
+ body.career-page .il-job-chat-bubble{max-width:94%}
+ body.career-page .il-job-chat-form{grid-template-columns:1fr}
+ body.career-page .il-job-chat-form button{width:100%}
+}
