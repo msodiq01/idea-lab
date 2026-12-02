@@ -393,3 +393,16 @@ test("employer workspace hides the seeker-only vacancy filter panel without hidi
   assert.match(css, /data-career-workspace="employer"\] #career-section \.searchrow\{display:none!important\}/);
   assert.match(css, /The public vacancy catalogue stays visible in every workspace/);
 });
+
+
+test("seeker application history supports accessible status filters and live result counts", () => {
+  assert.match(server, /il-seeker-application-filters/);
+  assert.match(server, /Arizalarni holati bo‘yicha saralash/);
+  assert.match(server, /data\.status=selected/);
+  assert.match(server, /aria-pressed/);
+  assert.match(server, /aria-live/);
+  assert.match(server, /data\.applicationStatus=item\.status/);
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /il-seeker-application-filters/);
+  assert.match(css, /\[data-application-status\]\[hidden\]/);
+});
