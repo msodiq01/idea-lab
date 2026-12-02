@@ -385,3 +385,11 @@ test("seeker catalogue order is resume, matching, filters, then all vacancy card
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /\.il-vacancy-filter-heading/);
 });
+
+
+test("employer workspace hides the seeker-only vacancy filter panel without hiding the catalogue", () => {
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /data-career-workspace="employer" #career-section \.il-vacancy-filter-heading/);
+  assert.match(css, /data-career-workspace="employer" #career-section \.searchrow\{display:none!important\}/);
+  assert.match(css, /The public vacancy catalogue stays visible in every workspace/);
+});
