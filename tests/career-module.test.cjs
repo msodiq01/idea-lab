@@ -18,6 +18,7 @@ const activityMigration = read("supabase/migrations/20261125220000_idea_app_job_
 const interviewActivityMigration = read("supabase/migrations/20261130133429_allow_interview_job_activity_status.sql");
 const jobPostRpcMigration = read("supabase/migrations/20261130134322_harden_job_post_rpc_signature_and_description_validation.sql");
 const candidateAccess = read("supabase/migrations/20261125240000_idea_app_candidate_resume_access.sql");
+const jobChatMigration = read("supabase/migrations/20261128130000_idea_app_job_application_chat.sql");
 
 function scriptSources(html) {
   return Array.from(html.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/g), match => match[1].split('?')[0]);
@@ -486,4 +487,22 @@ test("job application withdrawal requires explicit confirmation and supports can
   assert.match(server, /confirmButton\.addEventListener\("click"/);
   assert.match(server, /cancelButton\.addEventListener\("click"/);
   assert.match(read("assets/idea-career-studio.css"), /\.il-withdraw-confirm/);
+});
+
+
+test("career application chat is available to application participants with safe RPC permissions", () => {
+  for (const method of ["listMyJobChats", "listJobChatMessages", "sendJobChatMessage"]) {
+    assert.match(data, new RegExp(method + "\\s*\\("));
+  }
+  assert.match(server, /function attachJobChat/);
+  assert.match(server, /data\.listJobChatMessages\(applicationId\)/);
+  assert.match(server, /data\.sendJobChatMessage\(applicationId,body\)/);
+  assert.match(server, /if\(!\["withdrawn","declined"\]\.includes\(item\.status\)\)attachJobChat/);
+  assert.match(server, /il-job-chat-messages/);
+  assert.match(server, /Xabar yuborildi/);
+  assert.match(jobChatMigration, /sender_id=\(select auth\.uid\(\)\)/i);
+  assert.match(jobChatMigration, /a\.applicant_id=auth\.uid\(\) or j\.created_by=auth\.uid\(\)/i);
+  assert.match(jobChatMigration, /char_length\(btrim\(p_body\)\) not between 1 and 2000/i);
+  assert.match(jobChatMigration, /grant execute on function public\.idea_lab_send_job_chat_message\(uuid,text\) to authenticated/i);
+  assert.match(read("assets/idea-career-studio.css"), /\.il-job-chat-panel/);
 });
