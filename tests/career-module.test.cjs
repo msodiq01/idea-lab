@@ -476,3 +476,14 @@ test("application message counter guides length and prevents too-short submissio
   assert.match(server, /updateApplyMessageState\(\)/);
   assert.match(read("assets/idea-career-studio.css"), /\.il-apply-message-meta/);
 });
+
+test("job application withdrawal requires explicit confirmation and supports cancellation", () => {
+  assert.match(server, /il-withdraw-confirm/);
+  assert.match(server, /Arizani qaytarib olishni tasdiqlaysizmi/);
+  assert.match(server, /Ha, qaytarib olish/);
+  assert.match(server, /Yo‘q, qoldirish/);
+  assert.match(server, /aria-expanded/);
+  assert.match(server, /confirmButton\.addEventListener\("click"/);
+  assert.match(server, /cancelButton\.addEventListener\("click"/);
+  assert.match(read("assets/idea-career-studio.css"), /\.il-withdraw-confirm/);
+});
