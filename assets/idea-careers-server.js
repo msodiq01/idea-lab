@@ -453,6 +453,15 @@
   function updateSeekerCabinet(applicationCount,unreadCount){
     if(Number.isFinite(applicationCount))seekerApplicationCount=applicationCount;
     if(Number.isFinite(unreadCount))seekerUnreadCount=unreadCount;
+    const guidance=[
+      {id:"resumeFullName",label:"Ism-familiyangiz",title:"Ism-familiyangizni kiriting",description:"Ish beruvchi sizni rezyumeda tanishi uchun to‘liq ism-familiyangizni yozing."},
+      {id:"resumeCity",label:"Shahar yoki hudud",title:"Hududingizni ko‘rsating",description:"Hudud ko‘rsatilsa, sizga yaqin vakansiyalarni topish osonlashadi."},
+      {id:"resumeRoles",label:"Qidirayotgan kasblar",title:"Qidirayotgan kasbingizni yozing",description:"Masalan: administrator, sotuvchi yoki yordamchi. Bir nechta kasbni vergul bilan ajrating."},
+      {id:"resumeSkills",label:"Ko‘nikmalar",title:"Ko‘nikmalaringizni qo‘shing",description:"Masalan: Excel, muloqot, tillar yoki mijozlar bilan ishlash."},
+      {id:"resumeExperience",label:"Tajriba",title:"Tajriba haqida ma’lumot kiriting",description:"Ish tajribangiz bo‘lmasa, tajriba yilini 0 qoldiring va amaliyot yoki o‘quv loyihalaringizni yozishingiz mumkin."},
+      {id:"resumeEducation",label:"Ta’lim va kurslar",title:"Ta’limingizni kiriting",description:"O‘qish joyingiz, yo‘nalishingiz yoki tugatgan kurslaringizni ko‘rsating."},
+      {id:"resumeEmploymentTypes",label:"Bandlik turi",title:"Sizga mos ish turini tanlang",description:"To‘liq ish kuni, yarim stavka, masofaviy ish yoki amaliyotni tanlang."}
+    ];
     const checks=[
       Boolean(clean($("resumeFullName")?.value)),
       Boolean(clean($("resumeCity")?.value)),
@@ -472,6 +481,22 @@
       const hint=$(hintId);
       if(hint)hint.textContent=percent===100?"Asosiy ma’lumotlar to‘liq. Rezyumeni yangilab turishni unutmang.":completed+" / "+checks.length+" ta asosiy bo‘lim to‘ldirilgan. Qolgan ma’lumotlarni kiriting.";
     });
+    const nextIndex=checks.findIndex(done=>!done),next=guidance[nextIndex];
+    const nextTitle=$("resumeNextTitle"),nextDescription=$("resumeNextDescription"),nextButton=$("resumeNextButton");
+    if(nextTitle)nextTitle.textContent=next?"Keyingi qadam: "+next.title:"Ajoyib! Rezyumening asosiy qismlari to‘liq.";
+    if(nextDescription)nextDescription.textContent=next?next.description:"Endi mos vakansiyalarni ko‘rib chiqing va rezyumeni kerak bo‘lsa yangilab boring.";
+    if(nextButton){nextButton.disabled=!next;nextButton.textContent=next?"To‘ldirishga o‘tish":"Rezyume tayyor";}
+    if(nextButton&&!nextButton.dataset.bound){
+      nextButton.dataset.bound="true";
+      nextButton.addEventListener("click",()=>{
+        const index=checks.findIndex(done=>!done),target=guidance[index]?.id;
+        const field=target==="resumeEmploymentTypes"?$("resumeEmploymentTypes"):$ (target);
+        if(!field)return;
+        field.scrollIntoView({behavior:"smooth",block:"center"});
+        const focusTarget=target==="resumeEmploymentTypes"?field.querySelector('input[type="checkbox"]'):field;
+        focusTarget?.focus({preventScroll:true});
+      });
+    }
     if($("ilSeekerApplicationCount"))$("ilSeekerApplicationCount").textContent=String(seekerApplicationCount);
     if($("ilSeekerUnreadCount"))$("ilSeekerUnreadCount").textContent=String(seekerUnreadCount);
   }
