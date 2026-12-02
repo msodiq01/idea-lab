@@ -406,3 +406,14 @@ test("seeker application history supports accessible status filters and live res
   assert.match(css, /il-seeker-application-filters/);
   assert.match(css, /\[data-application-status\]\[hidden\]/);
 });
+
+
+test("resume form uses a clear professional hierarchy and responsive low-friction fields", () => {
+  assert.match(page, /resume-form-intro/);
+  assert.match(page, /SIZNING KASBIY PROFILINGIZ/);
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /#jobSeekerResumeForm \.form-grid/);
+  assert.match(css, /resume-form-intro-icon/);
+  assert.match(css, /employment-choices\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /resumeSaveStatus/);
+});
