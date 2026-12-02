@@ -465,3 +465,14 @@ test("resume editing clearly warns about unsaved changes and resets after loadin
   assert.match(server, /resumeSavedSnapshot=resumeSnapshot\(\)/);
   assert.match(server, /updateResumeDirtyStatus\(\)/);
 });
+
+test("application message counter guides length and prevents too-short submissions", () => {
+  assert.match(server, /id="ilApplyMessageCount"/);
+  assert.match(server, /id="ilApplyMessageHint"/);
+  assert.match(server, /id="ilApplySubmit" type="submit" disabled/);
+  assert.match(server, /function updateApplyMessageState\(\)/);
+  assert.match(server, /length<10\|\|length>2000/);
+  assert.match(server, /Xabar 10–2000 belgidan iborat bo‘lishi kerak/);
+  assert.match(server, /updateApplyMessageState\(\)/);
+  assert.match(read("assets/idea-career-studio.css"), /\.il-apply-message-meta/);
+});
