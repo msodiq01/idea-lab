@@ -17,6 +17,13 @@
     const main=document.querySelector("main.wrap");
     if(main)main.dataset.careerWorkspace=active;
 
+    // Notifications belong to both roles and must remain available in each view.
+    const myActivity=$("ilMyActivitySection");
+    if(myActivity){myActivity.dataset.careerFlow="both";myActivity.hidden=false;}
+    document.querySelectorAll("[data-career-flow]").forEach(node=>{
+      if(node.dataset.careerFlow==="both")node.hidden=false;
+    });
+
     // Keep the three workspace controls and CSS visibility rules in sync.
     $("careerWorkspaceTabs")?.querySelectorAll("[data-career-tab-button]").forEach(button=>{
       const selected=button.dataset.careerTabButton===active;
