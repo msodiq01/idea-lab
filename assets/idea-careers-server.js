@@ -166,7 +166,7 @@
     const toggle=document.createElement("button");toggle.className="btn secondary il-job-chat-toggle";toggle.type="button";toggle.textContent="Muloqotni ochish";
     const panel=document.createElement("section");panel.className="il-job-chat-panel";panel.hidden=true;
     const heading=document.createElement("div");heading.className="il-job-chat-heading";
-    const title=document.createElement("strong");title.textContent="Ish beruvchi bilan muloqot";
+    const title=document.createElement("strong");title.textContent=activeMode==="employer"?"Nomzod bilan muloqot":"Ish beruvchi bilan muloqot";
     const refresh=document.createElement("button");refresh.className="btn secondary";refresh.type="button";refresh.textContent="Yangilash";
     heading.append(title,refresh);
     const messages=document.createElement("div");messages.className="il-job-chat-messages";messages.setAttribute("aria-live","polite");
