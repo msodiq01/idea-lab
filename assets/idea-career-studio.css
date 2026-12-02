@@ -1149,3 +1149,14 @@ body.career-page .il-app-results-head{
   body.career-page .il-app-quick-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   body.career-page .il-app-filter-chip{width:100%;text-align:center}
 }
+
+/* Mobile-first Career navigation: comfortable tap targets without squeezed labels. */
+@media(max-width:640px){
+ body.career-page .career-workspace-tabs{
+  grid-template-columns:minmax(0,1fr);gap:7px;padding:8px;margin:16px 0 8px;
+ }
+ body.career-page .career-workspace-tab{
+  justify-content:flex-start;min-height:48px;padding:11px 14px;font-size:13px;
+ }
+ body.career-page .career-workspace-tab span{min-width:22px}
+}
