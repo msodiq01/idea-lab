@@ -533,8 +533,17 @@
     const city=normalizeMatchText(profile.city||"");
     if(city&&(/samarqand|samarkand/.test(city))&&/samarqand|samarkand/.test(normalizeMatchText(job.place))){score+=10;reasons.push("Hudud mos: Samarqand");}
     else if(city&&normalizeMatchText(job.place).includes(city)){score+=10;reasons.push("Hudud mos");}
-    const wanted=roles.join(" ");
-    if(/sotuv|menejer|administrator|operator|kassir|resepshn|buxgalter|tarbiyachi|oshpaz|farrosh|omborchi/.test(wanted)&&title){score+=5;}
+    const preferredTypes=Array.isArray(profile.employment_types)?profile.employment_types:[];
+    const schedule=normalizeMatchText(job.schedule||"");
+    const typeSignals={
+      part_time:/yarim stavka|qisman band|part time|part-time|soatbay/,
+      remote:/masofaviy|remote|uydan ishlash/,
+      internship:/amaliyot|stajirovka|internship/,
+      freelance:/frilans|freelance|loyiha asosida/,
+      full_time:/to'liq ish kuni|to'liq bandlik|full time|full-time/
+    };
+    const matchedType=preferredTypes.find(type=>typeSignals[type]?.test(schedule));
+    if(matchedType){score+=10;reasons.push("Bandlik turi mos: "+({part_time:"yarim stavka",remote:"masofaviy",internship:"amaliyot",freelance:"frilans",full_time:"to‘liq ish kuni"}[matchedType]));}
     return {score:Math.min(95,score),reasons};
   }
   function renderExternalMatches(profile){
@@ -584,7 +593,9 @@
       desired_roles:splitTags($("resumeRoles")?.value||"",8),
       skill_tags:splitTags($("resumeSkills")?.value||"",30),
       experience_years:Number($("resumeYears")?.value||0),
-      city:$("resumeCity")?.value||""
+      city:$("resumeCity")?.value||"",
+      employment_types:Array.from($("resumeEmploymentTypes")?.querySelectorAll('input[type="checkbox"]:checked')||[]).map(option=>option.value),
+      availability_status:$("resumeAvailability")?.value||"open"
     };
   }
   async function loadMatches(){
@@ -593,6 +604,16 @@
     if(!userId){empty(matchBox,"Mos vakansiyalarni ko‘rish uchun tizimga kiring va rezyume yarating.");return;}
 
     const profile=currentResumeMatchProfile();
+    if(profile.availability_status==="unavailable"){
+      const message=document.createElement("p");message.className="notice";
+      message.textContent="Rezyumeda hozircha ish qidirmasligingiz belgilangan. Ish qidirishni boshlaganingizda holatni “Ish qidiryapman” yoki “Cheklangan vaqtim bor” qilib o‘zgartiring va qayta moslashtiring.";
+      matchBox.append(message);
+      return;
+    }
+    if(!profile.desired_roles.length){
+      empty(matchBox,"Mos vakansiyalarni topish uchun rezyumeda kamida bitta kasb yoki lavozimni kiriting.");
+      return;
+    }
     let platformLoaded=false;
     try{
       const result=await data.listMatchingJobs();
