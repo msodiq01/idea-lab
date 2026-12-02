@@ -356,8 +356,10 @@
     }
     entries.forEach(entry=>{
       if(entry.kind==="external"){
-        const node=window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD?.(entry.job);
-        if(!node)return;
+        const node=typeof window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD==="function"
+          ?window.IDEALAB_BUILD_EXTERNAL_VACANCY_CARD(entry.job)
+          :buildExternalVacancyFallback(entry.job);
+        if(!node){jobList.append(buildExternalVacancyFallback(entry.job));return;}
         const status=document.createElement("p");
         status.className="notice";
         status.textContent="Tashqi e’lon — ish o‘rni holati ish beruvchi bilan qayta tasdiqlanmagan.";
