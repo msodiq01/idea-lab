@@ -33,6 +33,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <link rel="stylesheet" href="assets/idea-visual-system.css">
 <link rel="stylesheet" href="assets/idea-career-studio.css?v=20261202-career-catalog-all-modes-3">
 <link rel="stylesheet" href="assets/idea-vacancies-v2.css?v=20261202-vacancy-hub-v1">
+<link rel="stylesheet" href="assets/idea-vacancy-board.css?v=20261202-board-v1">
 </head>
 <body class="career-page">
 
@@ -56,6 +57,22 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
   <button type="button" class="career-workspace-tab" data-career-tab-button="employer"><span>02</span> Ish berish</button>
   <button type="button" class="career-workspace-tab" data-career-tab-button="cabinet"><span>03</span> Mening kabinetim</button>
 </nav>
+
+<section class="section" id="ilVacancyBoard" aria-labelledby="ilVacancyBoardTitle">
+  <div class="il-vacancy-board-heading">
+    <div class="il-vacancy-board-kicker">IDEA LAB · MUSTAQIL VAKANSIYALAR KATALOGI</div>
+    <h2 id="ilVacancyBoardTitle">Ochiq ish imkoniyatlari</h2>
+    <p>Vakansiyalar alohida katalogda ko‘rsatiladi. E’lon manbasi, ish joyi va shartlarini ish beruvchi bilan tasdiqlang.</p>
+  </div>
+  <div class="il-vacancy-board-filters">
+    <input id="ilVacancyBoardSearch" type="search" placeholder="Lavozim yoki ko‘nikma bo‘yicha qidirish" aria-label="Vakansiyalarni qidirish">
+    <input id="ilVacancyBoardRegion" type="search" placeholder="Shahar yoki hudud" aria-label="Hudud bo‘yicha filtrlash">
+    <select id="ilVacancyBoardSort" aria-label="Vakansiyalarni saralash"><option value="newest">Saralash: yangi</option><option value="title">Lavozim A–Z</option></select>
+  </div>
+  <p id="ilVacancyBoardSummary" aria-live="polite">Vakansiyalar yuklanmoqda…</p>
+  <div id="ilVacancyBoardList"></div>
+</section>
+
 <div class="career-statistics-toggle-wrap"><button type="button" class="career-statistics-toggle" id="careerStatisticsToggle" aria-expanded="false">⌁ Vakansiyalar statistikasi va tahlili <span>+</span></button></div>
 <section class="section" id="resume-section" data-career-flow="seeker">
 <div class="section-head"><div><h2>Mening rezyumem</h2><p>Rezyume shaxsiy saqlanadi. Ariza yuborganingizda tegishli ish beruvchi rezyume ma’lumotlaringizni ko‘ra oladi.</p></div></div>
@@ -220,6 +237,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
  if(summary)summary.textContent=rendered+" ta tashqi vakansiya ko‘rsatildi. Ichki e’lonlar serverdan alohida yuklanadi.";
 })();
 </script>
+<script src="assets/idea-vacancy-board.js?v=20261202-board-v1"></script>
 <script src="assets/idea-shell.js?v=20261130-career-audit-1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="assets/idea-motion.js"></script>
