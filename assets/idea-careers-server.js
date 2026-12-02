@@ -928,20 +928,72 @@
         await loadJobs();await loadOwnedJobs();
       });
       node.append(editContact,contactEditor);
+
+      const editPanel=document.createElement("div");
+      editPanel.className="form-panel il-vacancy-edit-panel";
+      editPanel.hidden=true;
+      editPanel.innerHTML='<h4>Vakansiya ma’lumotlarini tahrirlash</h4><form class="ilVacancyEditForm"><div class="form-grid"><div class="field"><label>Lavozim nomi *</label><input name="title" required minlength="3" maxlength="100"></div><div class="field"><label>Maosh</label><input name="salary" maxlength="120" placeholder="Masalan: 4 000 000–6 000 000 so‘m"></div><div class="field"><label>Ish joyi *</label><input name="location" required minlength="2" maxlength="120"></div><div class="field"><label>Viloyat *</label><input name="region" required minlength="2" maxlength="80"></div><div class="field"><label>Tuman / shahar *</label><input name="district" required minlength="2" maxlength="100"></div><div class="field"><label>Bandlik turi *</label><select name="employmentType" required><option value="full_time">To‘liq ish kuni</option><option value="part_time">Yarim stavka</option><option value="remote">Masofaviy</option><option value="internship">Amaliyot</option><option value="freelance">Frilans</option></select></div><div class="field"><label>Kerakli ko‘nikmalar</label><input name="skills" maxlength="1600" placeholder="Excel, muloqot, savdo"></div><div class="field"><label>Minimal tajriba (yil)</label><input name="experienceYearsMin" type="number" min="0" max="50" required></div><div class="field"><label>Ish jadvali</label><input name="schedule" maxlength="160"></div><div class="field"><label>Ish o‘rinlari soni</label><input name="openingsCount" type="number" min="1" max="500" required></div><div class="field"><label>Mas’ul shaxs *</label><input name="contactName" required minlength="2" maxlength="120"></div><div class="field"><label>Ish telefoni *</label><input name="contactPhone" type="tel" required maxlength="20" placeholder="+998 90 123 45 67"></div><div class="field full"><label>Vazifalar va talablar *</label><textarea name="description" required minlength="40" maxlength="3000" rows="5"></textarea></div></div><p class="notice ilVacancyEditStatus" role="status" aria-live="polite">Saqlangandan so‘ng vakansiya moderator tekshiruviga qayta yuboriladi.</p><div class="card-actions"><button class="btn green ilSaveVacancyEdit" type="submit">O‘zgarishlarni saqlash</button><button class="btn secondary ilCancelVacancyEdit" type="button">Bekor qilish</button></div></form>';
+      const editButton=document.createElement("button");
+      editButton.className="btn secondary";
+      editButton.type="button";
+      editButton.textContent="Vakansiyani tahrirlash";
+      const editForm=editPanel.querySelector(".ilVacancyEditForm");
+      const editValues={
+        title:job.title||"",description:job.description||"",salary:job.salary_label||"",
+        location:job.location_label||"",region:job.region_label||"",district:job.district_label||"",
+        employmentType:job.employment_type||"full_time",skills:(job.required_skills||[]).join(", "),
+        experienceYearsMin:String(job.experience_years_min??0),schedule:job.schedule_label||"",
+        openingsCount:String(job.openings_count||1),contactName:job.contact_name||"",contactPhone:job.contact_phone||""
+      };
+      Object.entries(editValues).forEach(([key,value])=>{const field=editForm.elements.namedItem(key);if(field)field.value=value;});
+      editButton.addEventListener("click",()=>{editPanel.hidden=!editPanel.hidden;if(!editPanel.hidden)editPanel.scrollIntoView({behavior:"smooth",block:"nearest"});});
+      editPanel.querySelector(".ilCancelVacancyEdit").addEventListener("click",()=>{editPanel.hidden=true;});
+      editForm.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const value=key=>String(editForm.elements.namedItem(key)?.value||"").trim();
+        const payload={
+          jobPostId:job.job_post_id,title:value("title"),description:value("description"),salary:value("salary"),
+          location:value("location"),region:value("region"),district:value("district"),employmentType:value("employmentType"),
+          requiredSkills:splitTags(value("skills"),20),experienceYearsMin:Number(value("experienceYearsMin")),
+          schedule:value("schedule"),openingsCount:Number(value("openingsCount")),
+          contactName:value("contactName"),contactPhone:value("contactPhone")
+        };
+        const status=editPanel.querySelector(".ilVacancyEditStatus");
+        const save=editPanel.querySelector(".ilSaveVacancyEdit");
+        const digits=payload.contactPhone.replace(/\\D/g,"");
+        const invalid=payload.title.length<3||payload.title.length>100||payload.description.length<40||payload.description.length>3000||
+          payload.location.length<2||payload.region.length<2||payload.district.length<2||
+          !Number.isInteger(payload.experienceYearsMin)||payload.experienceYearsMin<0||payload.experienceYearsMin>50||
+          !Number.isInteger(payload.openingsCount)||payload.openingsCount<1||payload.openingsCount>500||
+          payload.contactName.length<2||!/^998[0-9]{9}$/.test(digits);
+        if(invalid){status.textContent="Majburiy maydonlarni tekshiring. Telefon +998 90 123 45 67 formatida bo‘lishi kerak.";return;}
+        save.disabled=true;save.textContent="Saqlanmoqda…";status.textContent="O‘zgarishlar serverga yuborilmoqda…";
+        try{
+          const result=await data.updateJobPost(payload);
+          if(!result.ok||result.data!==true){status.textContent=errorText(result);return;}
+          status.textContent="Vakansiya qayta tekshiruvga yuborildi.";
+          await loadJobs();await loadOwnedJobs();
+        }catch(error){status.textContent=error?.message||"Saqlashda xatolik. Qayta urinib ko‘ring.";}
+        finally{save.disabled=false;save.textContent="O‘zgarishlarni saqlash";}
+      });
+      node.append(editButton,editPanel);
+
       const actions=document.createElement("div");actions.className="card-actions";
       if(job.status==="published"||job.status==="closed"){
         const toggle=document.createElement("button");toggle.className="btn";toggle.type="button";
-        toggle.textContent=job.status==="published"?"Vakansiyani yopish":"Vakansiyani qayta ochish";
+        toggle.textContent=job.status==="published"?"Vakansiyani yopish":"Qayta ko‘rib chiqishga yuborish";
         toggle.addEventListener("click",async()=>{
           toggle.disabled=true;
-          const nextStatus=job.status==="published"?"closed":"published";
+          const nextStatus=job.status==="published"?"closed":"pending_review";
           const x=await data.updateJobPostStatus(job.job_post_id,nextStatus);
           if(!x.ok||x.data!==true){alert(errorText(x));toggle.disabled=false;return;}
           await loadJobs();await loadOwnedJobs();
         });
         actions.append(toggle);
       }else if(job.status==="pending_review"){
-        const waiting=document.createElement("p");waiting.className="notice";waiting.textContent="Vakansiya moderator tekshiruvida. Tasdiqlanmaguncha uni mustaqil ravishda e’lon qilib bo‘lmaydi.";node.append(waiting);
+        const waiting=document.createElement("p");waiting.className="notice";waiting.textContent="Vakansiya moderator tekshiruvida. Tasdiqlangach ochiq katalogda ko‘rinadi.";node.append(waiting);
+      }else if(job.status==="rejected"){
+        const waiting=document.createElement("p");waiting.className="notice";waiting.textContent="Vakansiya rad etilgan. Ma’lumotlarni tahrirlab, qayta tekshiruvga yuborishingiz mumkin.";node.append(waiting);
       }
       if(job.status==="published"||job.status==="closed"){
         const view=document.createElement("button");view.className="btn secondary";view.type="button";view.textContent="Arizalarni ko‘rish";
