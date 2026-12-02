@@ -1035,3 +1035,69 @@ main.wrap .career-card button{
     max-width:100%!important;
   }
 }
+
+
+/* Mobile vacancy visibility hotfix: keep card content on top of decorative
+   layers and give each vacancy an opaque, readable surface. */
+@media (max-width:760px){
+  body.career-page #career-section,
+  body.career-page #career-section .section-head,
+  body.career-page #career-section #jobResultSummary,
+  body.career-page #career-section #jobList{
+    position:relative!important;
+    z-index:2!important;
+    isolation:isolate!important;
+    visibility:visible!important;
+    content-visibility:visible!important;
+  }
+  body.career-page #career-section #jobList.cards{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    overflow:visible!important;
+    min-height:1px!important;
+  }
+  body.career-page #career-section #jobList>.card,
+  body.career-page #career-section #jobList>.card[data-il-external-vacancy="true"]{
+    display:block!important;
+    position:relative!important;
+    z-index:3!important;
+    width:100%!important;
+    min-height:120px!important;
+    padding:16px!important;
+    margin:0!important;
+    background:#17172a!important;
+    background-image:linear-gradient(145deg,#1c1b32,#111120)!important;
+    color:#f4f6ff!important;
+    -webkit-text-fill-color:#f4f6ff!important;
+    opacity:1!important;
+    visibility:visible!important;
+    transform:none!important;
+    filter:none!important;
+    clip:auto!important;
+    clip-path:none!important;
+    overflow:visible!important;
+    contain:none!important;
+    pointer-events:auto!important;
+  }
+  body.career-page #career-section #jobList>.card *{
+    position:relative;
+    z-index:1;
+    visibility:visible!important;
+    opacity:1!important;
+    color:#e9e7f5!important;
+    -webkit-text-fill-color:currentColor!important;
+    text-shadow:none!important;
+    pointer-events:auto!important;
+  }
+  body.career-page #career-section #jobList>.card h3{
+    color:#fff!important;
+    -webkit-text-fill-color:#fff!important;
+    font-size:17px!important;
+    line-height:1.35!important;
+  }
+  body.career-page #career-section #jobList>.card:before,
+  body.career-page #career-section #jobList>.card:after{
+    pointer-events:none!important;
+  }
+}
