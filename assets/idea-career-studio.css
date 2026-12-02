@@ -1366,3 +1366,19 @@ body.career-page #resume-section #resumeProgressValue{font-size:20px;color:#c9bd
 body.career-page #resume-section .resume-progress-track{height:8px;margin-top:12px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)}
 body.career-page #resume-section #resumeProgressBar{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7565ff,#16c7b5);transition:width .25s ease}
 @media(max-width:480px){body.career-page #resume-section .resume-progress{padding:13px}}
+
+
+/* Contextual resume guidance: one clear next action, updated with live progress. */
+body.career-page #resume-section .resume-next-step{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin:0 0 20px;padding:15px 17px;border:1px solid rgba(22,199,181,.2);
+  border-radius:15px;background:linear-gradient(105deg,rgba(22,199,181,.075),rgba(139,92,246,.07));
+}
+body.career-page #resume-section .resume-next-step strong{display:block;color:#e9e5ff;font-size:13px;font-weight:800}
+body.career-page #resume-section .resume-next-step p{margin:5px 0 0;color:#aaa7c2;font-size:12px;line-height:1.55}
+body.career-page #resume-section #resumeNextButton{flex:0 0 auto;white-space:nowrap;padding:10px 13px;font-size:12px}
+body.career-page #resume-section #resumeNextButton:disabled{opacity:.65}
+@media(max-width:560px){
+ body.career-page #resume-section .resume-next-step{align-items:stretch;flex-direction:column;gap:11px;padding:13px}
+ body.career-page #resume-section #resumeNextButton{width:100%}
+}
