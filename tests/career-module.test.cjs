@@ -497,6 +497,8 @@ test("career application chat is available to application participants with safe
   assert.match(server, /function attachJobChat/);
   assert.match(server, /activeMode==="employer"\?"Nomzod bilan muloqot":"Ish beruvchi bilan muloqot"/);
   assert.match(server, /data\.listJobChatMessages\(applicationId\)/);
+  assert.match(server, /if\(loading\)return false/);
+  assert.match(server, /const loaded=await loadMessages\(\);if\(loaded\)panel\.dataset\.loaded="true"/);
   assert.match(server, /data\.sendJobChatMessage\(applicationId,body\)/);
   assert.match(server, /if\(!\["withdrawn","declined"\]\.includes\(item\.status\)\)attachJobChat/);
   assert.match(server, /il-job-chat-messages/);
