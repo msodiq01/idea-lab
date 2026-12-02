@@ -442,3 +442,16 @@ test("resume form shows a live completion meter synced with the seeker cabinet r
   assert.match(css, /\.resume-progress-track/);
   assert.match(css, /#resumeProgressBar/);
 });
+
+
+test("resume guidance identifies the next incomplete field and offers a direct focus action", () => {
+  assert.match(page, /id="resumeNextStep"/);
+  assert.match(page, /id="resumeNextTitle"/);
+  assert.match(page, /id="resumeNextDescription"/);
+  assert.match(page, /id="resumeNextButton"/);
+  assert.match(server, /const guidance=\[/);
+  assert.match(server, /const nextIndex=checks\.findIndex\(done=>!done\)/);
+  assert.match(server, /scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/);
+  assert.match(server, /Rezyumening asosiy qismlari to‘liq/);
+  assert.match(read("assets/idea-career-studio.css"), /\.resume-next-step/);
+});
