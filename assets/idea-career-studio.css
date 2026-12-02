@@ -1352,3 +1352,17 @@ body.career-page #resume-section #jobSeekerResumeForm .form-grid>.field:focus-wi
 @media(max-width:760px){
   body.career-page #resume-section #jobSeekerResumeForm .resume-group-heading{margin:9px 0 0;padding:11px 12px}
 }
+
+
+/* Resume readiness meter: immediate feedback while the seeker completes the form. */
+body.career-page #resume-section .resume-progress{
+  margin:18px 0 20px;padding:15px 17px;border:1px solid rgba(167,139,250,.2);
+  border-radius:15px;background:linear-gradient(105deg,rgba(117,101,255,.11),rgba(22,199,181,.045));
+}
+body.career-page #resume-section .resume-progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.career-page #resume-section .resume-progress-top strong{color:#f1edff;font-size:13px;font-weight:800}
+body.career-page #resume-section .resume-progress-top small{display:block;margin-top:4px;color:#a7a1bd;font-size:11px}
+body.career-page #resume-section #resumeProgressValue{font-size:20px;color:#c9bdff;font-variant-numeric:tabular-nums}
+body.career-page #resume-section .resume-progress-track{height:8px;margin-top:12px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)}
+body.career-page #resume-section #resumeProgressBar{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7565ff,#16c7b5);transition:width .25s ease}
+@media(max-width:480px){body.career-page #resume-section .resume-progress{padding:13px}}
