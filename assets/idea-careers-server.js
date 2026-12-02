@@ -187,7 +187,7 @@
         if(!result.ok){empty(messages,errorText(result));return false;}
         const entries=Array.isArray(result.data)?result.data:[];
         messages.replaceChildren();
-        if(!entries.length){empty(messages,"Hozircha xabar yo‘q. Birinchi xabarni yuborishingiz mumkin.");return;}
+        if(!entries.length){empty(messages,"Hozircha xabar yo‘q. Birinchi xabarni yuborishingiz mumkin.");return true;}
         entries.forEach(entry=>{
           const own=entry.sender_id===userId;
           const bubble=document.createElement("article");bubble.className="il-job-chat-bubble"+(own?" is-own":"");
