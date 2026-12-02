@@ -75,7 +75,7 @@
   myPosts.id="ilMyPostsSection";
   myPosts.className="section";
   myPosts.dataset.careerFlow="employer";
-  myPosts.innerHTML='<div class="section-head"><div><h2>Mening e’lonlarim</h2><p>Bu yerda aynan shu IDEA LAB akkauntidan joylangan vakansiyalar va ularning holati ko‘rinadi. Boshqa qurilmada ham shu akkauntga kiring.</p></div><button class="btn secondary" id="ilRefreshCareerData" type="button">Ma’lumotlarni yangilash</button></div><div class="panel" id="ilEmployerDailyDashboard"><h3>Kunlik nomzodlar nazorati</h3><p class="notice">Keyingi bog‘lanish sanasi belgilangan nomzodlar, bugungi vazifalar va muddati o‘tgan eslatmalar.</p><div class="cards" id="ilEmployerFollowups"></div><h4>Bog‘lanilgan nomzodlar</h4><div class="cards" id="ilEmployerContactedCandidates"></div><h4>Suhbat bosqichidagi nomzodlar</h4><div class="cards" id="ilEmployerInterviewCandidates"></div></div><div class="panel" id="ilCentralApplicationsPanel"><h3>Yagona arizalar markazi</h3><p class="notice">Barcha vakansiyalaringizga kelgan arizalar bitta ro‘yxatda. Holat bo‘yicha filtrlashingiz mumkin.</p><div class="form-grid"><div class="field"><label for="ilCentralApplicationSearch">Nomzod yoki vakansiya</label><input id="ilCentralApplicationSearch" type="search" placeholder="Qidirish"></div><div class="field"><label for="ilCentralApplicationStatus">Ariza holati</label><select id="ilCentralApplicationStatus"><option value="">Barcha holatlar</option><option value="submitted">Yangi / ko‘rib chiqilmoqda</option><option value="interview">Suhbatga taklif</option><option value="accepted">Qabul qilindi</option><option value="declined">Rad etildi</option><option value="withdrawn">Qaytarib olindi</option></select></div><div class="field"><label for="ilCentralApplicationSort">Saralash</label><select id="ilCentralApplicationSort"><option value="newest">Eng yangi arizalar</option><option value="oldest">Eng eski arizalar</option><option value="candidate">Nomzod A–Z</option><option value="interview_first">Suhbat ustuvor</option></select></div></div><div class="cards" id="ilCentralApplications"></div></div><div id="ilMyJobPosts" class="cards"></div><h3 style="margin-top:22px">Vakansiya bo‘yicha arizalar</h3><p class="notice">Arizalarni alohida vakansiya bo‘yicha ham ko‘rishingiz mumkin.</p><div id="ilJobOwnerApplications" class="cards"></div>';
+  myPosts.innerHTML='<div class="section-head"><div><h2>Mening e’lonlarim</h2><p>Bu yerda aynan shu IDEA LAB akkauntidan joylangan vakansiyalar va ularning holati ko‘rinadi. Boshqa qurilmada ham shu akkauntga kiring.</p></div><button class="btn secondary" id="ilRefreshCareerData" type="button">Ma’lumotlarni yangilash</button></div><div class="panel" id="ilEmployerDailyDashboard"><h3>Kunlik nomzodlar nazorati</h3><p class="notice">Keyingi bog‘lanish sanasi belgilangan nomzodlar, bugungi vazifalar va muddati o‘tgan eslatmalar.</p><div class="cards" id="ilEmployerFollowups"></div><h4>Bog‘lanilgan nomzodlar</h4><div class="cards" id="ilEmployerContactedCandidates"></div><h4>Suhbat bosqichidagi nomzodlar</h4><div class="cards" id="ilEmployerInterviewCandidates"></div></div><div class="panel" id="ilCentralApplicationsPanel"><h3>Yagona arizalar markazi</h3><p class="notice">Barcha vakansiyalaringizga kelgan arizalar bitta ro‘yxatda. Holat bo‘yicha filtrlashingiz mumkin.</p><div class="form-grid il-app-filter-grid"><div class="field"><label for="ilCentralApplicationSearch">Nomzod yoki vakansiya</label><input id="ilCentralApplicationSearch" type="search" placeholder="Ism, lavozim yoki shahar"></div><div class="field"><label for="ilCentralApplicationVacancy">Vakansiya</label><select id="ilCentralApplicationVacancy"><option value="">Barcha vakansiyalar</option></select></div><div class="field"><label for="ilCentralApplicationStatus">Ariza holati</label><select id="ilCentralApplicationStatus"><option value="">Barcha holatlar</option><option value="submitted">Yangi / ko‘rib chiqilmoqda</option><option value="interview">Suhbatga taklif</option><option value="accepted">Qabul qilindi</option><option value="declined">Rad etildi</option><option value="withdrawn">Qaytarib olindi</option></select></div><div class="field"><label for="ilCentralApplicationSort">Saralash</label><select id="ilCentralApplicationSort"><option value="newest">Eng yangi arizalar</option><option value="oldest">Eng eski arizalar</option><option value="candidate">Nomzod A–Z</option><option value="interview_first">Suhbat ustuvor</option></select></div></div><div id="ilCentralApplicationQuickFilters" class="il-app-quick-filters" aria-label="Ariza holati bo‘yicha tezkor filtrlar"></div><div class="il-app-results-head"><span id="ilCentralApplicationResultCount" aria-live="polite">Arizalar yuklanmoqda…</span><button class="btn secondary" id="ilClearCentralApplicationFilters" type="button">Filtrlarni tozalash</button></div><div class="cards" id="ilCentralApplications"></div></div><div id="ilMyJobPosts" class="cards"></div><h3 style="margin-top:22px">Vakansiya bo‘yicha arizalar</h3><p class="notice">Arizalarni alohida vakansiya bo‘yicha ham ko‘rishingiz mumkin.</p><div id="ilJobOwnerApplications" class="cards"></div>';
   section.append(myPosts);
   const myApps=document.createElement("section");
   myApps.id="ilMyApplicationsSection";
@@ -852,8 +852,37 @@
     const box=$("ilCentralApplications");if(!box)return;box.replaceChildren();
     const query=clean($("ilCentralApplicationSearch")?.value).toLowerCase();
     const status=clean($("ilCentralApplicationStatus")?.value);
-    const rows=centralApplicationsCache.filter(item=>(!status||item.status===status)&&(!query||[item.candidate_name,item.job_title,item.company_name,item.candidate_city].some(value=>String(value||"").toLowerCase().includes(query))));const sortMode=clean($("ilCentralApplicationSort")?.value)||"newest";const statusRank={interview:0,submitted:1,accepted:2,declined:3,withdrawn:4};rows.sort((a,b)=>{if(sortMode==="oldest")return new Date(a.submitted_at||0)-new Date(b.submitted_at||0);if(sortMode==="candidate")return clean(a.candidate_name).localeCompare(clean(b.candidate_name),"uz");if(sortMode==="interview_first")return (statusRank[a.status]??9)-(statusRank[b.status]??9)||new Date(b.submitted_at||0)-new Date(a.submitted_at||0);return new Date(b.submitted_at||0)-new Date(a.submitted_at||0);});
-    const counts={submitted:0,interview:0,accepted:0,declined:0,withdrawn:0};centralApplicationsCache.forEach(item=>{if(counts[item.status]!=null)counts[item.status]++;});
+    const vacancy=clean($("ilCentralApplicationVacancy")?.value);
+    const rows=centralApplicationsCache.filter(item=>(!status||item.status===status)&&(!vacancy||item.job_post_id===vacancy)&&(!query||[item.candidate_name,item.job_title,item.company_name,item.candidate_city].some(value=>String(value||"").toLowerCase().includes(query))));
+    const sortMode=clean($("ilCentralApplicationSort")?.value)||"newest";
+    const statusRank={interview:0,submitted:1,accepted:2,declined:3,withdrawn:4};
+    rows.sort((a,b)=>{if(sortMode==="oldest")return new Date(a.submitted_at||0)-new Date(b.submitted_at||0);if(sortMode==="candidate")return clean(a.candidate_name).localeCompare(clean(b.candidate_name),"uz");if(sortMode==="interview_first")return (statusRank[a.status]??9)-(statusRank[b.status]??9)||new Date(b.submitted_at||0)-new Date(a.submitted_at||0);return new Date(b.submitted_at||0)-new Date(a.submitted_at||0);});
+    const counts={submitted:0,interview:0,accepted:0,declined:0,withdrawn:0};
+    centralApplicationsCache.forEach(item=>{if(counts[item.status]!=null)counts[item.status]++;});
+    const vacancySelect=$("ilCentralApplicationVacancy");
+    if(vacancySelect){
+      const selected=vacancySelect.value;
+      const options=[...new Map(centralApplicationsCache.map(item=>[item.job_post_id,{id:item.job_post_id,title:item.job_title,company:item.company_name}])).values()];
+      const signature=options.map(x=>x.id).join("|");
+      if(vacancySelect.dataset.signature!==signature){
+        vacancySelect.replaceChildren(new Option("Barcha vakansiyalar",""));
+        options.sort((a,b)=>clean(a.title).localeCompare(clean(b.title),"uz")).forEach(item=>vacancySelect.add(new Option(item.title+" — "+item.company,item.id)));
+        vacancySelect.dataset.signature=signature;
+        vacancySelect.value=selected;
+      }
+    }
+    const quick=$("ilCentralApplicationQuickFilters");
+    if(quick){
+      quick.replaceChildren();
+      const selectedStatus=status||"";
+      [["Barchasi","",centralApplicationsCache.length],["Yangi","submitted",counts.submitted],["Suhbat","interview",counts.interview],["Qabul","accepted",counts.accepted],["Rad","declined",counts.declined]].forEach(([label,value,count])=>{
+        const button=document.createElement("button");button.type="button";button.className="il-app-filter-chip"+(selectedStatus===value?" is-active":"");button.setAttribute("aria-pressed",selectedStatus===value?"true":"false");button.textContent=label+" · "+count;
+        button.addEventListener("click",()=>{const select=$("ilCentralApplicationStatus");if(select)select.value=value;renderCentralApplications();});
+        quick.append(button);
+      });
+    }
+    const resultCount=$("ilCentralApplicationResultCount");
+    if(resultCount)resultCount.textContent=rows.length+" ta ariza ko‘rsatilmoqda · jami "+centralApplicationsCache.length+" ta";
     const summary=document.createElement("p");summary.className="notice";summary.textContent="Jami: "+centralApplicationsCache.length+" | Yangi: "+counts.submitted+" | Suhbat: "+counts.interview+" | Qabul: "+counts.accepted+" | Rad: "+counts.declined+" | Qaytarilgan: "+counts.withdrawn;box.append(summary);
     if(!rows.length){empty(box,"Tanlangan filtr bo‘yicha arizalar topilmadi.");return;}
     rows.forEach(item=>{
@@ -882,7 +911,14 @@
     });
   }
   $("ilCentralApplicationSearch")?.addEventListener("input",renderCentralApplications);
-  $("ilCentralApplicationStatus")?.addEventListener("change",renderCentralApplications);$("ilCentralApplicationSort")?.addEventListener("change",renderCentralApplications);
+  $("ilCentralApplicationStatus")?.addEventListener("change",renderCentralApplications);
+  $("ilCentralApplicationVacancy")?.addEventListener("change",renderCentralApplications);
+  $("ilCentralApplicationSort")?.addEventListener("change",renderCentralApplications);
+  $("ilClearCentralApplicationFilters")?.addEventListener("click",()=>{
+    ["ilCentralApplicationSearch","ilCentralApplicationVacancy","ilCentralApplicationStatus"].forEach(id=>{const field=$(id);if(field)field.value="";});
+    const sort=$("ilCentralApplicationSort");if(sort)sort.value="newest";
+    renderCentralApplications();
+  });
   async function loadOwnedJobs(){
     const box=$("ilMyJobPosts"),requests=$("ilJobOwnerApplications");box.replaceChildren();requests.replaceChildren();
     if(!userId){empty(box,"Vakansiyalarni boshqarish uchun akkauntga kiring.");empty(requests,"Ish beruvchi kabineti uchun akkauntga kiring.");ownedJobs=[];centralApplicationsCache=[];renderCentralApplications();updateCounts();return;}
