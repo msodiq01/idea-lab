@@ -501,9 +501,23 @@
     if($("ilSeekerApplicationCount"))$("ilSeekerApplicationCount").textContent=String(seekerApplicationCount);
     if($("ilSeekerUnreadCount"))$("ilSeekerUnreadCount").textContent=String(seekerUnreadCount);
   }
-  let seekerApplicationCount=0,seekerUnreadCount=0;
-  resumeForm?.addEventListener("input",()=>updateSeekerCabinet());
-  resumeForm?.addEventListener("change",()=>updateSeekerCabinet());
+  let seekerApplicationCount=0,seekerUnreadCount=0,resumeSavedSnapshot=null;
+  function resumeSnapshot(){
+    if(!resumeForm)return "";
+    const values=["resumeFullName","resumeCity","resumeRoles","resumeSkills","resumeYears","resumeAvailability","resumeExperience","resumeEducation","resumeMinSalary","resumeMaxSalary"].map(id=>$(id)?.value??"");
+    values.push(Array.from($("resumeEmploymentTypes")?.querySelectorAll('input[type="checkbox"]')||[]).filter(option=>option.checked).map(option=>option.value).sort().join(","));
+    return JSON.stringify(values);
+  }
+  function updateResumeDirtyStatus(){
+    if(resumeSavedSnapshot===null)return;
+    const status=$("resumeSaveStatus");
+    if(!status)return;
+    status.textContent=resumeSnapshot()===resumeSavedSnapshot
+      ?"Barcha o‘zgarishlar saqlangan."
+      :"Saqlanmagan o‘zgarishlar bor. Rezyumeni saqlashni unutmang.";
+  }
+  resumeForm?.addEventListener("input",()=>{updateSeekerCabinet();updateResumeDirtyStatus();});
+  resumeForm?.addEventListener("change",()=>{updateSeekerCabinet();updateResumeDirtyStatus();});
   function fillResume(profile){
     if(!resumeForm||!profile)return;
     $("resumeFullName").value=profile.full_name||"";
@@ -518,6 +532,7 @@
     $("resumeAvailability").value=profile.availability_status||"open";
     const selected=new Set(profile.employment_types||["full_time"]);
     Array.from($("resumeEmploymentTypes").querySelectorAll('input[type="checkbox"]')).forEach(option=>option.checked=selected.has(option.value));
+    resumeSavedSnapshot=resumeSnapshot();
   }
   async function callCareerAI(payload){
     const client=auth.getClient?.();
@@ -534,7 +549,7 @@
     if(!r.ok){$("resumeSaveStatus").textContent=errorText(r);return;}
     const profile=Array.isArray(r.data)?r.data[0]:r.data;
     if(profile){fillResume(profile);$("resumeSaveStatus").textContent="Saqlangan rezyume yuklandi.";}
-    else $("resumeSaveStatus").textContent="Rezyumeni to‘ldirib saqlang — mos vakansiyalar shundan keyin ko‘rinadi.";
+    else{$("resumeSaveStatus").textContent="Rezyumeni to‘ldirib saqlang — mos vakansiyalar shundan keyin ko‘rinadi.";resumeSavedSnapshot=resumeSnapshot();}
     updateSeekerCabinet();
   }
   async function saveResume(event){
