@@ -455,3 +455,13 @@ test("resume guidance identifies the next incomplete field and offers a direct f
   assert.match(server, /Rezyumening asosiy qismlari to‘liq/);
   assert.match(read("assets/idea-career-studio.css"), /\.resume-next-step/);
 });
+
+test("resume editing clearly warns about unsaved changes and resets after loading saved data", () => {
+  assert.match(server, /resumeSavedSnapshot=null/);
+  assert.match(server, /function resumeSnapshot\(\)/);
+  assert.match(server, /function updateResumeDirtyStatus\(\)/);
+  assert.match(server, /Saqlanmagan o‘zgarishlar bor/);
+  assert.match(server, /Barcha o‘zgarishlar saqlangan/);
+  assert.match(server, /resumeSavedSnapshot=resumeSnapshot\(\)/);
+  assert.match(server, /updateResumeDirtyStatus\(\)/);
+});
