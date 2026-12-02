@@ -382,5 +382,6 @@ test("seeker catalogue order is resume, matching, filters, then all vacancy card
   assert.ok(orderBlock.indexOf('vacancyFilters.insertAdjacentElement("afterend",vacancySummary)') < orderBlock.indexOf('vacancySummary.insertAdjacentElement("afterend",jobList)'));
   assert.match(orderBlock, /Vakansiyalarni filtrlash/);
   assert.match(page, /<h2>Barcha vakansiyalar<\/h2>/);
+  const css = read("assets/idea-career-studio.css");
   assert.match(css, /\.il-vacancy-filter-heading/);
 });
