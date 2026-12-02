@@ -374,3 +374,13 @@ test("seeker cabinet consolidates resume readiness, applications, notifications 
   assert.match(css, /data-career-workspace="cabinet"\] #ilSeekerCabinetOverview/);
   assert.match(css, /@media\(max-width:640px\)\{body\.career-page \.il-seeker-overview-grid/);
 });
+
+test("seeker catalogue order is resume, matching, filters, then all vacancy cards", () => {
+  const orderBlock = server.slice(server.indexOf("Seeker page order: resume"), server.indexOf('section.style.display="block";'));
+  assert.ok(orderBlock.indexOf('matchingSection.insertAdjacentElement("afterend",section)') < orderBlock.indexOf('careerHead.insertAdjacentElement("afterend",filterHeading)'));
+  assert.ok(orderBlock.indexOf('filterHeading.insertAdjacentElement("afterend",vacancyFilters)') < orderBlock.indexOf('vacancyFilters.insertAdjacentElement("afterend",vacancySummary)'));
+  assert.ok(orderBlock.indexOf('vacancyFilters.insertAdjacentElement("afterend",vacancySummary)') < orderBlock.indexOf('vacancySummary.insertAdjacentElement("afterend",jobList)'));
+  assert.match(orderBlock, /Vakansiyalarni filtrlash/);
+  assert.match(page, /<h2>Barcha vakansiyalar<\/h2>/);
+  assert.match(css, /\.il-vacancy-filter-heading/);
+});
