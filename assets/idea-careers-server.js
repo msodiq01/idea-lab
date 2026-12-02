@@ -54,18 +54,23 @@
   const legacyEmployerPanel=$("employerApplications")?.closest(".section");
   if(legacyEmployerPanel){legacyEmployerPanel.hidden=false;legacyEmployerPanel.removeAttribute("aria-hidden");legacyEmployerPanel.style.display="";}
 
-  // Keep the complete active-vacancies section immediately after resume matching.
-  // This is the intended seeker flow on both desktop and mobile.
+  // Seeker page order: resume -> matched vacancies -> filters -> complete vacancy catalogue.
   const matchingSection=$("matching-section");
   if(matchingSection&&section&&matchingSection.nextElementSibling!==section){
     matchingSection.insertAdjacentElement("afterend",section);
   }
   const careerHead=section.querySelector(".section-head");
+  const vacancyFilters=section.querySelector(".searchrow");
   const vacancySummary=$("jobResultSummary");
-  if(careerHead&&vacancySummary&&jobList){
-    careerHead.insertAdjacentElement("afterend",vacancySummary);
+  if(careerHead&&vacancyFilters&&vacancySummary&&jobList){
+    const filterHeading=document.createElement("div");
+    filterHeading.className="il-vacancy-filter-heading";
+    filterHeading.innerHTML='<strong>Vakansiyalarni filtrlash</strong><span>Lavozim, hudud, maosh va ish turini tanlang</span>';
+    careerHead.insertAdjacentElement("afterend",filterHeading);
+    filterHeading.insertAdjacentElement("afterend",vacancyFilters);
+    vacancyFilters.insertAdjacentElement("afterend",vacancySummary);
     vacancySummary.insertAdjacentElement("afterend",jobList);
-    vacancySummary.style.marginTop="14px";
+    vacancySummary.style.marginTop="12px";
     jobList.style.marginBottom="20px";
   }
   section.style.display="block";
