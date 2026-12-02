@@ -1103,6 +1103,10 @@ main.wrap .career-card button{
 
 
 
+/* Employer workspace: hide the now-inactive seeker filter panel as a whole. */
+body.career-page main.wrap[data-career-workspace="employer"] #career-section .il-vacancy-filter-heading,
+body.career-page main.wrap[data-career-workspace="employer"] #career-section .searchrow{display:none!important}
+
 /* Vacancy catalogue order: filter controls sit directly above the full list. */
 body.career-page .il-vacancy-filter-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 10px;padding:0 2px}
 body.career-page .il-vacancy-filter-heading strong{font-size:15px;color:#f4f0ff;font-weight:850}
