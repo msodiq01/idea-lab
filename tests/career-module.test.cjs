@@ -370,5 +370,7 @@ test("seeker cabinet consolidates resume readiness, applications, notifications 
   assert.match(server, /seekerUnreadCount=\(Array\.isArray\(r\.data\)\?r\.data:\[\]\)\.filter\(item=>!item\.read_at\)\.length/);
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /\.il-seeker-overview-grid/);
+  assert.match(css, /data-career-workspace="seeker"\] #ilSeekerCabinetOverview/);
+  assert.match(css, /data-career-workspace="cabinet"\] #ilSeekerCabinetOverview/);
   assert.match(css, /@media\(max-width:640px\)\{body\.career-page \.il-seeker-overview-grid/);
 });
