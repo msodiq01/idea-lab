@@ -495,6 +495,7 @@ test("career application chat is available to application participants with safe
     assert.match(data, new RegExp(method + "\\s*\\("));
   }
   assert.match(server, /function attachJobChat/);
+  assert.match(server, /activeMode==="employer"\?"Nomzod bilan muloqot":"Ish beruvchi bilan muloqot"/);
   assert.match(server, /data\.listJobChatMessages\(applicationId\)/);
   assert.match(server, /data\.sendJobChatMessage\(applicationId,body\)/);
   assert.match(server, /if\(!\["withdrawn","declined"\]\.includes\(item\.status\)\)attachJobChat/);
