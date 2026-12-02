@@ -170,13 +170,14 @@
     const refresh=document.createElement("button");refresh.className="btn secondary";refresh.type="button";refresh.textContent="Yangilash";
     heading.append(title,refresh);
     const messages=document.createElement("div");messages.className="il-job-chat-messages";messages.setAttribute("aria-live","polite");
+    const privacy=document.createElement("p");privacy.className="il-job-chat-privacy";privacy.textContent="Xavfsizlik: telefon raqami, uy manzili, parol yoki pasport ma’lumotlarini yubormang. Muloqotni IDEA LAB ichida olib boring.";
     const form=document.createElement("form");form.className="il-job-chat-form";
     const input=document.createElement("textarea");input.rows=3;input.maxLength=2000;input.required=true;input.placeholder="Xabaringizni yozing (1–2000 belgi)…";input.setAttribute("aria-label","Muloqot xabari");
     const meta=document.createElement("div");meta.className="il-job-chat-meta";meta.textContent="0 / 2000";
     const send=document.createElement("button");send.className="btn green";send.type="submit";send.textContent="Yuborish";send.disabled=true;
     const status=document.createElement("p");status.className="il-job-chat-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
     input.addEventListener("input",()=>{const length=clean(input.value).length;meta.textContent=length+" / 2000";send.disabled=length<1||length>2000;});
-    form.append(input,meta,send,status);panel.append(heading,messages,form);
+    form.append(input,meta,send,status);panel.append(heading,privacy,messages,form);
     let loading=false;
     async function loadMessages(){
       if(loading)return;loading=true;refresh.disabled=true;toggle.disabled=true;
