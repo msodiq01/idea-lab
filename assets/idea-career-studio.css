@@ -841,11 +841,10 @@ body.career-page main.wrap[data-career-workspace="employer"] #jobLocationFilter,
 body.career-page main.wrap[data-career-workspace="employer"] #jobSalaryFilter,
 body.career-page main.wrap[data-career-workspace="employer"] #jobSort,
 body.career-page main.wrap[data-career-workspace="employer"] #jobFilter,
-body.career-page main.wrap[data-career-workspace="employer"] #jobList,
-body.career-page main.wrap[data-career-workspace="employer"] #jobResultSummary,
 body.career-page main.wrap[data-career-workspace="cabinet"] #resume-section,
-body.career-page main.wrap[data-career-workspace="cabinet"] #matching-section,
-body.career-page main.wrap[data-career-workspace="cabinet"] #career-section{display:none!important}
+body.career-page main.wrap[data-career-workspace="cabinet"] #matching-section{display:none!important}
+
+/* The public vacancy catalogue stays visible in every workspace. */
 body.career-page main.wrap[data-career-workspace="seeker"] #career-section #employerOrgPanel,
 body.career-page main.wrap[data-career-workspace="seeker"] #career-section #jobFormPanel{display:none!important}
 body.career-page main.wrap[data-career-workspace="cabinet"] #ilMyPostsSection,
