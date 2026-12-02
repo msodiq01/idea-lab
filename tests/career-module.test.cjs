@@ -345,6 +345,6 @@ test("employer application centre supports vacancy filtering, quick status chips
   assert.ok(server.includes('item.job_post_id===vacancy'));
   assert.ok(server.includes('aria-pressed'));
   assert.ok(server.includes('renderCentralApplications();'));
-  assert.ok(css.includes(".il-app-filter-chip.is-active"));
-  assert.ok(css.includes("@media(max-width:760px)"));
+  assert.ok(read("assets/idea-career-studio.css").includes(".il-app-filter-chip.is-active"));
+  assert.ok(read("assets/idea-career-studio.css").includes("@media(max-width:760px)"));
 });
