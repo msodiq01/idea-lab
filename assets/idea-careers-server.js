@@ -463,12 +463,15 @@
       Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))
     ];
     const completed=checks.filter(Boolean).length,percent=Math.round(completed/checks.length*100);
-    const value=$("ilSeekerResumePercent"),bar=$("ilSeekerResumeProgress"),track=bar?.parentElement;
-    if(value)value.textContent=percent+"%";
-    if(bar)bar.style.width=percent+"%";
-    if(track)track.setAttribute("aria-valuenow",String(percent));
-    const hint=$("ilSeekerResumeHint");
-    if(hint)hint.textContent=percent===100?"Asosiy ma’lumotlar to‘liq. Rezyumeni yangilab turishni unutmang.":completed+" / "+checks.length+" ta asosiy bo‘lim to‘ldirilgan. Qolgan ma’lumotlarni kiriting.";
+    // Keep the form-level meter and cabinet overview in sync using the same seven checks.
+    [["resumeProgressValue","resumeProgressBar","resumeProgressHint"],["ilSeekerResumePercent","ilSeekerResumeProgress","ilSeekerResumeHint"]].forEach(([valueId,barId,hintId])=>{
+      const value=$(valueId),bar=$(barId),track=bar?.parentElement;
+      if(value)value.textContent=percent+"%";
+      if(bar)bar.style.width=percent+"%";
+      if(track)track.setAttribute("aria-valuenow",String(percent));
+      const hint=$(hintId);
+      if(hint)hint.textContent=percent===100?"Asosiy ma’lumotlar to‘liq. Rezyumeni yangilab turishni unutmang.":completed+" / "+checks.length+" ta asosiy bo‘lim to‘ldirilgan. Qolgan ma’lumotlarni kiriting.";
+    });
     if($("ilSeekerApplicationCount"))$("ilSeekerApplicationCount").textContent=String(seekerApplicationCount);
     if($("ilSeekerUnreadCount"))$("ilSeekerUnreadCount").textContent=String(seekerUnreadCount);
   }
