@@ -450,8 +450,42 @@
     listMyJobPosts() {
       return runPublicCommand("idea_lab_list_my_job_posts", {});
     },
+    updateJobPost(input = {}) {
+      const types = ["full_time", "part_time", "remote", "internship", "freelance"];
+      const skills = input.requiredSkills || [];
+      const years = Number(input.experienceYearsMin || 0);
+      const openings = Number(input.openingsCount || 1);
+      const digits = String(input.contactPhone || "").replace(/\\D/g, "");
+      if (!isUuid(input.jobPostId) || !requiredText(input.title, 3, 100) ||
+          !requiredText(input.description, 40, 3000) || !requiredText(input.location, 2, 120) ||
+          !requiredText(input.region, 2, 80) || !requiredText(input.district, 2, 100) ||
+          !types.includes(input.employmentType) || !Array.isArray(skills) || skills.length > 20 ||
+          skills.some(x => typeof x !== "string" || !x.trim() || x.trim().length > 80) ||
+          !Number.isInteger(years) || years < 0 || years > 50 ||
+          !Number.isInteger(openings) || openings < 1 || openings > 500 ||
+          (input.salary || "").length > 120 || (input.schedule || "").length > 160 ||
+          !requiredText(input.contactName, 2, 120) || !/^998[0-9]{9}$/.test(digits)) {
+        return Promise.resolve(fail("INVALID_JOB_POST", "Vakansiya maydonlari noto‘g‘ri."));
+      }
+      return runPublicCommand("idea_lab_update_job_post", {
+        p_job_post_id: input.jobPostId,
+        p_title: input.title.trim(),
+        p_description: input.description.trim(),
+        p_salary_label: input.salary || "",
+        p_location_label: input.location.trim(),
+        p_employment_type: input.employmentType,
+        p_required_skills: skills.map(x => x.trim()),
+        p_experience_years_min: years,
+        p_schedule_label: input.schedule || "",
+        p_openings_count: openings,
+        p_region_label: input.region.trim(),
+        p_district_label: input.district.trim(),
+        p_contact_name: input.contactName.trim(),
+        p_contact_phone: input.contactPhone.trim()
+      });
+    },
     updateJobPostStatus(jobPostId, status) {
-      if (!isUuid(jobPostId) || !["published", "closed"].includes(status)) return Promise.resolve(fail("INVALID_JOB_STATUS", "Vakansiya holati noto‘g‘ri."));
+      if (!isUuid(jobPostId) || !["closed", "pending_review"].includes(status)) return Promise.resolve(fail("INVALID_JOB_STATUS", "Vakansiya holati noto‘g‘ri."));
       return runPublicCommand("idea_lab_update_job_post_status", { p_job_post_id: jobPostId, p_status: status });
     },
     updateJobPostContact(input = {}) {
