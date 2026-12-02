@@ -960,7 +960,7 @@
         };
         const status=editPanel.querySelector(".ilVacancyEditStatus");
         const save=editPanel.querySelector(".ilSaveVacancyEdit");
-        const digits=payload.contactPhone.replace(/\\D/g,"");
+        const digits=payload.contactPhone.replace(/\D/g,"");
         const invalid=payload.title.length<3||payload.title.length>100||payload.description.length<40||payload.description.length>3000||
           payload.location.length<2||payload.region.length<2||payload.district.length<2||
           !Number.isInteger(payload.experienceYearsMin)||payload.experienceYearsMin<0||payload.experienceYearsMin>50||
