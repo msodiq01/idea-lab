@@ -398,7 +398,7 @@ test("employer workspace hides the seeker-only vacancy filter panel without hidi
 test("seeker application history supports accessible status filters and live result counts", () => {
   assert.match(server, /il-seeker-application-filters/);
   assert.match(server, /Arizalarni holati bo‘yicha saralash/);
-  assert.match(server, /data\.status=selected/);
+  assert.match(server, /button\.dataset\.status===selected/);
   assert.match(server, /aria-pressed/);
   assert.match(server, /aria-live/);
   assert.match(server, /data\.applicationStatus=item\.status/);
