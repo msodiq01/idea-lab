@@ -429,3 +429,16 @@ test("resume form groups personal details, career direction, experience and work
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /\.resume-group-heading/);
 });
+
+
+test("resume form shows a live completion meter synced with the seeker cabinet readiness score", () => {
+  assert.match(page, /id="resumeProgressValue"/);
+  assert.match(page, /id="resumeProgressBar"/);
+  assert.match(page, /id="resumeProgressHint"/);
+  assert.match(server, /\["resumeProgressValue","resumeProgressBar","resumeProgressHint"\]/);
+  assert.match(server, /\["ilSeekerResumePercent","ilSeekerResumeProgress","ilSeekerResumeHint"\]/);
+  assert.match(server, /checks\.filter\(Boolean\)\.length/);
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /\.resume-progress-track/);
+  assert.match(css, /#resumeProgressBar/);
+});
