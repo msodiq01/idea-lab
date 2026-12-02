@@ -1188,3 +1188,7 @@ body.career-page .il-app-results-head{
  }
  body.career-page .career-workspace-tab span{min-width:22px}
 }
+
+/* Seeker application filters reuse the same accessible status-chip language as the employer centre. */
+body.career-page .il-seeker-application-filters{margin:0 0 8px}
+body.career-page #ilMyJobApplications [data-application-status][hidden]{display:none!important}
