@@ -841,14 +841,31 @@
     if(!userId){seekerApplicationCount=0;updateSeekerCabinet();if($("jobApplicationCount"))$("jobApplicationCount").textContent="0";empty(box,"Arizalaringizni ko‘rish uchun akkauntga kiring.");return;}
     const r=await data.listMyJobApplications();
     if(!r.ok){seekerApplicationCount=0;updateSeekerCabinet();if($("jobApplicationCount"))$("jobApplicationCount").textContent="0";empty(box,errorText(r));return;}
-    appliedJobIds=new Set((Array.isArray(r.data)?r.data:[]).map(item=>item.job_post_id).filter(Boolean));
+    const applications=Array.isArray(r.data)?r.data:[];
+    appliedJobIds=new Set(applications.map(item=>item.job_post_id).filter(Boolean));
     renderJobs();
-    seekerApplicationCount=Array.isArray(r.data)?r.data.length:0;
+    seekerApplicationCount=applications.length;
     updateSeekerCabinet();
     if($("jobApplicationCount"))$("jobApplicationCount").textContent=String(seekerApplicationCount);
-    if(!r.data?.length){empty(box,"Hozircha ish vakansiyalariga ariza yubormagansiz.");return;}
-    r.data.forEach(item=>{
+    if(!applications.length){empty(box,"Hozircha ish vakansiyalariga ariza yubormagansiz.");return;}
+    const counts={all:applications.length,submitted:0,interview:0,accepted:0,declined:0,withdrawn:0};
+    applications.forEach(item=>{if(counts[item.status]!=null)counts[item.status]++;});
+    const toolbar=document.createElement("div");toolbar.className="il-app-quick-filters il-seeker-application-filters";toolbar.setAttribute("aria-label","Arizalarni holati bo‘yicha saralash");
+    const cards=[];
+    const resultCount=document.createElement("p");resultCount.className="il-app-results-head";resultCount.setAttribute("aria-live","polite");
+    const applyStatusFilter=selected=>{
+      cards.forEach(({node,item})=>{node.hidden=selected!=="all"&&item.status!==selected;});
+      toolbar.querySelectorAll("button").forEach(button=>{const active=button.dataset.status===selected;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",active?"true":"false");});
+      const visible=cards.filter(({node})=>!node.hidden).length;
+      resultCount.textContent=visible+" ta ariza ko‘rsatilmoqda · jami "+applications.length+" ta";
+    };
+    [["Barchasi","all"],["Yangi","submitted"],["Suhbat","interview"],["Qabul","accepted"],["Rad","declined"],["Qaytarilgan","withdrawn"]].forEach(([label,status])=>{
+      const button=document.createElement("button");button.type="button";button.className="il-app-filter-chip";button.dataset.status=status;button.textContent=label+" · "+(counts[status]||0);button.addEventListener("click",()=>applyStatusFilter(status));toolbar.append(button);
+    });
+    box.append(toolbar,resultCount);
+    applications.forEach(item=>{
       const node=card(item.job_title,[item.company_name,"Holat: "+(statusLabels[item.status]||item.status),"Yuborilgan: "+new Date(item.submitted_at).toLocaleString("uz-UZ")]);
+      node.dataset.applicationStatus=item.status||"unknown";
       if(item.status==="submitted"){
         const button=document.createElement("button");button.className="btn secondary";button.type="button";button.textContent="Arizani qaytarib olish";
         button.addEventListener("click",async()=>{button.disabled=true;const x=await data.withdrawJobApplication(item.application_id);if(!x.ok||x.data!==true){alert(errorText(x));button.disabled=false;return;}await loadMyApplications();await loadMyActivity();});
@@ -858,8 +875,9 @@
       const historyPanel=document.createElement("div");historyPanel.className="form-panel";historyPanel.hidden=true;
       historyButton.addEventListener("click",async()=>{historyPanel.hidden=!historyPanel.hidden;if(historyPanel.hidden||historyPanel.dataset.loaded==="true")return;historyButton.disabled=true;const h=await data.listJobApplicationStatusHistory(item.application_id);historyButton.disabled=false;if(!h.ok){empty(historyPanel,errorText(h));return;}const entries=Array.isArray(h.data)?h.data:[];if(!entries.length){empty(historyPanel,"Ariza statusi bo‘yicha tarix hali mavjud emas.");historyPanel.dataset.loaded="true";return;}entries.forEach(entry=>historyPanel.append(card("Status o‘zgarishi",[entry.old_status?(statusLabels[entry.old_status]||entry.old_status):"Ariza yaratildi","Yangi: "+(statusLabels[entry.new_status]||entry.new_status),new Date(entry.changed_at).toLocaleString("uz-UZ")])));historyPanel.dataset.loaded="true";});
       node.append(historyButton,historyPanel);
-      box.append(node);
+      cards.push({node,item});box.append(node);
     });
+    applyStatusFilter("all");
   }
   async function loadMyActivity(){
     const box=$("ilMyJobActivity");if(!box)return;
