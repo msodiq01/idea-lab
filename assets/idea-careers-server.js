@@ -181,10 +181,13 @@
     let loading=false;
     async function loadMessages(){
       if(loading)return false;loading=true;refresh.disabled=true;toggle.disabled=true;
-      messages.replaceChildren();const pending=document.createElement("p");pending.className="empty";pending.textContent="Xabarlar yuklanmoqda…";messages.append(pending);
+      const hasExistingMessages=!!messages.querySelector(".il-job-chat-bubble");
+      if(!hasExistingMessages){messages.replaceChildren();const pending=document.createElement("p");pending.className="empty";pending.textContent="Xabarlar yuklanmoqda…";messages.append(pending);}
+      else status.textContent="Xabarlar yangilanmoqda…";
       try{
         const result=await data.listJobChatMessages(applicationId);
-        if(!result.ok){empty(messages,errorText(result));return false;}
+        if(!result.ok){if(hasExistingMessages)status.textContent="Yangilash amalga oshmadi: "+errorText(result);else empty(messages,errorText(result));return false;}
+        status.textContent="";
         const entries=Array.isArray(result.data)?result.data:[];
         messages.replaceChildren();
         if(!entries.length){empty(messages,"Hozircha xabar yo‘q. Birinchi xabarni yuborishingiz mumkin.");return true;}
@@ -198,7 +201,7 @@
         });
         messages.scrollTop=messages.scrollHeight;
         return true;
-      }catch(error){empty(messages,error?.message||"Xabarlarni yuklab bo‘lmadi.");return false;}
+      }catch(error){const message=error?.message||"Xabarlarni yuklab bo‘lmadi.";if(hasExistingMessages)status.textContent="Yangilash amalga oshmadi: "+message;else empty(messages,message);return false;}
       finally{loading=false;refresh.disabled=false;toggle.disabled=false;}
     }
     toggle.setAttribute("aria-expanded","false");
