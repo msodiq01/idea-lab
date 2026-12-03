@@ -112,8 +112,16 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 </div><div class="hero-actions"><button class="btn green" type="submit">Tekshiruvga yuborish</button></div></form>
 <div id="employerOrgStatus" class="cards" style="margin-top:14px"></div>
 </div>
-<div class="panel" id="jobFormPanel">
-<h3>Yangi vakansiya</h3>
+<div class="panel il-job-post-panel" id="jobFormPanel">
+<div class="il-job-post-heading">
+  <div><span class="il-job-post-kicker">IDEA LAB · ISH BERUVCHI KABINETI</span><h3>Yangi vakansiya joylashtirish</h3><p>Kerakli ma’lumotlarni kiriting. E’lon yuborilishidan oldin uni ko‘rib chiqishingiz mumkin.</p></div>
+  <span class="il-job-post-required">* Majburiy maydon</span>
+</div>
+<div class="il-job-post-steps" aria-label="Vakansiya joylashtirish bosqichlari">
+  <div><span>01</span><strong>Tashkilot</strong><small>Faol tashkilotni tanlang</small></div>
+  <div><span>02</span><strong>Vakansiya</strong><small>Lavozim va shartlarni kiriting</small></div>
+  <div><span>03</span><strong>Tekshirish</strong><small>Oldindan ko‘rib, yuboring</small></div>
+</div>
 <form id="jobForm">
 <div class="form-grid">
 <div class="field"><label for="jobOrganization">Tashkilot *</label><select id="jobOrganization" required><option value="">Tashkilotni tanlang</option></select><p id="jobOrganizationHelp" class="notice" hidden></p><button class="btn secondary" type="button" onclick="document.getElementById('employerOrgPanel').scrollIntoView({behavior:'smooth',block:'center'})">Tashkilot yaratish / holatini ko‘rish</button></div>
