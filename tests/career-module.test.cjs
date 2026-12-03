@@ -550,14 +550,14 @@ test("vacancy posting panel has clear steps and responsive employer form styling
 });
 
 test("Career first-time experience uses concise role choices and progressive filters", () => {
-  assert.ok(page.includes("<h1>Ish toping. Kuchli jamoa tuzing.</h1>"));
-  assert.ok(!page.includes("career-mode-actions"), "duplicate hero actions should stay removed");
-  assert.ok(page.includes('data-career-tab-button="seeker"><span>01</span> Ish topish'));
-  assert.ok(page.includes('data-career-tab-button="employer"><span>02</span> Xodim topish'));
-  assert.ok(page.includes('<details class="career-advanced-filters">'), "advanced vacancy filters should be collapsed by default");
+  assert.ok(page.includes("<h1>Ish topish va kuchli jamoa qurish — bitta aqlli platformada.</h1>"));
+  assert.ok(page.includes("career-mode-actions"), "the original hero actions should remain");
+  assert.ok(page.includes("career-hero-points"), "the original hero benefit chips should remain");
+  assert.ok(!page.includes("career-workspace-tabs"), "the extra three-tab strip should be removed");
+    assert.ok(page.includes('<details class="career-advanced-filters">'), "advanced vacancy filters should be collapsed by default");
   for (const id of ["jobSearch","jobLocationFilter","jobSalaryFilter","jobSort","jobFilter"]) {
     assert.ok(page.includes('id="'+id+'"'), "filter control must remain available: "+id);
   }
-  assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-simple-ux-1"));
-  assert.match(css, /career-workspace-tabs[\\s\\S]*?grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)/);
+  assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-restore-hero-remove-tabs-1"));
+  assert.match(css, /career-mode-actions[\\s\\S]*?display:flex!important/);
 });
