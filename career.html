@@ -31,13 +31,13 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 @media(max-width:680px){.topbar-inner{align-items:flex-start;flex-direction:column}.navlinks{width:100%}.wrap{margin-top:18px}.hero{padding:24px}.form-grid,.cards,.searchrow{grid-template-columns:1fr}.section-head h2{font-size:20px}}
 </style>
 <link rel="stylesheet" href="assets/idea-visual-system.css">
-<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261203-restore-hero-remove-tabs-1">
+<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261203-layout-alignment-2">
 <link rel="stylesheet" href="assets/idea-vacancies-v2.css?v=20261202-vacancy-hub-v1">
 </head>
 <body class="career-page">
 
 <main class="wrap">
-<section class="hero career-simple-hero">
+<section class="hero">
 <div class="eyebrow">IDEA LAB · CAREER STUDIO</div>
 <h1>Ish topish va kuchli jamoa qurish — bitta aqlli platformada.</h1>
 <p>O‘zingizga mos imkoniyatlarni toping yoki tashkilotingiz uchun munosib mutaxassislarni izlang. Vakansiyalar, rezyumelar va arizalar — yagona boshqaruv maydonida.</p>
@@ -57,7 +57,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 
 
 
-<div class="career-statistics-toggle-wrap"><button type="button" class="career-statistics-toggle" id="careerStatisticsToggle" aria-expanded="false">⌁ Vakansiyalar statistikasi va tahlili <span>+</span></button></div>
+
 <section class="section" id="resume-section" data-career-flow="seeker">
 <div class="section-head"><div><h2>Rezyumem</h2><p>Bir marta to‘ldiring — mos ishlar sizga chiqadi.</p></div></div>
 <div class="panel">
@@ -159,6 +159,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <div class="panel" id="vacancyEmployerPanel"><h3>Eng faol ish beruvchilar</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px">Tashkilot</th><th style="text-align:right;padding:10px">E’lonlar</th><th style="text-align:right;padding:10px">Ish o‘rinlari</th></tr></thead><tbody id="vacancyEmployerRows"></tbody></table></div></div>
 <div class="panel" id="vacancyTrendPanel"><h3>Vakansiyalar dinamikasi — so‘nggi 6 oy</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px">Oy</th><th style="text-align:right;padding:10px">Yangi e’lonlar</th><th style="text-align:right;padding:10px">Ish o‘rinlari</th></tr></thead><tbody id="vacancyTrendRows"></tbody></table></div></div>
 <p id="jobResultSummary" class="notice" aria-live="polite">Vakansiyalar yuklanmoqda…</p><div class="cards" id="jobList"></div>
+<div class="career-statistics-toggle-wrap"><button type="button" class="career-statistics-toggle" id="careerStatisticsToggle" aria-expanded="false">⌁ Vakansiyalar statistikasi va tahlili <span>+</span></button></div>
 </section>
 <section class="section wrap" id="moderationPanel" hidden>
 <div class="section-head"><div><h2>Ish beruvchilar tekshiruvi</h2><p>Faqat vakolatli moderatorlar ko‘radi. Tasdiqlashdan oldin tashkilot ma’lumotlarini tekshiring.</p></div></div>
@@ -177,23 +178,22 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
  const main=document.querySelector("main.wrap");
  const tabs=document.getElementById("careerWorkspaceTabs");
  const statsBtn=document.getElementById("careerStatisticsToggle");
- if(!main||!tabs)return;
+ if(!main)return;
  const setTab=(tab)=>{
-  main.dataset.careerWorkspace=tab;
-  tabs.querySelectorAll("[data-career-tab-button]").forEach(btn=>{
-   const active=btn.dataset.careerTabButton===tab;
-   btn.classList.toggle("is-active",active);
-   btn.setAttribute("aria-selected",String(active));
+  const active=["seeker","employer","cabinet"].includes(tab)?tab:"seeker";
+  main.dataset.careerWorkspace=active;
+  tabs?.querySelectorAll("[data-career-tab-button]").forEach(btn=>{
+   const selected=btn.dataset.careerTabButton===active;
+   btn.classList.toggle("is-active",selected);
+   btn.setAttribute("aria-selected",String(selected));
   });
-  if(tab==="employer"){
+  if(active==="employer"){
    ["employerOrgPanel","jobFormPanel"].forEach(id=>{
     const panel=document.getElementById(id);
     if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
    });
   }
  };
- // Independent fallback: these buttons can reveal the employer workspace
- // before the larger Career module finishes loading its data and panels.
  window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId){
   setTab("employer");
   ["employerOrgPanel","jobFormPanel"].forEach(id=>{
@@ -204,21 +204,24 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
    ?.scrollIntoView({behavior:"smooth",block:"start"});
   return false;
  };
- tabs.addEventListener("click",e=>{
-  const button=e.target.closest("[data-career-tab-button]");
+ tabs?.addEventListener("click",event=>{
+  const button=event.target.closest("[data-career-tab-button]");
   if(button)setTab(button.dataset.careerTabButton);
  });
  statsBtn?.addEventListener("click",()=>{
   const open=main.classList.toggle("career-statistics-open");
   statsBtn.setAttribute("aria-expanded",String(open));
-  const suffix=statsBtn.querySelector("span");if(suffix)suffix.textContent=open?"−":"+";
+  const suffix=statsBtn.querySelector("span");
+  if(suffix)suffix.textContent=open?"−":"+";
  });
  document.getElementById("modeSeeker")?.addEventListener("click",()=>setTab("seeker"));
- document.getElementById("modeEmployer")?.addEventListener("click",event=>{event.preventDefault();window.IDEALAB_CAREER_OPEN_EMPLOYER("employerOrgPanel");});
- document.getElementById("openJobPostForm")?.addEventListener("click",event=>{event.preventDefault();window.IDEALAB_CAREER_OPEN_EMPLOYER("jobFormPanel");});
- document.getElementById("openEmployerOrg")?.addEventListener("click",()=>setTab("employer"));
- // Dynamic quick links are inserted by the Career runtime, so handle them
- // through delegation and switch to the matching workspace before scrolling.
+ document.getElementById("modeEmployer")?.addEventListener("click",event=>{
+  event.preventDefault();window.IDEALAB_CAREER_OPEN_EMPLOYER("employerOrgPanel");
+ });
+ document.getElementById("openJobPostForm")?.addEventListener("click",event=>{
+  event.preventDefault();window.IDEALAB_CAREER_OPEN_EMPLOYER("jobFormPanel");
+ });
+ document.getElementById("openEmployerOrg")?.addEventListener("click",()=>window.IDEALAB_CAREER_OPEN_EMPLOYER("employerOrgPanel"));
  document.addEventListener("click",event=>{
   const link=event.target.closest('a[href="#career-section"],a[href="#ilMyPostsSection"],a[href="#ilMyApplicationsSection"],a[href="#ilMyActivitySection"]');
   if(!link)return;
@@ -228,7 +231,9 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
   else setTab("cabinet");
  });
  const initialMode=new URLSearchParams(location.search).get("mode");
- setTab(initialMode==="employer"||initialMode==="cabinet"?initialMode:"seeker");
+ setTab(initialMode==="employer"?"employer":initialMode==="cabinet"?"cabinet":"seeker");
+ if(location.hash==="#jobFormPanel"&&initialMode==="employer")window.IDEALAB_CAREER_OPEN_EMPLOYER("jobFormPanel");
+ else if(location.hash==="#employerOrgPanel"&&initialMode==="employer")window.IDEALAB_CAREER_OPEN_EMPLOYER("employerOrgPanel");
 })();
 </script>
 <script src="assets/idea-careers-server.js?v=20261203-career-layout-fix-1"></script>
