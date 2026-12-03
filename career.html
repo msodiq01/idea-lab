@@ -188,6 +188,13 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
    btn.classList.toggle("is-active",active);
    btn.setAttribute("aria-selected",String(active));
   });
+  // Reveal employer panels directly in this early handler as a resilient fallback.
+  if(tab==="employer"){
+   ["employerOrgPanel","jobFormPanel"].forEach(id=>{
+    const panel=document.getElementById(id);
+    if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
+   });
+  }
  };
  tabs.addEventListener("click",e=>{
   const button=e.target.closest("[data-career-tab-button]");
@@ -199,7 +206,10 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
   const suffix=statsBtn.querySelector("span");if(suffix)suffix.textContent=open?"−":"+";
  });
  document.getElementById("modeSeeker")?.addEventListener("click",()=>setTab("seeker"));
- document.getElementById("modeEmployer")?.addEventListener("click",()=>setTab("employer"));
+ document.getElementById("modeEmployer")?.addEventListener("click",()=>{
+  setTab("employer");
+  document.getElementById("employerOrgPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+ });
  document.getElementById("openEmployerOrg")?.addEventListener("click",()=>setTab("employer"));
  // Dynamic quick links are inserted by the Career runtime, so handle them
  // through delegation and switch to the matching workspace before scrolling.
