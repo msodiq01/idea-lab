@@ -355,8 +355,8 @@
           "details": "Oilaviy shifokor yoki umumiy amaliyot shifokori mutaxassisligi talab qilinadi.",
           "contacts": [],
           "source": "https://uzbekai.com/ish/158033.html?l=en"
-      }
-            {
+      },
+      {
         "title": "Bo‘lim mudiri",
         "region": "Buxoro viloyati",
         "place": "Buxoro shahri",
