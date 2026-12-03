@@ -31,43 +31,35 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 @media(max-width:680px){.topbar-inner{align-items:flex-start;flex-direction:column}.navlinks{width:100%}.wrap{margin-top:18px}.hero{padding:24px}.form-grid,.cards,.searchrow{grid-template-columns:1fr}.section-head h2{font-size:20px}}
 </style>
 <link rel="stylesheet" href="assets/idea-visual-system.css">
-<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261203-employer-mode-fallback-2">
+<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261203-simple-ux-1">
 <link rel="stylesheet" href="assets/idea-vacancies-v2.css?v=20261202-vacancy-hub-v1">
 </head>
 <body class="career-page">
 
 <main class="wrap">
-<section class="hero">
+<section class="hero career-simple-hero">
 <div class="eyebrow">IDEA LAB · CAREER STUDIO</div>
-<h1>Ish topish va kuchli jamoa qurish — bitta aqlli platformada.</h1>
-<p>O‘zingizga mos imkoniyatlarni toping yoki tashkilotingiz uchun munosib mutaxassislarni izlang. Vakansiyalar, rezyumelar va arizalar — yagona boshqaruv maydonida.</p>
-<div class="career-hero-points" aria-label="Platforma imkoniyatlari">
-<span>AI yordamida tavsiyalar</span><span>Kasbiy moslik tahlili</span><span>Yagona boshqaruv kabineti</span>
-</div>
-<div class="hero-actions career-mode-actions">
-<button class="btn green" id="modeSeeker" type="button">Ish izlayapman</button>
-<button class="btn secondary" id="modeEmployer" type="button" aria-controls="employerOrgPanel jobFormPanel">Ish beruvchiman</button>
-<a class="btn secondary" href="#career-section">Vakansiyalarni ko‘rish</a>
-<button class="btn secondary" id="openEmployerOrg" data-career-flow="employer" type="button">Ish beruvchi profilini yaratish</button>
-</div>
+<h1>Ish toping. Kuchli jamoa tuzing.</h1>
+<p>Kerakli imkoniyat — bir necha qadam narida.</p>
+
 </section>
 <nav class="career-workspace-tabs" id="careerWorkspaceTabs" aria-label="Career bo‘limlari">
-  <button type="button" class="career-workspace-tab is-active" data-career-tab-button="seeker"><span>01</span> Ish qidirish</button>
-  <button type="button" class="career-workspace-tab" data-career-tab-button="employer"><span>02</span> Ish berish</button>
-  <button type="button" class="career-workspace-tab" data-career-tab-button="cabinet"><span>03</span> Mening kabinetim</button>
+  <button type="button" class="career-workspace-tab is-active" data-career-tab-button="seeker"><span>01</span> Ish topish</button>
+  <button type="button" class="career-workspace-tab" data-career-tab-button="employer"><span>02</span> Xodim topish</button>
+  <button type="button" class="career-workspace-tab" data-career-tab-button="cabinet"><span>03</span> Kabinet</button>
 </nav>
 
 
 
 <div class="career-statistics-toggle-wrap"><button type="button" class="career-statistics-toggle" id="careerStatisticsToggle" aria-expanded="false">⌁ Vakansiyalar statistikasi va tahlili <span>+</span></button></div>
 <section class="section" id="resume-section" data-career-flow="seeker">
-<div class="section-head"><div><h2>Mening rezyumem</h2><p>Rezyume shaxsiy saqlanadi. Ariza yuborganingizda tegishli ish beruvchi rezyume ma’lumotlaringizni ko‘ra oladi.</p></div></div>
+<div class="section-head"><div><h2>Rezyumem</h2><p>Bir marta to‘ldiring — mos ishlar sizga chiqadi.</p></div></div>
 <div class="panel">
-<div class="notice">Rezyumega pasport raqami, uy manzili, parol yoki maxfiy ma’lumotlarni kiritmang. Ish shartlari va yoshga oid qonuniy talablarni ariza berishdan oldin tekshiring.</div>
+<div class="notice">Pasport raqami, parol yoki maxfiy ma’lumotlarni kiritmang.</div>
 <form id="jobSeekerResumeForm">
 <div class="resume-form-intro">
   <div class="resume-form-intro-icon" aria-hidden="true">✦</div>
-  <div><span class="resume-form-kicker">SIZNING KASBIY PROFILINGIZ</span><h3>Yaxshi rezyume — to‘g‘ri imkoniyatlarga yo‘l</h3><p>Ma’lumotlarni bosqichma-bosqich kiriting. To‘ldirilgan profil sizga mos vakansiyalarni aniqroq tavsiya qilishga yordam beradi.</p></div>
+  <div><span class="resume-form-kicker">SIZNING KASBIY PROFILINGIZ</span><h3>O‘zingiz haqingizda qisqacha</h3><p>Asosiy ma’lumotlarni kiriting. Qolganini keyin ham to‘ldirishingiz mumkin.</p></div>
   <span class="resume-form-time">3–5 daqiqa</span>
 </div>
 <div class="resume-progress" aria-label="Rezyume to‘ldirilish darajasi">
@@ -95,15 +87,15 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <div class="hero-actions"><button class="btn green" type="submit">Rezyumeni saqlash</button><span id="resumeSaveStatus" class="notice" role="status">Rezyume hali saqlanmagan.</span></div>
 </form>
 </div>
-<div class="section" id="matching-section"><div class="section-head"><div><h2>Sizga mos vakansiyalar</h2><p>Moslik kasb, ko‘nikma, hudud va bandlik turiga qarab hisoblanadi. Tajriba talabi hisobga olinadi. Maosh istagi saqlanadi, ammo hozircha moslik foiziga kiritilmaydi. Foiz ishga qabul qilinish kafolati emas.</p></div><button class="btn secondary" id="refreshMatches" type="button">Qayta moslashtirish</button></div><div class="cards" id="matchingJobs"></div></div>
+<div class="section" id="matching-section"><div class="section-head"><div><h2>Sizga mos ishlar</h2><p>Rezyumengizga mos vakansiyalar.</p></div><button class="btn secondary" id="refreshMatches" type="button">Qayta moslashtirish</button></div><div class="cards" id="matchingJobs"></div></div>
 </section>
 <section class="section il-vacancy-hub-v2" id="career-section">
-<div class="il-vacancy-v2-intro"><div class="il-vacancy-v2-kicker">IDEA LAB · YANGI VAKANSIYALAR MARKAZI</div><h2>Ish imkoniyatlarini bir joydan toping</h2><p>Qidiring, shartlarni solishtiring va o‘zingizga mos vakansiyaga ariza yuboring.</p><div class="il-vacancy-v2-points"><span>✓ Tekshiriladigan e’lonlar</span><span>✓ Mos ish turlari</span><span>✓ Yagona arizalar tizimi</span></div></div>
-<div class="section-head"><div><h2>Barcha vakansiyalar</h2><p>IDEA LABdagi e’lon qilingan vakansiyalar va manbasi ko‘rsatilgan tashqi e’lonlar.</p></div><button class="btn green" id="openJobPostForm" data-career-flow="employer" type="button" aria-controls="jobFormPanel">+ Vakansiya joylashtirish</button></div>
-<p class="notice" id="careerNotice">Vakansiya tafsilotlari va ish beruvchi ma’lumotlarini tekshiring. Shaxsiy ma’lumotlaringizni ochiq ariza matniga yozmang.</p>
+<div class="il-vacancy-v2-intro"><div class="il-vacancy-v2-kicker">ISH IMKONIYATLARI</div><h2>O‘zingizga mos ishni toping</h2><p>Lavozim yoki shaharni yozing — qidirishni boshlang.</p></div><h2>Ish imkoniyatlarini bir joydan toping</h2><p>Qidiring, shartlarni solishtiring va o‘zingizga mos vakansiyaga ariza yuboring.</p><div class="il-vacancy-v2-points"><span>✓ Tekshiriladigan e’lonlar</span><span>✓ Mos ish turlari</span><span>✓ Yagona arizalar tizimi</span></div></div>
+<div class="section-head"><div><h2>Barcha ishlar</h2><p>Yangi vakansiyalar ro‘yxati.</p></div><button class="btn green" id="openJobPostForm" data-career-flow="employer" type="button" aria-controls="jobFormPanel">Vakansiya joylash</button></div>
+<p class="notice" id="careerNotice">Ish shartlarini ariza yuborishdan oldin tekshiring.</p>
 <div class="panel" id="employerOrgPanel">
-<h3>Ish beruvchi tashkilot profili</h3>
-<p style="color:var(--career-muted);font-size:13px;line-height:1.6">Tashkilot ma’lumotlarini yuboring. Tekshiruvdan o‘tmaguncha tashkilot va vakansiyalar ommaviy ko‘rinmaydi.</p>
+<h3>Tashkilot profili</h3>
+<p style="color:var(--career-muted);font-size:13px;line-height:1.6">Tashkilotingizni ro‘yxatdan o‘tkazing.</p>
 <form id="employerOrgForm"><div class="form-grid">
 <div class="field"><label for="employerOrgName">Tashkilot nomi *</label><input id="employerOrgName" required maxlength="120" placeholder="Kompaniya yoki tashkilot nomi"></div>
 <div class="field"><label for="employerOrgLocation">Manzil (shahar / hudud) *</label><input id="employerOrgLocation" required maxlength="120" placeholder="Shahar, tuman"></div>
@@ -114,7 +106,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 </div>
 <div class="panel il-job-post-panel" id="jobFormPanel">
 <div class="il-job-post-heading">
-  <div><span class="il-job-post-kicker">IDEA LAB · ISH BERUVCHI KABINETI</span><h3>Yangi vakansiya joylashtirish</h3><p>Kerakli ma’lumotlarni kiriting. E’lon yuborilishidan oldin uni ko‘rib chiqishingiz mumkin.</p></div>
+  <div><span class="il-job-post-kicker">IDEA LAB · ISH BERUVCHI KABINETI</span><h3>Yangi vakansiya</h3><p>Lavozim va ish shartlarini kiriting.</p></div>
   <span class="il-job-post-required">* Majburiy maydon</span>
 </div>
 <div class="il-job-post-steps" aria-label="Vakansiya joylashtirish bosqichlari">
@@ -152,8 +144,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 </div>
 </div><div class="hero-actions"><button class="btn secondary" id="jobPreviewButton" type="button">Oldindan ko‘rish</button><button class="btn green" type="submit">Vakansiyani joylashtirish</button></div><div id="jobPreview" class="card" hidden aria-live="polite" style="margin-top:14px"></div>
 </form></div>
-<div class="searchrow"><input class="search" id="jobSearch" type="search" placeholder="Lavozim, tashkilot yoki ko‘nikma bo‘yicha qidirish"><input class="search" id="jobLocationFilter" type="search" placeholder="Shahar / hudud"><select class="search" id="jobSalaryFilter"><option value="0">Maosh: barcha</option><option value="2000000">2 mln+ so‘m</option><option value="3000000">3 mln+ so‘m</option><option value="5000000">5 mln+ so‘m</option></select><select class="search" id="jobSort"><option value="default">Saralash: standart</option><option value="title">Lavozim A–Z</option><option value="salary">Maosh yuqoridan</option></select><select class="search" id="jobFilter"><option value="">Barcha ish turlari</option><option>To‘liq ish kuni</option><option>Yarim stavka</option><option>Masofaviy</option><option>Amaliyot</option><option>Frilans</option></select></div>
-<div class="panel" id="vacancyStats" aria-live="polite">
+<div class="searchrow"><input class="search" id="jobSearch" type="search" placeholder="Qaysi ishni qidiryapsiz?"><details class="career-advanced-filters"><summary>Filtrlar</summary><div class="career-advanced-filter-fields"><input class="search" id="jobLocationFilter" type="search" placeholder="Shahar / hudud"><select class="search" id="jobSalaryFilter"><option value="0">Maosh: barchasi</option><option value="2000000">2 mln+ so‘m</option><option value="3000000">3 mln+ so‘m</option><option value="5000000">5 mln+ so‘m</option></select><select class="search" id="jobSort"><option value="default">Saralash: standart</option><option value="title">Lavozim A–Z</option><option value="salary">Maosh yuqoridan</option></select><select class="search" id="jobFilter"><option value="">Barcha ish turlari</option><option>To‘liq ish kuni</option><option>Yarim stavka</option><option>Masofaviy</option><option>Amaliyot</option><option>Frilans</option></select></div></details></div><div class="panel" id="vacancyStats" aria-live="polite">
 <h3>Vakansiyalar statistikasi</h3>
 <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px">Ko‘rsatkich</th><th style="text-align:right;padding:10px">Natija</th></tr></thead><tbody id="vacancyStatsRows"></tbody></table></div>
 </div>
