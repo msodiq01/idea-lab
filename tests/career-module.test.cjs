@@ -559,5 +559,7 @@ test("Career first-time experience uses concise role choices and progressive fil
     assert.ok(page.includes('id="'+id+'"'), "filter control must remain available: "+id);
   }
   assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-layout-alignment-2"));
-  assert.match(css, /career-mode-actions[\\s\\S]*?display:flex!important/);
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /career-mode-actions/);
+  assert.match(css, /grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)!important/);
 });
