@@ -76,18 +76,18 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <div class="form-grid">
 <div class="resume-group-heading"><span>01</span><div><strong>Shaxsiy ma’lumotlar</strong><small>Ish beruvchi sizni qanday tanishini belgilang</small></div></div>
 <div class="field"><label for="resumeFullName">Ism-familiya *</label><input id="resumeFullName" required maxlength="120" placeholder="Ism Familiya"></div>
-<div class="field"><label for="resumeCity">Shahar / hudud</label><input id="resumeCity" maxlength="120" placeholder="Masalan, Samarqand"></div>
+<div class="field"><label for="resumeCity">Shahar / hudud <span class="resume-optional">ixtiyoriy</span></label><input id="resumeCity" maxlength="120" placeholder="Masalan, Samarqand"></div>
 <div class="resume-group-heading"><span>02</span><div><strong>Kasbiy yo‘nalish</strong><small>Qaysi ishlarni qidirayotganingiz va nimalarni bilishingiz</small></div></div>
 <div class="field full"><label for="resumeRoles">Qidirayotgan kasblaringiz * (vergul bilan)</label><input id="resumeRoles" required maxlength="650" placeholder="Administrator, sotuvchi, yordamchi"></div>
-<div class="field full"><label for="resumeSkills">Ko‘nikmalar (vergul bilan)</label><input id="resumeSkills" maxlength="2400" placeholder="Muloqot, Excel, rus tili"></div>
-<div class="field"><label for="resumeYears">Tajriba (yil)</label><input id="resumeYears" type="number" min="0" max="50" value="0"></div>
+<div class="field full"><label for="resumeSkills">Ko‘nikmalar (vergul bilan) <span class="resume-optional">ixtiyoriy</span></label><input id="resumeSkills" maxlength="2400" placeholder="Muloqot, Excel, rus tili"></div>
+<div class="field"><label for="resumeYears">Tajriba (yil) *</label><input id="resumeYears" type="number" min="0" max="50" value="0" required><small class="resume-field-help">Tajribangiz bo‘lmasa, 0 ni qoldiring — bu ham to‘g‘ri javob.</small></div>
 <div class="field"><label for="resumeAvailability">Ishga tayyorlik</label><select id="resumeAvailability"><option value="open">Ish qidiryapman</option><option value="limited">Cheklangan vaqtim bor</option><option value="unavailable">Hozircha ish qidirmayman</option></select></div>
 <div class="resume-group-heading"><span>03</span><div><strong>Tajriba va ta’lim</strong><small>Amaliy tajriba, bilim va o‘qish jarayoni</small></div></div>
-<div class="field full"><label for="resumeExperience">Ish tajribasi haqida</label><textarea id="resumeExperience" maxlength="3000" placeholder="Qayerda ishlagansiz, qanday vazifalarni bajargansiz?"></textarea></div>
-<div class="field full"><label for="resumeEducation">Ta’lim va kurslar</label><textarea id="resumeEducation" maxlength="1600" placeholder="Ta’lim muassasasi, yo‘nalish, kurs yoki sertifikatlar"></textarea></div>
+<div class="field full"><label for="resumeExperience">Ish tajribasi haqida <span class="resume-optional">ixtiyoriy</span></label><textarea id="resumeExperience" maxlength="3000" placeholder="Qayerda ishlagansiz, qanday vazifalarni bajargansiz?"></textarea></div>
+<div class="field full"><label for="resumeEducation">Ta’lim va kurslar <span class="resume-optional">ixtiyoriy</span></label><textarea id="resumeEducation" maxlength="1600" placeholder="Ta’lim muassasasi, yo‘nalish, kurs yoki sertifikatlar"></textarea></div>
 <div class="resume-group-heading"><span>04</span><div><strong>Ish shartlari</strong><small>Maosh kutishingiz va sizga mos bandlik shakli</small></div></div>
-<div class="field"><label for="resumeMinSalary">Eng kam maosh (so‘m)</label><input id="resumeMinSalary" type="number" min="0" step="100000" placeholder="Majburiy emas"></div>
-<div class="field"><label for="resumeMaxSalary">Kutilayotgan yuqori maosh (so‘m)</label><input id="resumeMaxSalary" type="number" min="0" step="100000" placeholder="Majburiy emas"></div>
+<div class="field"><label for="resumeMinSalary">Eng kam maosh (so‘m) <span class="resume-optional">ixtiyoriy</span></label><input id="resumeMinSalary" type="number" min="0" step="100000" placeholder="Majburiy emas"></div>
+<div class="field"><label for="resumeMaxSalary">Kutilayotgan yuqori maosh (so‘m) <span class="resume-optional">ixtiyoriy</span></label><input id="resumeMaxSalary" type="number" min="0" step="100000" placeholder="Majburiy emas"></div>
 <div class="field full"><label for="resumeEmploymentTypes">Qanday bandlik mos? Bir nechta variantni belgilashingiz mumkin</label><div id="resumeEmploymentTypes" class="employment-choices"><label><input type="checkbox" value="full_time" checked> To‘liq ish kuni</label><label><input type="checkbox" value="part_time"> Yarim stavka</label><label><input type="checkbox" value="remote"> Masofaviy</label><label><input type="checkbox" value="internship"> Amaliyot</label><label><input type="checkbox" value="freelance"> Frilans</label></div></div>
 </div>
 <div class="hero-actions"><button class="btn green" type="submit">Rezyumeni saqlash</button><span id="resumeSaveStatus" class="notice" role="status">Rezyume hali saqlanmagan.</span></div>
