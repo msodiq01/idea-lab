@@ -352,6 +352,34 @@ test("employer application centre supports vacancy filtering, quick status chips
   assert.ok(read("assets/idea-career-studio.css").includes("@media(max-width:760px)"));
 });
 
+
+test("external matching requires a real role-title match and considers salary expectations", () => {
+  const start = server.indexOf("function normalizeMatchText");
+  const end = server.indexOf("function renderExternalMatches", start);
+  assert.ok(start >= 0 && end > start, "external scoring helpers must be present");
+  const sandbox = { clean: value => String(value ?? "").trim() };
+  vm.runInNewContext(server.slice(start, end) + ";globalThis.scoreExternalVacancy=scoreExternalVacancy;", sandbox);
+  const profile = { desired_roles:["administrator"], skill_tags:[], experience_years:0, city:"", employment_types:[], min_salary_uzs:5000000 };
+  const falseRole = sandbox.scoreExternalVacancy({title:"Marketing bo‘yicha yordamchi",details:"Administrator bilan ishlash tajribasi",experience:"Tajriba talab qilinmaydi",pay:"7 500 000–9 000 000 so‘m"}, profile);
+  assert.equal(falseRole.score, 15, "a role mentioned only in details must not earn role-title points");
+  assert.ok(falseRole.reasons.some(reason => reason.includes("Maosh kutilmangizga mos")));
+  const exactRole = sandbox.scoreExternalVacancy({title:"Administrator",details:"Mijozlar bilan ishlash",experience:"Tajriba talab qilinmaydi",pay:"3 000 000–4 000 000 so‘m"}, profile);
+  assert.ok(exactRole.score < falseRole.score, "a salary below the stated minimum should lower the score");
+  assert.ok(exactRole.reasons.some(reason => reason.includes("kutilmangizdan past")));
+});
+
+test("external matching accepts exact role phrases and avoids partial-word false positives", () => {
+  const start = server.indexOf("function normalizeMatchText");
+  const end = server.indexOf("function renderExternalMatches", start);
+  const sandbox = { clean: value => String(value ?? "").trim() };
+  vm.runInNewContext(server.slice(start, end) + ";globalThis.scoreExternalVacancy=scoreExternalVacancy;", sandbox);
+  const profile = { desired_roles:["admin"], skill_tags:[], experience_years:0, city:"", employment_types:[] };
+  const score = sandbox.scoreExternalVacancy({title:"Administrator",details:"",experience:"",pay:""}, profile);
+  assert.equal(score.score, 0, "admin must not match administrator as a substring");
+  const exact = sandbox.scoreExternalVacancy({title:"Admin",details:"",experience:"",pay:""}, profile);
+  assert.equal(exact.score, 35);
+});
+
 test("career matching respects seeker availability and preferred employment types", () => {
   assert.match(server, /availability_status:\$\("resumeAvailability"\)\?\.value\|\|"open"/);
   assert.match(server, /if\(profile\.availability_status==="unavailable"\)/);
@@ -555,7 +583,7 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
   assert.ok(page.includes("window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId)"));
   assert.ok(!page.includes('onclick="return window.IDEALAB_CAREER_OPEN_EMPLOYER'));
-  assert.ok(page.includes("idea-careers-server.js?v=20261203-resume-readiness-1"));
+  assert.ok(page.includes("idea-careers-server.js?v=20261203-match-quality-1"));
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
