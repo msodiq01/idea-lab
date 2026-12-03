@@ -519,10 +519,22 @@ test("career application chat is available to application participants with safe
 
 test("vacancy placement CTA opens employer workspace before scrolling to the form", () => {
   assert.match(page, /id="openJobPostForm"[^>]*data-career-flow="employer"/);
-  assert.doesNotMatch(page, /\+ Vakansiya joylashtirish<\/button>/);
+  assert.match(page, /id="openJobPostForm"[^>]*>\+ Vakansiya joylashtirish<\/button>/);
   const handler = server.slice(server.indexOf('$("openJobPostForm")'), server.indexOf('const cabinetMode='));
   assert.match(handler, /setCareerMode\("employer"\)/);
   assert.match(handler, /jobPanel\.hidden=false/);
   assert.match(handler, /loadOrganizations\(\)/);
   assert.match(handler, /jobPanel\?\.scrollIntoView/);
+});
+
+
+test("vacancy posting panel has clear steps and responsive employer form styling", () => {
+  assert.match(page, /id="jobFormPanel"[^>]*il-job-post-panel/);
+  assert.match(page, /il-job-post-steps/);
+  assert.match(page, /Tashkilot/);
+  assert.match(page, /Vakansiya/);
+  assert.match(page, /Tekshirish/);
+  const css = read("assets/idea-career-studio.css");
+  assert.match(css, /\.il-job-post-steps/);
+  assert.match(css, /@media\(max-width:680px\)/);
 });
