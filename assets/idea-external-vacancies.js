@@ -602,8 +602,8 @@
         "details": "Oliy bakalavr ma’lumoti va Word, Excel, PowerPoint kabi dasturlarda ishlash ko‘nikmasi talab qilinadi.",
         "contacts": [],
         "source": "https://uzbekai.com/ish/160157.html?l=ru"
-      }
-            {
+      },
+      {
         "title": "Fuqarolar murojaatlari bilan ishlash bo‘limi bosh mutaxassisi",
         "region": "Navoiy viloyati",
         "place": "Navoiy shahri",
