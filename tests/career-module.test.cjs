@@ -215,7 +215,7 @@ test("signed-out users still see employer, application and notification panel st
   assert.match(server, /await Promise\.all\(\[loadOrganizations\(\),loadOwnedJobs\(\),loadMyApplications\(\),loadMyActivity\(\)\]\)/);
   assert.match(server, /await renderSignedOutCareerPanels\(\)/);
   assert.match(server, /if\(orgPanel\)\{orgPanel\.hidden=false/);
-  assert.match(server, /if\(jobPanel\)jobPanel\.hidden=false/);
+  assert.match(server, /if\(jobPanel\)\{jobPanel\.hidden=false/);
 });
 
 
