@@ -7,3 +7,6 @@ verify_jwt = true
 
 [functions.supplier-verification-evidence]
 verify_jwt = true
+
+[functions.idea-vacancy-paid]
+verify_jwt = true
