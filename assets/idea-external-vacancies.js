@@ -1,4 +1,4 @@
-/* IDEA LAB — 10 externally sourced vacancies across Uzbekistan.
+/* IDEA LAB — 145 externally sourced vacancies across all 14 regions of Uzbekistan.
  * Source pages checked on 03 Dec 2026; salary and experience are shown only where listed.
  * External listings are not employer-verified by IDEA LAB; candidates must confirm terms at source.
  */
