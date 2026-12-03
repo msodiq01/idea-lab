@@ -175,4 +175,4 @@ Bu hujjatlar deploy bajarmaydi. Staging loyihasi tanlanmagan, migrationlar qo'll
 - Idempotency lock va yagona ledger kaliti takroriy kredit berilishining oldini oladi.
 - Bu funksiya haqiqiy to‘lov emas; pul yechmaydi va tashqi to‘lov provayderiga ulanmagan.
 - Hozir `user_roles` jadvalida admin/moderator roli mavjud emas. Shu sababli sinov krediti hech kimga berilmadi; administrator roli alohida vakolatli tartibda belgilanmaguncha funksiya 403 qaytaradi.
-
+- Hozirgi Supabase loyihasida admin/moderator roli soni 0; test kredit funksiyasi ishlab turibdi, lekin rol tayinlanmaguncha hech bir foydalanuvchi undan foydalana olmaydi. Rolni tayinlash faqat loyiha egasining aniq tasdig‘i bilan bajariladi.
