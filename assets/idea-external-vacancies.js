@@ -603,6 +603,123 @@
         "contacts": [],
         "source": "https://uzbekai.com/ish/160157.html?l=ru"
       }
+            {
+        "title": "Fuqarolar murojaatlari bilan ishlash bo‘limi bosh mutaxassisi",
+        "region": "Navoiy viloyati",
+        "place": "Navoiy shahri",
+        "pay": "2 600 000 so‘m / oy",
+        "schedule": "Dushanba–juma",
+        "experience": "1 yil",
+        "company": "Respublika tez tibbiy yordam markazi Navoiy viloyat filiali",
+        "date": "Arizalar: 02.12.2026–06.12.2026",
+        "details": "Fuqarolar murojaatlarini qabul qilish, ro‘yxatga olish, tahlil va hisobotlarni tayyorlash. Oliy ma’lumot, tibbiyot yoki ijtimoiy sohada tajriba, AKT va o‘zbek tilini mukammal bilish talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159797.html"
+      },
+      {
+        "title": "Xotin-qizlar faoli — Chuya MFY",
+        "region": "Navoiy viloyati",
+        "place": "Nurota tumani · Chuya MFY",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "Dushanba–juma · 09:00–18:00",
+        "experience": "1 yil",
+        "company": "Nurota tumani hokimligi · Oila va xotin-qizlar kompleksi",
+        "date": "Arizalar: 02.12.2026–06.12.2026",
+        "details": "Oliy ma’lumot afzal. Mahalladagi xotin-qizlar muammolarini o‘rganish, takliflar tayyorlash, Word, Excel va PowerPoint bilan ishlash ko‘nikmalari talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159786.html"
+      },
+      {
+        "title": "Xotin-qizlar faoli — Yangiobod MFY",
+        "region": "Navoiy viloyati",
+        "place": "Karmana tumani · Yangiobod MFY",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "Dushanba–juma · 09:00–18:00",
+        "experience": "1 yil",
+        "company": "Karmana tumani hokimligi · Oila va xotin-qizlar kompleksi",
+        "date": "Arizalar: 02.12.2026–06.12.2026",
+        "details": "Oliy ma’lumot, soha bo‘yicha xabardorlik, huquqiy hujjatlarni bilish va zamonaviy axborot texnologiyalaridan foydalanish ko‘nikmalari talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159705.html"
+      },
+      {
+        "title": "Funksional diagnostika vrachi",
+        "region": "Navoiy viloyati",
+        "place": "Navoiy shahri",
+        "pay": "3 800 000 so‘m / oy",
+        "schedule": "5 kunlik ish rejimi",
+        "experience": "2 yil",
+        "company": "Respublika ixtisoslashtirilgan onkologiya va radiologiya ilmiy-amaliy tibbiyot markazi · Navoiy filiali",
+        "date": "Arizalar: 02.12.2026–11.12.2026",
+        "details": "Oliy ma’lumot va diagnostika vrachi mutaxassisligi talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159686.html"
+      },
+      {
+        "title": "Ma’naviy-ma’rifiy ishlar bo‘yicha maslahatchi",
+        "region": "Navoiy viloyati",
+        "place": "Qiziltepa tumani",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "Dushanba–juma · 09:00–18:00",
+        "experience": "3 yil",
+        "company": "Qiziltepa tumani hokimligi",
+        "date": "Arizalar: 02.12.2026–06.12.2026",
+        "details": "Filologiya (o‘zbek tili) yoki jurnalistika bo‘yicha oliy ma’lumot ustuvor. Davlat tili, huquqiy hujjatlar va Microsoft Office dasturlarini bilish talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159676.html"
+      },
+      {
+        "title": "Oilaviy shifokor",
+        "region": "Navoiy viloyati",
+        "place": "Navbahor tumani",
+        "pay": "4 800 000 so‘m / oy",
+        "schedule": "Dushanba–juma · 08:00–16:00",
+        "experience": "Tajriba talab qilinmaydi",
+        "company": "Navbahor tuman tibbiyot birlashmasi · Ko‘p tarmoqli markaziy poliklinika",
+        "date": "Arizalar: 02.12.2026–11.12.2026",
+        "details": "Oliy tibbiy ta’lim muassasasini tugatganlik diplomi talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/156136.html"
+      },
+      {
+        "title": "39-son oilaviy poliklinika mudiri",
+        "region": "Navoiy viloyati",
+        "place": "Qiziltepa tumani · Xomrabot OSHP",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "08:00–16:00",
+        "experience": "3 yil",
+        "company": "Qiziltepa tuman tibbiyot birlashmasi",
+        "date": "Arizalar: 02.12.2026–11.12.2026",
+        "details": "Oliy tibbiy ma’lumot, Sog‘liqni saqlash vazirligi qonun va qarorlarini bilish hamda tibbiy hujjatlarni yuritish ko‘nikmasi talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/131180.html"
+      },
+      {
+        "title": "Yetakchi mutaxassis",
+        "region": "Navoiy viloyati",
+        "place": "Navoiy shahri",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "09:00–18:00",
+        "experience": "1 yil",
+        "company": "Navoiy viloyati Iqtisodiyot va moliya bosh boshqarmasi · Sanoatni rivojlantirish yig‘ma bo‘limi",
+        "date": "Arizalar: 01.12.2026–05.12.2026",
+        "details": "Iqtisodiyot va moliya yo‘nalishida oliy ma’lumot, hududning iqtisodiy-moliyaviy holati va tegishli me’yoriy hujjatlarni bilish talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159600.html"
+      },
+      {
+        "title": "Bosh mutaxassis — axborot texnologiyalari",
+        "region": "Navoiy viloyati",
+        "place": "Navoiy shahri",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "Dushanba–juma · 08:00–17:00",
+        "experience": "4 yil",
+        "company": "Quyi Zarafshon irrigatsiya tizimlari havza boshqarmasi · IT va raqamli texnologiyalar bo‘limi",
+        "date": "Arizalar: 01.12.2026–05.12.2026",
+        "details": "Oliy ma’lumot, axborot tizimlari, axborot xavfsizligi, kompyuter injiniringi, dasturiy injiniring yoki tegishli IT yo‘nalishi va davlat tashkilotida kamida 4 yillik tajriba talab qilinadi.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159629.html"
+      }
   ];
 
   window.IDEALAB_EXTERNAL_VACANCIES = jobs;
