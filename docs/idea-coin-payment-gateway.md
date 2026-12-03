@@ -69,3 +69,33 @@ Official merchant page describes UZCARD/HUMO and separately lists Visa domestic/
 4. Implement provider callback verification and a database RPC that atomically marks one top-up paid and credits IC once.
 5. Test success, failure, timeout, duplicate callback, wrong amount, wrong merchant, and replay scenarios.
 6. Keep the production environment disabled until all checks pass.
+
+
+## Integration choice for IDEA LAB website (verified 2026-12-03)
+
+**Use Uzum Checkout API as the candidate for website card top-ups — not Uzum Merchant API.**
+
+The official Uzum documentation landing page distinguishes the two:
+- Checkout API: payment form for a website, app, or bot; supports card payments, card binding, refunds, statuses, and fiscalization.
+- Merchant API: accepts payments from inside the Uzum Bank mobile app and delivers `/check`, `/create`, `/confirm`, and `/status` webhooks to the partner.
+
+Official references:
+- API overview: https://developer.uzumbank.uz/en/
+- Checkout documentation: https://developer.uzumbank.uz/en/checkout/
+- Merchant API (different flow): https://developer.uzumbank.uz/en/merchant/
+
+Therefore, do not implement the Merchant API `/check`/`/create`/`/confirm` protocol for IDEA LAB's website card form. The website flow should be designed around Checkout's server-side payment registration, hosted `paymentRedirectUrl`, callback, and server-side order-status verification. Confirm exact request/response fields and callback authentication against the provider's current Checkout OpenAPI specification before writing the provider adapter.
+
+## Sandbox test plan — no live money
+
+Until official sandbox credentials and the full Checkout specification are supplied by the provider, only implement a local/test-mode simulator. It must:
+- require an authenticated IDEA LAB test account;
+- accept only an existing top-up order with `environment = 'test'`;
+- never accept or store card data;
+- never call a production provider endpoint;
+- never mark a top-up as paid or credit IC;
+- record simulated outcomes separately from the wallet ledger;
+- support success-shaped, failure, timeout, duplicate-event, wrong-amount, and replay test cases;
+- clearly label every result as simulated and non-monetary.
+
+A separate production callback and ledger-credit procedure must not be deployed until provider verification, legal/business onboarding, settlement details, refund/reversal handling, and independent security review are complete. The top-ups database constraint requiring `environment = 'test'` remains in place.
