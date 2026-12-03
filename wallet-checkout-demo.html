@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090713">
+<meta name="description" content="IDEA LAB IDEA COIN to‘lov oynasi — faqat interfeys namoyishi.">
+<title>IDEA COIN to‘ldirish · DEMO | IDEA LAB</title>
+<link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+<link rel="stylesheet" href="assets/idea-shell.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090713;--panel:#171229;--line:rgba(202,177,255,.16);--muted:#ad9fc2;--text:#f8f5ff;--violet:#9b75ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,rgba(125,76,220,.22),transparent 38%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}.wrap{width:min(760px,calc(100% - 28px));margin:34px auto 70px}.back{color:#c9b6ff;text-decoration:none;font-size:12px;font-weight:700}.head{margin:25px 0}.kicker{font-size:10px;letter-spacing:2px;color:#c3a6ff;font-weight:800}.head h1{font-size:clamp(29px,6vw,43px);letter-spacing:-1.5px;margin:9px 0}.head p{font-size:13px;color:var(--muted);line-height:1.7;margin:0}.demo{display:inline-flex;padding:7px 11px;border:1px solid rgba(255,202,112,.3);border-radius:30px;background:rgba(255,202,112,.08);color:#ffd58a;font-size:10px;font-weight:900;letter-spacing:.7px}.card{padding:23px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(36,27,58,.97),rgba(17,14,31,.98));box-shadow:0 20px 55px rgba(0,0,0,.24)}.label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin:18px 0 8px}.amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.amount{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:var(--text);padding:13px 8px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.amount[aria-pressed=true]{border-color:#9b75ff;background:rgba(155,117,255,.16);box-shadow:inset 0 0 0 1px #9b75ff}.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin-top:18px;border-radius:13px;background:rgba(155,117,255,.09);border:1px solid rgba(155,117,255,.2)}.summary span{font-size:11px;color:var(--muted)}.summary strong{font-size:23px}.methods{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.method{border:1px solid var(--line);border-radius:12px;padding:13px 8px;text-align:center;background:rgba(255,255,255,.025)}.method b{display:block;font-size:13px;letter-spacing:.3px}.method small{display:block;color:var(--muted);font-size:9px;margin-top:5px}.action{width:100%;border:0;border-radius:12px;padding:14px;margin-top:20px;background:linear-gradient(135deg,#9b75ff,#6946cb);color:white;font:inherit;font-size:12px;font-weight:900;cursor:pointer}.status{display:none;margin-top:14px;padding:14px;border-radius:12px;border:1px solid rgba(255,202,112,.24);background:rgba(255,202,112,.07);color:#f0d7a6;font-size:11px;line-height:1.7}.status.show{display:block}.notice{margin-top:15px;padding:15px;border:1px solid rgba(255,202,112,.2);border-radius:13px;background:rgba(255,202,112,.05);color:#ddc99f;font-size:11px;line-height:1.75}.foot{margin-top:14px;color:#887b9d;font-size:10px;line-height:1.7}@media(max-width:520px){.card{padding:17px}.amounts,.methods{grid-template-columns:repeat(2,1fr)}.summary strong{font-size:19px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="wallet.html">← IDEA COIN hamyoniga qaytish</a>
+<header class="head"><div class="kicker">IDEA LAB · CHECKOUT PREVIEW</div><h1>Hamyonni to‘ldirish</h1><p>Kelajakdagi to‘lov oynasining ko‘rinishi. To‘lov provayderi bilan shartnoma va ruxsatlar tasdiqlanmaguncha bu sahifa faqat namoyish rejimida ishlaydi.</p><p style="margin-top:14px"><span class="demo">DEMO · REAL TO‘LOV EMAS</span></p></header>
+<section class="card" aria-labelledby="amountTitle">
+<h2 id="amountTitle" style="font-size:17px;margin:0">To‘ldirish miqdorini tanlang</h2>
+<span class="label">So‘m miqdori</span>
+<div class="amounts" role="group" aria-label="To‘lov summasi">
+<button class="amount" type="button" data-amount="10000" aria-pressed="true">10 000</button>
+<button class="amount" type="button" data-amount="50000" aria-pressed="false">50 000</button>
+<button class="amount" type="button" data-amount="100000" aria-pressed="false">100 000</button>
+<button class="amount" type="button" data-amount="500000" aria-pressed="false">500 000</button>
+</div>
+<div class="summary"><div><span>Tanlangan miqdor</span><div id="uzsValue" style="font-size:15px;font-weight:800;margin-top:5px">10 000 so‘m</div></div><div style="text-align:right"><span>Hisobiy IDEA COIN</span><strong id="icValue" style="display:block;margin-top:4px">10 IC</strong></div></div>
+<span class="label">Kelajakda qo‘llab-quvvatlanishi rejalashtirilgan kartalar</span>
+<div class="methods" aria-label="Rejalashtirilgan to‘lov usullari">
+<div class="method"><b>HUMO</b><small>Rejalashtirilgan</small></div>
+<div class="method"><b>UZCARD</b><small>Rejalashtirilgan</small></div>
+<div class="method"><b>VISA</b><small>Provayder shartlariga bog‘liq</small></div>
+<div class="method"><b>Mastercard</b><small>Provayder shartlariga bog‘liq</small></div>
+</div>
+<button class="action" id="demoButton" type="button">DEMO jarayonini ko‘rish</button>
+<div class="status" id="demoStatus" role="status" aria-live="polite"></div>
+</section>
+<aside class="notice"><strong>Diqqat:</strong> bu yerda karta raqami, amal qilish muddati, CVV yoki SMS-kod kiritilmaydi. Tugmani bosish bankka so‘rov yubormaydi, pul yechmaydi, tranzaksiya yaratmaydi va IDEA COIN balansiga mablag‘ qo‘shmaydi.</aside>
+<p class="foot">1 IC = 1 000 so‘m — loyiha ichidagi hisob-kitob nisbati. Haqiqiy to‘lovlar faqat tegishli shartnomalar, merchant hisob va provayder tasdig‘idan keyin alohida ishga tushiriladi.</p>
+</main>
+<script>
+"use strict";
+(() => {
+  let selected = 10000;
+  const fmt = value => new Intl.NumberFormat("uz-UZ", { maximumFractionDigits: 0 }).format(value);
+  const buttons = [...document.querySelectorAll("[data-amount]")];
+  const uzs = document.getElementById("uzsValue");
+  const ic = document.getElementById("icValue");
+  const status = document.getElementById("demoStatus");
+  buttons.forEach(button => button.addEventListener("click", () => {
+    selected = Number(button.dataset.amount);
+    buttons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    uzs.textContent = fmt(selected) + " so‘m";
+    ic.textContent = fmt(selected / 1000) + " IC";
+    status.classList.remove("show");
+  }));
+  document.getElementById("demoButton").addEventListener("click", () => {
+    status.textContent = "DEMO yakunlandi. Haqiqiy to‘lov amalga oshirilmadi, bank kartasidan pul yechilmadi va hamyonga IC qo‘shilmadi.";
+    status.classList.add("show");
+  });
+})();
+</script>
+<script src="assets/idea-shell.js" defer></script>
+</body>
+</html>
