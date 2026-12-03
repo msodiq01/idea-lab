@@ -211,12 +211,12 @@ test("sourced announcements render inside the active vacancy catalogue and share
 });
 
 test("signed-out users still see employer, application and notification panel states", () => {
-  assert.match(server, /async function renderSignedOutCareerPanels\\(\\)/);
-  assert.match(server, /await Promise\\.all\\(\\[loadOrganizations\\(\\),loadOwnedJobs\\(\\),loadMyApplications\\(\\),loadMyActivity\\(\\)\\]\\)/);
-  assert.match(server, /await renderSignedOutCareerPanels\\(\\)/);
+  assert.ok(server.includes("async function renderSignedOutCareerPanels()"));
+  assert.ok(server.includes("await Promise.all([loadOrganizations(),loadOwnedJobs(),loadMyApplications(),loadMyActivity()])"));
+  assert.ok(server.includes("await renderSignedOutCareerPanels()"));
   const modeSetter = server.slice(server.indexOf("function setCareerMode"), server.indexOf('  $("careerWorkspaceTabs")?.addEventListener'));
-  assert.match(modeSetter, /if\\(orgPanel\\)\\{orgPanel\\.hidden=false/);
-  assert.match(modeSetter, /if\\(jobPanel\\)\\{jobPanel\\.hidden=false/);
+  assert.ok(modeSetter.includes("if(orgPanel){orgPanel.hidden=false"));
+  assert.ok(modeSetter.includes("if(jobPanel){jobPanel.hidden=false"));
 });
 
 const matchingQualityMigration = read("supabase/migrations/20261130130000_improve_career_vacancy_matching_quality.sql");
@@ -533,9 +533,9 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 
 
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
-  assert.match(page, /window\\.IDEALAB_CAREER_OPEN_EMPLOYER=function\\(targetId\\)/);
-  assert.doesNotMatch(page, /onclick="return window\\.IDEALAB_CAREER_OPEN_EMPLOYER/);
-  assert.match(page, /idea-careers-server\\.js\\?v=20261203-career-layout-fix-1/);
+  assert.ok(page.includes("window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId)"));
+  assert.ok(!page.includes('onclick="return window.IDEALAB_CAREER_OPEN_EMPLOYER'));
+  assert.ok(page.includes("idea-careers-server.js?v=20261203-career-layout-fix-1"));
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
