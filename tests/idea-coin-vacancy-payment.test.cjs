@@ -56,13 +56,13 @@ test("Service role RPC himoyalangan; eski to'lovsiz vakansiya RPC mijozlardan yo
   assert.match(edge, /idea_coin_create_paid_vacancy/);
 });
 
-test("Sinov IC kreditini faqat admin yoki moderator bera oladi", () => {
+test("Sinov IC kreditini faqat admin bera oladi", () => {
   const grantEdge = read("supabase/functions/idea-coin-test-credit/index.ts");
   const grantMigration = read("supabase/migrations/20261203190000_idea_coin_test_credit_admin_only.sql");
   assert.match(grantEdge, /auth\.getUser\(token\)/);
   assert.match(grantEdge, /idea_coin_grant_test_credit/);
   assert.match(grantEdge, /SUPABASE_SERVICE_ROLE_KEY/);
-  assert.match(grantMigration, /ur\.role in \('admin','moderator'\)/);
+  assert.match(grantMigration, /ur\.role='admin'/);
   assert.match(grantMigration, /p_amount_ic not between 1 and 100/);
   assert.match(grantMigration, /'credit','test_topup'/);
   assert.match(grantMigration, /pg_advisory_xact_lock/);
