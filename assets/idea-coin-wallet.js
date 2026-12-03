@@ -9,7 +9,7 @@
   const equivalentNode = byId("walletEquivalent");
   const statusNode = byId("walletStatus");
   const historyNode = byId("walletTransactions");
-  const historyButton = byId("historyButton");\n  const topupButton = byId("topupButton");\n  const topupStatus = byId("topupStatus");
+  const historyButton = byId("historyButton");  const topupButton = byId("topupButton");  const topupStatus = byId("topupStatus");
 
   const fmt = (value) => new Intl.NumberFormat("uz-UZ", { maximumFractionDigits: 0 }).format(value);
 
