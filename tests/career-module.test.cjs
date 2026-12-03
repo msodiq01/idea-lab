@@ -529,7 +529,7 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
-  assert.match(page, /id="jobFormPanel"[^>]*il-job-post-panel/);
+  assert.match(page, /id="jobFormPanel"[^>]*il-job-post-panel|class="panel il-job-post-panel" id="jobFormPanel"/);
   assert.match(page, /il-job-post-steps/);
   assert.match(page, /Tashkilot/);
   assert.match(page, /Vakansiya/);
