@@ -69,5 +69,5 @@ test("vacancy form stays visible before and after publishing", () => {
   const page = read("career.html");
   assert.match(page, /id="jobFormPanel">/);
   assert.doesNotMatch(page, /id="jobFormPanel" hidden/);
-  assert.match(page, /jobPanel\?\.scrollIntoView|jobFormPanel["\']\)\.scrollIntoView/);
+  assert.match(page, /employerOrgPanel[^\n]*scrollIntoView/);
 });
