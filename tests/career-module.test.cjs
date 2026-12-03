@@ -386,7 +386,7 @@ test("seeker catalogue order is resume, matching, filters, then all vacancy card
   assert.ok(orderBlock.indexOf('filterHeading.insertAdjacentElement("afterend",vacancyFilters)') < orderBlock.indexOf('vacancyFilters.insertAdjacentElement("afterend",vacancySummary)'));
   assert.ok(orderBlock.indexOf('vacancyFilters.insertAdjacentElement("afterend",vacancySummary)') < orderBlock.indexOf('vacancySummary.insertAdjacentElement("afterend",jobList)'));
   assert.match(orderBlock, /Vakansiyalarni filtrlash/);
-  assert.match(page, /<h2>Barcha vakansiyalar<\/h2>/);
+  assert.match(page, /<h2>Barcha ishlar<\/h2>/);
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /\.il-vacancy-filter-heading/);
 });
@@ -523,7 +523,7 @@ test("career application chat is available to application participants with safe
 
 test("vacancy placement CTA opens employer workspace before scrolling to the form", () => {
   assert.match(page, /id="openJobPostForm"[^>]*data-career-flow="employer"/);
-  assert.match(page, /<button class="btn green" id="openJobPostForm"[^>]*>\+ Vakansiya joylashtirish<\/button>/);
+  assert.match(page, /<button class="btn green" id="openJobPostForm"[^>]*>Vakansiya joylash<\/button>/);
   const handler = server.slice(server.indexOf('$("openJobPostForm")'), server.indexOf('const resumeForm='));
   assert.match(handler, /setCareerMode\("employer"\)/);
   assert.match(handler, /panel\.hidden=false/);
@@ -558,6 +558,6 @@ test("Career first-time experience uses concise role choices and progressive fil
   for (const id of ["jobSearch","jobLocationFilter","jobSalaryFilter","jobSort","jobFilter"]) {
     assert.ok(page.includes('id="'+id+'"'), "filter control must remain available: "+id);
   }
-  assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-restore-hero-remove-tabs-1"));
+  assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-layout-alignment-2"));
   assert.match(css, /career-mode-actions[\\s\\S]*?display:flex!important/);
 });
