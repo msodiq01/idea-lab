@@ -1487,6 +1487,16 @@
     loadOrganizations();
     orgPanel?.scrollIntoView({behavior:"smooth",block:"start"});
   });
+  // The public catalogue button must switch to employer workspace before scrolling.
+  // Otherwise seeker-workspace CSS keeps the vacancy form hidden.
+  $("openJobPostForm")?.addEventListener("click",()=>{
+    setCareerMode("employer");
+    const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
+    if(orgPanel){orgPanel.hidden=false;orgPanel.removeAttribute("aria-hidden");orgPanel.style.display="";}
+    if(jobPanel){jobPanel.hidden=false;jobPanel.removeAttribute("aria-hidden");jobPanel.style.display="";}
+    loadOrganizations();
+    jobPanel?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
   const cabinetMode=new URLSearchParams(location.search).get("mode");
   setCareerMode(cabinetMode==="employer"||cabinetMode==="cabinet"?cabinetMode:"seeker");
   $("openEmployerOrg")?.addEventListener("click",()=>{setCareerMode("employer");const panel=$("employerOrgPanel");if(!panel)return;panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";if(userId)loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});});
