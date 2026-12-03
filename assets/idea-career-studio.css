@@ -1435,3 +1435,34 @@ body.career-page .il-job-chat-form button:disabled{opacity:.48;cursor:not-allowe
  body.career-page .il-job-chat-form{grid-template-columns:1fr}
  body.career-page .il-job-chat-form button{width:100%}
 }
+
+
+/* Employer vacancy posting workspace */
+body.career-page #jobFormPanel.il-job-post-panel{padding:clamp(16px,2.5vw,28px);scroll-margin-top:24px}
+body.career-page .il-job-post-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+body.career-page .il-job-post-heading h3{margin:6px 0 7px;font-size:clamp(21px,2.5vw,27px);color:#f5f3ff}
+body.career-page .il-job-post-heading p{margin:0;color:var(--career-muted);font-size:13px;line-height:1.65;max-width:640px}
+body.career-page .il-job-post-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#b7a8ff}
+body.career-page .il-job-post-required{flex:0 0 auto;padding:7px 10px;border:1px solid var(--career-border);border-radius:999px;color:var(--career-muted);font-size:11px}
+body.career-page .il-job-post-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
+body.career-page .il-job-post-steps>div{display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:center;padding:12px;border:1px solid var(--career-border);border-radius:12px;background:rgba(255,255,255,.025);min-width:0}
+body.career-page .il-job-post-steps>div>span{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(139,115,255,.16);color:#c8bdff;font-size:11px;font-weight:800}
+body.career-page .il-job-post-steps strong{font-size:12px;color:#f2efff}
+body.career-page .il-job-post-steps small{font-size:10px;line-height:1.4;color:var(--career-muted)}
+body.career-page #jobForm .form-grid{gap:15px}
+body.career-page #jobForm .field label{font-weight:650;color:#d7d4e6}
+body.career-page #jobForm .field input:focus,
+body.career-page #jobForm .field select:focus,
+body.career-page #jobForm .field textarea:focus{border-color:#9b86ff;box-shadow:0 0 0 3px rgba(139,115,255,.14)}
+body.career-page #jobForm .hero-actions{align-items:center;flex-wrap:wrap}
+body.career-page #jobForm .hero-actions button{min-height:44px}
+body.career-page #jobPreview{border-color:rgba(155,134,255,.4);background:linear-gradient(145deg,rgba(108,83,204,.13),rgba(15,24,43,.9))}
+@media(max-width:680px){
+ body.career-page .il-job-post-heading{display:block}
+ body.career-page .il-job-post-required{display:inline-flex;margin-top:12px}
+ body.career-page .il-job-post-steps{grid-template-columns:1fr;gap:7px}
+ body.career-page .il-job-post-steps>div{grid-template-columns:30px minmax(0,1fr)}
+ body.career-page .il-job-post-steps small{grid-column:2}
+ body.career-page #jobForm .hero-actions{display:grid;grid-template-columns:1fr}
+ body.career-page #jobForm .hero-actions button{width:100%}
+}
