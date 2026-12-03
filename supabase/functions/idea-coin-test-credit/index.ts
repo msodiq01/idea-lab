@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
     const result = data as Record<string, unknown> | null;
     if (!result?.ok) {
       const messages: Record<string, string> = {
-        ADMIN_REQUIRED: "Faqat administrator yoki moderator sinov krediti bera oladi.",
+        ADMIN_REQUIRED: "Faqat administrator sinov krediti bera oladi.",
         WALLET_NOT_ACTIVE: "Foydalanuvchining test hamyoni faol emas.",
         IDEMPOTENCY_CONFLICT: "Bu so‘rov kaliti boshqa kredit amali uchun ishlatilgan.",
       };
