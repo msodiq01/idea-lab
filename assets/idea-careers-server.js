@@ -75,11 +75,9 @@
   const legacyEmployerPanel=$("employerApplications")?.closest(".section");
   if(legacyEmployerPanel){legacyEmployerPanel.hidden=false;legacyEmployerPanel.removeAttribute("aria-hidden");legacyEmployerPanel.style.display="";}
 
-  // Seeker page order: resume -> matched vacancies -> filters -> complete vacancy catalogue.
-  const matchingSection=$("matching-section");
-  if(matchingSection&&section&&matchingSection.nextElementSibling!==section){
-    matchingSection.insertAdjacentElement("afterend",section);
-  }
+  // The HTML already keeps the vacancy catalogue as a sibling after the resume section.
+  // Do not move it after #matching-section: that would nest it inside #resume-section,
+  // which is hidden in employer/cabinet modes and would hide the entire catalogue.
   const careerHead=section.querySelector(".section-head");
   const vacancyFilters=section.querySelector(".searchrow");
   const vacancySummary=$("jobResultSummary");
