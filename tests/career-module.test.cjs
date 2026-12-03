@@ -214,7 +214,7 @@ test("signed-out users still see employer, application and notification panel st
   assert.match(server, /async function renderSignedOutCareerPanels\\(\\)/);
   assert.match(server, /await Promise\\.all\\(\\[loadOrganizations\\(\\),loadOwnedJobs\\(\\),loadMyApplications\\(\\),loadMyActivity\\(\\)\\]\\)/);
   assert.match(server, /await renderSignedOutCareerPanels\\(\\)/);
-  const modeSetter = server.slice(server.indexOf("function setCareerMode"), server.indexOf('$("careerWorkspaceTabs")'));
+  const modeSetter = server.slice(server.indexOf("function setCareerMode"), server.indexOf('  $("careerWorkspaceTabs")?.addEventListener'));
   assert.match(modeSetter, /if\\(orgPanel\\)\\{orgPanel\\.hidden=false/);
   assert.match(modeSetter, /if\\(jobPanel\\)\\{jobPanel\\.hidden=false/);
 });
@@ -377,8 +377,12 @@ test("seeker cabinet consolidates resume readiness, applications, notifications 
 });
 
 test("seeker catalogue order is resume, matching, filters, then all vacancy cards", () => {
-  const orderBlock = server.slice(server.indexOf("Seeker page order: resume"), server.indexOf('section.style.display="block";'));
-  assert.ok(orderBlock.indexOf('matchingSection.insertAdjacentElement("afterend",section)') < orderBlock.indexOf('careerHead.insertAdjacentElement("afterend",filterHeading)'));
+  const resumeIndex = page.indexOf('<section class="section" id="resume-section"');
+  const catalogueIndex = page.indexOf('<section class="section il-vacancy-hub-v2" id="career-section"');
+  assert.ok(resumeIndex >= 0 && catalogueIndex > resumeIndex, "vacancy catalogue must remain a sibling after the resume section");
+  assert.doesNotMatch(server, /matchingSection\\.insertAdjacentElement\\("afterend",section\\)/);
+  const orderBlock = server.slice(server.indexOf('const careerHead=section.querySelector'), server.indexOf('section.style.display="block";'));
+  assert.ok(orderBlock.indexOf('careerHead.insertAdjacentElement("afterend",filterHeading)') >= 0);
   assert.ok(orderBlock.indexOf('filterHeading.insertAdjacentElement("afterend",vacancyFilters)') < orderBlock.indexOf('vacancyFilters.insertAdjacentElement("afterend",vacancySummary)'));
   assert.ok(orderBlock.indexOf('vacancyFilters.insertAdjacentElement("afterend",vacancySummary)') < orderBlock.indexOf('vacancySummary.insertAdjacentElement("afterend",jobList)'));
   assert.match(orderBlock, /Vakansiyalarni filtrlash/);
@@ -530,9 +534,8 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
   assert.match(page, /window\\.IDEALAB_CAREER_OPEN_EMPLOYER=function\\(targetId\\)/);
-  assert.match(page, /id="modeEmployer"[^>]*onclick="return window\\.IDEALAB_CAREER_OPEN_EMPLOYER/);
-  assert.match(page, /id="openJobPostForm"[^>]*onclick="return window\\.IDEALAB_CAREER_OPEN_EMPLOYER/);
-  assert.match(page, /idea-careers-server\\.js\\?v=20261203-employer-workspace-3/);
+  assert.doesNotMatch(page, /onclick="return window\\.IDEALAB_CAREER_OPEN_EMPLOYER/);
+  assert.match(page, /idea-careers-server\\.js\\?v=20261203-career-layout-fix-1/);
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
