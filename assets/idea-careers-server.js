@@ -548,21 +548,15 @@
     if(Number.isFinite(applicationCount))seekerApplicationCount=applicationCount;
     if(Number.isFinite(unreadCount))seekerUnreadCount=unreadCount;
     const guidance=[
-      {id:"resumeFullName",label:"Ism-familiyangiz",title:"Ism-familiyangizni kiriting",description:"Ish beruvchi sizni rezyumeda tanishi uchun to‘liq ism-familiyangizni yozing."},
-      {id:"resumeCity",label:"Shahar yoki hudud",title:"Hududingizni ko‘rsating",description:"Hudud ko‘rsatilsa, sizga yaqin vakansiyalarni topish osonlashadi."},
-      {id:"resumeRoles",label:"Qidirayotgan kasblar",title:"Qidirayotgan kasbingizni yozing",description:"Masalan: administrator, sotuvchi yoki yordamchi. Bir nechta kasbni vergul bilan ajrating."},
-      {id:"resumeSkills",label:"Ko‘nikmalar",title:"Ko‘nikmalaringizni qo‘shing",description:"Masalan: Excel, muloqot, tillar yoki mijozlar bilan ishlash."},
-      {id:"resumeExperience",label:"Tajriba",title:"Tajriba haqida ma’lumot kiriting",description:"Ish tajribangiz bo‘lmasa, tajriba yilini 0 qoldiring va amaliyot yoki o‘quv loyihalaringizni yozishingiz mumkin."},
-      {id:"resumeEducation",label:"Ta’lim va kurslar",title:"Ta’limingizni kiriting",description:"O‘qish joyingiz, yo‘nalishingiz yoki tugatgan kurslaringizni ko‘rsating."},
-      {id:"resumeEmploymentTypes",label:"Bandlik turi",title:"Sizga mos ish turini tanlang",description:"To‘liq ish kuni, yarim stavka, masofaviy ish yoki amaliyotni tanlang."}
+      {id:"resumeFullName",title:"Ism-familiyangizni kiriting",description:"Ish beruvchi sizni rezyumeda tanishi uchun to‘liq ism-familiyangizni yozing."},
+      {id:"resumeRoles",title:"Qidirayotgan kasbingizni yozing",description:"Masalan: administrator, sotuvchi yoki yordamchi. Bir nechta kasbni vergul bilan ajrating."},
+      {id:"resumeYears",title:"Tajriba yilingizni belgilang",description:"Tajribangiz bo‘lmasa, 0 ni qoldiring. Bu boshlang‘ich lavozimlar va amaliyotlarni topishga yordam beradi."},
+      {id:"resumeEmploymentTypes",title:"Sizga mos ish turini tanlang",description:"To‘liq ish kuni, yarim stavka, masofaviy ish yoki amaliyotni tanlang."}
     ];
     const checks=[
       Boolean(clean($("resumeFullName")?.value)),
-      Boolean(clean($("resumeCity")?.value)),
       splitTags($("resumeRoles")?.value||"",8).length>0,
-      splitTags($("resumeSkills")?.value||"",30).length>0,
-      Boolean(clean($("resumeExperience")?.value)||Number($("resumeYears")?.value||0)>0),
-      Boolean(clean($("resumeEducation")?.value)),
+      Number.isInteger(Number($("resumeYears")?.value))&&Number($("resumeYears")?.value)>=0&&Number($("resumeYears")?.value)<=50,
       Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))
     ];
     const completed=checks.filter(Boolean).length,percent=Math.round(completed/checks.length*100);
@@ -573,7 +567,7 @@
       if(bar)bar.style.width=percent+"%";
       if(track)track.setAttribute("aria-valuenow",String(percent));
       const hint=$(hintId);
-      if(hint)hint.textContent=percent===100?"Asosiy ma’lumotlar to‘liq. Rezyumeni yangilab turishni unutmang.":completed+" / "+checks.length+" ta asosiy bo‘lim to‘ldirilgan. Qolgan ma’lumotlarni kiriting.";
+      if(hint)hint.textContent=percent===100?"Asosiy ma’lumotlar to‘liq. Rezyumeni yangilab turishni unutmang.":completed+" / "+checks.length+" ta asosiy qadam bajarilgan. Qolganini to‘ldiring.";
     });
     const nextIndex=checks.findIndex(done=>!done),next=guidance[nextIndex];
     const nextTitle=$("resumeNextTitle"),nextDescription=$("resumeNextDescription"),nextButton=$("resumeNextButton");
@@ -583,7 +577,7 @@
     if(nextButton&&!nextButton.dataset.bound){
       nextButton.dataset.bound="true";
       nextButton.addEventListener("click",()=>{
-        const latestChecks=[Boolean(clean($("resumeFullName")?.value)),Boolean(clean($("resumeCity")?.value)),splitTags($("resumeRoles")?.value||"",8).length>0,splitTags($("resumeSkills")?.value||"",30).length>0,Boolean(clean($("resumeExperience")?.value)||Number($("resumeYears")?.value||0)>0),Boolean(clean($("resumeEducation")?.value)),Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))];
+        const latestChecks=[Boolean(clean($("resumeFullName")?.value)),splitTags($("resumeRoles")?.value||"",8).length>0,Number.isInteger(Number($("resumeYears")?.value))&&Number($("resumeYears")?.value)>=0&&Number($("resumeYears")?.value)<=50,Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))];
         const index=latestChecks.findIndex(done=>!done),target=guidance[index]?.id;
         const field=target==="resumeEmploymentTypes"?$("resumeEmploymentTypes"):$(target);
         if(!field)return;
