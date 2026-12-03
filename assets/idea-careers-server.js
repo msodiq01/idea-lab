@@ -704,18 +704,25 @@
     const skills=(profile.skill_tags||[]).map(normalizeMatchText).filter(Boolean);
     const title=normalizeMatchText(job.title);
     const details=normalizeMatchText(job.details);
-    const all=title+" "+details;
+    const all=" "+title+" "+details+" ";
+    const titleWords=new Set(title.split(" ").filter(Boolean));
+    const hasWholePhrase=(haystack,needle)=>!!needle&&(" "+haystack+" ").includes(" "+needle+" ");
     const reasons=[];let score=0;
-    const roleHit=roles.some(role=>title.includes(role)||role.split(" ").some(word=>word.length>3&&title.includes(word)));
+    const roleHit=roles.some(role=>hasWholePhrase(title,role)||role.split(" ").some(word=>word.length>3&&titleWords.has(word)));
     if(roleHit){score+=35;reasons.push("Kasbiy yo‘nalishingiz vakansiya lavozimiga mos");}
-    const matchedSkills=skills.filter(skill=>skill.length>1&&all.includes(skill));
+    const matchedSkills=skills.filter(skill=>skill.length>1&&hasWholePhrase(all.trim(),skill));
     if(matchedSkills.length){score+=Math.min(35,Math.round(35*matchedSkills.length/Math.max(1,Math.min(skills.length,4))));reasons.push("Mos ko‘nikmalar: "+matchedSkills.slice(0,5).join(", "));}
-    const years=Number(profile.experience_years)||0;
-    const expMatch=years>0&&(/tajriba|yil/.test(details));
-    if(expMatch){score+=10;reasons.push("Tajriba ma’lumotingiz hisobga olindi");}
+    const years=Math.max(0,Number(profile.experience_years)||0);
+    const experience=normalizeMatchText(job.experience||job.details||"");
+    const minExperience=experience.match(/(?:kamida|min(?:imum)?|ot)s*(d+)s*yil|(d+)s*[-–]s*d+s*yil|(d+)s*+s*yil/);
+    const requiredYears=minExperience?Number(minExperience[1]||minExperience[2]||minExperience[3]||0):0;
+    if(requiredYears>0&&years>=requiredYears){score+=10;reasons.push("Tajriba talabi rezyumeingizga mos");}
+    else if(requiredYears>0&&years<requiredYears){reasons.push("Vakansiyada "+requiredYears+" yil tajriba talabi bor — ish beruvchi bilan aniqlashtiring");}
+    else if(/tajriba talab qilinmaydi|tajribasiz|без опыта/.test(experience)){score+=10;reasons.push("Tajriba talab qilinmaydi");}
     const city=normalizeMatchText(profile.city||"");
-    if(city&&(/samarqand|samarkand/.test(city))&&/samarqand|samarkand/.test(normalizeMatchText(job.place))){score+=10;reasons.push("Hudud mos: Samarqand");}
-    else if(city&&normalizeMatchText(job.place).includes(city)){score+=10;reasons.push("Hudud mos");}
+    const place=normalizeMatchText(job.place||"");
+    if(city&&(/samarqand|samarkand/.test(city))&&/samarqand|samarkand/.test(place)){score+=10;reasons.push("Hudud mos: Samarqand");}
+    else if(city&&hasWholePhrase(place,city)){score+=10;reasons.push("Hudud mos");}
     const preferredTypes=Array.isArray(profile.employment_types)?profile.employment_types:[];
     const schedule=normalizeMatchText(job.schedule||"");
     const typeSignals={
