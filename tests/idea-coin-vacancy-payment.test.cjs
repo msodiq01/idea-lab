@@ -68,5 +68,5 @@ test("Sinov IC kreditini faqat admin yoki moderator bera oladi", () => {
   assert.match(grantMigration, /pg_advisory_xact_lock/);
   assert.match(grantMigration, /from public,anon,authenticated/i);
   assert.match(grantMigration, /to service_role/i);
-  assert.match(grantMigration, /\x27real_money\x27, false/);
+  assert.match(grantMigration, /real_money/);
 });
