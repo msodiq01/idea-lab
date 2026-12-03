@@ -969,9 +969,31 @@
 <link rel="stylesheet" href="assets/idea-nextgen.css">
 <link rel="stylesheet" href="assets/idea-job-experience.css">
 <link rel="stylesheet" href="assets/idea-visual-system.css">
+    <link rel="stylesheet" href="assets/idea-welcome.css?v=20261203-1">
 </head>
 
 <body>
+
+<div id="il-welcome" role="dialog" aria-modal="true" aria-label="Welcome to IDEA LAB">
+    <div class="il-welcome-bg" aria-hidden="true"></div>
+    <div class="il-welcome-grid" aria-hidden="true"></div>
+    <div class="il-welcome-orbit" aria-hidden="true"></div>
+    <button class="il-welcome-skip" type="button" data-il-welcome-close>O‘tkazib yuborish ↗</button>
+    <div class="il-welcome-content">
+        <div class="il-welcome-mark"><img src="assets/idea-lab-logo.svg" alt="IDEA LAB"></div>
+        <p class="il-welcome-kicker">G‘oya. Jamoa. Harakat. Natija.</p>
+        <h1 class="il-welcome-title">WELCOME TO <span>IDEA LAB</span></h1>
+        <div class="il-welcome-lines" aria-live="polite">
+            <p class="il-welcome-line">Har qanday katta natija bir kichik g‘oyadan boshlanadi.</p>
+            <p class="il-welcome-line">Bu yerda g‘oyalar jamoa, imkoniyat va aniq rejalar bilan uchrashadi.</p>
+            <p class="il-welcome-line">Bugun boshlang. Ertangi natijangizni bugun yarating.</p>
+            <button class="il-welcome-cta" type="button" data-il-welcome-close>IDEA LAB’ni kashf etish →</button>
+        </div>
+    </div>
+    <div class="il-welcome-progress" aria-hidden="true"><span></span></div>
+</div>
+
+
 
 <!-- NAVIGATION -->
 <header class="navbar">
@@ -1751,6 +1773,7 @@
     }
 </script>
 
+    <script src="assets/idea-welcome.js?v=20261203-1" defer></script>
     <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
