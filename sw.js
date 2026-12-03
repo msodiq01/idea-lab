@@ -44,7 +44,7 @@ const APP_SHELL = [
   "./workspace.html",
   "./wallet.html",
   "./assets/idea-auth.js",
-  "./assets/idea-coin-wallet.js",
+  "./assets/idea-coin-wallet.js?v=20261203-wallet-read-1",
   "./assets/idea-access.js",
   "./assets/idea-config.js",
   "./assets/idea-core.js",
