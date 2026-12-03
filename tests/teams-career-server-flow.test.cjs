@@ -112,7 +112,7 @@ test("vacancy table grants restrict public and client access to approved columns
 
 test("data adapter validates job and membership identifiers before RPC calls", () => {
   assert.match(data, /requestTeamMembership\(organizationId\)[\s\S]*?if \(!isUuid\(organizationId\)\)/);
-  assert.match(data, /createJobPost\\(input = \\{\\}, idempotencyKey = ""\\)[\\s\\S]*?if \\(!isUuid\\(input\\.organizationId\\) \\|\\| !isUuid\\(idempotencyKey\\)/);/);
+  assert.match(data, /createJobPost\(input = \{\}, idempotencyKey = ""\)[\s\S]*?if \(!isUuid\(input\.organizationId\) \|\| !isUuid\(idempotencyKey\)/);
   assert.match(data, /applyJobPost\(jobPostId, message\)[\s\S]*?if \(!isUuid\(jobPostId\)/);
   assert.match(data, /reviewJobApplication\(applicationId, status\)[\s\S]*?!\["interview", "accepted", "declined"\]\.includes\(status\)/);
 });
