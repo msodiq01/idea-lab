@@ -17,7 +17,7 @@ begin
 
   if not exists (
     select 1 from public.user_roles ur
-    where ur.user_id=p_admin_user_id and ur.role in ('admin','moderator')
+    where ur.user_id=p_admin_user_id and ur.role='admin'
   ) then
     return jsonb_build_object('ok',false,'code','ADMIN_REQUIRED');
   end if;
