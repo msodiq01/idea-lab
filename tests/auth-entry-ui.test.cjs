@@ -88,7 +88,7 @@ test("Auth entry page prevents duplicate submissions and validates email domains
 
 test("Signup captures a display name and preserves the requested destination", () => {
   assert.match(html, /id="signupFullName"/);
-  assert.match(html, /data:\\{full_name:fullName\\}/);
+  assert.match(html, /data:\{full_name:fullName\}/);
   assert.match(html, /function safeNext\\(\\)/);
   assert.match(html, /continueToRequestedPage\\(result\\.data\\.session\\)/);
 });
