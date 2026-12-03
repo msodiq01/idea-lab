@@ -264,6 +264,97 @@
           "details": "Kompyuterdan ishonchli foydalanish, Excel va Word dasturlarini bilish talab qilinadi.",
           "contacts": [],
           "source": "https://ish-market.uz/vakansiya/14610-operator-pk"
+      },
+      {
+          "title": "Shifokor transfuziolog",
+          "region": "Toshkent viloyati",
+          "place": "Nurafshon shahri",
+          "pay": "4 300 000 so‘m / oy",
+          "schedule": "Dushanba–juma",
+          "experience": "Tajriba talab qilinmaydi",
+          "company": "Nurafshon shahar tibbiyot birlashmasi · Qon banki",
+          "date": "Arizalar: 29.11.2026–08.12.2026",
+          "details": "Transfuziologiya yoki davolash ishi bo‘yicha oliy ma’lumot talab qilinadi. Sog‘liqni saqlash qonunchiligi va vazirlik buyruqlarini bilish zarur.",
+          "contacts": [],
+          "source": "https://uzbekai.com/ish/159140.html?l=en"
+      },
+      {
+          "title": "Patronaj doya",
+          "region": "Toshkent viloyati",
+          "place": "Bo‘stonliq tumani",
+          "pay": "1 900 000 so‘m / oy",
+          "schedule": "Dushanba–juma · 08:00–16:12",
+          "experience": "Tajriba talab qilinmaydi",
+          "company": "Bo‘stonliq tuman tibbiyot birlashmasi · 12-son qishloq oilaviy poliklinikasi",
+          "date": "Arizalar: 29.11.2026–08.12.2026",
+          "details": "Akusherlik ishi bo‘yicha o‘rta maxsus ma’lumot talab qilinadi. Tibbiy diagnostika uskunalari va sog‘liqni saqlash me’yorlarini bilish zarur.",
+          "contacts": [],
+          "source": "https://uzbekai.com/ish/158054.html?l=en"
+      },
+      {
+          "title": "Boshliqning hududlarni kompleks iqtisodiy rivojlantirish bo‘yicha birinchi o‘rinbosari",
+          "region": "Andijon viloyati",
+          "place": "Shahrixon tumani",
+          "pay": "4 300 000 so‘m / oy",
+          "schedule": "Manbada batafsil ko‘rsatilmagan",
+          "experience": "Kamida 4 yil, shundan 1 yil rahbarlik",
+          "company": "Shahrixon tuman Iqtisodiyot va moliya bo‘limi",
+          "date": "Arizalar: 29.11.2026–08.12.2026",
+          "details": "Iqtisod yo‘nalishida oliy ma’lumot, moliya/iqtisod/soliq/bank sohasida tajriba, Word, Excel, PowerPoint hamda DMBAT va UzASBO dasturlarini bilish talab etiladi.",
+          "contacts": [],
+          "source": "https://uzbekai.com/ish/159137.html?l=en"
+      },
+      {
+          "title": "Tibbiy statist",
+          "region": "Toshkent shahri",
+          "place": "Mirzo Ulug‘bek tumani",
+          "pay": "Manbada ko‘rsatilmagan",
+          "schedule": "Har kunlik",
+          "experience": "1 yil",
+          "company": "Toshkent shahar 7-son klinik shifoxonasi · Yordamchi bo‘lim",
+          "date": "Arizalar: 29.11.2026–08.12.2026",
+          "details": "Kompyuter savodxonligi va rus tilini bilish talab qilinadi. Shifoxona ichki tartib-qoidalariga rioya qilish va mutaxassislik bilimlariga ega bo‘lish zarur.",
+          "contacts": [],
+          "source": "https://uzbekai.com/ish/159139.html?l=en"
+      },
+      {
+          "title": "Tibbiy brigada doyasi",
+          "region": "Toshkent shahri",
+          "place": "Chilonzor tumani",
+          "pay": "2 500 000 so‘m / oy",
+          "schedule": "Manbada batafsil ko‘rsatilmagan",
+          "experience": "Tajriba talab qilinmaydi",
+          "company": "Chilonzor tumani 37-son oilaviy poliklinikasi",
+          "date": "Arizalar: 29.11.2026–08.12.2026",
+          "details": "Akusherlik ishi bo‘yicha o‘rta maxsus tibbiy ma’lumot talab qilinadi. Birlamchi tibbiy yordam va patronaj vazifalari mavjud.",
+          "contacts": [],
+          "source": "https://uzbekai.com/ish/158083.html?l=en"
+      },
+      {
+          "title": "Oilaviy shifokor",
+          "region": "Qoraqalpog‘iston Respublikasi",
+          "place": "To‘rtko‘l tumani",
+          "pay": "Manbada ko‘rsatilmagan",
+          "schedule": "Dushanba–juma · 09:00–17:12",
+          "experience": "Tajriba talab qilinmaydi",
+          "company": "To‘rtko‘l tumani tibbiyot birlashmasi · 2-ko‘p tarmoqli poliklinika",
+          "date": "Arizalar: 29.11.2026–08.12.2026",
+          "details": "Davolash ishi, pediatriya yoki umumiy amaliyot shifokorligi bo‘yicha oliy tibbiy ma’lumot talab qilinadi.",
+          "contacts": [],
+          "source": "https://uzbekai.com/ish/159136.html?l=en"
+      },
+      {
+          "title": "Oilaviy shifokor",
+          "region": "Surxondaryo viloyati",
+          "place": "Sho‘rchi tumani",
+          "pay": "4 600 000 so‘m / oy",
+          "schedule": "Normal ish vaqti",
+          "experience": "Tajriba talab qilinmaydi",
+          "company": "Sho‘rchi tuman tibbiyot birlashmasi · 91-son qishloq oilaviy poliklinikasi",
+          "date": "Arizalar: 29.11.2026–08.12.2026",
+          "details": "Oilaviy shifokor yoki umumiy amaliyot shifokori mutaxassisligi talab qilinadi.",
+          "contacts": [],
+          "source": "https://uzbekai.com/ish/158033.html?l=en"
       }
   ];
 
