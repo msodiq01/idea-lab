@@ -211,13 +211,13 @@ test("sourced announcements render inside the active vacancy catalogue and share
 });
 
 test("signed-out users still see employer, application and notification panel states", () => {
-  assert.match(server, /async function renderSignedOutCareerPanels\(\)/);
-  assert.match(server, /await Promise\.all\(\[loadOrganizations\(\),loadOwnedJobs\(\),loadMyApplications\(\),loadMyActivity\(\)\]\)/);
-  assert.match(server, /await renderSignedOutCareerPanels\(\)/);
-  assert.match(server, /if\(orgPanel\)\{orgPanel\.hidden=false/);
-  assert.match(server, /if\(jobPanel\)\{jobPanel\.hidden=false/);
+  assert.match(server, /async function renderSignedOutCareerPanels\\(\\)/);
+  assert.match(server, /await Promise\\.all\\(\\[loadOrganizations\\(\\),loadOwnedJobs\\(\\),loadMyApplications\\(\\),loadMyActivity\\(\\)\\]\\)/);
+  assert.match(server, /await renderSignedOutCareerPanels\\(\\)/);
+  const modeSetter = server.slice(server.indexOf("function setCareerMode"), server.indexOf('$("careerWorkspaceTabs")'));
+  assert.match(modeSetter, /if\\(orgPanel\\)\\{orgPanel\\.hidden=false/);
+  assert.match(modeSetter, /if\\(jobPanel\\)\\{jobPanel\\.hidden=false/);
 });
-
 
 const matchingQualityMigration = read("supabase/migrations/20261130130000_improve_career_vacancy_matching_quality.sql");
 
@@ -527,6 +527,13 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
   assert.match(handler, /jobPanel\?\.scrollIntoView/);
 });
 
+
+test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
+  assert.match(page, /window\\.IDEALAB_CAREER_OPEN_EMPLOYER=function\\(targetId\\)/);
+  assert.match(page, /id="modeEmployer"[^>]*onclick="return window\\.IDEALAB_CAREER_OPEN_EMPLOYER/);
+  assert.match(page, /id="openJobPostForm"[^>]*onclick="return window\\.IDEALAB_CAREER_OPEN_EMPLOYER/);
+  assert.match(page, /idea-careers-server\\.js\\?v=20261203-employer-workspace-3/);
+});
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
   assert.match(page, /id="jobFormPanel"[^>]*il-job-post-panel|class="panel il-job-post-panel" id="jobFormPanel"/);
