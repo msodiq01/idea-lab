@@ -1550,3 +1550,18 @@ body.career-page .career-advanced-filter-fields .search{min-width:0}
   body.career-page .career-advanced-filters{width:100%}
   body.career-page .career-advanced-filter-fields{grid-template-columns:1fr!important}
 }
+
+/* Restore original Career hero controls; remove the extra workspace-tab strip. */
+body.career-page .career-simple-hero .career-hero-points{
+  display:flex!important;flex-wrap:wrap!important;gap:9px!important;margin:20px 0 18px!important;
+}
+body.career-page .career-simple-hero .career-hero-points span{
+  display:inline-flex!important;align-items:center!important;padding:9px 13px!important;
+  border:1px solid rgba(180,165,255,.2)!important;border-radius:999px!important;
+  background:rgba(255,255,255,.055)!important;color:#e2def4!important;font-size:12px!important;
+}
+body.career-page .career-simple-hero .career-mode-actions{
+  display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin-top:18px!important;
+}
+body.career-page .career-simple-hero .career-mode-actions .btn{min-height:46px!important}
+body.career-page .career-statistics-toggle-wrap{display:block!important}
