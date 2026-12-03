@@ -446,9 +446,13 @@
     });
     const externalJobs=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
     const externalSalary=job=>{
-      const match=clean(job.pay).toLocaleLowerCase("uz-UZ").match(/(\d+(?:[.,]\d+)?)\s*(mln|million|млн|ming|тыс)?/i);
+      // External vacancy sources commonly group UZS amounts with spaces
+      // (for example, "7 500 000–11 000 000 so‘m"). Parse the first
+      // stated amount as the minimum salary for filtering and sorting.
+      const label=clean(job.pay).toLocaleLowerCase("uz-UZ");
+      const match=label.match(/(\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(mln|million|млн|ming|тыс)?/i);
       if(!match)return 0;
-      const amount=Number(match[1].replace(",","."));
+      const amount=Number(match[1].replace(/[\s\u00a0]/g,"").replace(",","."));
       if(!Number.isFinite(amount))return 0;
       return /mln|million|млн/.test(match[2]||"")?amount*1000000:/ming|тыс/.test(match[2]||"")?amount*1000:amount;
     };
