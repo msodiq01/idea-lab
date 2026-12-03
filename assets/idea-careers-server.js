@@ -245,14 +245,18 @@
   }
   function updateCounts(visibleCount=jobs.length){
     const allExternal=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
-    const externalStats=allExternal.map(job=>({
-      title:clean(job.title)||"Lavozim ko‘rsatilmagan",
-      region_label:"Samarqand viloyati",
-      district_label:(clean(job.place).split("·")[1]||"Samarqand shahri").trim(),
-      company_name:"Tashqi e’lon",
-      openings_count:1,
-      published_at:(clean(job.date).match(/\d{2}\.\d{2}\.\d{4}/)?.[0]||"").split(".").reverse().join("-")||null
-    }));
+    const externalStats=allExternal.map(job=>{
+      const placeParts=clean(job.place).split("·").map(part=>part.trim()).filter(Boolean);
+      return {
+        title:clean(job.title)||"Lavozim ko‘rsatilmagan",
+        region_label:clean(job.region)||"Hudud ko‘rsatilmagan",
+        district_label:placeParts[0]||"Joylashuv ko‘rsatilmagan",
+        location_label:placeParts.slice(1).join(" · "),
+        company_name:clean(job.company)||"Tashqi e’lon",
+        openings_count:1,
+        published_at:(clean(job.date).match(/\d{2}\.\d{2}\.\d{4}/)?.[0]||"").split(".").reverse().join("-")||null
+      };
+    });
     const visibleExternalCount=jobList.querySelectorAll('[data-il-external-vacancy="true"]').length;
     const statsJobs=jobs.filter(job=>!isTestVacancy(job)).concat(externalStats);
     const statsVisibleCount=visibleCount+visibleExternalCount;
@@ -449,8 +453,8 @@
       return /mln|million|млн/.test(match[2]||"")?amount*1000000:/ming|тыс/.test(match[2]||"")?amount*1000:amount;
     };
     const externalVisible=externalJobs.filter(job=>{
-      const hay=[job.title,job.place,job.pay,job.schedule,job.details,...(job.contacts||[]),job.telegram].join(" ").toLocaleLowerCase("uz-UZ");
-      const location=clean(job.place).toLocaleLowerCase("uz-UZ");
+      const hay=[job.title,job.region,job.place,job.company,job.pay,job.schedule,job.details,job.date,...(job.contacts||[]),job.telegram].join(" ").toLocaleLowerCase("uz-UZ");
+      const location=[job.region,job.place].map(clean).join(" ").toLocaleLowerCase("uz-UZ");
       const schedule=clean(job.schedule).toLocaleLowerCase("uz-UZ");
       const kind=/masofaviy|remote/.test(schedule)?"Masofaviy":/amaliyot|intern/.test(schedule)?"Amaliyot":/yarim|part.?time/.test(schedule)?"Yarim stavka":/to‘liq|to'liq|08:00|09:00|10:00|11:00/.test(schedule)?"To‘liq ish kuni":"";
       const salary=externalSalary(job);
