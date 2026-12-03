@@ -515,3 +515,14 @@ test("career application chat is available to application participants with safe
   assert.match(jobChatMigration, /grant execute on function public\.idea_lab_send_job_chat_message\(uuid,text\) to authenticated/i);
   assert.match(read("assets/idea-career-studio.css"), /\.il-job-chat-panel/);
 });
+
+
+test("vacancy placement CTA opens employer workspace before scrolling to the form", () => {
+  assert.match(page, /id="openJobPostForm"[^>]*data-career-flow="employer"/);
+  assert.doesNotMatch(page, /\+ Vakansiya joylashtirish<\/button>/);
+  const handler = server.slice(server.indexOf('$("openJobPostForm")'), server.indexOf('const cabinetMode='));
+  assert.match(handler, /setCareerMode\("employer"\)/);
+  assert.match(handler, /jobPanel\.hidden=false/);
+  assert.match(handler, /loadOrganizations\(\)/);
+  assert.match(handler, /jobPanel\?\.scrollIntoView/);
+});
