@@ -1,0 +1,33 @@
+/* IDEA LAB 10-second welcome experience */
+#il-welcome{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;overflow:hidden;padding:24px;background:#080611;color:#fff;opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+#il-welcome[hidden]{display:none}
+#il-welcome.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#il-welcome .il-welcome-bg{position:absolute;inset:-20%;background:radial-gradient(ellipse at 50% 48%,rgba(117,64,255,.32),transparent 34%),radial-gradient(ellipse at 18% 20%,rgba(38,99,255,.19),transparent 35%),radial-gradient(ellipse at 82% 80%,rgba(182,55,255,.18),transparent 34%);animation:ilWelcomeGlow 9s ease-in-out infinite alternate}
+#il-welcome .il-welcome-grid{position:absolute;inset:0;opacity:.16;background-image:linear-gradient(rgba(174,151,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(174,151,255,.15) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000 5%,transparent 78%)}
+#il-welcome .il-welcome-orbit{position:absolute;width:min(72vw,620px);aspect-ratio:1;border:1px solid rgba(178,145,255,.22);border-radius:50%;box-shadow:0 0 80px rgba(116,67,255,.1),inset 0 0 80px rgba(116,67,255,.08);animation:ilWelcomeSpin 24s linear infinite}
+#il-welcome .il-welcome-orbit:before,#il-welcome .il-welcome-orbit:after{content:"";position:absolute;border:1px solid rgba(178,145,255,.16);border-radius:50%;inset:12% -12%;transform:rotate(58deg)}
+#il-welcome .il-welcome-orbit:after{inset:25% -25%;transform:rotate(-52deg)}
+#il-welcome .il-welcome-content{position:relative;z-index:1;width:min(900px,100%);text-align:center;display:flex;flex-direction:column;align-items:center}
+#il-welcome .il-welcome-mark{width:76px;height:76px;display:grid;place-items:center;margin-bottom:26px;border:1px solid rgba(191,165,255,.48);border-radius:24px;background:linear-gradient(145deg,rgba(127,86,255,.28),rgba(54,28,112,.35));box-shadow:0 0 55px rgba(128,76,255,.32),inset 0 1px rgba(255,255,255,.16);animation:ilWelcomeMark 1.1s cubic-bezier(.2,.8,.2,1) both}
+#il-welcome .il-welcome-mark img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(171,130,255,.65))}
+#il-welcome .il-welcome-kicker{margin:0 0 16px;color:#bba6ff;font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase}
+#il-welcome .il-welcome-title{margin:0;color:#fff;font-size:clamp(38px,8vw,82px);font-weight:900;line-height:1.02;letter-spacing:-.065em;text-shadow:0 8px 55px rgba(138,89,255,.25)}
+#il-welcome .il-welcome-title span{display:block;background:linear-gradient(100deg,#fff 8%,#c9b5ff 48%,#8d8bff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#il-welcome .il-welcome-lines{position:relative;min-height:90px;width:min(660px,100%);margin-top:25px}
+#il-welcome .il-welcome-line{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;opacity:0;transform:translateY(14px);font-size:clamp(15px,2.5vw,21px);line-height:1.65;color:#d4d0e6;font-weight:500;animation:ilWelcomeLine 10s both}
+#il-welcome .il-welcome-line:nth-child(1){animation-delay:0s}
+#il-welcome .il-welcome-line:nth-child(2){animation-delay:3s}
+#il-welcome .il-welcome-line:nth-child(3){animation-delay:6s}
+#il-welcome .il-welcome-cta{position:absolute;top:calc(100% + 2px);left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;padding:13px 24px;border:1px solid rgba(205,186,255,.42);border-radius:999px;background:linear-gradient(110deg,#7652f5,#4932bb);color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;box-shadow:0 10px 35px rgba(95,60,220,.34);cursor:pointer;animation:ilWelcomeCta 10s both}
+#il-welcome .il-welcome-progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.1)}
+#il-welcome .il-welcome-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#6f5aff,#d3a8ff);box-shadow:0 0 14px #9a75ff;animation:ilWelcomeProgress 10s linear both}
+#il-welcome .il-welcome-skip{position:absolute;z-index:2;right:clamp(18px,4vw,44px);top:clamp(18px,4vw,34px);padding:9px 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.06);color:#e5e0f5;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px)}
+#il-welcome .il-welcome-skip:hover{background:rgba(255,255,255,.13)}
+@keyframes ilWelcomeGlow{to{transform:scale(1.12) rotate(8deg);filter:hue-rotate(18deg)}}
+@keyframes ilWelcomeSpin{to{transform:rotate(360deg)}}
+@keyframes ilWelcomeMark{from{opacity:0;transform:translateY(18px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ilWelcomeLine{0%,4%{opacity:0;transform:translateY(14px)}10%,26%{opacity:1;transform:translateY(0)}31%,100%{opacity:0;transform:translateY(-10px)}}
+@keyframes ilWelcomeCta{0%,68%{opacity:0;transform:translate(-50%,10px)}75%,93%{opacity:1;transform:translate(-50%,0);pointer-events:auto}100%{opacity:0;pointer-events:none}}
+@keyframes ilWelcomeProgress{to{width:100%}}
+@media(max-width:600px){#il-welcome{padding:18px}#il-welcome .il-welcome-mark{width:64px;height:64px;border-radius:20px;margin-bottom:22px}#il-welcome .il-welcome-mark img{width:42px;height:42px}#il-welcome .il-welcome-lines{min-height:112px;margin-top:20px}#il-welcome .il-welcome-orbit{width:115vw}#il-welcome .il-welcome-skip{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#il-welcome *,#il-welcome *:before,#il-welcome *:after{animation:none!important;transition:none!important}#il-welcome .il-welcome-line:first-child{opacity:1;transform:none}#il-welcome .il-welcome-progress span{width:100%}}
