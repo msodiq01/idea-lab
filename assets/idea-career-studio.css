@@ -1565,3 +1565,64 @@ body.career-page .career-simple-hero .career-mode-actions{
 }
 body.career-page .career-simple-hero .career-mode-actions .btn{min-height:46px!important}
 body.career-page .career-statistics-toggle-wrap{display:block!important}
+
+
+/* 2026-12-03 layout correction: restore hero proportions and align role actions. */
+body.career-page .hero-actions.career-mode-actions{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:min(900px,100%)!important;
+  max-width:100%!important;
+  padding:10px!important;
+  gap:9px!important;
+  align-items:stretch!important;
+  border-radius:18px!important;
+}
+body.career-page .hero-actions.career-mode-actions:before{
+  grid-column:1/-1!important;
+  padding:4px 8px 8px!important;
+}
+body.career-page .hero-actions.career-mode-actions #modeSeeker,
+body.career-page .hero-actions.career-mode-actions #modeEmployer{
+  width:100%!important;min-width:0!important;min-height:48px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+body.career-page .hero-actions.career-mode-actions>a,
+body.career-page .hero-actions.career-mode-actions>#openEmployerOrg{
+  width:100%!important;min-height:44px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;
+}
+body.career-page main.wrap:not([data-career-workspace="employer"]) #career-section #employerOrgPanel,
+body.career-page main.wrap:not([data-career-workspace="employer"]) #career-section #jobFormPanel{
+  display:none!important;
+}
+body.career-page #career-section>.il-vacancy-v2-intro{
+  margin-bottom:18px!important;
+  padding:clamp(20px,3vw,30px)!important;
+  border-radius:22px!important;
+}
+body.career-page #career-section>.il-vacancy-v2-intro h2{
+  max-width:760px!important;line-height:1.08!important;letter-spacing:-.045em!important;
+}
+body.career-page #career-section>.section-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:18px!important;margin:0 0 14px!important;padding:0 3px!important;
+  border:0!important;background:transparent!important;
+}
+body.career-page #career-section>.section-head h2{font-size:clamp(20px,2.4vw,25px)!important}
+body.career-page #career-section>.section-head p{margin-top:4px!important}
+body.career-page #career-section #careerNotice{margin:12px 0!important}
+body.career-page #career-section .searchrow{margin:14px 0 12px!important}
+body.career-page #career-section #jobList{margin-top:14px!important}
+body.career-page .career-statistics-toggle-wrap{margin:18px 0 0!important}
+body.career-page .career-statistics-toggle{
+  min-height:48px!important;border-radius:14px!important;
+  background:linear-gradient(110deg,rgba(105,81,232,.13),rgba(40,126,170,.10))!important;
+  border-color:rgba(166,145,255,.24)!important;color:#ded8f3!important;
+}
+@media(max-width:760px){
+  body.career-page .hero-actions.career-mode-actions{grid-template-columns:1fr!important}
+  body.career-page #career-section>.section-head{align-items:stretch!important;flex-direction:column!important}
+  body.career-page #career-section>.section-head>.btn{width:100%!important}
+}
