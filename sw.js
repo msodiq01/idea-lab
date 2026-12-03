@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idea-lab-mobile-v6';
+const CACHE_NAME = 'idea-lab-mobile-v7';
 const APP_SHELL = [
   "./app.html",
   "./manifest.webmanifest",
@@ -44,6 +44,7 @@ const APP_SHELL = [
   "./workspace.html",
   "./wallet.html",
   "./assets/idea-auth.js",
+  "./assets/idea-coin-wallet.js",
   "./assets/idea-access.js",
   "./assets/idea-config.js",
   "./assets/idea-core.js",
