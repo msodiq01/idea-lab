@@ -552,12 +552,11 @@ test("vacancy posting panel has clear steps and responsive employer form styling
 });
 
 test("external vacancy salary filters parse space-grouped UZS amounts and million units", () => {
-  assert.match(server, /const externalSalary=job=>/);
-  assert.match(server, /\\d{1,3}\\(\?:\\[\\s\\u00a0\\]\\d{3}\\)\+/);
-  assert.match(server, /replace\\(\\/[\\s\\u00a0]\\/g,""\\)/);
-  assert.match(server, /mln\\|million\\|млн/);
+  assert.ok(server.includes("const externalSalary=job=>"));
+  assert.ok(server.includes('\\d{1,3}(?:[\\s\\u00a0]\\d{3})+'));
+  assert.ok(server.includes('replace(/[\\s\\u00a0]/g,"")'));
+  assert.ok(server.includes("mln|million|млн"));
 });
-
 test("Career first-time experience uses concise role choices and progressive filters", () => {
   assert.ok(page.includes("<h1>Ish topish va kuchli jamoa qurish — bitta aqlli platformada.</h1>"));
   assert.ok(page.includes("career-mode-actions"), "the original hero actions should remain");
