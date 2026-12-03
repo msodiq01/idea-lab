@@ -155,3 +155,15 @@ Bu hujjatlar deploy bajarmaydi. Staging loyihasi tanlanmagan, migrationlar qo'll
 ## Arizalar tarixi va bildirishnomalar
 
 `migrations/20261122_application_activity_notifications.sql` ariza yuborilishi va status o‘zgarishini DB triggerlari orqali qayd etadi. Faqat ariza ishtirokchilari tarixni o‘qiydi; brauzerga audit yozuvlarini kiritish yoki o‘zgartirish huquqi berilmaydi. Migration hali qo‘llanmagan. Staging'da qo‘llashdan oldin schema va oldingi migrationlar to‘liq tekshirilsin.
+
+## IDEA COIN — vakansiya joylashtirish to‘lovi
+
+- Migration: `migrations/20261203183000_idea_coin_paid_vacancy.sql`.
+- Edge Function manbasi: `functions/idea-vacancy-paid/index.ts`; production'da `idea-vacancy-paid` nomi bilan faol, `verify_jwt = true`.
+- Har bir vakansiya uchun 10 IC (10 000 so‘m) ichki test-kredit yechiladi. Vakansiya yaratish, hisobdan yechish, ledger yozuvi va service order bitta PostgreSQL tranzaksiyasida bajariladi.
+- Server foydalanuvchi JWT'sini tekshiradi; service-role kaliti faqat Edge Function server muhitida qoladi. Brauzer balansni o‘zgartira olmaydi.
+- Idempotency kaliti takroriy yuborishdan ikki marta yechilishni oldini oladi. To‘lovsiz eski `idea_lab_create_job_post` RPC authenticated/anon/public rollar uchun yopilgan.
+- Moderator vakansiyani rad etsa, shu service order uchun yagona refund yozuvi yaratiladi va 10 IC qaytariladi.
+- Hozirgi IDEA COIN hisoblari test rejimida; mavjud hisoblar 0 IC bilan boshlangan. Real pul, to‘lov provayderi, naqdlashtirish va foydalanuvchilararo o‘tkazma yoqilmagan.
+- Qabul sinovi: `node --test tests/*.test.cjs`. Ijobiy to‘lov va qaytarim oqimi real test akkauntida alohida tekshirilmaguncha production moliyaviy xizmat sifatida taqdim etilmaydi.
+
