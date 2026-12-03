@@ -10,6 +10,7 @@ test("PWA yangi dizayn bilan birga yangi cache versiyasidan foydalanadi", () => 
   assert.doesNotMatch(sw, /idea-lab-mobile-v3/);
   assert.match(sw, /idea-access\.js/);
   assert.match(sw, /wallet\.html/);
+  assert.match(sw, /idea-coin-wallet\.js/);
   assert.match(sw, /["']\.\/assets\/idea-nextgen\.css["']/);
 });
 
