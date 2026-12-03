@@ -48,6 +48,27 @@
     const tab=event.target.closest("[data-career-tab-button]")?.dataset.careerTabButton;
     if(["seeker","employer","cabinet"].includes(tab))setCareerMode(tab);
   });
+  $("modeSeeker")?.addEventListener("click",()=>setCareerMode("seeker"));
+  // Register employer actions before the rest of the page runtime. A failure in
+  // an unrelated feature must never disable the employer workspace controls.
+  $("modeEmployer")?.addEventListener("click",()=>{
+    setCareerMode("employer");
+    const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
+    [orgPanel,jobPanel].forEach(panel=>{
+      if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
+    });
+    loadOrganizations();
+    orgPanel?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("openJobPostForm")?.addEventListener("click",()=>{
+    setCareerMode("employer");
+    const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
+    [orgPanel,jobPanel].forEach(panel=>{
+      if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
+    });
+    loadOrganizations();
+    jobPanel?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
   const resumeForm=$("jobSeekerResumeForm"),matchBox=$("matchingJobs"),employerOrgForm=$("employerOrgForm");
   if(!section||!jobList||!form)return;
   jobList.replaceChildren();
@@ -1478,27 +1499,6 @@
     }
   });
   $("ilApplyCancel").addEventListener("click",()=>{applicationPanel.hidden=true;selectedJob=null;$("ilApplyFeedback").hidden=true;$("ilApplyFeedback").textContent="";});
-  $("modeSeeker")?.addEventListener("click",()=>setCareerMode("seeker"));
-  // Register employer actions before the rest of the page runtime. A failure in
-  // an unrelated feature must never disable the employer workspace controls.
-  $("modeEmployer")?.addEventListener("click",()=>{
-    setCareerMode("employer");
-    const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
-    [orgPanel,jobPanel].forEach(panel=>{
-      if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
-    });
-    loadOrganizations();
-    orgPanel?.scrollIntoView({behavior:"smooth",block:"start"});
-  });
-  $("openJobPostForm")?.addEventListener("click",()=>{
-    setCareerMode("employer");
-    const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
-    [orgPanel,jobPanel].forEach(panel=>{
-      if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
-    });
-    loadOrganizations();
-    jobPanel?.scrollIntoView({behavior:"smooth",block:"start"});
-  });
   const cabinetMode=new URLSearchParams(location.search).get("mode");
   setCareerMode(cabinetMode==="employer"||cabinetMode==="cabinet"?cabinetMode:"seeker");
   $("openEmployerOrg")?.addEventListener("click",()=>{setCareerMode("employer");const panel=$("employerOrgPanel");if(!panel)return;panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";if(userId)loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});});
