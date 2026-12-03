@@ -9,7 +9,7 @@
   const equivalentNode = byId("walletEquivalent");
   const statusNode = byId("walletStatus");
   const historyNode = byId("walletTransactions");
-  const historyButton = byId("historyButton");
+  const historyButton = byId("historyButton");\n  const topupButton = byId("topupButton");\n  const topupStatus = byId("topupStatus");
 
   const fmt = (value) => new Intl.NumberFormat("uz-UZ", { maximumFractionDigits: 0 }).format(value);
 
@@ -113,6 +113,37 @@
     }
 
     const client = auth.getClient();
+    if (topupButton) {
+      topupButton.disabled = false;
+      topupButton.addEventListener("click", async () => {
+        const amountUzs = Number(amount && amount.value);
+        if (!Number.isSafeInteger(amountUzs) || amountUzs < 1000 || amountUzs > 1000000000 || amountUzs % 1000 !== 0) {
+          if (topupStatus) topupStatus.textContent = "To‘g‘ri summani kiriting: 1 000 so‘mdan boshlab, 1 000 ga karrali.";
+          return;
+        }
+        if (!window.crypto || typeof window.crypto.randomUUID !== "function") {
+          if (topupStatus) topupStatus.textContent = "Brauzer xavfsiz so‘rov identifikatorini yaratolmadi. Sahifani HTTPS orqali oching.";
+          return;
+        }
+        topupButton.disabled = true;
+        if (topupStatus) topupStatus.textContent = "Test buyurtmasi yaratilmoqda…";
+        try {
+          const { data, error } = await client.functions.invoke("idea-coin-topup-intent", {
+            body: { amountUzs, idempotencyKey: window.crypto.randomUUID() }
+          });
+          if (error) throw error;
+          if (!data || !data.ok || !data.topup) throw new Error("TOPUP_RESPONSE_INVALID");
+          const amountText = fmt(Number(data.topup.amount_uzs));
+          const coinText = fmt(Number(data.topup.amount_ic));
+          if (topupStatus) topupStatus.textContent = "TEST BUYURTMA YARATILDI · " + amountText + " so‘m = " + coinText + " IC. Pul yechilmadi, hamyon balansi o‘zgarmadi.";
+          statusNode.textContent = "Test to‘lov buyurtmasi yaratildi. Haqiqiy to‘lov amalga oshirilmagan.";
+        } catch (error) {
+          if (topupStatus) topupStatus.textContent = "Test buyurtmasini yaratib bo‘lmadi. Akkaunt sessiyasi va internet aloqasini tekshirib, qayta urinib ko‘ring.";
+        } finally {
+          topupButton.disabled = false;
+        }
+      });
+    }
     const summaryResult = await client.from("wallet_my_summary")
       .select("user_id,balance_ic,account_status,environment")
       .maybeSingle();
