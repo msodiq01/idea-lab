@@ -1479,21 +1479,23 @@
   });
   $("ilApplyCancel").addEventListener("click",()=>{applicationPanel.hidden=true;selectedJob=null;$("ilApplyFeedback").hidden=true;$("ilApplyFeedback").textContent="";});
   $("modeSeeker")?.addEventListener("click",()=>setCareerMode("seeker"));
+  // Register employer actions before the rest of the page runtime. A failure in
+  // an unrelated feature must never disable the employer workspace controls.
   $("modeEmployer")?.addEventListener("click",()=>{
     setCareerMode("employer");
     const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
-    if(orgPanel)orgPanel.hidden=false;
-    if(jobPanel)jobPanel.hidden=false;
+    [orgPanel,jobPanel].forEach(panel=>{
+      if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
+    });
     loadOrganizations();
     orgPanel?.scrollIntoView({behavior:"smooth",block:"start"});
   });
-  // The public catalogue button must switch to employer workspace before scrolling.
-  // Otherwise seeker-workspace CSS keeps the vacancy form hidden.
   $("openJobPostForm")?.addEventListener("click",()=>{
     setCareerMode("employer");
     const orgPanel=$("employerOrgPanel"),jobPanel=$("jobFormPanel");
-    if(orgPanel){orgPanel.hidden=false;orgPanel.removeAttribute("aria-hidden");orgPanel.style.display="";}
-    if(jobPanel){jobPanel.hidden=false;jobPanel.removeAttribute("aria-hidden");jobPanel.style.display="";}
+    [orgPanel,jobPanel].forEach(panel=>{
+      if(panel){panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";}
+    });
     loadOrganizations();
     jobPanel?.scrollIntoView({behavior:"smooth",block:"start"});
   });
