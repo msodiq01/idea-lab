@@ -86,7 +86,14 @@ test("Auth entry page prevents duplicate submissions and validates email domains
   assert.match(html, /emailRedirectTo:new URL\("auth\.html"\+/);
 });
 
-test("Signup captures a display name and preserves the requested destination", () => {\n  assert.match(html, /id="signupFullName"/);\n  assert.match(html, /data:\\{full_name:fullName\\}/);\n  assert.match(html, /function safeNext\\(\\)/);\n  assert.match(html, /continueToRequestedPage\\(result\\.data\\.session\\)/);\n});\n\ntest("Auth page hides phone OTP while the Supabase phone provider is not enabled", () => {
+test("Signup captures a display name and preserves the requested destination", () => {
+  assert.match(html, /id="signupFullName"/);
+  assert.match(html, /data:\\{full_name:fullName\\}/);
+  assert.match(html, /function safeNext\\(\\)/);
+  assert.match(html, /continueToRequestedPage\\(result\\.data\\.session\\)/);
+});
+
+test("Auth page hides phone OTP while the Supabase phone provider is not enabled", () => {
   assert.match(html, /const phoneTab=document\.querySelector\('\[data-channel="phone"\]'\);if\(phoneTab\)phoneTab\.hidden=true/);
   assert.match(html, /\.tab\[hidden\]\{display:none!important\}/);
 });
