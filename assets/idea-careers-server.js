@@ -1382,6 +1382,22 @@
   readJobDraft();
   form.addEventListener("input",saveJobDraft);
   form.addEventListener("change",saveJobDraft);
+  let pendingVacancyPostIdempotencyKey=null;
+  function getVacancyPostIdempotencyKey(){
+    if(pendingVacancyPostIdempotencyKey)return pendingVacancyPostIdempotencyKey;
+    const storageKey="ideaLab.vacancyPost.idempotencyKey:"+userId;
+    try{pendingVacancyPostIdempotencyKey=sessionStorage.getItem(storageKey)||"";}catch(_){}
+    if(!pendingVacancyPostIdempotencyKey){
+      if(!window.crypto?.randomUUID)throw new Error("Xavfsiz so‘rov kalitini yaratib bo‘lmadi. HTTPS orqali qayta oching.");
+      pendingVacancyPostIdempotencyKey=window.crypto.randomUUID();
+      try{sessionStorage.setItem(storageKey,pendingVacancyPostIdempotencyKey);}catch(_){}
+    }
+    return pendingVacancyPostIdempotencyKey;
+  }
+  function clearVacancyPostIdempotencyKey(){
+    pendingVacancyPostIdempotencyKey=null;
+    try{sessionStorage.removeItem("ideaLab.vacancyPost.idempotencyKey:"+userId);}catch(_){}
+  }
   async function createJob(event){
     event.preventDefault();
     if(!userId){alert("Vakansiya joylashtirish uchun avval akkauntga kiring.");location.href="auth.html?next=career.html";return;}
@@ -1418,14 +1434,27 @@
     if(input.contactName.length<2){alert("Aloqa uchun mas’ul shaxs ismini kiriting.");return;}
     if(!/^998[0-9]{9}$/.test(contactDigits)){alert("Telefon raqamini +998 90 123 45 67 formatida kiriting.");return;}
     if(jobSubmitInFlight)return;
+    if(!window.confirm("Vakansiya joylashtirish narxi: 10 IC (10 000 so‘m). To‘lov faqat IDEA LAB test hamyonidagi ichki kreditdan yechiladi. Moderator vakansiyani rad etsa, 10 IC qaytariladi. Davom etasizmi?"))return;
     const submit=form.querySelector('[type="submit"]');
+    let idempotencyKey;
+    try{idempotencyKey=getVacancyPostIdempotencyKey();}
+    catch(error){setStatus(error?.message||"Xavfsiz so‘rov kaliti yaratilmadi.",true);return;}
     jobSubmitInFlight=true;if(submit)submit.disabled=true;
-    setStatus("Vakansiya serverga joylanmoqda…");
+    setStatus("IDEA COIN balansi tekshirilmoqda va vakansiya yuborilmoqda…");
     try{
-      const r=await data.createJobPost(input);
-      if(!r.ok){setStatus(errorText(r),true);return;}
+      const r=await data.createJobPost(input,idempotencyKey);
+      if(!r.ok){
+        if(r.error?.code==="INSUFFICIENT_BALANCE"){
+          setStatus("IDEA COIN balansi yetarli emas: "+(r.error.balanceIc??0)+" IC. Vakansiya joylash uchun 10 IC kerak. Hamyoningizni ochib balansni tekshiring.",true);
+        }else{
+          setStatus(errorText(r),true);
+        }
+        return;
+      }
+      clearVacancyPostIdempotencyKey();
       form.reset();clearJobDraft();if($("jobFormPanel")){$("jobFormPanel").hidden=false;$("jobFormPanel").style.display="";}
-      setStatus("Vakansiya moderator tekshiruviga yuborildi. Tasdiqlangach ochiq katalogda ko‘rinadi.");
+      const balanceText=Number.isFinite(Number(r.meta?.balanceIc))?" Qolgan balans: "+r.meta.balanceIc+" IC.":"";
+      setStatus((r.meta?.replay?"Vakansiya avval yuborilgan — ikkinchi marta to‘lov olinmadi.":"10 IC yechildi. Vakansiya moderator tekshiruviga yuborildi.")+balanceText);
       await loadJobs();await loadOwnedJobs();
     }finally{jobSubmitInFlight=false;if(submit)submit.disabled=false;}
   }
