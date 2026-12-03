@@ -706,7 +706,9 @@
     const titleWords=new Set(title.split(" ").filter(Boolean));
     const hasWholePhrase=(haystack,needle)=>!!needle&&(" "+haystack+" ").includes(" "+needle+" ");
     const reasons=[];let score=0;
-    const roleHit=roles.some(role=>hasWholePhrase(title,role)||role.split(" ").some(word=>word.length>3&&titleWords.has(word)));
+    // A role must match the title as a complete phrase or complete word.
+    // A shared generic word buried in a longer role must not create a false match.
+    const roleHit=roles.some(role=>hasWholePhrase(title,role)||(role.split(" ").length===1&&titleWords.has(role)));
     if(roleHit){score+=35;reasons.push("Kasbiy yo‘nalishingiz vakansiya lavozimiga mos");}
     const matchedSkills=skills.filter(skill=>skill.length>1&&hasWholePhrase(all.trim(),skill));
     if(matchedSkills.length){score+=Math.min(35,Math.round(35*matchedSkills.length/Math.max(1,Math.min(skills.length,4))));reasons.push("Mos ko‘nikmalar: "+matchedSkills.slice(0,5).join(", "));}
@@ -721,6 +723,20 @@
     const place=normalizeMatchText(job.place||"");
     if(city&&(/samarqand|samarkand/.test(city))&&/samarqand|samarkand/.test(place)){score+=10;reasons.push("Hudud mos: Samarqand");}
     else if(city&&hasWholePhrase(place,city)){score+=10;reasons.push("Hudud mos");}
+    const salaryLabel=String(job.pay||"").toLocaleLowerCase("uz-UZ");
+    const salaryAmounts=Array.from(salaryLabel.matchAll(/(\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(mln|million|млн|ming|тыс)?/gi))
+      .map(match=>{
+        const amount=Number(match[1].replace(/[\s\u00a0]/g,"").replace(",","."));
+        if(!Number.isFinite(amount))return 0;
+        return /mln|million|млн/i.test(match[2]||"")?amount*1000000:/ming|тыс/i.test(match[2]||"")?amount*1000:amount;
+      }).filter(amount=>amount>0);
+    const vacancySalaryMin=salaryAmounts[0]||0;
+    const vacancySalaryMax=salaryAmounts[1]||vacancySalaryMin;
+    const expectedMin=Math.max(0,Number(profile.min_salary_uzs)||0);
+    if(expectedMin>0&&vacancySalaryMax>0){
+      if(vacancySalaryMax>=expectedMin){score+=5;reasons.push("Maosh kutilmangizga mos yoki undan yuqori");}
+      else{score-=8;reasons.push("Ko‘rsatilgan maosh kutilmangizdan past bo‘lishi mumkin");}
+    }
     const preferredTypes=Array.isArray(profile.employment_types)?profile.employment_types:[];
     const schedule=normalizeMatchText(job.schedule||"");
     const typeSignals={
@@ -782,6 +798,8 @@
       skill_tags:splitTags($("resumeSkills")?.value||"",30),
       experience_years:Number($("resumeYears")?.value||0),
       city:$("resumeCity")?.value||"",
+      min_salary_uzs:Number($("resumeMinSalary")?.value||0),
+      max_salary_uzs:Number($("resumeMaxSalary")?.value||0),
       employment_types:Array.from($("resumeEmploymentTypes")?.querySelectorAll('input[type="checkbox"]:checked')||[]).map(option=>option.value),
       availability_status:$("resumeAvailability")?.value||"open"
     };
