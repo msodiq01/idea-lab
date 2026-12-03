@@ -473,6 +473,24 @@ test("resume editing clearly warns about unsaved changes and resets after loadin
   assert.match(server, /updateResumeDirtyStatus\(\)/);
 });
 
+
+test("resume readiness counts only essential fields and accepts zero years of experience", () => {
+  assert.match(server, /const guidance=\[\s*\{id:"resumeFullName"/);
+  assert.match(server, /\{id:"resumeRoles"/);
+  assert.match(server, /\{id:"resumeYears"/);
+  assert.match(server, /Number\.isInteger\(Number\(\$\("resumeYears"\)\?\.value\)\).*<=50/);
+  assert.match(server, /const latestChecks=\[Boolean\(clean\(\$\("resumeFullName"/);
+  const progressBlock=server.slice(server.indexOf("function updateSeekerCabinet"),server.indexOf("let seekerApplicationCount"));
+  assert.doesNotMatch(progressBlock, /resumeCity|resumeSkills|resumeEducation/);
+});
+
+test("resume labels clearly mark optional fields and explain zero-experience entry", () => {
+  assert.match(page, /resumeCity[^\n]*ixtiyoriy/);
+  assert.match(page, /resumeSkills[^\n]*ixtiyoriy/);
+  assert.match(page, /resumeEducation[^\n]*ixtiyoriy/);
+  assert.match(page, /Tajribangiz bo‘lmasa, 0 ni qoldiring/);
+});
+
 test("application message counter guides length and prevents too-short submissions", () => {
   assert.match(server, /id="ilApplyMessageCount"/);
   assert.match(server, /id="ilApplyMessageHint"/);
