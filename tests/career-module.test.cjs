@@ -363,8 +363,10 @@ test("external matching requires a real role-title match and considers salary ex
   const falseRole = sandbox.scoreExternalVacancy({title:"Marketing bo‘yicha yordamchi",details:"Administrator bilan ishlash tajribasi",experience:"Tajriba talab qilinmaydi",pay:"7 500 000–9 000 000 so‘m"}, profile);
   assert.equal(falseRole.score, 15, "a role mentioned only in details must not earn role-title points");
   assert.ok(falseRole.reasons.some(reason => reason.includes("Maosh kutilmangizga mos")));
-  const exactRole = sandbox.scoreExternalVacancy({title:"Administrator",details:"Mijozlar bilan ishlash",experience:"Tajriba talab qilinmaydi",pay:"3 000 000–4 000 000 so‘m"}, profile);
-  assert.ok(exactRole.score < falseRole.score, "a salary below the stated minimum should lower the score");
+  const lowSalaryJob = {title:"Administrator",details:"Mijozlar bilan ishlash",experience:"Tajriba talab qilinmaydi",pay:"3 000 000–4 000 000 so‘m"};
+  const exactRole = sandbox.scoreExternalVacancy(lowSalaryJob, profile);
+  const sameJobWithoutSalaryPreference = sandbox.scoreExternalVacancy(lowSalaryJob, {...profile,min_salary_uzs:0});
+  assert.ok(exactRole.score < sameJobWithoutSalaryPreference.score, "a salary below the stated minimum should lower the same vacancy's score");
   assert.ok(exactRole.reasons.some(reason => reason.includes("kutilmangizdan past")));
 });
 
