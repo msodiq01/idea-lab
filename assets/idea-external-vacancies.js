@@ -1,6 +1,6 @@
-/* IDEA LAB — externally sourced Samarqand vacancies, 28–29 Nov 2026.
- * Cards are labelled with the source's published date/time; missing data is never guessed.
- * This is a read-only source list, not a claim that the employer has verified the vacancy.
+/* IDEA LAB — 10 externally sourced vacancies across Uzbekistan.
+ * Source pages checked on 03 Dec 2026; salary and experience are shown only where listed.
+ * External listings are not employer-verified by IDEA LAB; candidates must confirm terms at source.
  */
 (() => {
   "use strict";
@@ -150,10 +150,10 @@
     const card = document.createElement("article");
     card.className = "card";
     card.dataset.ilExternalVacancy = "true";
-    card.dataset.ilExternalSource = "community";
+    card.dataset.ilExternalSource = "job-board";
     card.dataset.ilTitle = job.title;
     card.dataset.ilRegion = job.region || "Hudud ko‘rsatilmagan";
-    card.dataset.ilDistrict = (job.place.split("·")[1] || job.place.replace("Samarqand viloyati","").replace("Samarqand shahri","").trim() || "Samarqand shahri").trim();
+    card.dataset.ilDistrict = (job.place.split("·")[1] || "").trim();
     card.dataset.ilPublished = (job.date.match(/\d{2}\.\d{2}\.\d{4}/)?.[0] || "").split(".").reverse().join("-");
     card.dataset.ilOpenings = "1";
     addText(card,"h3",job.title);
@@ -199,7 +199,7 @@
     sourceLink.href = job.source;
     sourceLink.target = "_blank";
     sourceLink.rel = "noopener noreferrer";
-    sourceLink.textContent = "Manbada ko‘rish va ariza topshirish";
+    sourceLink.textContent = "Vakansiyani manba sahifasida ko‘rish";
     source.append(sourceLink);
     card.append(source);
     return card;
