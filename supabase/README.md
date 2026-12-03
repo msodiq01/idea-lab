@@ -167,3 +167,12 @@ Bu hujjatlar deploy bajarmaydi. Staging loyihasi tanlanmagan, migrationlar qo'll
 - Hozirgi IDEA COIN hisoblari test rejimida; mavjud hisoblar 0 IC bilan boshlangan. Real pul, to‘lov provayderi, naqdlashtirish va foydalanuvchilararo o‘tkazma yoqilmagan.
 - Qabul sinovi: `node --test tests/*.test.cjs`. Ijobiy to‘lov va qaytarim oqimi real test akkauntida alohida tekshirilmaguncha production moliyaviy xizmat sifatida taqdim etilmaydi.
 
+### Administrator-only sinov krediti
+
+- Edge Function: `functions/idea-coin-test-credit/index.ts`; production'da `idea-coin-test-credit` nomi bilan faol va JWT tekshiruvi yoqilgan.
+- Faqat `user_roles` jadvalidagi `admin` yoki `moderator` roliga ega akkaunt test kredit bera oladi.
+- Bitta amalda 1–100 IC oralig‘i ruxsat etiladi; har bir amal sabab bilan qayd etiladi va ledger'da `test_topup` sifatida saqlanadi.
+- Idempotency lock va yagona ledger kaliti takroriy kredit berilishining oldini oladi.
+- Bu funksiya haqiqiy to‘lov emas; pul yechmaydi va tashqi to‘lov provayderiga ulanmagan.
+- Hozir `user_roles` jadvalida admin/moderator roli mavjud emas. Shu sababli sinov krediti hech kimga berilmadi; administrator roli alohida vakolatli tartibda belgilanmaguncha funksiya 403 qaytaradi.
+
