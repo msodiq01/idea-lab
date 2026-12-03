@@ -714,7 +714,7 @@
     if(matchedSkills.length){score+=Math.min(35,Math.round(35*matchedSkills.length/Math.max(1,Math.min(skills.length,4))));reasons.push("Mos ko‘nikmalar: "+matchedSkills.slice(0,5).join(", "));}
     const years=Math.max(0,Number(profile.experience_years)||0);
     const experience=clean(job.experience||job.details||"").toLocaleLowerCase("uz-UZ");
-    const minExperience=experience.match(/(?:kamida|min(?:imum)?|ot)\\s*(\\d+)\\s*yil|(\\d+)\\s*[-–]\\s*\\d+\\s*yil|(\\d+)\\s*\\+\\s*yil/);
+    const minExperience=experience.match(/(?:kamida|min(?:imum)?|ot)\s*(\d+)\s*yil|(\d+)\s*[-–]\s*\d+\s*yil|(\d+)\s*\+\s*yil/);
     const requiredYears=minExperience?Number(minExperience[1]||minExperience[2]||minExperience[3]||0):0;
     if(requiredYears>0&&years>=requiredYears){score+=10;reasons.push("Tajriba talabi rezyumeingizga mos");}
     else if(requiredYears>0&&years<requiredYears){reasons.push("Vakansiyada "+requiredYears+" yil tajriba talabi bor — ish beruvchi bilan aniqlashtiring");}
