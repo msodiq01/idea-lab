@@ -980,19 +980,6 @@
         "contacts": [],
         "source": "https://uzbekai.com/ish/159710.html?l=en"
       },
-      {
-        "title": "Oila shifokori",
-        "region": "Surxondaryo viloyati",
-        "place": "Sherobod tumani · 87-sonli qishloq oilaviy poliklinikasi",
-        "pay": "4 000 000 so‘m / oy",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Tajriba talab qilinmaydi",
-        "company": "Sherobod tuman tibbiyot birlashmasi",
-        "date": "Arizalar: 02.12.2026–11.12.2026",
-        "details": "Tibbiyot sohasini tamomlagan shifokor talab qilinadi.",
-        "contacts": [],
-        "source": "https://uzbekai.com/ish/157377.html"
-      }
   ];
 
   window.IDEALAB_EXTERNAL_VACANCIES = jobs;
