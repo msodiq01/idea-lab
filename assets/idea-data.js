@@ -375,11 +375,11 @@
         .order("published_at", { ascending: false })
         .range(offset, offset + pageSize - 1));
     },
-    createJobPost(input = {}) {
+    async createJobPost(input = {}, idempotencyKey = "") {
       const types = ["full_time", "part_time", "remote", "internship", "freelance"];
       const skills = input.requiredSkills || [];
       const years = Number(input.experienceYearsMin || 0);
-      if (!isUuid(input.organizationId) || !requiredText(input.title, 3, 100) ||
+      if (!isUuid(input.organizationId) || !isUuid(idempotencyKey) || !requiredText(input.title, 3, 100) ||
           !requiredText(input.description, 40, 3000) || !requiredText(input.location, 2, 120) || !requiredText(input.region, 2, 80) || !requiredText(input.district, 2, 100) ||
           !Number.isInteger(Number(input.openingsCount)) || Number(input.openingsCount) < 1 || Number(input.openingsCount) > 500 ||
           (input.salary || "").length > 120 || !types.includes(input.employmentType) ||
@@ -390,15 +390,48 @@
           !/^998[0-9]{9}$/.test(String(input.contactPhone || "").replace(/\D/g, ""))) {
         return Promise.resolve(fail("INVALID_JOB_POST", "Vakansiya maydonlari noto‘g‘ri."));
       }
-      return runPublicCommand("idea_lab_create_job_post", {
-        p_organization_id: input.organizationId, p_title: input.title.trim(),
-        p_description: input.description.trim(), p_salary_label: input.salary || "",
-        p_location_label: input.location.trim(), p_employment_type: input.employmentType,
-        p_required_skills: skills.map(x => x.trim()), p_experience_years_min: years,
-        p_schedule_label: input.schedule || "", p_openings_count: Number(input.openingsCount),
-        p_region_label: input.region.trim(), p_district_label: input.district.trim(),
-        p_contact_name: input.contactName.trim(), p_contact_phone: input.contactPhone.trim()
-      });
+      const client = getClient();
+      if (!client || typeof client.functions?.invoke !== "function") {
+        return fail("BACKEND_NOT_CONFIGURED", "Vakansiya to‘lovi xizmati hozircha ulanmagan.");
+      }
+      try {
+        const response = await client.functions.invoke("idea-vacancy-paid", {
+          body: {
+            organizationId: input.organizationId,
+            title: input.title.trim(),
+            description: input.description.trim(),
+            salary: input.salary || "",
+            location: input.location.trim(),
+            region: input.region.trim(),
+            district: input.district.trim(),
+            employmentType: input.employmentType,
+            requiredSkills: skills.map(x => x.trim()),
+            experienceYearsMin: years,
+            schedule: input.schedule || "",
+            openingsCount: Number(input.openingsCount),
+            contactName: input.contactName.trim(),
+            contactPhone: input.contactPhone.trim(),
+            idempotencyKey
+          }
+        });
+        if (response?.error) {
+          return fail("PAYMENT_SERVICE_ERROR", "IDEA COIN xizmati javob bermadi. Hamyon tarixini tekshirmasdan qayta to‘lov yubormang.");
+        }
+        const result = response?.data;
+        if (!result?.ok) {
+          return {
+            ok: false, data: null,
+            error: {
+              code: result?.code || "VACANCY_NOT_CREATED",
+              message: result?.message || "Vakansiya joylashtirilmadi.",
+              balanceIc: Number.isFinite(Number(result?.balanceIc)) ? Number(result.balanceIc) : null
+            }
+          };
+        }
+        return { ok: true, data: result.vacancyId, meta: result, error: null };
+      } catch (_) {
+        return fail("PAYMENT_SERVICE_ERROR", "IDEA COIN xizmati bilan bog‘lanib bo‘lmadi. Hamyon tarixini tekshiring.");
+      }
     },
     getMyJobSeekerProfile() {
       return runPublicCommand("idea_lab_get_my_job_seeker_profile", {});
