@@ -1552,19 +1552,7 @@
         "contacts": [],
         "source": "https://uzbekai.com/ish/110225.html?l=ru"
       },
-      {
-        "title": "Vazir o‘rinbosari",
-        "region": "Qoraqalpog‘iston Respublikasi",
-        "place": "Nukus shahri",
-        "pay": "Manbada ko‘rsatilmagan",
-        "schedule": "Dushanba–juma · 09:00–18:00",
-        "experience": "4 yil",
-        "company": "Qoraqalpog‘iston Respublikasi Qurilish va uy-joy kommunal xo‘jaligi vazirligi",
-        "date": "Arizalar: 29.11.2026–03.12.2026",
-        "details": "Arxitektura, qurilish yoki muhandislik-kommunikatsiya sohasi bo‘yicha oliy ma’lumot va 4 yillik ish tajribasi talab qilinadi. Ariza muddati 03.12.2026 kuni tugaydi.",
-        "contacts": [],
-        "source": "https://uzbekai.com/ish/159141.html?l=en"
-      },
+
       {
         "title": "17-hudud Arablar MFY kompleks ijtimoiy xizmat xodimi",
         "region": "Xorazm viloyati",
@@ -1578,19 +1566,7 @@
         "contacts": [],
         "source": "https://uzbekai.com/ish/159793.html"
       },
-      {
-        "title": "30-hudud Qo‘ng‘irot MFY kompleks ijtimoiy xizmat xodimi",
-        "region": "Xorazm viloyati",
-        "place": "Urganch shahri · Qo‘ng‘irot MFY",
-        "pay": "5 100 000 so‘m / oy",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Tajriba talab qilinmaydi",
-        "company": "Ijtimoiy himoya milliy agentligi Xorazm viloyati boshqarmasi · Urganch shahar Inson markazi",
-        "date": "Arizalar: 29.11.2026–03.12.2026",
-        "details": "Ijtimoiy xizmat, muloqot va jamoada ishlash ko‘nikmalari talab qilinadi. Ariza muddati 03.12.2026 kuni tugaydi.",
-        "contacts": [],
-        "source": "https://uzbekai.com/ish/159154.html"
-      },
+
       {
         "title": "Markaziy poliklinika mudiri o‘rinbosari",
         "region": "Xorazm viloyati",
@@ -1760,19 +1736,7 @@
         "contacts": [],
         "source": "https://uzbekai.com/ishlar/sirdaryo.html"
       },
-      {
-        "title": "Oilaviy shifokor",
-        "region": "Xorazm viloyati",
-        "place": "Xiva tumani",
-        "pay": "Manbada ko‘rsatilmagan",
-        "schedule": "Dushanba–juma · 09:00–17:12",
-        "experience": "Tajriba talab qilinmaydi",
-        "company": "Xiva tumani tibbiyot birlashmasi",
-        "date": "Arizalar: 29.11.2026–08.12.2026",
-        "details": "Oliy tibbiy ma’lumot va oilaviy shifokor mutaxassisligi talab qilinadi.",
-        "contacts": [],
-        "source": "https://uzbekai.com/ish/157?l=ru"
-      },
+
       {
         "title": "Waiter, samsa maker, parking attendant and cook",
         "region": "Jizzax viloyati",
@@ -1889,6 +1853,45 @@
         "details": "E’londa erkak nomzodlar va 20–40 yosh talabi ko‘rsatilgan.",
         "contacts": [],
         "source": "https://www.staffix.uz/uz/vacancies/ishchi-jizzax-0013020"
+      },
+      {
+        "title": "19-son maktab hamshirasi",
+        "region": "Xorazm viloyati",
+        "place": "Xiva tumani",
+        "pay": "1 300 000 so‘m / oy · 0,5 stavka",
+        "schedule": "Dushanba–juma · 08:30–12:00",
+        "experience": "Tajriba talab qilinmaydi",
+        "company": "Xiva tumani tibbiyot birlashmasi · Ko‘p tarmoqli markaziy poliklinika",
+        "date": "Arizalar: 01.12.2026–05.12.2026",
+        "details": "O‘rta maxsus tibbiy diplom talab qilinadi. Vaqtinchalik ish — asosiy xodim bola parvarishlash ta’tilidan qaytguniga qadar.",
+        "contacts": [],
+        "source": "https://uzbekai.com/ish/159393.html"
+      },
+      {
+        "title": "Cableman-welder — 15th link",
+        "region": "Sirdaryo viloyati",
+        "place": "Sirdaryo viloyati · 15-hudud",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "Dushanba–shanba · 09:00–17:00, shanba 09:00–13:00",
+        "experience": "Kamida 6 oy amaliy tajriba",
+        "company": "Uztelecom · Janubi-g‘arbiy filial, Sirdaryo viloyati",
+        "date": "Hujjatlar: 19.12.2026 gacha",
+        "details": "Telekommunikatsiya kabel liniyalarini payvandlash, ulash va sinash; o‘rta maxsus yoki texnik kasbiy ma’lumot hamda optik/mis kabellar bilan ishlash ko‘nikmalari talab qilinadi.",
+        "contacts": [],
+        "source": "https://uztelecom.uz/en/vacancies/sirdarya-region/southwestern-branch-1/cableman-welder-15th-link/"
+      },
+      {
+        "title": "Garov bilan ishlash bo‘yicha menejer",
+        "region": "Qoraqalpog‘iston Respublikasi",
+        "place": "Qoraqalpog‘iston Respublikasi bo‘ylab",
+        "pay": "Manbada ko‘rsatilmagan",
+        "schedule": "Manbada ko‘rsatilmagan",
+        "experience": "Bank tizimida kamida 2 yil",
+        "company": "SQB · Garov markazi, hududlarda garov bilan ishlash xizmati",
+        "date": "E’lon: 26.11.2026 · faol vakansiyalar sahifasida",
+        "details": "Oliy iqtisodiy, yuridik yoki boshqa oliy ma’lumot; garov va baholash qonunchiligi, kredit ta’minoti hujjatlari hamda MS Office bilan ishlash ko‘nikmalari talab qilinadi. Hudud bo‘ylab xizmat safarlariga tayyorlik zarur.",
+        "contacts": [],
+        "source": "https://www.sqb.uz/press-center/faol-bo-sh-ish-o-rinlari/sqb-qoraqalpog-iston-respublika1sida-garov-bilan-ishlash-bo-yicha-menejer-lavozimiga-nomzodlarni-takl/"
       }
   ];
 
