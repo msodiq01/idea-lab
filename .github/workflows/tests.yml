@@ -40,4 +40,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check IDEA LAB Edge Functions
-        run: deno check supabase/functions/idea-ai/index.ts supabase/functions/idea-career-ai/index.ts supabase/functions/idea-vacancy-paid/index.ts supabase/functions/idea-coin-test-credit/index.ts
+        run: deno check supabase/functions/idea-ai/index.ts supabase/functions/idea-career-ai/index.ts supabase/functions/idea-vacancy-paid/index.ts supabase/functions/idea-coin-test-credit/index.ts supabase/functions/idea-coin-topup-intent/index.ts
