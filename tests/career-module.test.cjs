@@ -282,8 +282,10 @@ test("external vacancies share the active catalogue filters and sorting instead 
   assert.match(server, /const entries=\[/);
   assert.match(server, /entries\.sort/);
   const external = read("assets/idea-external-vacancies.js");
-  assert.match(external, /Poyabzal ishlab chiqarish fabrikasiga ishchi va mutaxassislar/);
-  assert.match(external, /HR Specialist — kadrlar bo‘yicha mutaxassis/);
+  assert.match(external, /Online Academic Support — o‘qituvchi assistenti/);
+  assert.match(external, /Jacobs savdo vakili/);
+  assert.match(external, /Qoraqalpog‘iston Respublikasi/);
+  assert.match(external, /Manba 03\.12\.2026 kuni tekshirildi/);
 });
 
 test("vacancy statistics count all sourced listings and only count filtered cards as visible", () => {
@@ -561,5 +563,6 @@ test("Career first-time experience uses concise role choices and progressive fil
   assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-layout-alignment-2"));
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /career-mode-actions/);
-  assert.match(css, /grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)!important/);
+  assert.match(css, /hero-actions\\.career-mode-actions/);
+  assert.match(css, /display:inline-flex/);
 });
