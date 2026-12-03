@@ -10,3 +10,6 @@ verify_jwt = true
 
 [functions.idea-vacancy-paid]
 verify_jwt = true
+
+[functions.idea-coin-test-credit]
+verify_jwt = true
