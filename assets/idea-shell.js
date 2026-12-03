@@ -31,4 +31,10 @@
  renderSystemStatus();
  document.querySelectorAll("body > header.navbar, body > header.header").forEach(n=>n.classList.add("il-legacy-nav-shell"));document.querySelectorAll("body > nav, body nav.nav-links, body nav.nav").forEach(n=>{if(!root.contains(n))n.remove()});
  const menu=root.querySelector(".il-all-menu");if(menu){const summary=menu.querySelector("summary");document.addEventListener("click",event=>{if(menu.open&&!menu.contains(event.target))menu.open=false});menu.addEventListener("click",event=>{if(event.target.closest("a"))menu.open=false});document.addEventListener("keydown",event=>{if(event.key==="Escape"&&menu.open){menu.open=false;summary.focus()}})}
+ // Global Support launcher is shared by every page using the platform shell.
+ const supportWidget=document.createElement("script");
+ supportWidget.src="assets/idea-support.js?v=20261203-support-1";
+ supportWidget.defer=true;
+ document.head.appendChild(supportWidget);
+
 })();
