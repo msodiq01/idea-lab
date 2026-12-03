@@ -13,3 +13,6 @@ verify_jwt = true
 
 [functions.idea-coin-test-credit]
 verify_jwt = true
+
+[functions.idea-coin-topup-intent]
+verify_jwt = true
