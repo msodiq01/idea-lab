@@ -32,7 +32,8 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 </style>
 <link rel="stylesheet" href="assets/idea-visual-system.css">
 <link rel="stylesheet" href="assets/idea-career-studio.css?v=20261203-resume-clarity-1">
-<link rel="stylesheet" href="assets/idea-vacancies-v2.css?v=20261202-vacancy-hub-v1">
+<link rel="stylesheet" href="assets/idea-vacancies-v2.css?v=20261202-vacancy-hub-v1
+<link rel="stylesheet" href="assets/idea-vacancy-reader.css?v=20261204-reader-1">">
 </head>
 <body class="career-page">
 
@@ -151,7 +152,54 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 </div>
 </div><div class="hero-actions"><button class="btn secondary" id="jobPreviewButton" type="button">Oldindan ko‘rish</button><button class="btn green" type="submit">Vakansiyani joylashtirish</button></div><div id="jobPreview" class="card" hidden aria-live="polite" style="margin-top:14px"></div>
 </form></div>
-<div class="searchrow"><input class="search" id="jobSearch" type="search" placeholder="Qaysi ishni qidiryapsiz?"><details class="career-advanced-filters"><summary>Filtrlar</summary><div class="career-advanced-filter-fields"><input class="search" id="jobLocationFilter" type="search" placeholder="Shahar / hudud"><select class="search" id="jobSalaryFilter"><option value="0">Maosh: barchasi</option><option value="2000000">2 mln+ so‘m</option><option value="3000000">3 mln+ so‘m</option><option value="5000000">5 mln+ so‘m</option></select><select class="search" id="jobSort"><option value="default">Saralash: standart</option><option value="title">Lavozim A–Z</option><option value="salary">Maosh yuqoridan</option></select><select class="search" id="jobFilter"><option value="">Barcha ish turlari</option><option>To‘liq ish kuni</option><option>Yarim stavka</option><option>Masofaviy</option><option>Amaliyot</option><option>Frilans</option></select></div></details></div><div class="panel" id="vacancyStats" aria-live="polite">
+<div class="il-vacancy-search-panel" aria-label="Vakansiyalarni qidirish">
+  <div class="il-vacancy-search-main">
+    <label class="il-vacancy-search-label" for="jobSearch">Qaysi ishni qidiryapsiz?</label>
+    <input class="search" id="jobSearch" type="search" placeholder="Masalan: administrator, sotuvchi, oshpaz…" autocomplete="off">
+    <label class="il-vacancy-search-label" for="jobLocationFilter">Hudud</label>
+    <select class="search" id="jobLocationFilter">
+      <option value="">Barcha hududlar</option>
+      <option>Samarqand shahri</option><option>Samarqand tumani</option><option>Urgut tumani</option>
+      <option>Jomboy tumani</option><option>Toyloq tumani</option><option>Oqdaryo tumani</option>
+      <option>Bulung‘ur tumani</option><option>Ishtixon tumani</option><option>Pastdarg‘om tumani</option>
+      <option>Nurobod tumani</option><option>Kattaqo‘rg‘on shahri</option><option>Kattaqo‘rg‘on tumani</option>
+      <option>Qo‘shrabot tumani</option><option>Narpay tumani</option><option>Payariq tumani</option>
+    </select>
+    <button class="btn secondary" id="jobClearFilters" type="button">Tozalash</button>
+  </div>
+  <details class="career-advanced-filters">
+    <summary>Qo‘shimcha filtrlar <span>Kasb turi, maosh, bandlik va saralash</span></summary>
+    <div class="career-advanced-filter-fields">
+      <label class="il-vacancy-filter-field">Kasb yo‘nalishi
+        <select class="search" id="jobCategoryFilter">
+          <option value="">Barcha kasblar</option><option value="office">Ofis va boshqaruv</option>
+          <option value="sales">Savdo</option><option value="service">Xizmat ko‘rsatish</option>
+          <option value="education">Ta’lim</option><option value="production">Ishlab chiqarish</option>
+        </select>
+      </label>
+      <label class="il-vacancy-filter-field">Eng kam maosh
+        <select class="search" id="jobSalaryFilter">
+          <option value="0">Maosh bo‘yicha cheklov yo‘q</option><option value="2000000">2 mln so‘mdan</option>
+          <option value="3000000">3 mln so‘mdan</option><option value="4000000">4 mln so‘mdan</option>
+          <option value="5000000">5 mln so‘mdan</option><option value="7000000">7 mln so‘mdan</option>
+          <option value="10000000">10 mln so‘mdan</option>
+        </select>
+      </label>
+      <label class="il-vacancy-filter-field">Ish turi
+        <select class="search" id="jobFilter">
+          <option value="">Barcha bandlik turlari</option><option>To‘liq ish kuni</option>
+          <option>Yarim stavka</option><option>Masofaviy</option><option>Amaliyot</option><option>Frilans</option>
+        </select>
+      </label>
+      <label class="il-vacancy-filter-field">Saralash
+        <select class="search" id="jobSort">
+          <option value="newest">Eng yangi e’lonlar</option><option value="salary">Maosh yuqoridan</option>
+          <option value="title">Lavozim A–Z</option>
+        </select>
+      </label>
+    </div>
+  </details>
+</div><div class="panel" id="vacancyStats" aria-live="polite">
 <h3>Vakansiyalar statistikasi</h3>
 <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px">Ko‘rsatkich</th><th style="text-align:right;padding:10px">Natija</th></tr></thead><tbody id="vacancyStatsRows"></tbody></table></div>
 </div>
