@@ -16,9 +16,15 @@
 .il-job-map-count{color:#fff;font-size:25px;font-weight:900}
 .il-job-map-count-label{color:#aaa7c2;font-size:10px}
 .il-job-map-list{display:grid;align-content:start;gap:8px;max-height:390px;overflow:auto;padding:11px}
-.il-job-map-item{display:grid;gap:4px;width:100%;padding:11px;text-align:left;border:1px solid rgba(190,178,225,.13);border-radius:12px;background:#17172a;color:#f5f3ff;cursor:pointer}
-.il-job-map-item strong{font-size:11px;line-height:1.4}
-.il-job-map-item span{font-size:10px;color:#aaa7c2}
+.il-job-map-item{display:grid;gap:6px;width:100%;padding:12px;text-align:left;border:1px solid rgba(190,178,225,.13);border-radius:13px;background:linear-gradient(145deg,#1a1a31,#141c2b);color:#f5f3ff;cursor:pointer;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.il-job-map-item:hover{border-color:rgba(167,139,250,.55);background:linear-gradient(145deg,#252044,#172235);transform:translateY(-1px)}
+.il-job-map-item-title{font-size:12px;line-height:1.4;color:#fff}
+.il-job-map-item-company{font-size:10px;color:#c3bdd8}
+.il-job-map-item-salary{width:max-content;max-width:100%;padding:4px 7px;border-radius:7px;background:rgba(22,199,181,.11);color:#8cf1df!important;font-size:10px;font-weight:850}
+.il-job-map-item-location{font-size:10px;color:#e3def2!important;line-height:1.45}
+.il-job-map-item-meta{font-size:9px;color:#aaa7c2!important;line-height:1.45}
+.il-job-map-item-pin{font-size:9px;color:#9fe5d9!important;line-height:1.45}
+.il-job-map-count-located{margin-top:4px;color:#8ee9dc;font-size:10px;font-weight:750}
 .il-job-map-item:focus-visible,.il-job-map-controls button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 .il-job-map-empty{padding:14px;color:#bcb6d1;font-size:11px;line-height:1.6}
 .il-job-map-legend{display:flex;gap:12px;flex-wrap:wrap;padding:11px 15px;border-top:1px solid rgba(190,178,225,.12);color:#aaa7c2;font-size:10px}
