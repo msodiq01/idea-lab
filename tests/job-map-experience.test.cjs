@@ -84,7 +84,7 @@ test("map drilldown shows total country, then region and district vacancy counts
   assert.match(script, /jm-region-marker/);
   assert.match(script, /jm-district-marker/);
   assert.match(script, /loadDistrictCountBoundaries/);
-  assert.match(script, /geoBoundaries-UZB-ADM2_simplified\.geojson/);
+  assert.match(script, /api\/current\/gbOpen\/"+country+"\/ADM2\//);
 });
 
 test("district-level filtering accepts localized and source boundary district names", () => {
