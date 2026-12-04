@@ -1,0 +1,110 @@
+/* IDEA LAB vacancy reader — clear hierarchy, simple filters, mobile-first cards */
+body.career-page .il-vacancy-search-panel{
+  display:grid;gap:13px;margin:20px 0 18px;padding:18px;
+  border:1px solid rgba(167,139,250,.22);border-radius:20px;
+  background:linear-gradient(135deg,rgba(27,24,51,.97),rgba(13,22,37,.98));
+  box-shadow:0 14px 34px rgba(0,0,0,.2);
+}
+body.career-page .il-vacancy-search-main{
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(190px,1fr) auto;
+  align-items:end;gap:10px;
+}
+body.career-page .il-vacancy-search-label{
+  display:block;align-self:end;color:#dcd7ef;font-size:11px;font-weight:800;
+}
+body.career-page .il-vacancy-search-main input,
+body.career-page .il-vacancy-search-main select,
+body.career-page .il-vacancy-filter-field select{
+  width:100%;min-width:0;min-height:48px;padding:12px 14px;
+  border:1px solid rgba(190,178,225,.22);border-radius:12px;
+  background:#0a0d1b;color:#f7f5ff;font-size:13px;
+}
+body.career-page .il-vacancy-search-main input:focus,
+body.career-page .il-vacancy-search-main select:focus,
+body.career-page .il-vacancy-filter-field select:focus{
+  outline:0;border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.16);
+}
+body.career-page #jobClearFilters{min-height:48px;white-space:nowrap}
+body.career-page .career-advanced-filters{
+  border-top:1px solid rgba(190,178,225,.12);padding-top:12px;
+}
+body.career-page .career-advanced-filters>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:38px;cursor:pointer;list-style:none;color:#d9d2f0;
+  font-size:12px;font-weight:850;
+}
+body.career-page .career-advanced-filters>summary::-webkit-details-marker{display:none}
+body.career-page .career-advanced-filters>summary:after{content:"＋";color:#8ee9dc;font-size:17px}
+body.career-page .career-advanced-filters[open]>summary:after{content:"−"}
+body.career-page .career-advanced-filters>summary span{margin-left:auto;color:#8f8aa8;font-size:10px;font-weight:500}
+body.career-page .career-advanced-filter-fields{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;padding-top:12px;
+}
+body.career-page .il-vacancy-filter-field{
+  display:grid;gap:7px;min-width:0;color:#c9c4dc;font-size:11px;font-weight:750;
+}
+body.career-page #jobResultSummary{display:flex;align-items:center;gap:8px}
+body.career-page #jobList>.il-vacancy-card,
+body.career-page #jobList>.card:not(.il-vacancy-card){
+  min-height:0!important;padding:21px!important;border-radius:19px!important;
+}
+body.career-page #jobList>.il-vacancy-card{
+  display:flex!important;flex-direction:column!important;gap:11px!important;
+  background:linear-gradient(145deg,#1b1931,#111a2b)!important;
+}
+body.career-page .il-vacancy-card-title{margin:0!important;font-size:18px!important;line-height:1.35!important}
+body.career-page .il-vacancy-company{margin:0!important;color:#aaa7c2!important;font-size:12px!important}
+body.career-page .il-vacancy-salary{
+  align-self:flex-start;padding:8px 12px;border:1px solid rgba(84,227,212,.23);
+  border-radius:11px;background:rgba(39,200,181,.09);color:#8cf1df;
+  font-size:14px;font-weight:900;line-height:1.4;
+}
+body.career-page .il-vacancy-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body.career-page .il-vacancy-meta-item{
+  display:block;padding:8px 10px;border:1px solid rgba(190,178,225,.1);
+  border-radius:10px;background:rgba(255,255,255,.025);
+  color:#c5c0d7;font-size:10px;line-height:1.5;overflow-wrap:anywhere;
+}
+body.career-page .il-vacancy-meta-item strong{color:#aaa4c5;font-weight:800}
+body.career-page .il-vacancy-details{
+  border-top:1px solid rgba(190,178,225,.12);padding-top:10px;
+}
+body.career-page .il-vacancy-details>summary{
+  cursor:pointer;color:#cfc5ff;font-size:11px;font-weight:850;list-style:none;
+}
+body.career-page .il-vacancy-details>summary::-webkit-details-marker{display:none}
+body.career-page .il-vacancy-details>summary:after{content:"  ＋";color:#8ee9dc}
+body.career-page .il-vacancy-details[open]>summary:after{content:"  −"}
+body.career-page .il-vacancy-details p{margin:9px 0 0!important;color:#d2cee0!important;font-size:12px!important;line-height:1.8!important}
+body.career-page .il-vacancy-disclaimer{
+  margin:0!important;padding:9px 11px!important;border-left:2px solid #a78bfa;
+  border-radius:8px;background:rgba(139,92,246,.07);color:#bcb6d1!important;
+  font-size:10px!important;line-height:1.55!important;
+}
+body.career-page .il-vacancy-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:auto;padding-top:5px}
+body.career-page .il-vacancy-call{
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+  padding:10px 13px;border:1px solid rgba(84,227,212,.3);border-radius:11px;
+  background:rgba(39,200,181,.12);color:#9af1e3!important;font-size:11px;font-weight:900;
+}
+body.career-page .il-vacancy-source{color:#bcb0ff!important;font-size:11px;font-weight:800}
+body.career-page .il-vacancy-no-contact{color:#aaa7c2;font-size:11px}
+body.career-page .il-vacancy-description{margin-top:10px;padding-top:9px;border-top:1px solid rgba(190,178,225,.12)}
+body.career-page .il-vacancy-description>summary{cursor:pointer;color:#cfc5ff;font-size:11px;font-weight:800}
+body.career-page .il-vacancy-description p{margin-top:8px!important;line-height:1.75!important}
+@media(max-width:850px){
+  body.career-page .career-advanced-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  body.career-page .il-vacancy-search-panel{padding:14px;border-radius:16px}
+  body.career-page .il-vacancy-search-main{grid-template-columns:1fr;gap:8px}
+  body.career-page .il-vacancy-search-label{margin-top:3px}
+  body.career-page #jobClearFilters{width:100%}
+  body.career-page .career-advanced-filter-fields{grid-template-columns:1fr}
+  body.career-page .career-advanced-filters>summary span{display:none}
+  body.career-page #jobList>.il-vacancy-card,
+  body.career-page #jobList>.card:not(.il-vacancy-card){padding:16px!important}
+  body.career-page .il-vacancy-meta{grid-template-columns:1fr}
+  body.career-page .il-vacancy-actions{display:grid;grid-template-columns:1fr}
+  body.career-page .il-vacancy-call{width:100%}
+}
