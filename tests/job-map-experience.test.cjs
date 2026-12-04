@@ -115,8 +115,8 @@ test("job map is limited to Uzbekistan and loads its province and district bound
   assert.doesNotMatch(html, /GLOBAL CAREER MAP/);
 });
 
-test("country and region selections filter the public vacancy list", () => {
-  assert.match(script, /selectedCountry=code;selectedCountryName=/);
+test("Uzbekistan region and district selections filter the public vacancy list", () => {
+  assert.match(script, /selectedCountry="UZB"/);
   assert.match(script, /!selectedCountry\|\|j\.countryCode===selectedCountry/);
   assert.match(script, /j\.regionInfo\?\.name===selectedRegion\|\|j\.region===selectedRegion/);
   assert.match(script, /countryName,region,district/);
