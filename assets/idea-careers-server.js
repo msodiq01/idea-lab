@@ -516,6 +516,10 @@
       node.dataset.ilRegion=clean(job.region_label);
       node.dataset.ilDistrict=clean(job.district_label);
       node.dataset.ilLocation=clean(job.location_label);
+      node.dataset.ilCompany=clean(job.company_name);
+      node.dataset.ilSalary=clean(job.salary_label)||"Maosh kelishiladi";
+      node.dataset.ilSchedule=clean(job.schedule_label)||employmentType(job.employment_type);
+      node.dataset.ilPublished=clean(job.created_at||job.published_at);
       const latitude=Number(job.latitude??job.lat??job.location_latitude);
       const longitude=Number(job.longitude??job.lng??job.location_longitude);
       if(Number.isFinite(latitude)&&Math.abs(latitude)<=90&&(job.latitude??job.lat??job.location_latitude)!=null)node.dataset.ilLatitude=String(latitude);
