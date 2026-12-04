@@ -26,3 +26,19 @@
 .il-job-map-dot.unlocated{background:#8b879c;box-shadow:none}
 @media(max-width:760px){.il-job-map-head{align-items:flex-start;flex-direction:column}.il-job-map-body{grid-template-columns:1fr}.il-job-map-canvas-wrap,#ilJobMapCanvas{min-height:320px}.il-job-map-side{border-left:0;border-top:1px solid rgba(190,178,225,.13)}.il-job-map-list{max-height:230px;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.il-job-map-list{grid-template-columns:1fr}.il-job-map-controls{width:100%}.il-job-map-controls button{flex:1}}
+
+/* Employer workplace coordinate picker */
+.il-location-picker{grid-column:1/-1;display:grid;gap:10px;padding:15px;border:1px solid rgba(167,139,250,.22);border-radius:15px;background:linear-gradient(135deg,rgba(117,101,255,.09),rgba(22,199,181,.04))}
+.il-location-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.il-location-picker-head label{display:block;color:#f4f2ff;font-size:13px;font-weight:800}
+.il-location-picker-help{margin:5px 0 0;color:#aaa7c2;font-size:11px;line-height:1.5}
+.il-location-picker-actions{display:flex;gap:7px;flex-wrap:wrap}
+.il-location-picker-actions button{font-size:11px;padding:9px 12px}
+.il-location-picker-status{margin:0;color:#bcb6d1;font-size:11px;line-height:1.5}
+.il-location-picker-map-wrap{height:270px;min-height:230px;overflow:hidden;border:1px solid rgba(190,178,225,.2);border-radius:13px;background:#101827}
+.il-location-picker-map{width:100%;height:100%;min-height:230px}
+.il-location-picker-map .maplibregl-ctrl-group{background:#17172a}
+.il-location-picker-map .maplibregl-ctrl-group button{background-color:transparent}
+.il-location-picker-map .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:invert(1)}
+.il-location-picker-map .maplibregl-ctrl-attrib{font-size:9px}
+@media(max-width:560px){.il-location-picker{padding:12px}.il-location-picker-head{display:grid}.il-location-picker-actions{width:100%}.il-location-picker-actions button{flex:1}.il-location-picker-map-wrap{height:245px}}
