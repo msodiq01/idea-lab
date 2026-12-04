@@ -620,3 +620,26 @@ test("Career first-time experience uses concise role choices and progressive fil
   assert.match(css, /hero-actions[.]career-mode-actions/);
   assert.match(css, /display:inline-flex/);
 });
+
+
+test("career employer map picker stores optional validated workplace coordinates", () => {
+  const map = read("assets/idea-job-map.js");
+  const css = read("assets/idea-job-map.css");
+  const paidFunction = read("supabase/functions/idea-vacancy-paid/index.ts");
+  const migration = read("supabase/migrations/20261204130742_idea_job_map_coordinates.sql");
+  assert.match(page, /data-il-location-picker/);
+  assert.match(page, /id="jobLatitude"/);
+  assert.match(page, /id="jobLongitude"/);
+  assert.match(map, /new maplibregl\.Map\(\{container:mapElement/);
+  assert.match(map, /data-il-location-open/);
+  assert.match(map, /toFixed\(6\)/);
+  assert.match(css, /\.il-location-picker-map/);
+  assert.match(server, /latitude:clean\(\$\("jobLatitude"\)/);
+  assert.match(server, /name="latitude" data-il-location-lat/);
+  assert.match(data, /idea_lab_update_job_post_with_location/);
+  assert.match(data, /p_latitude: latitude/);
+  assert.match(paidFunction, /idea_coin_create_paid_vacancy_with_location/);
+  assert.match(paidFunction, /p_longitude: vacancy\.longitude/);
+  assert.match(migration, /job_posts_coordinates_pair_check/);
+  assert.match(migration, /security invoker/i);
+});
