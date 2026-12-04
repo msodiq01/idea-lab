@@ -31,6 +31,13 @@
    const result=await auth.getSession();
    const session=result&&result.ok&&result.data&&result.data.session;
    if(!session||!session.user||!session.user.id){goToAuth();return}
+   const client=auth.getClient();
+   const profileCheck=await client.from("profiles").select("status").eq("id",session.user.id).maybeSingle();
+   if(profileCheck.error||!profileCheck.data){await auth.signOut();location.replace("auth.html?reason=account-check-failed");return}
+   if(profileCheck.data.status!=="active"){
+    const reason=profileCheck.data.status==="suspended"?"account-suspended":"account-pending";
+    await auth.signOut();location.replace("auth.html?reason="+reason);return;
+   }
    document.documentElement.style.visibility="";
    window.dispatchEvent(new CustomEvent("ideaLab:authenticated",{detail:{userId:session.user.id}}));
   }catch(_){goToAuth()}
