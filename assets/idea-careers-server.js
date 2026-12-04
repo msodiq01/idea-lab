@@ -1527,6 +1527,7 @@
       ["Maosh",clean($("jobSalary")?.value)],
       ["Hudud",clean($("jobRegion")?.value)],
       ["Tuman / shahar",clean($("jobDistrict")?.value)],
+      ["Ish joyi (to‘liq manzil)",clean($("jobLocation")?.value)],
       ["Mahalla / MFY",clean($("jobMahalla")?.value)],
       ["Ko‘cha / yo‘l",clean($("jobStreet")?.value)],
       ["Bino / mo‘ljal",clean($("jobBuilding")?.value)],
