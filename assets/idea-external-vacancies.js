@@ -2127,6 +2127,10 @@
     card.dataset.ilTitle = job.title || "";
     card.dataset.ilRegion = job.region || "Hudud ko‘rsatilmagan";
     card.dataset.ilLocation = job.place || "";
+    card.dataset.ilCompany = job.company || "";
+    card.dataset.ilSalary = job.pay || "";
+    card.dataset.ilSchedule = job.schedule || "";
+    card.dataset.ilPublished = job.date || "";
     const latitude = Number(job.latitude ?? job.lat);
     const longitude = Number(job.longitude ?? job.lng);
     if (Number.isFinite(latitude) && Math.abs(latitude) <= 90 && job.latitude != null) card.dataset.ilLatitude = String(latitude);
