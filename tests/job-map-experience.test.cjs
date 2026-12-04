@@ -40,3 +40,17 @@ test("job map district and distance controls use the premium map theme", () => {
   assert.match(styles, /\.jm-origin-button/);
   assert.match(styles, /\.jm-distance-value/);
 });
+
+
+test("exact vacancy pins are clustered by the map source at overview zooms", () => {
+  assert.match(script, /cluster:true,clusterMaxZoom:13,clusterRadius:48/);
+  assert.match(script, /jm-job-clusters/);
+  assert.match(script, /jm-job-cluster-count/);
+  assert.match(script, /getClusterExpansionZoom/);
+  assert.match(script, /jm-job-points/);
+});
+
+test("cluster data contains only vacancies with exact latitude and longitude", () => {
+  assert.match(script, /items\.filter\(j=>j\.latitude!==null&&j\.longitude!==null\)/);
+  assert.match(script, /source\.setData\(jobFeatureCollection\(items\)\)/);
+});
