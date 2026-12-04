@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idea-lab-mobile-v8';
+const CACHE_NAME = 'idea-lab-mobile-v9';
 const APP_SHELL = [
   "./app.html",
   "./manifest.webmanifest",
@@ -44,7 +44,7 @@ const APP_SHELL = [
   "./workspace.html",
   "./wallet.html",
   "./assets/idea-auth.js",
-  "./assets/idea-coin-wallet.js?v=20261203-topup-intent-1",
+  "./assets/idea-coin-wallet.js?v=20261204-topup-history-2",
   "./assets/idea-access.js",
   "./assets/idea-config.js",
   "./assets/idea-core.js",
