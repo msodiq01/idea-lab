@@ -19,6 +19,9 @@ test("wallet uses real signed-in user's read-only balance and transaction views"
   assert.match(html, /id="walletTransactions"/);
   assert.match(client, /from\("wallet_my_summary"\)/);
   assert.match(client, /from\("wallet_my_transactions"\)/);
+  assert.match(html, /id="walletTopupOrders"/);
+  assert.match(client, /from\("wallet_my_topups"\)/);
+  assert.match(client, /function renderTopups\(rows\)/);
   assert.match(client, /account\.user_id !== session\.user\.id/);
 });
 
