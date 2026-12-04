@@ -2121,60 +2121,79 @@
   }
   function buildCard(job) {
     const card = document.createElement("article");
-    card.className = "card";
+    card.className = "card il-vacancy-card";
     card.dataset.ilExternalVacancy = "true";
     card.dataset.ilExternalSource = "job-board";
-    card.dataset.ilTitle = job.title;
+    card.dataset.ilTitle = job.title || "";
     card.dataset.ilRegion = job.region || "Hudud ko‘rsatilmagan";
-    card.dataset.ilDistrict = (job.place.split("·")[1] || "").trim();
-    card.dataset.ilPublished = (job.date.match(/\d{2}\.\d{2}\.\d{4}/)?.[0] || "").split(".").reverse().join("-");
+    card.dataset.ilDistrict = (String(job.place || "").split("·")[1] || "").trim();
+    card.dataset.ilPublished = (String(job.date || "").match(/\d{2}\.\d{2}\.\d{4}/)?.[0] || "").split(".").reverse().join("-");
     card.dataset.ilOpenings = "1";
-    addText(card,"h3",job.title);
+
+    addText(card,"h3",job.title || "Lavozim ko‘rsatilmagan","il-vacancy-card-title");
+    addText(card,"p",job.company || "Ish beruvchi nomi manbada ko‘rsatilmagan","il-vacancy-company");
+    addText(card,"div",job.pay || "Maosh kelishiladi","il-vacancy-salary");
+
     const meta = document.createElement("div");
-    meta.className = "career-meta";
-    [job.region, job.place, job.company, "Maosh: "+job.pay, "Tajriba: "+job.experience, job.schedule, job.date].forEach(value => {
+    meta.className = "il-vacancy-meta";
+    [
+      ["Hudud",job.place || job.region],
+      ["E’lon sanasi",job.date],
+      ["Ish jadvali",job.schedule],
+      ["Tajriba",job.experience]
+    ].forEach(([label,value]) => {
       if (!value) return;
-      const chip = document.createElement("span");
-      chip.className = "career-chip";
-      chip.textContent = value;
-      meta.append(chip);
+      const item = document.createElement("span");
+      item.className = "il-vacancy-meta-item";
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      item.append(strong,document.createTextNode(value));
+      meta.append(item);
     });
     card.append(meta);
-    addText(card,"p",job.details,"career-description");
-    addText(card,"p","Tashqi vakansiya. Ariza topshirish va batafsil talablar manba saytida.","notice");
-    const contacts = document.createElement("p");
-    contacts.className = "notice";
-    if (job.contacts.length) {
-      contacts.append(document.createTextNode("Ochiq aloqa: "));
-      job.contacts.forEach((phone,index) => {
-        if(index) contacts.append(document.createTextNode(" · "));
+
+    const details = document.createElement("details");
+    details.className = "il-vacancy-details";
+    const summary = document.createElement("summary");
+    summary.textContent = "Vazifalar va talablarni ko‘rish";
+    details.append(summary);
+    addText(details,"p",job.details || "Qo‘shimcha shartlarni ish beruvchi bilan aniqlashtiring.","career-description");
+    card.append(details);
+
+    const disclaimer = addText(card,"p","Tashqi e’lon — vakansiya holati ish beruvchi bilan qayta tasdiqlanmagan.","il-vacancy-disclaimer");
+    disclaimer.setAttribute("role","note");
+
+    const actions = document.createElement("div");
+    actions.className = "il-vacancy-actions";
+    const contacts = Array.isArray(job.contacts) ? job.contacts : [];
+    if (contacts.length) {
+      contacts.forEach(phone => {
         const link = document.createElement("a");
-        link.href = "tel:"+phone.replace(/[^0-9+]/g,"");
-        link.textContent = phone;
-        contacts.append(link);
+        link.className = "il-vacancy-call";
+        link.href = "tel:" + String(phone).replace(/[^0-9+]/g,"");
+        link.textContent = "Qo‘ng‘iroq qilish · " + phone;
+        actions.append(link);
       });
     } else if (job.telegram) {
-      contacts.append(document.createTextNode("Telegram orqali: "));
       const link = document.createElement("a");
-      link.href = "https://t.me/"+job.telegram;
+      link.className = "il-vacancy-call";
+      link.href = "https://t.me/" + encodeURIComponent(job.telegram);
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "@"+job.telegram;
-      contacts.append(link);
+      link.textContent = "Telegram orqali bog‘lanish";
+      actions.append(link);
     } else {
-      contacts.textContent = "Ochiq telefon yoki Telegram kontakti manbada ko‘rsatilmagan.";
+      addText(actions,"span","Ochiq aloqa ma’lumoti yo‘q","il-vacancy-no-contact");
     }
-    card.append(contacts);
-    const source = document.createElement("p");
-    source.className = "career-description";
-    source.append(document.createTextNode("Manba: "));
-    const sourceLink = document.createElement("a");
-    sourceLink.href = job.source;
-    sourceLink.target = "_blank";
-    sourceLink.rel = "noopener noreferrer";
-    sourceLink.textContent = "Vakansiyani manba sahifasida ko‘rish";
-    source.append(sourceLink);
-    card.append(source);
+
+    const source = document.createElement("a");
+    source.className = "il-vacancy-source";
+    source.href = job.source;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "Asl e’lon va manba";
+    actions.append(source);
+    card.append(actions);
     return card;
   }
   // The server-backed career page owns the single active-vacancies list.
