@@ -98,3 +98,8 @@ test("only employer-provided exact coordinates become building-level job pins", 
   assert.match(script, /Tuman markazi taxminiy/);
   assert.match(script, /Aniq koordinata yo‘q — masofa hisoblanmadi/);
 });
+
+test("opening an exact job pin zooms to building-level map detail", () => {
+  assert.match(script, /zoom:17\.2,pitch:Math\.max\(map\.getPitch\(\),45\)/);
+  assert.match(script, /items\.filter\(j=>j\.latitude!==null&&j\.longitude!==null\)/);
+});
