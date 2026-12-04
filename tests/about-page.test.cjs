@@ -8,7 +8,7 @@ const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 
 test("About page explains the IDEA LAB mission, objectives and ecosystem",()=>{
  const page=read("about.html");
- for(const phrase of ["G‘oyadan","Asosiy maqsad","Kelajak tasavvuri","G‘oyalarni jamlash","Loyihalarni rivojlantirish","Jamoa shakllantirish","Mutaxassislarni bog‘lash","Resurslarga yo‘l ochish","Natijalarni tahlil qilish","G‘oyadan natijagacha","Hozirgi texnik holat"]) assert.ok(page.includes(phrase),phrase);
+ for(const phrase of ["G‘oyadan","Asosiy maqsad","Kelajak tasavvuri","G‘oyalarni jamlash","Loyihalarni rivojlantirish","Jamoalarni birlashtirish","Mutaxassislarni bog‘lash","Resurslarga yo‘l ochish","Natijalarni tahlil qilish","G‘oyadan natijagacha","Hozirgi texnik holat"]) assert.ok(page.includes(phrase),phrase);
  assert.match(page,/<main class="about-wrap"/);
  assert.match(page,/assets\/idea-shell\.css/);
  assert.match(page,/assets\/idea-shell\.js/);
