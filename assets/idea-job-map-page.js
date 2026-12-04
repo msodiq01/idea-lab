@@ -52,8 +52,36 @@ const groups=new Map();items.filter(j=>j.latitude===null||j.longitude===null).fo
 groups.forEach((total,name)=>{const r=regions.find(x=>x.name===name);if(!r)return;const b=node("button","jm-region-marker",String(total));b.type="button";b.setAttribute("aria-label",name+" — "+total+" ta vakansiya. Hudud markazi taxminiy.");const pop=new maplibregl.Popup({offset:22,closeButton:false}).setText(name+"\n"+total+" ta vakansiya\nHudud markazi taxminiy; aniq ish manzili emas.");const m=new maplibregl.Marker({element:b,anchor:"center"}).setLngLat(r.center).setPopup(pop).addTo(map);b.addEventListener("click",()=>setRegion(name,true));markers.push(m);});
 const n=items.filter(j=>j.latitude!==null&&j.longitude!==null).length;status.textContent=n?n+" ta aniq ish joyi pin bilan ko‘rsatilmoqda. Hudud markazi belgilari taxminiy.":"Hozircha aniq koordinatali ish joylari yo‘q. Yashil belgilar hududdagi e’lonlar sonini bildiradi; manzillar o‘ng tomonda ko‘rsatiladi.";}
 function setMode(next){mode=next;modeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.jobMapMode===mode)));if(!map)return;try{if(map.setProjection)map.setProjection({type:mode==="globe"?"globe":"mercator"});}catch(_){}if(mode==="3d")map.easeTo({pitch:55,bearing:-16,duration:700});else if(mode==="2d")map.easeTo({pitch:0,bearing:0,duration:700});else map.flyTo({center:[64.5,41.3],zoom:1.8,pitch:16,bearing:0,duration:900});}
+function applyMapPalette(){
+const layers=map.getStyle().layers||[];
+layers.forEach(layer=>{
+const id=(layer.id+" "+(layer["source-layer"]||"")).toLowerCase();
+try{
+if(layer.type==="background"&&layer.paint&&"background-color" in layer.paint)map.setPaintProperty(layer.id,"background-color","#0b1221");
+if(layer.type==="fill"&&layer.paint&&"fill-color" in layer.paint){
+let fill=null,outline=null;
+if(/water/.test(id)){fill="#111f38";outline="#28466b";}
+else if(/park|grass|wood|green/.test(id)){fill="#102b30";outline="#1b474a";}
+else if(/building/.test(id)){fill="#202541";outline="#394163";}
+else if(/landuse|landcover|residential|industrial/.test(id)){fill="#151d30";outline="#26344e";}
+if(fill)map.setPaintProperty(layer.id,"fill-color",fill);
+if(outline&&"fill-outline-color" in layer.paint)map.setPaintProperty(layer.id,"fill-outline-color",outline);
+}
+if(layer.type==="line"&&layer.paint&&"line-color" in layer.paint){
+if(/waterway/.test(id))map.setPaintProperty(layer.id,"line-color","#245d78");
+else if(/boundary/.test(id))map.setPaintProperty(layer.id,"line-color","#66549c");
+else if(/transportation|road/.test(id))map.setPaintProperty(layer.id,"line-color",/motorway|trunk|major|primary/.test(id)?"#4c4774":"#303b58");
+}
+if(layer.type==="symbol"&&layer.paint&&"text-color" in layer.paint){
+map.setPaintProperty(layer.id,"text-color","#c8d2e7");
+if("text-halo-color" in layer.paint)map.setPaintProperty(layer.id,"text-halo-color","#0b1221");
+if("text-halo-width" in layer.paint)map.setPaintProperty(layer.id,"text-halo-width",1.15);
+}
+}catch(_){}
+});
+}
 function initializeMap(){if(!window.maplibregl){status.textContent="Xarita kutubxonasi yuklanmadi. Vakansiyalar ro‘yxati ishlashda davom etadi.";return;}try{map=new maplibregl.Map({container:mapCanvas,style:"https://tiles.openfreemap.org/styles/dark",center:[64.5,41.3],zoom:5.15,attributionControl:true});map.addControl(new maplibregl.NavigationControl({showCompass:true}),"top-right");
-map.on("load",()=>{try{const layers=map.getStyle().layers||[],label=layers.find(x=>x.type==="symbol")?.id;if(map.getSource("openmaptiles")&&!map.getLayer("jm-3d-buildings"))map.addLayer({id:"jm-3d-buildings",source:"openmaptiles","source-layer":"building",type:"fill-extrusion",minzoom:13,paint:{"fill-extrusion-color":"#65558d","fill-extrusion-height":["coalesce",["get","render_height"],["get","height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],["get","min_height"],0],"fill-extrusion-opacity":0.72}},label);}catch(_){}renderMarkers();status.textContent="Xaritadagi hudud belgisini tanlang yoki o‘ng tomondagi ro‘yxatdan vakansiya qidiring.";});
+map.on("load",()=>{try{applyMapPalette();const layers=map.getStyle().layers||[],label=layers.find(x=>x.type==="symbol")?.id;if(map.getSource("openmaptiles")&&!map.getLayer("jm-3d-buildings"))map.addLayer({id:"jm-3d-buildings",source:"openmaptiles","source-layer":"building",type:"fill-extrusion",minzoom:13,paint:{"fill-extrusion-color":"#554681","fill-extrusion-height":["coalesce",["get","render_height"],["get","height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],["get","min_height"],0],"fill-extrusion-opacity":0.78}},label);}catch(_){}renderMarkers();status.textContent="Hududni tanlang yoki o‘ng tomondagi ro‘yxatdan vakansiya qidiring.";});
 map.on("error",()=>status.textContent="Xarita qatlamini yuklashda muammo. Vakansiyalar ro‘yxati ishlashda davom etadi.");}catch(_){status.textContent="Xarita ochilmadi. Vakansiyalar ro‘yxati ishlashda davom etadi.";}}
 function initRegions(){regions.forEach(r=>regionSelect.append(new Option(r.name,r.name)));}
 async function loadVacancies(){vacancyList.replaceChildren(node("div","jm-empty","Vakansiyalar yuklanmoqda…"));const all=[],data=window.IDEALAB_DATA;if(data&&typeof data.listPublicJobPosts==="function"){try{let offset=0,size=50;while(true){const response=await data.listPublicJobPosts({limit:size,offset});if(!response?.ok){status.textContent="IDEA LAB katalogini yuklab bo‘lmadi. Tashqi manbalardagi e’lonlar ko‘rsatiladi.";break;}const rows=Array.isArray(response.data)?response.data:[];rows.forEach((j,i)=>all.push(internalJob(j,offset+i)));if(rows.length<size)break;offset+=size;}}catch(_){status.textContent="Serverdagi vakansiyalarni yuklashda xatolik. Tashqi e’lonlar ham ko‘rsatiladi.";}}
