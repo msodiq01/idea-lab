@@ -70,3 +70,14 @@ test("Sinov IC kreditini faqat admin bera oladi", () => {
   assert.match(grantMigration, /to service_role/i);
   assert.match(grantMigration, /real_money/);
 });
+
+test("Vakansiya manzili mahalla, ko‘cha va bino qismlaridan yig‘iladi; koordinata alohida qoladi", () => {
+  assert.match(html, /id="jobMahalla"/);
+  assert.match(html, /id="jobStreet" required/);
+  assert.match(html, /id="jobBuilding"/);
+  assert.match(html, /id="jobLocation"/);
+  assert.match(career, /function syncWorkplaceAddress\(\)/);
+  assert.match(career, /parts\.join\(", "\)\.slice\(0,120\)/);
+  assert.match(career, /syncWorkplaceAddress\(\);/);
+  assert.match(career, /latitude:clean\(\$\("jobLatitude"\)/);
+});
