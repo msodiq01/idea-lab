@@ -74,3 +74,27 @@ test("clicking a district boundary filters the vacancy list and highlights that 
   assert.match(script, /mos e’lon topildi/);
   assert.match(script, /setFilter\("jm-admin-selected-district"/);
 });
+
+
+test("map drilldown shows total country, then region and district vacancy counts by zoom", () => {
+  assert.match(script, /jm-country-marker/);
+  assert.match(script, /if\(zoom<5\.4&&items\.length\)/);
+  assert.match(script, /if\(zoom>=5\.4&&zoom<8\.4\)/);
+  assert.match(script, /if\(zoom>=8\.4\)/);
+  assert.match(script, /jm-region-marker/);
+  assert.match(script, /jm-district-marker/);
+  assert.match(script, /loadDistrictCountBoundaries/);
+  assert.match(script, /geoBoundaries-UZB-ADM2_simplified\.geojson/);
+});
+
+test("district-level filtering accepts localized and source boundary district names", () => {
+  assert.match(script, /function matchesSelectedDistrict\(job\)/);
+  assert.match(script, /area\.includes\(chosen\)\|\|chosen\.includes\(area\)/);
+});
+
+test("only employer-provided exact coordinates become building-level job pins", () => {
+  assert.match(script, /function jobFeatureCollection\(items\)/);
+  assert.match(script, /items\.filter\(j=>j\.latitude!==null&&j\.longitude!==null\)/);
+  assert.match(script, /Tuman markazi taxminiy/);
+  assert.match(script, /Aniq koordinata yo‘q — masofa hisoblanmadi/);
+});
