@@ -58,7 +58,7 @@ function parseVacancy(raw: unknown) {
   const openings = Number(body.openingsCount ?? 1);
   const types = ["full_time", "part_time", "remote", "internship", "freelance"];
 
-  if (hasLatitude !== hasLongitude || (latitude !== null && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) ||
+  if (hasLatitude !== hasLongitude || (latitude !== null && (longitude === null || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) ||
       !isUuid(organizationId) || !isUuid(body.idempotencyKey) ||
       title.length < 3 || title.length > 100 ||
       description.length < 40 || description.length > 3000 ||
