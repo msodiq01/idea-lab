@@ -10,11 +10,11 @@
 <h1>Dunyo bo‘ylab ish imkoniyatlarini <span class="jm-gradient-text">xaritadan toping.</span></h1><p>Mamlakatni tanlang, xaritani yaqinlashtiring va mavjud e’lonlarni viloyat, tuman, shahar hamda aniq ish joyi bo‘yicha ko‘ring.</p></div>
 <div class="jm-intro-side"><span class="jm-live-indicator"><i></i> HUDUDIY ISH KATALOGI</span><a class="jm-intro-link" href="career.html">Career Studio <span aria-hidden="true">↗</span></a><p class="jm-intro-note">Aniq pin — ish beruvchi kiritgan koordinata. Mamlakat va hudud raqamlari IDEA LAB katalogidagi mavjud e’lonlar asosida hisoblanadi.</p></div></section>
 <section class="jm-workspace" aria-label="Ish imkoniyatlari xaritasi va vakansiyalar ro‘yxati">
-<div class="jm-map-panel"><div class="jm-map-toolbar"><div class="jm-region-select"><label for="jobMapRegion">Hudud:</label><select id="jobMapRegion"><option value="">Barcha hududlar</option></select></div>
+<div class="jm-map-panel"><div class="jm-map-toolbar"><div class="jm-region-select"><label for="jobMapRegion">Viloyat / hudud:</label><select id="jobMapRegion"><option value="">Barcha hududlar</option></select></div>
 <div class="jm-map-modes" role="group" aria-label="Xarita ko‘rinishi"><button type="button" data-job-map-mode="2d" aria-pressed="true">2D</button><button type="button" data-job-map-mode="3d" aria-pressed="false">3D shahar</button><button type="button" data-job-map-mode="globe" aria-pressed="false">Globus</button></div></div>
 <div class="jm-map-canvas-wrap"><div id="jobMapCanvas" role="region" aria-label="Dunyo bo‘yicha ish vakansiyalari xaritasi"></div><div class="jm-map-status" id="jobMapStatus" role="status" aria-live="polite">Xarita yuklanmoqda…</div></div>
 <div class="jm-map-legend"><span><i class="jm-legend-dot"></i> Aniq ish joyi · yaqin pinlar guruhlanadi</span><span><i class="jm-legend-dot region"></i> Mamlakat / hudud e’lonlari soni — taxminiy markaz</span></div></div>
-<aside class="jm-sidebar"><div class="jm-sidebar-head"><span class="jm-sidebar-kicker">TANLANGAN HUDUD</span><div class="jm-sidebar-title-row"><h2 id="jobMapSelectedTitle">O‘zbekiston bo‘yicha barcha hududlar</h2><span class="jm-count" id="jobMapCount">0</span></div><p id="jobMapSelectedMeta">Vakansiyalar yuklanmoqda…</p></div>
+<aside class="jm-sidebar"><div class="jm-sidebar-head"><span class="jm-sidebar-kicker">TANLANGAN MAMLAKAT / HUDUD</span><div class="jm-sidebar-title-row"><h2 id="jobMapSelectedTitle">Barcha mamlakatlar bo‘yicha vakansiyalar</h2><span class="jm-count" id="jobMapCount">0</span></div><p id="jobMapSelectedMeta">Vakansiyalar yuklanmoqda…</p></div>
 <div class="jm-sidebar-tools"><input class="jm-search" id="jobMapSearch" type="search" placeholder="Lavozim, tashkilot yoki manzil..." autocomplete="off" aria-label="Vakansiyalarni qidirish"><button type="button" class="jm-reset" data-job-map-reset>Tozalash</button></div>
 <div class="jm-sidebar-filters">
 <label class="jm-filter-field" for="jobMapDistrict">Tuman / shahar / joy
@@ -27,7 +27,7 @@
 <button type="button" class="jm-origin-clear" id="jobMapClearOrigin" hidden>Nuqtani tozalash</button>
 <p id="jobMapOriginStatus" role="status" aria-live="polite">Masofani hisoblash uchun xaritada o‘zingiz tanlagan joyni bosing.</p>
 </div>
-<div class="jm-results-label">HUDUDDAGI ISH VA VAKANSIYALAR</div><div id="jobMapVacancyList" aria-live="polite"><div class="jm-empty">Vakansiyalar yuklanmoqda…</div></div></aside></section></main>
+<div class="jm-results-label">TANLANGAN JOYDAGI ISH VA VAKANSIYALAR</div><div id="jobMapVacancyList" aria-live="polite"><div class="jm-empty">Vakansiyalar yuklanmoqda…</div></div></aside></section></main>
 <footer class="jm-footer">IDEA LAB © 2026 <span>·</span> G‘oyalardan natijalargacha.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script><script src="assets/idea-config.js"></script><script src="assets/idea-auth.js"></script>
 <script>if(window.IDEALAB_AUTH&&window.IDEALAB_CONFIG)window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);</script>
