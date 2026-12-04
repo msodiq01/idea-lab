@@ -71,6 +71,68 @@
     }
   }
 
+  function renderTopups(rows) {
+    const root = byId("walletTopupOrders");
+    if (!root) return;
+    root.replaceChildren();
+    if (!rows || rows.length === 0) {
+      const node = document.createElement("div");
+      node.className = "wallet-empty";
+      node.textContent = "Hozircha hisobni to‘ldirish buyurtmalari yo‘q.";
+      root.appendChild(node);
+      return;
+    }
+    const statuses = {
+      created: "Kutilmoqda · test buyurtma",
+      paid: "To‘langan",
+      failed: "Muvaffaqiyatsiz",
+      expired: "Muddati tugagan",
+      cancelled: "Bekor qilingan",
+      refunded: "Qaytarilgan"
+    };
+    for (const row of rows) {
+      const item = document.createElement("article");
+      item.className = "wallet-transaction";
+      const icon = document.createElement("div");
+      icon.className = "wallet-transaction-icon";
+      icon.textContent = "＋";
+      const main = document.createElement("div");
+      main.className = "wallet-transaction-main";
+      const title = document.createElement("div");
+      title.className = "wallet-transaction-title";
+      title.textContent = fmt(Number(row.amount_uzs)) + " so‘m · " + fmt(Number(row.amount_ic)) + " IC";
+      const date = document.createElement("div");
+      date.className = "wallet-transaction-date";
+      const parsedDate = new Date(row.created_at);
+      date.textContent = (statuses[row.status] || "Holat: " + String(row.status || "noma’lum")) +
+        (Number.isNaN(parsedDate.getTime()) ? "" : " · " + parsedDate.toLocaleString("uz-UZ"));
+      main.append(title, date);
+      const badge = document.createElement("div");
+      badge.className = "wallet-transaction-amount";
+      badge.textContent = "TEST";
+      item.append(icon, main, badge);
+      root.appendChild(item);
+    }
+  }
+
+  async function loadTopupOrders(client) {
+    const root = byId("walletTopupOrders");
+    if (!root) return;
+    try {
+      const response = await client.from("wallet_my_topups")
+        .select("id,amount_uzs,amount_ic,status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (response.error) throw response.error;
+      renderTopups(response.data || []);
+    } catch (_) {
+      const node = document.createElement("div");
+      node.className = "wallet-empty";
+      node.textContent = "Hisobni to‘ldirish buyurtmalarini yuklab bo‘lmadi.";
+      root.replaceChildren(node);
+    }
+  }
+
   async function loadWallet() {
     if (amount) {
       amount.addEventListener("input", calculate);
@@ -137,6 +199,7 @@
           const coinText = fmt(Number(data.topup.amount_ic));
           if (topupStatus) topupStatus.textContent = "TEST BUYURTMA YARATILDI · " + amountText + " so‘m = " + coinText + " IC. Pul yechilmadi, hamyon balansi o‘zgarmadi.";
           statusNode.textContent = "Test to‘lov buyurtmasi yaratildi. Haqiqiy to‘lov amalga oshirilmagan.";
+          await loadTopupOrders(client);
         } catch (error) {
           if (topupStatus) topupStatus.textContent = "Test buyurtmasini yaratib bo‘lmadi. Akkaunt sessiyasi va internet aloqasini tekshirib, qayta urinib ko‘ring.";
         } finally {
@@ -185,6 +248,7 @@
       return;
     }
     renderTransactions(transactionsResult.data || []);
+    await loadTopupOrders(client);
   }
 
   loadWallet().catch(() => {
