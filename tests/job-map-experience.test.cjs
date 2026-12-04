@@ -54,3 +54,13 @@ test("cluster data contains only vacancies with exact latitude and longitude", (
   assert.match(script, /items\.filter\(j=>j\.latitude!==null&&j\.longitude!==null\)/);
   assert.match(script, /source\.setData\(jobFeatureCollection\(items\)\)/);
 });
+
+test("administrative district and province boundary overlays use credited geoBoundaries sources", () => {
+  assert.match(script, /function addAdministrativeBoundaries\(\)/);
+  assert.match(script, /geoBoundaries-UZB-ADM2_simplified\.geojson/);
+  assert.match(script, /geoBoundaries-UZB-ADM1_simplified\.geojson/);
+  assert.match(script, /jm-admin-district-outline/);
+  assert.match(script, /jm-admin-region-outline/);
+  assert.match(script, /Ma’muriy chegaralar: geoBoundaries/);
+  assert.match(script, /Bu chegara ish joyining aniq manzili emas/);
+});
