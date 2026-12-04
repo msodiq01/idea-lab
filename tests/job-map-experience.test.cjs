@@ -137,3 +137,16 @@ test("Toshkent city and Tashkent region are resolved separately without short-al
   assert.match(script, /filter\(item=>item\.alias\.length>=6&&t\.includes\(item\.alias\)\)/);
   assert.match(script, /sort\(\(a,b\)=>b\.alias\.length-a\.alias\.length\)/);
 });
+
+
+test("workplace street and mahalla text are searchable but never mislabeled as district data", () => {
+  assert.match(script, /location:loc,areaLabel:district,address:/);
+  assert.match(script, /location:place,areaLabel:"",address:/);
+  assert.match(script, /const area=normalize\(job\.district\|\|job\.areaLabel\);const chosen=normalize\(selectedDistrict\);/);
+  assert.match(script, /const area=normalize\(job\.district\|\|job\.areaLabel\);return area&&/);
+  assert.match(script, /j\.location,j\.address/);
+});
+
+test("region marker can fall back to the loaded administrative boundary center", () => {
+  assert.match(script, /if\(!center\)\{const feature=regionBoundaryFeatures\.find/);
+});
