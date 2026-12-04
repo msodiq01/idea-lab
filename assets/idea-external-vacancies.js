@@ -2126,6 +2126,11 @@
     card.dataset.ilExternalSource = "job-board";
     card.dataset.ilTitle = job.title || "";
     card.dataset.ilRegion = job.region || "Hudud ko‘rsatilmagan";
+    card.dataset.ilLocation = job.place || "";
+    const latitude = Number(job.latitude ?? job.lat);
+    const longitude = Number(job.longitude ?? job.lng);
+    if (Number.isFinite(latitude) && Math.abs(latitude) <= 90 && job.latitude != null) card.dataset.ilLatitude = String(latitude);
+    if (Number.isFinite(longitude) && Math.abs(longitude) <= 180 && job.longitude != null) card.dataset.ilLongitude = String(longitude);
     card.dataset.ilDistrict = (String(job.place || "").split("·")[1] || "").trim();
     card.dataset.ilPublished = (String(job.date || "").match(/\d{2}\.\d{2}\.\d{4}/)?.[0] || "").split(".").reverse().join("-");
     card.dataset.ilOpenings = "1";
