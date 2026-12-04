@@ -77,11 +77,11 @@ test("clicking a district boundary filters the vacancy list and highlights that 
 });
 
 
-test("map drilldown shows total country, then region and district vacancy counts by zoom", () => {
-  assert.match(script, /jm-country-marker/);
-  assert.match(script, /if\(zoom<4\.8&&items\.length\)/);
-  assert.match(script, /if\(zoom>=4\.8&&zoom<8\.4\)/);
-  assert.match(script, /if\(zoom>=8\.4&&selectedCountry\)/);
+test("Uzbekistan map drills down from province counts to district counts by zoom", () => {
+  assert.match(script, /center:\[64\.5853,41\.3775\],zoom:5\.1/);
+  assert.match(script, /selectedCountry="UZB"/);
+  assert.match(script, /if\(zoom<8\.4\)/);
+  assert.match(script, /if\(zoom>=8\.4\)/);
   assert.match(script, /jm-region-marker/);
   assert.match(script, /jm-district-marker/);
   assert.match(script, /loadDistrictCountBoundaries/);
@@ -105,16 +105,14 @@ test("opening an exact job pin zooms to building-level map detail", () => {
   assert.match(script, /items\.filter\(j=>j\.latitude!==null&&j\.longitude!==null\)/);
 });
 
-test("global map counts vacancies by ISO country and loads country-specific administrative levels", () => {
-  assert.match(script, /countryCode=toISO3\(/);
-  assert.match(script, /function loadCountryMarkerPoints\(\)/);
-  assert.ok(script.includes('api/current/gbOpen/"+code+"/ADM0/'));
-  assert.match(script, /function loadDistrictCountBoundaries\(code\)/);
+test("job map is limited to Uzbekistan and loads its province and district boundaries", () => {
+  assert.match(script, /countryCode:"UZB",countryName:"O‘zbekiston"/);
+  assert.match(script, /selectedCountry="UZB";selectedCountryName="O‘zbekiston"/);
+  assert.doesNotMatch(script, /function loadCountryMarkerPoints\(\)/);
   assert.ok(script.includes('api/current/gbOpen/"+country+"/ADM1/'));
   assert.ok(script.includes('api/current/gbOpen/"+country+"/ADM2/'));
-  assert.match(script, /jm-global-adm1-outline/);
-  assert.match(script, /jm-global-adm2-outline/);
-  assert.match(html, /GLOBAL CAREER MAP/);
+  assert.match(html, /O‘ZBEKISTON ISH XARITASI/);
+  assert.doesNotMatch(html, /GLOBAL CAREER MAP/);
 });
 
 test("country and region selections filter the public vacancy list", () => {
