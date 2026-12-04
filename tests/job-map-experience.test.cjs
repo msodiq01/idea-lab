@@ -32,7 +32,8 @@ test("distance is calculated only for vacancies with exact coordinates", () => {
 
 test("changing region resets its dependent district filter", () => {
   assert.match(script, /function setRegion\(name,move\)\{selectedRegion=name\|\|"";selectedDistrict=""/);
-  assert.match(script, /selectedDistrict="";if\(districtSelect\)districtSelect\.value="";if\(map\?\.getLayer\("jm-admin-selected-district"\)\)map\.setFilter/);\n  assert.match(script, /setRegion\("",false\);clearOrigin\(\)/);
+  assert.match(script, /selectedDistrict="";if\(districtSelect\)districtSelect\.value="";if\(map\?\.getLayer\("jm-admin-selected-district"\)\)map\.setFilter/ );
+  assert.match(script, /setRegion\("",false\);clearOrigin\(\)/);
 });
 
 test("job map district and distance controls use the premium map theme", () => {
