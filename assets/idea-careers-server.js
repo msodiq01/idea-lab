@@ -78,6 +78,7 @@
   // The HTML already keeps the vacancy catalogue as a sibling after the resume section.
   // Do not move it after #matching-section: that would nest it inside #resume-section,
   // which is hidden in employer/cabinet modes and would hide the entire catalogue.
+  const vacancyMap=$("ilJobMap");
   const careerHead=section.querySelector(".section-head");
   const vacancyFilters=section.querySelector(".searchrow");
   const vacancySummary=$("jobResultSummary");
@@ -88,7 +89,8 @@
     careerHead.insertAdjacentElement("afterend",filterHeading);
     filterHeading.insertAdjacentElement("afterend",vacancyFilters);
     vacancyFilters.insertAdjacentElement("afterend",vacancySummary);
-    vacancySummary.insertAdjacentElement("afterend",jobList);
+    if(vacancyMap){vacancySummary.insertAdjacentElement("afterend",vacancyMap);vacancyMap.insertAdjacentElement("afterend",jobList);}
+    else vacancySummary.insertAdjacentElement("afterend",jobList);
     vacancySummary.style.marginTop="12px";
     jobList.style.marginBottom="20px";
   }
@@ -510,6 +512,14 @@
       }
       const job=entry.job;
       const node=card(job.title,[job.company_name,job.description]);
+      node.dataset.ilTitle=clean(job.title);
+      node.dataset.ilRegion=clean(job.region_label);
+      node.dataset.ilDistrict=clean(job.district_label);
+      node.dataset.ilLocation=clean(job.location_label);
+      const latitude=Number(job.latitude??job.lat??job.location_latitude);
+      const longitude=Number(job.longitude??job.lng??job.location_longitude);
+      if(Number.isFinite(latitude)&&Math.abs(latitude)<=90&&(job.latitude??job.lat??job.location_latitude)!=null)node.dataset.ilLatitude=String(latitude);
+      if(Number.isFinite(longitude)&&Math.abs(longitude)<=180&&(job.longitude??job.lng??job.location_longitude)!=null)node.dataset.ilLongitude=String(longitude);
       const paragraphs=node.querySelectorAll("p");
       if(paragraphs[1]){
         const description=paragraphs[1];description.className="career-description";
