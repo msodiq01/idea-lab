@@ -379,7 +379,11 @@
       const types = ["full_time", "part_time", "remote", "internship", "freelance"];
       const skills = input.requiredSkills || [];
       const years = Number(input.experienceYearsMin || 0);
-      if (!isUuid(input.organizationId) || !isUuid(idempotencyKey) || !requiredText(input.title, 3, 100) ||
+      const latitude = input.latitude == null || input.latitude === "" ? null : Number(input.latitude);
+      const longitude = input.longitude == null || input.longitude === "" ? null : Number(input.longitude);
+      const invalidCoordinates = (latitude === null) !== (longitude === null) ||
+        (latitude !== null && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180));
+      if (invalidCoordinates || !isUuid(input.organizationId) || !isUuid(idempotencyKey) || !requiredText(input.title, 3, 100) ||
           !requiredText(input.description, 40, 3000) || !requiredText(input.location, 2, 120) || !requiredText(input.region, 2, 80) || !requiredText(input.district, 2, 100) ||
           !Number.isInteger(Number(input.openingsCount)) || Number(input.openingsCount) < 1 || Number(input.openingsCount) > 500 ||
           (input.salary || "").length > 120 || !types.includes(input.employmentType) ||
@@ -404,6 +408,8 @@
             location: input.location.trim(),
             region: input.region.trim(),
             district: input.district.trim(),
+            latitude,
+            longitude,
             employmentType: input.employmentType,
             requiredSkills: skills.map(x => x.trim()),
             experienceYearsMin: years,
@@ -489,7 +495,11 @@
       const years = Number(input.experienceYearsMin || 0);
       const openings = Number(input.openingsCount || 1);
       const digits = String(input.contactPhone || "").replace(/\D/g, "");
-      if (!isUuid(input.jobPostId) || !requiredText(input.title, 3, 100) ||
+      const latitude = input.latitude == null || input.latitude === "" ? null : Number(input.latitude);
+      const longitude = input.longitude == null || input.longitude === "" ? null : Number(input.longitude);
+      const invalidCoordinates = (latitude === null) !== (longitude === null) ||
+        (latitude !== null && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180));
+      if (invalidCoordinates || !isUuid(input.jobPostId) || !requiredText(input.title, 3, 100) ||
           !requiredText(input.description, 40, 3000) || !requiredText(input.location, 2, 120) ||
           !requiredText(input.region, 2, 80) || !requiredText(input.district, 2, 100) ||
           !types.includes(input.employmentType) || !Array.isArray(skills) || skills.length > 20 ||
@@ -500,7 +510,7 @@
           !requiredText(input.contactName, 2, 120) || !/^998[0-9]{9}$/.test(digits)) {
         return Promise.resolve(fail("INVALID_JOB_POST", "Vakansiya maydonlari noto‘g‘ri."));
       }
-      return runPublicCommand("idea_lab_update_job_post", {
+      return runPublicCommand("idea_lab_update_job_post_with_location", {
         p_job_post_id: input.jobPostId,
         p_title: input.title.trim(),
         p_description: input.description.trim(),
@@ -514,7 +524,9 @@
         p_region_label: input.region.trim(),
         p_district_label: input.district.trim(),
         p_contact_name: input.contactName.trim(),
-        p_contact_phone: input.contactPhone.trim()
+        p_contact_phone: input.contactPhone.trim(),
+        p_latitude: latitude,
+        p_longitude: longitude
       });
     },
     updateJobPostStatus(jobPostId, status) {
