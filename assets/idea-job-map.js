@@ -71,9 +71,10 @@
     mode=next;
     mapModeButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.ilMapMode===mode)));
     if(map){
+      try{if(typeof map.setProjection==="function")map.setProjection({type:mode==="globe"?"globe":"mercator"});}catch(_){}
       if(mode==="3d"){map.easeTo({pitch:58,bearing:-18,duration:700});}
       else if(mode==="2d"){map.easeTo({pitch:0,bearing:0,duration:700});}
-      else {map.flyTo({center:[66.9597,39.6542],zoom:2.1,pitch:20,bearing:0,duration:900});}
+      else {map.flyTo({center:[66.9597,39.6542],zoom:1.7,pitch:18,bearing:0,duration:900});}
     }
   }
   mapModeButtons.forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.ilMapMode)));
