@@ -130,3 +130,10 @@ test("vacancy cards distinguish exact employer coordinates from text-only workpl
   assert.match(script, /Matnli manzil — aniq xarita nuqtasi kiritilmagan/);
   assert.match(html, /tuman, mahalla yoki ko‘cha/);
 });
+
+
+test("Toshkent city and Tashkent region are resolved separately without short-alias collisions", () => {
+  assert.match(script, /const exact=regions\.find\(r=>normalize\(r\.name\)===t\|\|r\.aliases\.some\(a=>normalize\(a\)===t\)\)/);
+  assert.match(script, /filter\(item=>item\.alias\.length>=6&&t\.includes\(item\.alias\)\)/);
+  assert.match(script, /sort\(\(a,b\)=>b\.alias\.length-a\.alias\.length\)/);
+});
