@@ -426,8 +426,26 @@
     const q=clean($("jobSearch")?.value).toLocaleLowerCase("uz-UZ");
     const f=clean($("jobFilter")?.value);
     const locationQuery=clean($("jobLocationFilter")?.value).toLocaleLowerCase("uz-UZ");
+    const category=clean($("jobCategoryFilter")?.value);
     const salaryFloor=Number($("jobSalaryFilter")?.value||0);
-    const sortMode=$("jobSort")?.value||"default";
+    const sortMode=$("jobSort")?.value||"newest";
+    const categoryOf=job=>{
+      const text=[job.title,job.company_name,job.description,job.details,job.company].map(clean).join(" ").toLocaleLowerCase("uz-UZ");
+      const patterns={
+        office:/administrator|admin|operator|menejer|manager|kotib|hisobchi|buxgalter|hr|kadr|ofis/,
+        sales:/sotuv|savdo|agent|konsultant|maslahatchi|diler|merchand|кассир/,
+        service:/ofitsiant|oshpaz|povar|farrosh|tozal|mehmonxona|hotel|resepshen|resepsion|haydovchi|usta|xizmat/,
+        education:/o‘qituvchi|oqituvchi|teacher|tarbiyachi|psixolog|repetitor|ustoz|ta’lim|kurs/,
+        production:/ishlab chiqar|sex|qadoq|fabrika|zavod|tikuvchi|payvand|slesar/
+      };
+      return Object.entries(patterns).find(([,pattern])=>pattern.test(text))?.[0]||"other";
+    };
+    const publishedTime=job=>{
+      const raw=clean(job.date||job.created_at||job.published_at);
+      const match=raw.match(/(\\d{2})\\.(\\d{2})\\.(\\d{4})/);
+      if(match)return new Date(Number(match[3]),Number(match[2])-1,Number(match[1])).getTime();
+      const time=Date.parse(raw);return Number.isFinite(time)?time:0;
+    };
     const salaryNumber=job=>{
       const label=clean(job.salary_label).toLocaleLowerCase("uz-UZ");
       const first=label.match(/\d[\d\s.,]*/);if(!first)return 0;
@@ -442,7 +460,7 @@
       const hay=[job.title,job.company_name,job.region_label,job.district_label,job.location_label,job.description,job.schedule_label,employmentType(job.employment_type),...(job.required_skills||[])].join(" ").toLocaleLowerCase("uz-UZ");
       const location=[job.region_label,job.district_label,job.location_label].map(clean).join(" ").toLocaleLowerCase("uz-UZ");
       const salary=salaryNumber(job);
-      return hay.includes(q)&&(!locationQuery||location.includes(locationQuery))&&(!f||employmentType(job.employment_type)===f)&&(!salaryFloor||salary>=salaryFloor);
+      return hay.includes(q)&&(!locationQuery||location.includes(locationQuery))&&(!f||employmentType(job.employment_type)===f)&&(!category||categoryOf(job)===category)&&(!salaryFloor||(salary>0&&salary>=salaryFloor));
     });
     const externalJobs=Array.isArray(window.IDEALAB_EXTERNAL_VACANCIES)?window.IDEALAB_EXTERNAL_VACANCIES:[];
     const externalSalary=job=>{
@@ -462,7 +480,7 @@
       const schedule=clean(job.schedule).toLocaleLowerCase("uz-UZ");
       const kind=/masofaviy|remote/.test(schedule)?"Masofaviy":/amaliyot|intern/.test(schedule)?"Amaliyot":/yarim|part.?time/.test(schedule)?"Yarim stavka":/to‘liq|to'liq|08:00|09:00|10:00|11:00/.test(schedule)?"To‘liq ish kuni":"";
       const salary=externalSalary(job);
-      return hay.includes(q)&&(!locationQuery||location.includes(locationQuery))&&(!f||kind===f)&&(!salaryFloor||(salary>0&&salary>=salaryFloor));
+      return hay.includes(q)&&(!locationQuery||location.includes(locationQuery))&&(!f||kind===f)&&(!category||categoryOf(job)===category)&&(!salaryFloor||(salary>0&&salary>=salaryFloor));
     });
     const entries=[
       ...externalVisible.map(job=>({kind:"external",job,title:clean(job.title),salary:externalSalary(job)})),
@@ -470,6 +488,7 @@
     ];
     if(sortMode==="title")entries.sort((a,b)=>a.title.localeCompare(b.title,"uz"));
     else if(sortMode==="salary")entries.sort((a,b)=>b.salary-a.salary||a.title.localeCompare(b.title,"uz"));
+    else if(sortMode==="newest")entries.sort((a,b)=>publishedTime(b.job)-publishedTime(a.job)||a.title.localeCompare(b.title,"uz"));
     if(!entries.length){
       const emptyNotice=document.createElement("p");
       emptyNotice.className="empty";
@@ -491,7 +510,13 @@
       }
       const job=entry.job;
       const node=card(job.title,[job.company_name,job.description]);
-      const paragraphs=node.querySelectorAll("p");if(paragraphs[1])paragraphs[1].className="career-description";
+      const paragraphs=node.querySelectorAll("p");
+      if(paragraphs[1]){
+        const description=paragraphs[1];description.className="career-description";
+        const details=document.createElement("details");details.className="il-vacancy-description";
+        const summary=document.createElement("summary");summary.textContent="Vazifalar va talablarni ko‘rish";
+        details.append(summary,description);description.replaceWith(details);
+      }
       const meta=document.createElement("div");meta.className="career-meta";
       const chips=[locationLabel(job),employmentType(job.employment_type),job.schedule_label||"",Number(job.openings_count)>1?String(job.openings_count)+" ta ish o‘rni":"1 ta ish o‘rni",job.experience_years_min>0?"Tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.salary_label||"Maosh kelishiladi"];
       chips.filter(Boolean).forEach((label,index)=>{const chip=document.createElement("span");chip.className="career-chip"+(index===5?" career-salary":"");chip.textContent=label;meta.append(chip);});
@@ -1558,12 +1583,20 @@
   $("openEmployerOrg")?.addEventListener("click",()=>{setCareerMode("employer");const panel=$("employerOrgPanel");if(!panel)return;panel.hidden=false;panel.removeAttribute("aria-hidden");panel.style.display="";if(userId)loadOrganizations();panel.scrollIntoView({behavior:"smooth",block:"start"});});
 
   $("refreshMatches")?.addEventListener("click",loadMatches);
+  const vacancyFilterIds=["jobSearch","jobLocationFilter","jobCategoryFilter","jobSalaryFilter","jobSort","jobFilter"];
   document.addEventListener("input",event=>{
-    if(["jobSearch","jobLocationFilter","jobSalaryFilter","jobSort"].includes(event.target?.id)){event.stopImmediatePropagation();renderJobs();}
+    if(vacancyFilterIds.includes(event.target?.id)){event.stopImmediatePropagation();renderJobs();}
   },true);
   document.addEventListener("change",event=>{
-    if(event.target?.id==="jobFilter"){event.stopImmediatePropagation();renderJobs();}
+    if(vacancyFilterIds.includes(event.target?.id)){event.stopImmediatePropagation();renderJobs();}
   },true);
+  $("jobClearFilters")?.addEventListener("click",()=>{
+    ["jobSearch","jobLocationFilter","jobCategoryFilter","jobFilter"].forEach(id=>{const field=$(id);if(field)field.value="";});
+    if($("jobSalaryFilter"))$("jobSalaryFilter").value="0";
+    if($("jobSort"))$("jobSort").value="newest";
+    const advanced=document.querySelector(".career-advanced-filters");if(advanced)advanced.open=false;
+    renderJobs();
+  });
 
   async function renderSignedOutCareerPanels(){
     // Keep every cabinet panel populated with a clear sign-in state,
