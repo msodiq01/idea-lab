@@ -27,7 +27,7 @@
     if(!items.length){sideList.innerHTML='<div class="il-job-map-empty">Hozircha faol vakansiyalar topilmadi. Filtrlarni o‘zgartirib ko‘ring.</div>';return;}
     if(!located.length){
       const note=document.createElement("div");note.className="il-job-map-empty";
-      note.textContent="Vakansiyalar ro‘yxati tayyor. Hozirgi e’lonlarda aniq GPS koordinatalari saqlanmagan, shu sabab xaritada soxta pin qo‘yilmadi. Ish beruvchi xaritadan manzil tanlash funksiyasi keyingi integratsiya bosqichida ulanadi.";
+      note.textContent="Vakansiyalar ro‘yxati tayyor. GPS nuqtasi kiritilmagan e’lonlar xaritada soxta pin bilan ko‘rsatilmaydi."
       sideList.append(note);
     }
     items.slice(0,80).forEach(item=>{
@@ -78,8 +78,87 @@
     }
   }
   mapModeButtons.forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.ilMapMode)));
+
+  function initLocationPickers(scope=document){
+    if(!window.maplibregl)return;
+    const pickers=[];
+    if(scope.matches?.("[data-il-location-picker]"))pickers.push(scope);
+    scope.querySelectorAll?.("[data-il-location-picker]").forEach(item=>pickers.push(item));
+    pickers.forEach(picker=>{
+      if(picker.dataset.ilMapPickerReady==="true")return;
+      picker.dataset.ilMapPickerReady="true";
+      const openButton=picker.querySelector("[data-il-location-open]");
+      const clearButton=picker.querySelector("[data-il-location-clear]");
+      const mapWrap=picker.querySelector("[data-il-location-map-wrap]");
+      const mapElement=picker.querySelector("[data-il-location-map]");
+      const latitudeField=picker.querySelector("[data-il-location-lat]");
+      const longitudeField=picker.querySelector("[data-il-location-lng]");
+      const pickerStatus=picker.querySelector("[data-il-location-status]");
+      if(!openButton||!mapWrap||!mapElement||!latitudeField||!longitudeField||!pickerStatus)return;
+      let pickerMap=null,pickerMarker=null;
+      const numericPoint=()=>{
+        const lat=latitudeField.value.trim()===""?NaN:Number(latitudeField.value);
+        const lng=longitudeField.value.trim()===""?NaN:Number(longitudeField.value);
+        return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null;
+      };
+      const showPoint=point=>{
+        if(!pickerMap||!point)return;
+        if(!pickerMarker)pickerMarker=new maplibregl.Marker({color:"#9b7cff",draggable:true}).setLngLat([point.lng,point.lat]).addTo(pickerMap);
+        else pickerMarker.setLngLat([point.lng,point.lat]);
+        pickerMap.flyTo({center:[point.lng,point.lat],zoom:15,duration:500});
+        pickerStatus.textContent="Tanlangan nuqta: "+point.lat.toFixed(6)+", "+point.lng.toFixed(6);
+        pickerMarker.off("dragend",onMarkerDrag);
+        pickerMarker.on("dragend",onMarkerDrag);
+      };
+      const onMarkerDrag=()=>{
+        const point=pickerMarker?.getLngLat();
+        if(!point)return;
+        latitudeField.value=point.lat.toFixed(6);
+        longitudeField.value=point.lng.toFixed(6);
+        pickerStatus.textContent="Tanlangan nuqta: "+point.lat.toFixed(6)+", "+point.lng.toFixed(6);
+        latitudeField.dispatchEvent(new Event("change",{bubbles:true}));
+        longitudeField.dispatchEvent(new Event("change",{bubbles:true}));
+      };
+      const ensureMap=()=>{
+        mapWrap.hidden=false;
+        if(!pickerMap){
+          pickerMap=new maplibregl.Map({container:mapElement,style:"https://tiles.openfreemap.org/styles/dark",center:[66.9597,39.6542],zoom:11,attributionControl:true});
+          pickerMap.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
+          pickerMap.on("click",event=>{
+            const lat=event.lngLat.lat,lng=event.lngLat.lng;
+            latitudeField.value=lat.toFixed(6);
+            longitudeField.value=lng.toFixed(6);
+            showPoint({lat,lng});
+            latitudeField.dispatchEvent(new Event("change",{bubbles:true}));
+            longitudeField.dispatchEvent(new Event("change",{bubbles:true}));
+          });
+          pickerMap.on("load",()=>{
+            const existing=numericPoint();
+            if(existing)showPoint(existing);
+          });
+          pickerMap.on("error",()=>{pickerStatus.textContent="Xarita qatlamini yuklashda muammo. Manzil maydoni saqlanadi; koordinatasiz davom etishingiz mumkin.";});
+        }
+        requestAnimationFrame(()=>pickerMap?.resize());
+        const existing=numericPoint();
+        if(existing&&pickerMap.loaded())showPoint(existing);
+      };
+      openButton.addEventListener("click",()=>{
+        if(mapWrap.hidden)ensureMap();
+        else{mapWrap.hidden=true;openButton.textContent="Xaritani qayta ochish";}
+        if(!mapWrap.hidden)openButton.textContent="Xaritani yashirish";
+      });
+      clearButton?.addEventListener("click",()=>{
+        latitudeField.value="";longitudeField.value="";
+        if(pickerMarker){pickerMarker.remove();pickerMarker=null;}
+        pickerStatus.textContent="Xarita nuqtasi tozalandi. Vakansiya hudud va manzil matni bilan joylanishi mumkin.";
+        latitudeField.dispatchEvent(new Event("change",{bubbles:true}));
+        longitudeField.dispatchEvent(new Event("change",{bubbles:true}));
+      });
+    });
+  }
   function initMap(){
     if(!window.maplibregl){status.textContent="Xarita kutubxonasi yuklanmadi. Vakansiyalar ro‘yxati ishlashda davom etadi.";return;}
+    initLocationPickers(document);
     try{
       map=new maplibregl.Map({container:canvas,style:"https://tiles.openfreemap.org/styles/dark",center:[66.9597,39.6542],zoom:10,pitch:0,attributionControl:true});
       map.addControl(new maplibregl.NavigationControl({showCompass:true}),"top-right");
@@ -98,11 +177,13 @@
   }
   const observer=new MutationObserver(()=>refresh());
   observer.observe(list,{childList:true,subtree:true});
+  const pickerObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)initLocationPickers(node);} )));
+  pickerObserver.observe(document.body,{childList:true,subtree:true});
   ["jobSearch","jobLocationFilter","jobCategoryFilter","jobSalaryFilter","jobSort","jobFilter"].forEach(id=>document.getElementById(id)?.addEventListener("change",()=>setTimeout(refresh,0)));
-  if(window.maplibregl)initMap();
+  if(window.maplibregl){initMap();initLocationPickers(document);}
   else{
     const script=document.createElement("script");script.src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";script.defer=true;
-    script.onload=initMap;script.onerror=()=>{status.textContent="Xarita kutubxonasi yuklanmadi. Vakansiyalar ro‘yxati ishlashda davom etadi.";};
+    script.onload=()=>{initMap();initLocationPickers(document);};script.onerror=()=>{status.textContent="Xarita kutubxonasi yuklanmadi. Vakansiyalar ro‘yxati ishlashda davom etadi.";};
     document.head.append(script);
   }
   refresh();
