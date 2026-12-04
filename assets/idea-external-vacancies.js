@@ -1,4 +1,4 @@
-/* IDEA LAB — 167 externally sourced vacancies across all 14 regions of Uzbekistan.
+/* IDEA LAB — 161 externally sourced vacancies across all 14 regions of Uzbekistan.
  * Source pages checked on 04 Dec 2026; salary and experience are shown only where listed.
  * External listings are not employer-verified by IDEA LAB; candidates must confirm terms at source.
  */
@@ -1907,32 +1907,8 @@
         "contacts": ["+998 50 006 22 52"],
         "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
       },
-      {
-        "title": "Yarim tayyor mahsulotlar sexi ishchisi",
-        "region": "Samarqand viloyati",
-        "place": "Samarqand viloyati · aniq tuman ish beruvchidan aniqlashtiriladi",
-        "pay": "100 000–200 000 so‘m / kun",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Manbada ko‘rsatilmagan",
-        "company": "JobTop e’loni",
-        "date": "Manba 04.12.2026 kuni tekshirildi",
-        "details": "Yarim tayyor mahsulotlar sexiga ishchi. Ish joyi va mehnat shartlarini telefon orqali aniqlashtiring. E’lon holati IDEA LAB tomonidan tasdiqlanmagan.",
-        "contacts": ["+998 99 599 74 74"],
-        "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
-      },
-      {
-        "title": "Paket ishlab chiqarish sexi ishchisi",
-        "region": "Samarqand viloyati",
-        "place": "Samarqand viloyati · aniq tuman ish beruvchidan aniqlashtiriladi",
-        "pay": "4 000 000 so‘mdan / oy",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Manbada ko‘rsatilmagan",
-        "company": "JobTop e’loni",
-        "date": "Manba 04.12.2026 kuni tekshirildi",
-        "details": "Paket ishlab chiqarish sexiga ishchilar qabul qilinadi. Ish joyi va vazifalarni telefon orqali aniqlashtiring. E’lon holati IDEA LAB tomonidan tasdiqlanmagan.",
-        "contacts": ["+998 50 700 77 71"],
-        "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
-      },
+
+
       {
         "title": "Call-markaz operatori / sotuv menejeri",
         "region": "Samarqand viloyati",
@@ -1985,19 +1961,7 @@
         "contacts": ["+998 93 218 21 70"],
         "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
       },
-      {
-        "title": "O‘t yoquvchi",
-        "region": "Samarqand viloyati",
-        "place": "Samarqand viloyati · aniq manzil ish beruvchidan aniqlashtiriladi",
-        "pay": "1 400 000–1 600 000 so‘m / oy",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Manbada ko‘rsatilmagan",
-        "company": "JobTop e’loni",
-        "date": "Manba 04.12.2026 kuni tekshirildi",
-        "details": "O‘t yoquvchi lavozimi. Ish joyi, vazifalar va xavfsizlik talablarini ish beruvchidan aniqlashtiring. E’lon holati IDEA LAB tomonidan tasdiqlanmagan.",
-        "contacts": ["+998 99 383 99 84"],
-        "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
-      },
+
       {
         "title": "Bolalar psixologi",
         "region": "Samarqand viloyati",
@@ -2050,32 +2014,8 @@
         "contacts": ["+998 91 552 05 50"],
         "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
       },
-      {
-        "title": "Avtoslesar / payvandchi / avtomoychi",
-        "region": "Samarqand viloyati",
-        "place": "Samarqand viloyati · aniq manzil aniqlashtiriladi",
-        "pay": "8 000 000–25 000 000 so‘m / oy",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Manbada ko‘rsatilmagan",
-        "company": "JobTop e’loni",
-        "date": "Manba 04.12.2026 kuni tekshirildi",
-        "details": "Avtoslesar, payvandchi yoki avtomoychi lavozimlari. Maosh lavozim va ish hajmiga qarab farqlanishi mumkin; tafsilotlarni ish beruvchidan aniqlashtiring. E’lon holati IDEA LAB tomonidan tasdiqlanmagan.",
-        "contacts": ["950584444"],
-        "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
-      },
-      {
-        "title": "Taxta qadoqlash ishchisi",
-        "region": "Samarqand viloyati",
-        "place": "Samarqand viloyati · aniq manzil aniqlashtiriladi",
-        "pay": "4 000 000 so‘mdan / oy",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Manbada ko‘rsatilmagan",
-        "company": "JobTop e’loni",
-        "date": "Manba 04.12.2026 kuni tekshirildi",
-        "details": "Taxta qadoqlash ishchisi lavozimi. Ish sharoiti, vazifalar va manzilni ish beruvchi bilan aniqlashtiring. E’lon holati IDEA LAB tomonidan tasdiqlanmagan.",
-        "contacts": ["+998 33 524 99 99"],
-        "source": "https://www.jobtop.uz/uz/jobs?region=samarkand"
-      },
+
+
       {
         "title": "Telefon ta’mirlash ustasi",
         "region": "Samarqand viloyati",
@@ -2154,19 +2094,7 @@
         "contacts": ["+998 97 557 60 60"],
         "source": "https://www.jobtop.uz/uz/jobs/8840"
       },
-      {
-        "title": "Ferma ishchilari — bir nechta lavozim",
-        "region": "Samarqand viloyati",
-        "place": "Toyloq, Samarqand va Oqdaryo tumanlari",
-        "pay": "3 000 000–5 000 000 so‘m / oy",
-        "schedule": "Manbada ko‘rsatilmagan",
-        "experience": "Manbada ko‘rsatilmagan",
-        "company": "Siyob Ferma",
-        "date": "Manba 04.12.2026 kuni tekshirildi",
-        "details": "Manbada 120 ta bo‘sh ish o‘rni ko‘rsatilgan: mol va tovuq boquvchi, farrosh, sut sog‘uvchi, umumiy ishchi, bog‘bon, chilangar, olovchi, kassir va kadrlar bo‘limi xodimi. Tuman, lavozim va ish shartlarini bog‘lanib aniqlashtiring. E’lon holati IDEA LAB tomonidan mustaqil tasdiqlanmagan.",
-        "contacts": ["77-800-99-42"],
-        "source": "https://t.me/s/samarqandvacancy"
-      },
+
       {
         "title": "Maktab hamshirasi — 44-maktab",
         "region": "Samarqand viloyati",
