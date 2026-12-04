@@ -46,13 +46,20 @@ function parseVacancy(raw: unknown) {
   const schedule = text("schedule");
   const contactName = text("contactName");
   const contactPhone = text("contactPhone");
+  const latitudeRaw = body.latitude;
+  const longitudeRaw = body.longitude;
+  const hasLatitude = latitudeRaw !== undefined && latitudeRaw !== null && latitudeRaw !== "";
+  const hasLongitude = longitudeRaw !== undefined && longitudeRaw !== null && longitudeRaw !== "";
+  const latitude = hasLatitude ? Number(latitudeRaw) : null;
+  const longitude = hasLongitude ? Number(longitudeRaw) : null;
   const organizationId = text("organizationId");
   const skills = Array.isArray(body.requiredSkills) ? body.requiredSkills : [];
   const years = Number(body.experienceYearsMin ?? 0);
   const openings = Number(body.openingsCount ?? 1);
   const types = ["full_time", "part_time", "remote", "internship", "freelance"];
 
-  if (!isUuid(organizationId) || !isUuid(body.idempotencyKey) ||
+  if (hasLatitude !== hasLongitude || (latitude !== null && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) ||
+      !isUuid(organizationId) || !isUuid(body.idempotencyKey) ||
       title.length < 3 || title.length > 100 ||
       description.length < 40 || description.length > 3000 ||
       location.length < 2 || location.length > 120 ||
@@ -71,7 +78,7 @@ function parseVacancy(raw: unknown) {
     title, description, salary, location, region, district, employmentType,
     requiredSkills: skills.map((item) => (item as string).trim()),
     experienceYearsMin: years, schedule, openingsCount: openings,
-    contactName, contactPhone,
+    contactName, contactPhone, latitude, longitude,
   };
 }
 
@@ -110,7 +117,7 @@ Deno.serve(async (req: Request) => {
     const adminClient = createClient(url, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data, error } = await adminClient.rpc("idea_coin_create_paid_vacancy", {
+    const { data, error } = await adminClient.rpc("idea_coin_create_paid_vacancy_with_location", {
       p_user_id: authData.user.id,
       p_idempotency_key: vacancy.idempotencyKey,
       p_organization_id: vacancy.organizationId,
@@ -127,6 +134,8 @@ Deno.serve(async (req: Request) => {
       p_district_label: vacancy.district,
       p_contact_name: vacancy.contactName,
       p_contact_phone: vacancy.contactPhone,
+      p_latitude: vacancy.latitude,
+      p_longitude: vacancy.longitude,
     });
 
     if (error) {
@@ -142,6 +151,7 @@ Deno.serve(async (req: Request) => {
         IDEMPOTENCY_CONFLICT: "So‘rov kaliti boshqa vakansiya bilan ishlatilgan. Sahifani yangilang.",
         IDEMPOTENCY_ALREADY_USED: "Bu so‘rov avval ishlatilgan. Mening e’lonlarim bo‘limini tekshiring.",
         INVALID_JOB_POST: "Vakansiya maydonlarini tekshiring.",
+        INVALID_JOB_LOCATION: "Xaritadagi koordinatalarni tekshiring. Kenglik va uzunlik birga kiritilishi kerak.",
       };
       return json({ ...result, ok: false, code, message: messages[code] || "Vakansiya joylashtirilmadi." });
     }
