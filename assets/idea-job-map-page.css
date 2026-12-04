@@ -211,3 +211,11 @@ body.jm-page .jm-origin-clear{background:rgba(139,114,255,.1)!important;border-c
 /* Hierarchical vacancy count markers: country -> region -> district */
 .jm-country-marker,.jm-district-marker{display:grid;place-items:center;min-width:42px;height:42px;padding:0 11px!important;border:2px solid #e8ddff!important;border-radius:24px!important;background:linear-gradient(145deg,#a78bfa,#6850d4)!important;color:#fff!important;font-size:13px!important;font-weight:950!important;box-shadow:0 0 0 7px rgba(167,139,250,.17),0 0 27px rgba(139,114,255,.7)!important;cursor:pointer}
 .jm-district-marker{min-width:32px;height:32px;padding:0 8px!important;border-color:#c8fff5!important;border-radius:18px!important;background:linear-gradient(145deg,#42ddcd,#168d91)!important;color:#05252a!important;font-size:10px!important;box-shadow:0 0 0 5px rgba(66,221,205,.15),0 0 19px rgba(66,221,205,.55)!important}
+
+/* Address clarity: distinguish an employer-entered text address from a verified map point */
+.jm-pin-status{display:inline-flex;align-items:center;gap:6px;margin-top:7px!important;font-size:9px!important;font-weight:800!important;line-height:1.4!important}
+.jm-pin-status:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%}
+.jm-pin-status.is-exact{color:#8cebe0!important}
+.jm-pin-status.is-exact:before{background:#48dfd0;box-shadow:0 0 9px rgba(72,223,208,.65)}
+.jm-pin-status.is-text{color:#d2b985!important}
+.jm-pin-status.is-text:before{background:#d2a85f}
