@@ -121,3 +121,12 @@ test("Uzbekistan region and district selections filter the public vacancy list",
   assert.match(script, /j\.regionInfo\?\.name===selectedRegion\|\|j\.region===selectedRegion/);
   assert.match(script, /countryName,region,district/);
 });
+
+
+test("vacancy cards distinguish exact employer coordinates from text-only workplace addresses", () => {
+  assert.match(script, /jm-pin-status is-exact/);
+  assert.match(script, /jm-pin-status is-text/);
+  assert.match(script, /Xaritada aniq nuqta mavjud/);
+  assert.match(script, /Matnli manzil — aniq xarita nuqtasi kiritilmagan/);
+  assert.match(html, /tuman, mahalla yoki ko‘cha/);
+});
