@@ -64,3 +64,12 @@ test("administrative district and province boundary overlays use credited geoBou
   assert.match(script, /Ma’muriy chegaralar: geoBoundaries/);
   assert.match(script, /Bu chegara ish joyining aniq manzili emas/);
 });
+
+test("clicking a district boundary filters the vacancy list and highlights that district", () => {
+  assert.match(script, /jm-admin-selected-district/);
+  assert.match(script, /selectedDistrict=name/);
+  assert.match(script, /districtSelect\.value=name/);
+  assert.match(script, /renderList\(\);renderMarkers\(\)/);
+  assert.match(script, /mos e’lon topildi/);
+  assert.match(script, /setFilter\("jm-admin-selected-district"/);
+});
