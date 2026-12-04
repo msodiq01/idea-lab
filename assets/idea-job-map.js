@@ -18,30 +18,45 @@
     const place=clean(card.dataset.ilLocation||card.querySelector(".il-vacancy-meta-item")?.textContent||"");
     const lat=Number(card.dataset.ilLatitude||card.dataset.latitude);
     const lng=Number(card.dataset.ilLongitude||card.dataset.longitude);
-    return {card,title,region,district,place,lat,lng,hasCoords:Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&!!(card.dataset.ilLatitude||card.dataset.latitude)&&!!(card.dataset.ilLongitude||card.dataset.longitude)};
+    const company=clean(card.dataset.ilCompany||card.querySelector(".il-vacancy-company")?.textContent||"");
+    const salary=clean(card.dataset.ilSalary||card.querySelector(".career-salary")?.textContent||card.querySelector(".il-vacancy-salary")?.textContent||"");
+    const schedule=clean(card.dataset.ilSchedule||"");
+    const published=clean(card.dataset.ilPublished||"");
+    return {card,title,region,district,place,company,salary,schedule,published,lat,lng,hasCoords:Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&!!(card.dataset.ilLatitude||card.dataset.latitude)&&!!(card.dataset.ilLongitude||card.dataset.longitude)};
   });
+  function focusVacancy(item){
+    item.card.scrollIntoView({behavior:"smooth",block:"center"});
+    item.card.setAttribute("tabindex","-1");item.card.focus({preventScroll:true});
+    item.card.style.outline="2px solid #a78bfa";setTimeout(()=>item.card.style.outline="",1800);
+    if(item.hasCoords&&map)map.flyTo({center:[item.lng,item.lat],zoom:15,duration:900});
+  }
   function renderSide(items){
     sideList.replaceChildren();
     const located=items.filter(item=>item.hasCoords);
     count.textContent=String(items.length);
+    const locatedLabel=document.getElementById("ilJobMapLocatedCount");
+    if(locatedLabel)locatedLabel.textContent=located.length+" ta xaritada belgilangan";
     if(!items.length){sideList.innerHTML='<div class="il-job-map-empty">Hozircha faol vakansiyalar topilmadi. Filtrlarni o‘zgartirib ko‘ring.</div>';return;}
     if(!located.length){
       const note=document.createElement("div");note.className="il-job-map-empty";
-      note.textContent="Vakansiyalar ro‘yxati tayyor. GPS nuqtasi kiritilmagan e’lonlar xaritada soxta pin bilan ko‘rsatilmaydi."
+      note.textContent="Vakansiyalar ro‘yxati tayyor. Ish beruvchi aniq ish joyi koordinatasini kiritgach, e’lon xaritada ham paydo bo‘ladi.";
       sideList.append(note);
     }
     items.slice(0,80).forEach(item=>{
       const button=document.createElement("button");button.type="button";button.className="il-job-map-item";
-      const title=document.createElement("strong");title.textContent=item.title;
-      const meta=document.createElement("span");meta.textContent=[item.district,item.region].filter(Boolean).join(" · ")||"Hudud aniqlashtirilmagan";
-      const position=document.createElement("span");position.textContent=item.hasCoords?"Aniq manzil koordinatasi mavjud":"Aniq manzil belgilanmagan";
-      button.append(title,meta,position);
-      button.addEventListener("click",()=>{
-        item.card.scrollIntoView({behavior:"smooth",block:"center"});
-        item.card.setAttribute("tabindex","-1");item.card.focus({preventScroll:true});
-        item.card.style.outline="2px solid #a78bfa";setTimeout(()=>item.card.style.outline="",1800);
-        if(item.hasCoords&&map)map.flyTo({center:[item.lng,item.lat],zoom:15,duration:900});
-      });
+      const title=document.createElement("strong");title.className="il-job-map-item-title";title.textContent=item.title;
+      button.append(title);
+      if(item.company){const company=document.createElement("span");company.className="il-job-map-item-company";company.textContent=item.company;button.append(company);}
+      if(item.salary){const salary=document.createElement("span");salary.className="il-job-map-item-salary";salary.textContent=item.salary;button.append(salary);}
+      const location=document.createElement("span");location.className="il-job-map-item-location";
+      location.textContent=item.place||[item.district,item.region].filter(Boolean).join(" · ")||"Hudud aniqlashtirilmagan";
+      button.append(location);
+      const meta=[item.schedule,item.published].filter(Boolean).join(" · ");
+      if(meta){const detail=document.createElement("span");detail.className="il-job-map-item-meta";detail.textContent=meta;button.append(detail);}
+      const position=document.createElement("span");position.className="il-job-map-item-pin";
+      position.textContent=item.hasCoords?"● Xaritada joylashuvi bor":"○ Aniq xarita nuqtasi kiritilmagan";
+      button.append(position);
+      button.addEventListener("click",()=>focusVacancy(item));
       sideList.append(button);
     });
   }
@@ -53,16 +68,17 @@
       const el=document.createElement("button");el.type="button";el.className="il-job-map-marker";
       el.setAttribute("aria-label",item.title);el.textContent="•";
       el.style.cssText="width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:#8b5cf6;color:white;font-size:23px;line-height:12px;box-shadow:0 0 0 5px rgba(139,92,246,.2),0 0 22px rgba(139,92,246,.8);cursor:pointer";
-      const popup=new maplibregl.Popup({offset:18,closeButton:false}).setText(item.title+" · "+[item.district,item.region].filter(Boolean).join(", "));
+      const popupText=[item.title,item.company,item.salary,item.place||[item.district,item.region].filter(Boolean).join(", "),item.schedule].filter(Boolean).join("\n");
+      const popup=new maplibregl.Popup({offset:18,closeButton:false}).setText(popupText);
       const marker=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([item.lng,item.lat]).setPopup(popup).addTo(map);
-      el.addEventListener("click",()=>{item.card.scrollIntoView({behavior:"smooth",block:"center"});});
+      el.addEventListener("click",()=>focusVacancy(item));
       markers.push(marker);
     });
     status.textContent=items.some(item=>item.hasCoords)?"Xaritada aniq koordinatasi mavjud vakansiyalar ko‘rsatilmoqda.":"Vakansiyalar ro‘yxati sinxron. Aniq koordinatalar hali kiritilmagan.";
   }
   function refresh(){
     const items=readCards();
-    const signature=items.map(item=>[item.title,item.region,item.district,item.lat,item.lng].join("|")).join(";");
+    const signature=items.map(item=>[item.title,item.company,item.salary,item.schedule,item.published,item.region,item.district,item.place,item.lat,item.lng].join("|")).join(";");
     if(signature===lastSignature)return;
     lastSignature=signature;
     renderSide(items);renderMarkers(items);
