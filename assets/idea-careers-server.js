@@ -442,7 +442,7 @@
     };
     const publishedTime=job=>{
       const raw=clean(job.date||job.created_at||job.published_at);
-      const match=raw.match(/(\\d{2})\\.(\\d{2})\\.(\\d{4})/);
+      const match=raw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
       if(match)return new Date(Number(match[3]),Number(match[2])-1,Number(match[1])).getTime();
       const time=Date.parse(raw);return Number.isFinite(time)?time:0;
     };
