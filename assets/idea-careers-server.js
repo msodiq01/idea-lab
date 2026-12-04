@@ -1269,7 +1269,7 @@
       const editPanel=document.createElement("div");
       editPanel.className="form-panel il-vacancy-edit-panel";
       editPanel.hidden=true;
-      editPanel.innerHTML='<h4>Vakansiya ma’lumotlarini tahrirlash</h4><form class="ilVacancyEditForm"><div class="form-grid"><div class="field"><label>Lavozim nomi *</label><input name="title" required minlength="3" maxlength="100"></div><div class="field"><label>Maosh</label><input name="salary" maxlength="120" placeholder="Masalan: 4 000 000–6 000 000 so‘m"></div><div class="field"><label>Ish joyi *</label><input name="location" required minlength="2" maxlength="120"></div><div class="field"><label>Viloyat *</label><input name="region" required minlength="2" maxlength="80"></div><div class="field"><label>Tuman / shahar *</label><input name="district" required minlength="2" maxlength="100"></div><div class="field"><label>Bandlik turi *</label><select name="employmentType" required><option value="full_time">To‘liq ish kuni</option><option value="part_time">Yarim stavka</option><option value="remote">Masofaviy</option><option value="internship">Amaliyot</option><option value="freelance">Frilans</option></select></div><div class="field"><label>Kerakli ko‘nikmalar</label><input name="skills" maxlength="1600" placeholder="Excel, muloqot, savdo"></div><div class="field"><label>Minimal tajriba (yil)</label><input name="experienceYearsMin" type="number" min="0" max="50" required></div><div class="field"><label>Ish jadvali</label><input name="schedule" maxlength="160"></div><div class="field"><label>Ish o‘rinlari soni</label><input name="openingsCount" type="number" min="1" max="500" required></div><div class="field"><label>Mas’ul shaxs *</label><input name="contactName" required minlength="2" maxlength="120"></div><div class="field"><label>Ish telefoni *</label><input name="contactPhone" type="tel" required maxlength="20" placeholder="+998 90 123 45 67"></div><div class="field full"><label>Vazifalar va talablar *</label><textarea name="description" required minlength="40" maxlength="3000" rows="5"></textarea></div></div><p class="notice ilVacancyEditStatus" role="status" aria-live="polite">Saqlangandan so‘ng vakansiya moderator tekshiruviga qayta yuboriladi.</p><div class="card-actions"><button class="btn green ilSaveVacancyEdit" type="submit">O‘zgarishlarni saqlash</button><button class="btn secondary ilCancelVacancyEdit" type="button">Bekor qilish</button></div></form>';
+      editPanel.innerHTML='<h4>Vakansiya ma’lumotlarini tahrirlash</h4><form class="ilVacancyEditForm"><div class="form-grid"><div class="field"><label>Lavozim nomi *</label><input name="title" required minlength="3" maxlength="100"></div><div class="field"><label>Maosh</label><input name="salary" maxlength="120" placeholder="Masalan: 4 000 000–6 000 000 so‘m"></div><div class="field"><label>Ish joyi *</label><input name="location" required minlength="2" maxlength="120"></div><div class="field"><label>Viloyat *</label><input name="region" required minlength="2" maxlength="80"></div><div class="field"><label>Tuman / shahar *</label><input name="district" required minlength="2" maxlength="100"></div><div class="field full il-location-picker" data-il-location-picker><div class="il-location-picker-head"><div><label>Ish joyini xaritada belgilang (ixtiyoriy)</label><p class="il-location-picker-help">Faqat hammaga ko‘rinishi mumkin bo‘lgan ish joyini belgilang. Uy yoki shaxsiy manzilni kiritmang.</p></div><div class="il-location-picker-actions"><button class="btn secondary" type="button" data-il-location-open>Xaritada joy tanlash</button><button class="btn secondary" type="button" data-il-location-clear>Tozalash</button></div></div><p class="il-location-picker-status" data-il-location-status aria-live="polite">Aniq xarita nuqtasi belgilanmagan.</p><div class="il-location-picker-map-wrap" data-il-location-map-wrap hidden><div class="il-location-picker-map" data-il-location-map></div></div><input type="hidden" name="latitude" data-il-location-lat><input type="hidden" name="longitude" data-il-location-lng></div><div class="field"><label>Bandlik turi *</label><select name="employmentType" required><option value="full_time">To‘liq ish kuni</option><option value="part_time">Yarim stavka</option><option value="remote">Masofaviy</option><option value="internship">Amaliyot</option><option value="freelance">Frilans</option></select></div><div class="field"><label>Kerakli ko‘nikmalar</label><input name="skills" maxlength="1600" placeholder="Excel, muloqot, savdo"></div><div class="field"><label>Minimal tajriba (yil)</label><input name="experienceYearsMin" type="number" min="0" max="50" required></div><div class="field"><label>Ish jadvali</label><input name="schedule" maxlength="160"></div><div class="field"><label>Ish o‘rinlari soni</label><input name="openingsCount" type="number" min="1" max="500" required></div><div class="field"><label>Mas’ul shaxs *</label><input name="contactName" required minlength="2" maxlength="120"></div><div class="field"><label>Ish telefoni *</label><input name="contactPhone" type="tel" required maxlength="20" placeholder="+998 90 123 45 67"></div><div class="field full"><label>Vazifalar va talablar *</label><textarea name="description" required minlength="40" maxlength="3000" rows="5"></textarea></div></div><p class="notice ilVacancyEditStatus" role="status" aria-live="polite">Saqlangandan so‘ng vakansiya moderator tekshiruviga qayta yuboriladi.</p><div class="card-actions"><button class="btn green ilSaveVacancyEdit" type="submit">O‘zgarishlarni saqlash</button><button class="btn secondary ilCancelVacancyEdit" type="button">Bekor qilish</button></div></form>';
       const editButton=document.createElement("button");
       editButton.className="btn secondary";
       editButton.type="button";
@@ -1280,7 +1280,8 @@
         location:job.location_label||"",region:job.region_label||"",district:job.district_label||"",
         employmentType:job.employment_type||"full_time",skills:(job.required_skills||[]).join(", "),
         experienceYearsMin:String(job.experience_years_min??0),schedule:job.schedule_label||"",
-        openingsCount:String(job.openings_count||1),contactName:job.contact_name||"",contactPhone:job.contact_phone||""
+        openingsCount:String(job.openings_count||1),contactName:job.contact_name||"",contactPhone:job.contact_phone||"",
+        latitude:job.latitude==null?"":String(job.latitude),longitude:job.longitude==null?"":String(job.longitude)
       };
       Object.entries(editValues).forEach(([key,value])=>{const field=editForm.elements.namedItem(key);if(field)field.value=value;});
       editButton.addEventListener("click",()=>{editPanel.hidden=!editPanel.hidden;if(!editPanel.hidden)editPanel.scrollIntoView({behavior:"smooth",block:"nearest"});});
@@ -1293,7 +1294,9 @@
           location:value("location"),region:value("region"),district:value("district"),employmentType:value("employmentType"),
           requiredSkills:splitTags(value("skills"),20),experienceYearsMin:Number(value("experienceYearsMin")),
           schedule:value("schedule"),openingsCount:Number(value("openingsCount")),
-          contactName:value("contactName"),contactPhone:value("contactPhone")
+          contactName:value("contactName"),contactPhone:value("contactPhone"),
+          latitude:value("latitude")===""?null:Number(value("latitude")),
+          longitude:value("longitude")===""?null:Number(value("longitude"))
         };
         const status=editPanel.querySelector(".ilVacancyEditStatus");
         const save=editPanel.querySelector(".ilSaveVacancyEdit");
@@ -1302,7 +1305,9 @@
           payload.location.length<2||payload.region.length<2||payload.district.length<2||
           !Number.isInteger(payload.experienceYearsMin)||payload.experienceYearsMin<0||payload.experienceYearsMin>50||
           !Number.isInteger(payload.openingsCount)||payload.openingsCount<1||payload.openingsCount>500||
-          payload.contactName.length<2||!/^998[0-9]{9}$/.test(digits);
+          payload.contactName.length<2||!/^998[0-9]{9}$/.test(digits)||
+          ((payload.latitude===null)!==(payload.longitude===null))||
+          (payload.latitude!==null&&(!Number.isFinite(payload.latitude)||!Number.isFinite(payload.longitude)||Math.abs(payload.latitude)>90||Math.abs(payload.longitude)>180));
         if(invalid){status.textContent="Majburiy maydonlarni tekshiring. Telefon +998 90 123 45 67 formatida bo‘lishi kerak.";return;}
         save.disabled=true;save.textContent="Saqlanmoqda…";status.textContent="O‘zgarishlar serverga yuborilmoqda…";
         try{
@@ -1389,7 +1394,7 @@
   let jobSubmitInFlight=false;
   const jobDraftKey="idea_lab_job_draft_v1";
   let pendingJobDraft=null;
-  const jobDraftFields=["jobTitle","jobSalary","jobLocation","jobRegion","jobDistrict","jobType","jobExperienceYears","jobSchedule","jobSkills","jobDescription","jobContactName","jobContactPhone","jobOpenings"];
+  const jobDraftFields=["jobTitle","jobSalary","jobLocation","jobRegion","jobDistrict","jobLatitude","jobLongitude","jobType","jobExperienceYears","jobSchedule","jobSkills","jobDescription","jobContactName","jobContactPhone","jobOpenings"];
   function readJobDraft(){
     try{
       const raw=localStorage.getItem(jobDraftKey);
@@ -1444,6 +1449,8 @@
       location:clean($("jobLocation")?.value),
       region:clean($("jobRegion")?.value),
       district:clean($("jobDistrict")?.value),
+      latitude:clean($("jobLatitude")?.value)===""?null:Number(clean($("jobLatitude")?.value)),
+      longitude:clean($("jobLongitude")?.value)===""?null:Number(clean($("jobLongitude")?.value)),
       employmentType:({ "To‘liq ish kuni":"full_time","Yarim stavka":"part_time","Masofaviy":"remote","Amaliyot":"internship","Frilans":"freelance" })[clean($("jobType")?.value)]||"full_time",
       requiredSkills:splitTags($("jobSkills")?.value,20),
       experienceYearsMin:Number($("jobExperienceYears")?.value||0),
