@@ -1398,7 +1398,17 @@
   let jobSubmitInFlight=false;
   const jobDraftKey="idea_lab_job_draft_v1";
   let pendingJobDraft=null;
-  const jobDraftFields=["jobTitle","jobSalary","jobLocation","jobRegion","jobDistrict","jobLatitude","jobLongitude","jobType","jobExperienceYears","jobSchedule","jobSkills","jobDescription","jobContactName","jobContactPhone","jobOpenings"];
+  const jobDraftFields=["jobTitle","jobSalary","jobLocation","jobMahalla","jobStreet","jobBuilding","jobRegion","jobDistrict","jobLatitude","jobLongitude","jobType","jobExperienceYears","jobSchedule","jobSkills","jobDescription","jobContactName","jobContactPhone","jobOpenings"];
+  function syncWorkplaceAddress(){
+    const parts=[
+      clean($("jobMahalla")?.value),
+      clean($("jobStreet")?.value),
+      clean($("jobBuilding")?.value)
+    ].filter(Boolean);
+    const location=$("jobLocation");
+    if(location)location.value=parts.join(", ").slice(0,120);
+    return location?.value||"";
+  }
   function readJobDraft(){
     try{
       const raw=localStorage.getItem(jobDraftKey);
@@ -1424,6 +1434,8 @@
   }
   function clearJobDraft(){try{localStorage.removeItem(jobDraftKey);pendingJobDraft=null;}catch(_){}}
   readJobDraft();
+  ["jobMahalla","jobStreet","jobBuilding"].forEach(id=>$(id)?.addEventListener("input",()=>{syncWorkplaceAddress();saveJobDraft();}));
+  syncWorkplaceAddress();
   form.addEventListener("input",saveJobDraft);
   form.addEventListener("change",saveJobDraft);
   let pendingVacancyPostIdempotencyKey=null;
@@ -1444,6 +1456,7 @@
   }
   async function createJob(event){
     event.preventDefault();
+    syncWorkplaceAddress();
     if(!userId){alert("Vakansiya joylashtirish uchun avval akkauntga kiring.");location.href="auth.html?next=career.html";return;}
     const input={
       organizationId:clean($("jobOrganization")?.value),
@@ -1514,7 +1527,9 @@
       ["Maosh",clean($("jobSalary")?.value)],
       ["Hudud",clean($("jobRegion")?.value)],
       ["Tuman / shahar",clean($("jobDistrict")?.value)],
-      ["Ish joyi",clean($("jobLocation")?.value)],
+      ["Mahalla / MFY",clean($("jobMahalla")?.value)],
+      ["Ko‘cha / yo‘l",clean($("jobStreet")?.value)],
+      ["Bino / mo‘ljal",clean($("jobBuilding")?.value)],
       ["Ish o‘rinlari soni",clean($("jobOpenings")?.value)],
       ["Bandlik turi",clean($("jobType")?.value)],
       ["Kerakli ko‘nikmalar",clean($("jobSkills")?.value)],
