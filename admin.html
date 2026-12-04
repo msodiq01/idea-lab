@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080817"><title>IDEA LAB — Super Admin</title>
+<link rel="stylesheet" href="assets/idea-shell.css">
+<style>
+:root{color-scheme:dark;--bg:#080817;--panel:#111126;--panel2:#171733;--line:rgba(171,163,255,.16);--ink:#f5f3ff;--muted:#a6a2c3;--purple:#8a65ff;--cyan:#56d9ec;--green:#48d6a0;--red:#ff718d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,rgba(117,75,255,.16),transparent 36%),var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+.admin-wrap{width:min(1240px,calc(100% - 30px));margin:26px auto 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:.5px}.brand span{color:var(--purple)}.sub{color:var(--muted);font-size:12px;margin-top:5px}.session{font-size:11px;color:var(--muted);text-align:right}
+.hero,.panel,.stat{background:linear-gradient(145deg,rgba(138,101,255,.07),transparent 65%),var(--panel);border:1px solid var(--line);border-radius:17px}.hero{padding:24px;margin-bottom:14px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(25px,4vw,36px);margin:9px 0}.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nav button,.btn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#17172f;color:var(--ink);font-size:12px;font-weight:750;cursor:pointer}.nav button.active,.btn.primary{background:linear-gradient(120deg,#7654f5,#5740c7);border-color:transparent}.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{padding:11px 13px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;margin:12px 0}.status.good{color:var(--green)}.status.bad{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}.stat{padding:17px}.stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:27px;margin-top:8px;letter-spacing:-1px}
+.panel{padding:18px;margin:12px 0}.panel h2{font-size:16px;margin:0 0 14px}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:13px}.list{display:grid;gap:8px;max-height:480px;overflow:auto}.ticket{border:1px solid var(--line);border-radius:11px;padding:12px;background:#0d0d20;text-align:left;color:var(--ink);cursor:pointer}.ticket.selected{border-color:var(--purple);background:#17132e}.ticket strong{display:block;font-size:12px}.ticket small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.thread{height:330px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:5px}.bubble{max-width:88%;padding:10px 12px;border-radius:12px;background:#22223e;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.admin{align-self:flex-end;background:#33266c}.bubble time{display:block;color:#c2badc;font-size:9px;margin-top:5px}.compose{display:flex;gap:8px;margin-top:10px}.compose textarea{flex:1;min-height:43px;max-height:110px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:#09091a;color:var(--ink);padding:11px;font:inherit;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.note{font-size:11px;color:var(--muted);line-height:1.6}.empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.session{max-width:145px;overflow-wrap:anywhere}}
+</style></head>
+<body><main class="admin-wrap">
+<header class="top"><div><div class="brand">IDEA <span>LAB</span> / SUPER ADMIN</div><div class="sub">Platformani boshqarish markazi</div></div><div class="session" id="session">Sessiya tekshirilmoqda…</div></header>
+<section class="hero"><div class="eyebrow">CONTROL CENTER</div><h1>Super Admin kabineti</h1><p>Platforma holati, foydalanuvchilar, ishga joylashish va Support murojaatlari — bitta ixcham boshqaruv oynasida.</p></section>
+<div class="status" id="status" role="status" aria-live="polite">Xavfsiz ulanish tekshirilmoqda…</div>
+<nav class="nav" aria-label="Admin navigatsiyasi">
+<button class="active" data-tab="overview">Umumiy holat</button><button data-tab="support">Support</button><button data-tab="career">Ish va karyera</button><button data-tab="wallet">IDEA COIN</button>
+</nav>
+<section id="overview" class="tab">
+<div class="actions"><button class="btn primary" id="refresh">Ma’lumotlarni yangilash</button><a class="btn" href="profile.html">Shaxsiy kabinet</a></div>
+<div class="stats">
+<div class="stat"><small>Foydalanuvchilar</small><strong id="users">—</strong></div>
+<div class="stat"><small>Support murojaatlari</small><strong id="tickets">—</strong></div>
+<div class="stat"><small>Ochiq murojaatlar</small><strong id="openTickets">—</strong></div>
+<div class="stat"><small>Support xabarlari</small><strong id="messages">—</strong></div>
+<div class="stat"><small>Vakansiyalar</small><strong id="vacancies">—</strong></div>
+<div class="stat"><small>Ish arizalari</small><strong id="applications">—</strong></div>
+<div class="stat"><small>Loyihalar</small><strong id="projects">—</strong></div>
+<div class="stat"><small>Tashkilotlar</small><strong id="organizations">—</strong></div>
+</div>
+<div class="panel"><h2>Tezkor boshqaruv</h2><div class="actions"><button class="btn" data-open="support">Support murojaatlari</button><button class="btn" data-open="career">Vakansiyalar va arizalar</button><button class="btn" data-open="wallet">Hamyon nazorati</button></div><p class="note" style="margin-top:12px">Hozircha statistikalar va Support boshqaruvi ulanadi. Vakansiya moderatsiyasi hamda hamyonning moliyaviy amallari keyingi bosqichda alohida xavfsizlik tekshiruvidan so‘ng faollashtiriladi.</p></div>
+</section>
+<section id="support" class="tab hidden">
+<div class="panel"><div class="actions" style="justify-content:space-between"><h2>Support murojaatlari</h2><button class="btn" id="supportRefresh">Yangilash</button></div><div class="grid"><div class="list" id="ticketList"><div class="empty">Murojaatlar yuklanmoqda…</div></div><div><div class="note" id="ticketInfo">Javob berish uchun chap tomondan murojaatni tanlang.</div><div class="thread" id="thread"></div><form class="compose" id="replyForm"><textarea id="replyText" maxlength="4000" placeholder="Admin javobini yozing…" required></textarea><button class="btn primary" id="replySend">Yuborish</button></form></div></div></div>
+</section>
+<section id="career" class="tab hidden"><div class="panel"><h2>Ish va karyera boshqaruvi</h2><p class="note">Vakansiyalar va arizalar statistikasi umumiy holatda ko‘rinadi. E’lonni tasdiqlash, rad etish yoki yopish amallari status qoidalari tekshirilgach ulanadi — hozircha foydalanuvchi e’lonlariga tasodifiy ta’sir qilinmaydi.</p><div class="actions" style="margin-top:14px"><a class="btn" href="career.html">Career bo‘limini ochish</a></div></div></section>
+<section id="wallet" class="tab hidden"><div class="panel"><h2>IDEA COIN nazorati</h2><p class="note">Amaldagi test rejimi: 1 IC = 1 000 so‘m, vakansiya joylash 10 IC. Real karta to‘lovi ulanmagan. Ushbu kabinetdan balansga qo‘lda pul qo‘shish yoki real to‘lovni tasdiqlash hozircha o‘chirilgan.</p><div class="actions" style="margin-top:14px"><a class="btn" href="wallet.html">Hamyon sahifasi</a></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
+<script src="assets/idea-config.js"></script><script src="assets/idea-auth.js"></script>
+<script>
+"use strict";
+(()=>{const $=id=>document.getElementById(id);let client=null,session=null,selected=null;
+const status=(m,c="")=>{$("status").textContent=m;$("status").className="status "+c};
+async function setup(){const result=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);if(!result.ok)throw Error("Supabase sozlamasi topilmadi.");client=window.IDEALAB_AUTH.getClient();const s=await client.auth.getSession();if(s.error||!s.data.session)throw Error("Avval admin akkauntiga kiring.");session=s.data.session;$("session").textContent=session.user.email||session.user.id;const check=await client.functions.invoke("idea-admin-api",{body:{action:"overview"}});if(check.error||check.data?.error)throw Error(check.data?.error||"Super Admin ruxsati tasdiqlanmadi.");status("Super Admin tasdiqlandi. Boshqaruv markazi faol.","good");await loadOverview();await loadTickets();}
+async function invoke(fn,body){const {data,error}=await client.functions.invoke(fn,{body});if(error||data?.error)throw Error(data?.error||"Server so‘rovi bajarilmadi.");return data}
+async function loadOverview(){const data=await invoke("idea-admin-api",{action:"overview"});const s=data.stats;for(const [id,key] of [["users","users"],["tickets","tickets"],["openTickets","openTickets"],["messages","messages"],["vacancies","vacancies"],["applications","jobApplications"],["projects","projects"],["organizations","organizations"]])$(id).textContent=new Intl.NumberFormat("uz-UZ").format(s[key]??0)}
+async function loadTickets(){try{const data=await invoke("idea-support-api",{action:"admin_list_tickets"});const root=$("ticketList");root.replaceChildren();if(!data.tickets?.length){root.innerHTML='<div class="empty">Hozircha murojaatlar yo‘q.</div>';return}for(const t of data.tickets){const b=document.createElement("button");b.className="ticket"+(selected===t.id?" selected":"");const title=document.createElement("strong");title.textContent=t.subject||"Support murojaati";const meta=document.createElement("small");meta.textContent=t.status+" · "+new Date(t.last_message_at).toLocaleString("uz-UZ");b.append(title,meta);b.onclick=()=>openTicket(t);root.append(b)}}catch(e){$("ticketList").textContent=e.message}}
+async function openTicket(t){selected=t.id;$("ticketInfo").textContent="Murojaat: "+t.id;const data=await invoke("idea-support-api",{action:"ticket_messages",ticket_id:t.id});const root=$("thread");root.replaceChildren();for(const m of data.messages||[]){const b=document.createElement("div");b.className="bubble "+(m.sender_type==="admin"?"admin":"");b.append(document.createTextNode(m.body));const time=document.createElement("time");time.textContent=(m.sender_type==="admin"?"Admin":"Foydalanuvchi")+" · "+new Date(m.created_at).toLocaleString("uz-UZ");b.append(time);root.append(b)}root.scrollTop=root.scrollHeight;await loadTickets()}
+$("replyForm").addEventListener("submit",async e=>{e.preventDefault();const body=$("replyText").value.trim();if(!selected||!body)return;$("replySend").disabled=true;try{await invoke("idea-support-api",{action:"admin_reply",ticket_id:selected,body});$("replyText").value="";await openTicket({id:selected});status("Admin javobi saqlandi.","good")}catch(err){status(err.message,"bad")}finally{$("replySend").disabled=false}});
+$("refresh").onclick=async()=>{try{await loadOverview();status("Statistika yangilandi.","good")}catch(e){status(e.message,"bad")}};$("supportRefresh").onclick=loadTickets;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));if(b.dataset.tab==="support")loadTickets()});
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>document.querySelector('[data-tab="'+b.dataset.open+'"]').click());
+setup().catch(e=>status(e.message,"bad"));
+})();
+</script></body></html>
