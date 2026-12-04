@@ -3,129 +3,227 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4f6fb">
-  <meta name="description" content="IDEA LAB platformasining maqsadi, vazifalari va ishlash tamoyillari.">
+  <meta name="theme-color" content="#080711">
+  <meta name="description" content="IDEA LAB — g‘oyalarni, insonlarni va imkoniyatlarni global miqyosda bog‘lash sari.">
   <title>Platforma haqida | IDEA LAB</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/idea-shell.css">
   <style>
-    .about-wrap{width:min(1160px,calc(100% - 40px));margin:34px auto 76px}
-    .about-hero{padding:clamp(28px,5vw,58px);border-radius:26px;background:linear-gradient(120deg,#fff 0%,#f4f3ff 60%,#eafafa 100%);border:1px solid #e4e7f4;box-shadow:var(--il-shadow);position:relative;overflow:hidden}
-    .about-hero:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-100px;top:-150px;background:radial-gradient(circle,rgba(81,70,229,.17),transparent 70%);pointer-events:none}
-    .about-kicker{font-size:11px;font-weight:850;letter-spacing:1.7px;color:var(--il-primary);text-transform:uppercase}
-    .about-hero h1{font-size:clamp(34px,6vw,62px);line-height:1.05;letter-spacing:-.06em;margin:17px 0}
-    .about-hero h1 span{background:linear-gradient(100deg,#5146e5,#0e9f9a);background-clip:text;-webkit-background-clip:text;color:transparent}
-    .about-lead{max-width:760px;font-size:clamp(15px,2vw,18px);line-height:1.85;color:#65728a}
-    .about-tagline{display:inline-flex;margin-top:26px;padding:10px 15px;border-radius:12px;background:#fff;border:1px solid #e3e6f1;color:#4035c8;font-weight:800;font-size:13px}
-    .about-section{margin-top:54px}
-    .about-section-head{max-width:760px;margin-bottom:22px}
-    .about-section-head small{color:var(--il-primary);font-size:10px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}
-    .about-section-head h2{font-size:clamp(25px,3vw,34px);margin:8px 0}
-    .about-section-head p{color:var(--il-muted);font-size:14px;line-height:1.8}
-    .about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-    .about-card{background:#fff;border:1px solid var(--il-line);border-radius:17px;padding:23px;box-shadow:var(--il-shadow);min-width:0}
-    .about-card .number{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#f0efff;color:var(--il-primary);font-weight:900;font-size:12px;margin-bottom:16px}
-    .about-card h3{font-size:16px;margin-bottom:8px}
-    .about-card p{font-size:12px;line-height:1.75;color:var(--il-muted);margin:0}
-    .mission-vision{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-    .mission-box{padding:26px;border-radius:18px;background:#fff;border:1px solid var(--il-line);box-shadow:var(--il-shadow)}
-    .mission-box h3{font-size:18px;margin-bottom:10px}
-    .mission-box p{font-size:13px;line-height:1.85;color:var(--il-muted)}
-    .workflow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-    .workflow-step{padding:17px 13px;background:#fff;border:1px solid var(--il-line);border-radius:15px;min-width:0}
-    .workflow-step b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f0efff;color:var(--il-primary);font-size:12px;margin-bottom:12px}
-    .workflow-step strong{display:block;font-size:12px;margin-bottom:6px}
-    .workflow-step span{display:block;color:var(--il-muted);font-size:10px;line-height:1.6}
-    .principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    .principle{padding:16px 18px;border:1px solid var(--il-line);border-radius:13px;background:#fff;font-size:12px;font-weight:750}
-    .principle span{display:block;font-weight:450;color:var(--il-muted);margin-top:5px;line-height:1.6}
-    .about-note{margin-top:30px;padding:18px 20px;border-radius:14px;background:#fff8e9;border:1px solid #f4e4c4;color:#775d31;font-size:11px;line-height:1.8}
-    .about-cta{margin-top:34px;padding:27px;border-radius:19px;background:linear-gradient(120deg,#26215f,#4540b8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .about-cta h2{font-size:22px;color:#fff;margin-bottom:6px}
-    .about-cta p{font-size:12px;color:#d8d7ff;margin:0}
-    .about-cta a{flex:none;background:#fff;color:#4035c8;padding:12px 17px;border-radius:10px;font-size:12px;font-weight:850}
-    @media(max-width:900px){.workflow{grid-template-columns:repeat(3,minmax(0,1fr))}.about-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:620px){.about-wrap{width:calc(100% - 24px);margin-top:20px}.about-grid,.mission-vision,.principles{grid-template-columns:1fr}.workflow{grid-template-columns:repeat(2,minmax(0,1fr))}.about-cta{align-items:flex-start;flex-direction:column}.about-cta a{width:100%;text-align:center}.about-section{margin-top:38px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+    :root{color-scheme:dark;--about-bg:#080711;--about-panel:#11101d;--about-line:#29243d;--about-text:#f7f4ff;--about-muted:#aaa4bf;--about-purple:#a78bfa;--about-cyan:#67e8f9}
+    body{background:var(--about-bg)!important;color:var(--about-text)!important}
+    .il-page-tools{filter:invert(1) hue-rotate(210deg);opacity:.86}
+    .cinema{position:relative;min-height:min(790px,calc(100svh - 100px));overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#24134a 0%,#100d22 37%,#080711 76%);display:grid;place-items:center;border-bottom:1px solid #ffffff12}
+    .cinema:before,.cinema:after{content:"";position:absolute;inset:-20%;pointer-events:none;z-index:-1}
+    .cinema:before{background:radial-gradient(circle at 20% 35%,#6d28d933,transparent 24%),radial-gradient(circle at 78% 60%,#0891b233,transparent 22%);filter:blur(34px);animation:nebula 18s ease-in-out infinite alternate}
+    .cinema:after{inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);opacity:.17}
+    @keyframes nebula{to{transform:translate3d(4%,-3%,0) scale(1.12)}}
+    .starfield{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    .starfield i{position:absolute;width:2px;height:2px;border-radius:50%;background:#e9ddff;box-shadow:0 0 9px #c4b5fd;opacity:.5;animation:twinkle 3s ease-in-out infinite alternate}
+    @keyframes twinkle{to{opacity:1;transform:scale(1.8)}}
+    .orbit{position:absolute;width:min(62vw,650px);aspect-ratio:1;border:1px solid #b49aff20;border-radius:50%;left:50%;top:47%;transform:translate(-50%,-50%);box-shadow:0 0 80px #7c3aed12,inset 0 0 80px #7c3aed0b;animation:orbit 38s linear infinite}
+    .orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #8b5cf626;border-radius:50%;inset:12% -8%;transform:rotate(32deg)}
+    .orbit:after{inset:24% -15%;transform:rotate(-35deg);border-color:#67e8f91c}
+    @keyframes orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+    .world{position:absolute;width:min(48vw,480px);aspect-ratio:1;border-radius:50%;left:50%;top:47%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 28%,#8b5cf64d,#241344 48%,#0a0914 72%);box-shadow:0 0 100px #7c3aed35,0 0 180px #06b6d41c;opacity:.72;animation:worldPulse 6s ease-in-out infinite}
+    .world:before{content:"";position:absolute;inset:8%;border-radius:50%;background-image:radial-gradient(#d8caff 1px,transparent 1.8px);background-size:12px 12px;mask-image:radial-gradient(ellipse at 48% 48%,#000 0 48%,transparent 72%);opacity:.45}
+    @keyframes worldPulse{50%{box-shadow:0 0 140px #7c3aed50,0 0 220px #06b6d42b;transform:translate(-50%,-50%) scale(1.035)}}
+    .cinema-content{position:relative;z-index:2;width:min(920px,calc(100% - 38px));text-align:center;padding:76px 0 92px}
+    .cinema-kicker{display:inline-flex;align-items:center;gap:9px;color:#c4b5fd;font-size:10px;font-weight:850;letter-spacing:.28em;text-transform:uppercase}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#67e8f9;box-shadow:0 0 14px #67e8f9}
+    .cinema-title{font-size:clamp(42px,8.5vw,100px);line-height:.98;letter-spacing:-.075em;font-weight:950;margin:27px 0 18px;text-shadow:0 10px 70px #000}
+    .cinema-title span{display:block;background:linear-gradient(100deg,#fff 5%,#c4b5fd 42%,#67e8f9 92%);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .cinema-copy{max-width:700px;min-height:76px;margin:0 auto;color:#d0c9e2;font-size:clamp(14px,2vw,19px);line-height:1.75;text-wrap:balance}
+    .scene-label{margin-top:25px;color:#9f93c6;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+    .cinema-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:32px}
+    .cinema-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 21px;border-radius:13px;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.02em;transition:transform .2s,box-shadow .2s}
+    .cinema-btn:hover{transform:translateY(-2px)}
+    .cinema-btn.primary{color:#0b0912;background:linear-gradient(100deg,#c4b5fd,#67e8f9);box-shadow:0 8px 35px #8b5cf633}
+    .cinema-btn.ghost{color:#eee9ff;border:1px solid #ffffff2c;background:#ffffff08}
+    .cinema-progress{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:18px max(20px,calc((100% - 1160px)/2)) 22px;background:linear-gradient(transparent,#080711b8)}
+    .progress-top{display:flex;justify-content:space-between;gap:12px;color:#a9a1c0;font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin-bottom:9px}
+    .progress-track{height:3px;border-radius:9px;background:#ffffff20;overflow:hidden}
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#67e8f9);box-shadow:0 0 14px #a78bfa;transition:width .25s linear}
+    .cinema-controls{position:absolute;z-index:4;right:22px;top:20px;display:flex;gap:8px}
+    .mini-control{border:1px solid #ffffff26;background:#0c0a18b8;color:#e9e3fa;border-radius:10px;padding:9px 12px;font-size:10px;font-weight:750;cursor:pointer;backdrop-filter:blur(12px)}
+    .cinema-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#080711}
+    .cinema.has-video .cinema-video{display:block}
+    .cinema.has-video .starfield,.cinema.has-video .orbit,.cinema.has-video .world{display:none}
+    .cinema.has-video:before{z-index:1;background:linear-gradient(90deg,#080711a8,#08071135,#080711a8)}
+    .cinema.has-video .cinema-content{z-index:2}
+    .about-content{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:70px 0 80px}
+    .section-kicker{color:#a78bfa;font-size:10px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
+    .section-title{font-size:clamp(28px,4vw,46px);line-height:1.08;letter-spacing:-.055em;margin:10px 0 13px;color:#f7f4ff}
+    .section-lead{max-width:760px;color:var(--about-muted);font-size:14px;line-height:1.85;margin:0 0 28px}
+    .mission-grid,.task-grid,.vision-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .mission-card,.task-card,.vision-card{min-width:0;padding:23px;border:1px solid var(--about-line);border-radius:18px;background:linear-gradient(145deg,#151225,#0e0d18);box-shadow:0 18px 50px #0002}
+    .card-number{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#8b5cf626;color:#c4b5fd;font-size:11px;font-weight:900;margin-bottom:16px}
+    .mission-card h3,.task-card h3,.vision-card h3{font-size:15px;margin:0 0 9px;color:#f3efff}
+    .mission-card p,.task-card p,.vision-card p{font-size:12px;line-height:1.8;color:#aaa4bf;margin:0}
+    .about-section{margin-top:66px}
+    .direction-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .direction{display:flex;align-items:flex-start;gap:14px;padding:17px;border:1px solid var(--about-line);border-radius:15px;background:#100f1b}
+    .direction-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#8b5cf626;color:#c4b5fd;font-size:16px}
+    .direction strong{display:block;font-size:13px;margin:1px 0 5px}
+    .direction span{display:block;color:#aaa4bf;font-size:11px;line-height:1.7}
+    .journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+    .journey-step{padding:16px 12px;border:1px solid var(--about-line);border-radius:14px;background:#100f1b}
+    .journey-step b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#8b5cf626;color:#c4b5fd;font-size:11px;margin-bottom:12px}
+    .journey-step strong{display:block;font-size:11px;margin-bottom:5px}
+    .journey-step span{display:block;color:#aaa4bf;font-size:10px;line-height:1.65}
+    .global-note{margin-top:30px;padding:18px 20px;border:1px solid #4c3c77;border-radius:14px;background:#17112a;color:#c9bff0;font-size:11px;line-height:1.8}
+    .closing{margin-top:58px;text-align:center;padding:48px 22px;border:1px solid #40305e;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#492a7a66,transparent 65%),#100d1b}
+    .closing h2{font-size:clamp(28px,5vw,52px);letter-spacing:-.06em;margin:0 0 12px}
+    .closing p{color:#bdb4d4;font-size:13px;line-height:1.8;margin:0 auto 23px;max-width:620px}
+    .closing a{display:inline-flex;padding:13px 20px;border-radius:12px;background:linear-gradient(100deg,#c4b5fd,#67e8f9);color:#0b0912;text-decoration:none;font-size:12px;font-weight:900}
+    @media(max-width:850px){.mission-grid,.task-grid,.vision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.journey{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:600px){.cinema{min-height:calc(100svh - 110px)}.cinema-content{width:calc(100% - 28px);padding:76px 0 112px}.cinema-title{font-size:clamp(43px,13vw,67px)}.cinema-copy{font-size:13px;min-height:94px}.world{width:78vw}.orbit{width:95vw}.cinema-controls{top:12px;right:12px}.mini-control{padding:8px 10px}.cinema-progress{padding:14px 16px 18px}.about-content{width:calc(100% - 26px);padding:48px 0 56px}.mission-grid,.task-grid,.vision-grid,.direction-list{grid-template-columns:1fr}.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.about-section{margin-top:48px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-  <main class="about-wrap">
-    <section class="about-hero" aria-labelledby="about-title">
-      <div class="about-kicker">IDEA LAB / Platforma konsepsiyasi</div>
-      <h1 id="about-title">G‘oyadan <span>natijagacha.</span></h1>
-      <p class="about-lead">IDEA LAB — tashabbuskorlar, loyiha egalari, jamoalar, mutaxassislar va hamkorlarni yagona raqamli muhitda bog‘lashga mo‘ljallangan ekotizim. Uning vazifasi g‘oyani topishdan tortib, uni rejalashtirish va amalga oshirishgacha bo‘lgan jarayonni tartibli qilishdir.</p>
-      <div class="about-tagline">G‘oya — jamoa — harakat — natija</div>
-    </section>
-
-    <section class="about-section" aria-labelledby="mission-title">
-      <div class="about-section-head"><small>01 / Maqsad</small><h2 id="mission-title">Nima uchun IDEA LAB yaratilmoqda?</h2><p>Ko‘plab yaxshi tashabbuslar kerakli hamkor, bilim yoki resursni topa olmagani sabab rivojlanmay qoladi. IDEA LAB shu imkoniyatlarni bir-biriga bog‘lashga xizmat qiladi.</p></div>
-      <div class="mission-vision">
-        <article class="mission-box"><h3>Asosiy maqsad</h3><p>Yoshlar va tashabbuskorlarga g‘oyalarini taqdim etish, loyiha shakliga keltirish, jamoa tuzish, mutaxassislar bilan ishlash va zarur imkoniyatlarni izlash uchun yagona muhit yaratish.</p></article>
-        <article class="mission-box"><h3>Kelajak tasavvuri</h3><p>G‘oyalar qoralama holida qolib ketmaydigan, aniq vazifalar, mas’uliyat, hamkorlik va o‘lchanadigan natijalar bilan rivojlanadigan ochiq ekotizimni shakllantirish.</p></article>
+  <main>
+    <section class="cinema" id="cinema" aria-label="IDEA LAB bir daqiqalik tanishtiruv">
+      <!-- Tayyor video kelgach assets/idea-lab-global-intro.mp4 manzili shu video elementga ulanadi. -->
+      <video class="cinema-video" id="cinemaVideo" playsinline preload="none" aria-label="IDEA LAB tanishtiruv videosi"></video>
+      <div class="starfield" id="starfield" aria-hidden="true"></div>
+      <div class="orbit" aria-hidden="true"></div>
+      <div class="world" aria-hidden="true"></div>
+      <div class="cinema-controls">
+        <button class="mini-control" id="pauseBtn" type="button">Ⅱ Pauza</button>
+        <button class="mini-control" id="skipBtn" type="button">O‘tkazib yuborish ↗</button>
+      </div>
+      <div class="cinema-content">
+        <div class="cinema-kicker"><i class="live-dot"></i> IDEA LAB · GLOBAL VISION</div>
+        <h1 class="cinema-title" id="sceneTitle">DUNYO<br><span>G‘OYALAR BILAN</span></h1>
+        <p class="cinema-copy" id="sceneCopy">Har bir buyuk o‘zgarish bir fikrdan boshlanadi. Ammo uni kelajakka olib chiqish uchun imkoniyat, bilim va hamkorlik kerak.</p>
+        <div class="scene-label" id="sceneLabel">01 / TASAVVUR QIL</div>
+        <div class="cinema-actions">
+          <a class="cinema-btn primary" href="#mission" id="exploreBtn">IDEA LAB missiyasi ↓</a>
+          <a class="cinema-btn ghost" href="career.html">Ish va karyera ↗</a>
+        </div>
+      </div>
+      <div class="cinema-progress" aria-hidden="true">
+        <div class="progress-top"><span>IDEA LAB — 60 SONIYA</span><span id="timeLabel">00:00 / 01:00</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       </div>
     </section>
 
-    <section class="about-section" aria-labelledby="tasks-title">
-      <div class="about-section-head"><small>02 / Vazifalar</small><h2 id="tasks-title">Platformaning asosiy vazifalari</h2><p>IDEA LAB quyidagi yo‘nalishlarni bir tizimga birlashtirishni ko‘zlaydi.</p></div>
-      <div class="about-grid">
-        <article class="about-card"><div class="number">01</div><h3>G‘oyalarni jamlash</h3><p>Tashabbuslarni kiritish, tavsiflash, yo‘nalishlarga ajratish va ko‘rib chiqish.</p></article>
-        <article class="about-card"><div class="number">02</div><h3>Loyihalarni rivojlantirish</h3><p>Maqsad, reja, bosqich, vazifa va loyiha yangilanishlarini boshqarish.</p></article>
-        <article class="about-card"><div class="number">03</div><h3>Jamoa shakllantirish</h3><p>Loyiha uchun hamkorlar, ko‘ngillilar va kerakli a’zolarni topishga ko‘maklashish.</p></article>
-        <article class="about-card"><div class="number">04</div><h3>Mutaxassislarni bog‘lash</h3><p>Bilim va tajribaga ega insonlarni tegishli tashabbuslar bilan bog‘lash.</p></article>
-        <article class="about-card"><div class="number">05</div><h3>Resurslarga yo‘l ochish</h3><p>Maslahat, xizmat, jihoz va boshqa zarur resurslarni izlash imkonini berish.</p></article>
-        <article class="about-card"><div class="number">06</div><h3>Hamkorlikni tashkil etish</h3><p>Takliflar, murojaatlar va hamkorlik jarayonlarini tartibga solish.</p></article>
-        <article class="about-card"><div class="number">07</div><h3>Imkoniyatlarni ko‘rsatish</h3><p>Tadbirlar, tanlovlar, vakansiyalar va volontyorlik imkoniyatlarini jamlash.</p></article>
-        <article class="about-card"><div class="number">08</div><h3>Natijalarni tahlil qilish</h3><p>Loyiha faolligi, bajarilgan ishlar va erishilgan natijalarni kuzatish.</p></article>
-        <article class="about-card"><div class="number">09</div><h3>Shaffof boshqaruv</h3><p>Rollar, arizalar, vazifalar va faoliyat holatini tushunarli yuritish.</p></article>
-      </div>
-    </section>
+    <div class="about-content" id="mission">
+      <section>
+        <div class="section-kicker">01 / Missiya</div>
+        <h2 class="section-title">G‘oyadan global imkoniyatgacha.</h2>
+        <p class="section-lead">IDEA LAB — insonlar, tashabbuslar, bilim va resurslarni yagona raqamli ekotizimda bog‘lashga qaratilgan platforma. Maqsad — yaxshi g‘oyalarni amaliy harakatga aylantirishga yordam beradigan yo‘lni yaratish.</p>
+        <div class="mission-grid">
+          <article class="mission-card"><div class="card-number">01</div><h3>Asosiy maqsad</h3><p>Har bir tashabbus egasiga o‘z g‘oyasini taqdim etish, kerakli insonlarni topish, hamkorlikni yo‘lga qo‘yish va natijaga tomon harakat qilish imkonini berish.</p></article>
+          <article class="mission-card"><div class="card-number">02</div><h3>Global qarash</h3><p>Mahalliy imkoniyatlarni xalqaro bilim, tajriba va hamkorlik bilan bog‘lash; turli hududlardagi insonlar uchun umumiy raqamli maydon yaratish.</p></article>
+          <article class="mission-card"><div class="card-number">03</div><h3>Amaliy yondashuv</h3><p>G‘oyani reja, vazifa, jamoa, resurs va kuzatiladigan natijalar bilan bog‘lash. Har bir bosqichni tushunarli va tartibli qilish.</p></article>
+        </div>
+      </section>
 
-    <section class="about-section" aria-labelledby="modules-title">
-      <div class="about-section-head"><small>03 / Ekotizim</small><h2 id="modules-title">Bir-biriga bog‘langan yo‘nalishlar</h2><p>Modullar alohida sahifalar bo‘lsa-da, umumiy foydalanuvchi profili va loyiha jarayonlari atrofida birlashadi.</p></div>
-      <div class="about-grid">
-        <article class="about-card"><h3>G‘oyalar va loyihalar</h3><p>Tashabbus katalogi, loyiha sahifasi, vazifalar va yangilanishlar.</p></article>
-        <article class="about-card"><h3>Jamoa va mutaxassislar</h3><p>Jamoalar, a’zolik, mutaxassis profillari va hamkor izlash.</p></article>
-        <article class="about-card"><h3>Investitsiya va resurslar</h3><p>Loyiha arizalari, investorlar, resurslar va buyurtmalar.</p></article>
-        <article class="about-card"><h3>Takliflar va hamkorlik</h3><p>Takliflar, murojaatlar, yozishmalar va kelishuv jarayonlari.</p></article>
-        <article class="about-card"><h3>Imkoniyatlar va tadbirlar</h3><p>Vakansiyalar, volontyorlik, tadbirlar va ro‘yxatdan o‘tish.</p></article>
-        <article class="about-card"><h3>Kabinet va tahlil</h3><p>Shaxsiy profil, bildirishnomalar, boshqaruv va ko‘rsatkichlar.</p></article>
-      </div>
-    </section>
+      <section class="about-section">
+        <div class="section-kicker">02 / Asosiy vazifalar</div>
+        <h2 class="section-title">Bir platforma. Ko‘plab imkoniyatlar.</h2>
+        <p class="section-lead">IDEA LAB ekotizimining uzoq muddatli yo‘nalishlari bir-birini to‘ldiradi. Ular bosqichma-bosqich rivojlantiriladi.</p>
+        <div class="task-grid">
+          <article class="task-card"><div class="card-number">01</div><h3>G‘oyalarni jamlash</h3><p>Tashabbuslarni taqdim etish, tavsiflash va kerakli yo‘nalishlarga ajratish.</p></article>
+          <article class="task-card"><div class="card-number">02</div><h3>Loyihalarni rivojlantirish</h3><p>Maqsadlar, rejalar, vazifalar va bajarilish bosqichlarini tartibga solish.</p></article>
+          <article class="task-card"><div class="card-number">03</div><h3>Jamoalarni birlashtirish</h3><p>Loyiha va tashabbuslar uchun hamkorlar, ijrochilar va jamoa a’zolarini topish.</p></article>
+          <article class="task-card"><div class="card-number">04</div><h3>Mutaxassislarni bog‘lash</h3><p>Bilim va tajribaga ega insonlarni mos vazifa va loyihalar bilan uchrashtirish.</p></article>
+          <article class="task-card"><div class="card-number">05</div><h3>Investitsiya va resurslar</h3><p>Loyihalar uchun resurs, xizmat va moliyaviy hamkorlik imkoniyatlarini izlash.</p></article>
+          <article class="task-card"><div class="card-number">06</div><h3>Ish va karyera</h3><p>Ish beruvchilar va ish izlovchilarni vakansiyalar, rezyume va arizalar orqali bog‘lash.</p></article>
+          <article class="task-card"><div class="card-number">07</div><h3>Hamkorlik va takliflar</h3><p>Takliflar, murojaatlar va hamkorlik aloqalarini yagona muhitda tashkil etish.</p></article>
+          <article class="task-card"><div class="card-number">08</div><h3>Natijalarni kuzatish</h3><p>Jarayonlar, vazifalar va erishilgan natijalarni tahlil qilishga ko‘maklashish.</p></article>
+          <article class="task-card"><div class="card-number">09</div><h3>Ochiq imkoniyatlar</h3><p>Bilim, tajriba, ish va hamkorlik imkoniyatlarini kengroq auditoriyaga yetkazish.</p></article>
+        </div>
+      </section>
 
-    <section class="about-section" aria-labelledby="flow-title">
-      <div class="about-section-head"><small>04 / Ishlash tartibi</small><h2 id="flow-title">G‘oyadan natijagacha bo‘lgan yo‘l</h2><p>Platforma foydalanuvchiga keyingi amaliy qadamlarni tartibga solishda yordam beradi.</p></div>
-      <div class="workflow">
-        <div class="workflow-step"><b>1</b><strong>Kiritish</strong><span>G‘oya yoki loyiha tavsiflanadi.</span></div>
-        <div class="workflow-step"><b>2</b><strong>Aniqlashtirish</strong><span>Maqsad va kutilgan natija belgilanadi.</span></div>
-        <div class="workflow-step"><b>3</b><strong>Jamoa</strong><span>Kerakli hamkorlar topiladi.</span></div>
-        <div class="workflow-step"><b>4</b><strong>Resurs</strong><span>Zarur yordam va imkoniyatlar izlanadi.</span></div>
-        <div class="workflow-step"><b>5</b><strong>Amalga oshirish</strong><span>Vazifalar bo‘yicha ish olib boriladi.</span></div>
-        <div class="workflow-step"><b>6</b><strong>Natija</strong><span>Erishilgan natijalar qayd etiladi.</span></div>
-      </div>
-    </section>
+      <section class="about-section">
+        <div class="section-kicker">03 / Ekotizim</div>
+        <h2 class="section-title">Chegaralardan kengroq fikrlash.</h2>
+        <p class="section-lead">Platforma yo‘nalishlari o‘zaro bog‘langan yagona tajribani shakllantirish uchun rejalashtirilgan.</p>
+        <div class="direction-list">
+          <div class="direction"><div class="direction-icon">⌘</div><div><strong>G‘oyalar va loyihalar</strong><span>Tashabbus katalogi, loyiha sahifalari, vazifalar va rivojlanish bosqichlari.</span></div></div>
+          <div class="direction"><div class="direction-icon">♧</div><div><strong>Jamoalar va mutaxassislar</strong><span>Hamkor izlash, jamoa tuzish va tajribali ijrochilarni topish.</span></div></div>
+          <div class="direction"><div class="direction-icon">◎</div><div><strong>Investorlar va resurslar</strong><span>Loyihalarni qo‘llab-quvvatlash va zarur resurslar bilan bog‘lanish.</span></div></div>
+          <div class="direction"><div class="direction-icon">↗</div><div><strong>Ish va karyera</strong><span>Rezyume, vakansiyalar, ish beruvchilar va arizalar bilan ishlash.</span></div></div>
+          <div class="direction"><div class="direction-icon">◇</div><div><strong>Bozor va hamkorlik</strong><span>Takliflar, xizmatlar va hamkorlik aloqalarini rivojlantirish.</span></div></div>
+          <div class="direction"><div class="direction-icon">▤</div><div><strong>Shaxsiy kabinet va tahlil</strong><span>Faoliyat, bildirishnomalar, boshqaruv va natijalarni kuzatish.</span></div></div>
+        </div>
+      </section>
 
-    <section class="about-section" aria-labelledby="principles-title">
-      <div class="about-section-head"><small>05 / Tamoyillar</small><h2 id="principles-title">Biz tayanadigan qadriyatlar</h2></div>
-      <div class="principles">
-        <div class="principle">Ochiqlik<span>Ma’lumot va imkoniyatlar tushunarli bo‘lishi.</span></div>
-        <div class="principle">Hamkorlik<span>Bilim va tajribani umumiy maqsadga birlashtirish.</span></div>
-        <div class="principle">Mas’uliyat<span>Vazifa, muddat va rollarni aniq belgilash.</span></div>
-        <div class="principle">Adolat<span>Imkoniyatlardan foydalanishda teng yondashuv.</span></div>
-        <div class="principle">Xavfsizlik<span>Shaxsiy ma’lumot va foydalanuvchi huquqlarini asrash.</span></div>
-        <div class="principle">Natijadorlik<span>Faoliyatni amaliy natija bilan baholash.</span></div>
-      </div>
-    </section>
+      <section class="about-section">
+        <div class="section-kicker">04 / Ishlash tamoyili</div>
+        <h2 class="section-title">Fikr. Reja. Jamoa. Harakat. Natija.</h2>
+        <p class="section-lead">IDEA LAB g‘oyani amaliy jarayonga aylantirish uchun quyidagi yo‘lni ko‘zlaydi.</p>
+        <div class="journey">
+          <div class="journey-step"><b>1</b><strong>G‘oya</strong><span>Tashabbusni bayon qilish.</span></div>
+          <div class="journey-step"><b>2</b><strong>Reja</strong><span>Maqsad va vazifalarni belgilash.</span></div>
+          <div class="journey-step"><b>3</b><strong>Jamoa</strong><span>Kerakli insonlarni birlashtirish.</span></div>
+          <div class="journey-step"><b>4</b><strong>Resurs</strong><span>Imkoniyat va yordamni izlash.</span></div>
+          <div class="journey-step"><b>5</b><strong>Harakat</strong><span>Reja asosida amalga oshirish.</span></div>
+          <div class="journey-step"><b>6</b><strong>Natija</strong><span>Jarayon va samarani baholash.</span></div>
+        </div>
+      </section>
 
-    <aside class="about-note"><strong>Hozirgi texnik holat:</strong> IDEA LAB frontend prototipi sifatida rivojlantirilmoqda. Ayrim funksiyalar mahalliy brauzer xotirasida demo rejimida ishlaydi. Haqiqiy server sinxronlash, backend ruxsatlari va ishlab chiqarish darajasidagi xavfsizlik alohida integratsiya hamda sinovlarni talab qiladi.</aside>
+      <div class="global-note"><strong>Bizning yondashuv:</strong> IDEA LAB global miqyosda ishlashni maqsad qiladi, biroq platformaning barcha yo‘nalishlari hali bir vaqtda ishga tushgan deb hisoblanmaydi. Funksiyalar bosqichma-bosqich ishlab chiqiladi, sinovdan o‘tkaziladi va takomillashtiriladi.</div>
 
-    <section class="about-cta" aria-label="Platformadan foydalanishni boshlash">
-      <div><h2>G‘oyangizni keyingi bosqichga olib chiqing.</h2><p>Platforma bo‘limlarini ko‘rib chiqing va tashabbusingiz uchun mos yo‘nalishni tanlang.</p></div>
-      <a href="projects.html">Loyihalarni ko‘rish →</a>
-    </section>
+      <section class="closing">
+        <div class="section-kicker">IDEA LAB</div>
+        <h2>Kelajak bir g‘oyadan boshlanadi.</h2>
+        <p>Bugun fikr bildiring. Ertaga jamoa toping. Keyingi qadamda esa g‘oyangizni haqiqiy natijaga aylantirish sari harakat qiling.</p>
+        <a href="index.html">IDEA LAB’ga qaytish ↗</a>
+      </section>
+    </div>
   </main>
+  <script>
+  (() => {
+    "use strict";
+    const cinema=document.getElementById("cinema");
+    const title=document.getElementById("sceneTitle");
+    const copy=document.getElementById("sceneCopy");
+    const label=document.getElementById("sceneLabel");
+    const fill=document.getElementById("progressFill");
+    const timeLabel=document.getElementById("timeLabel");
+    const pauseBtn=document.getElementById("pauseBtn");
+    const skipBtn=document.getElementById("skipBtn");
+    const exploreBtn=document.getElementById("exploreBtn");
+    const video=document.getElementById("cinemaVideo");
+    const scenes=[
+      {title:"DUNYO<br><span>G‘OYALAR BILAN</span>",copy:"Har bir buyuk o‘zgarish bir fikrdan boshlanadi. Uni kelajakka olib chiqish uchun imkoniyat, bilim va hamkorlik kerak.",label:"01 / TASAVVUR QIL"},
+      {title:"BIR FIKR<br><span>MING IMKONIYAT</span>",copy:"G‘oyalar chegaraga qaramaydi. Ular insonlarni, tajribalarni va yangi imkoniyatlarni birlashtirganda kuchga aylanadi.",label:"02 / IMKONIYATNI OCH"},
+      {title:"INSONLAR<br><span>YAGONA MAQSADDA</span>",copy:"Tashabbuskorlar, ish izlovchilar, ish beruvchilar, mutaxassislar va hamkorlar — har biri katta o‘zgarishning muhim qismi.",label:"03 / BIRLASHTIR"},
+      {title:"G‘OYADAN<br><span>AMALIYOT SARI</span>",copy:"Loyihani shakllantirish. Jamoa topish. Resurslarni izlash. Ish va karyera imkoniyatlarini ochish. Har bir qadamni mazmunli qilish.",label:"04 / HARAKATGA KEL"},
+      {title:"MAHALLIYDAN<br><span>GLOBAL MIQYOSGA</span>",copy:"Bizning qarashimiz — imkoniyatlarni bir joyda jamlash va hamkorlik ufqlarini mahalliy chegaralardan kengaytirish.",label:"05 / DUNYOGA OCHIL"},
+      {title:"IDEA LAB<br><span>G‘OYALARDAN NATIJALARGACHA</span>",copy:"Bu shunchaki platforma emas — bu birgalikda yaratish, o‘rganish va oldinga intilish uchun qurilayotgan ekotizim.",label:"06 / KELAJAKNI BOSHLА"}
+    ];
+    let elapsed=0,paused=false,finished=false,last=performance.now(),raf=0;
+    const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stars=document.getElementById("starfield");
+    for(let i=0;i<70;i++){const star=document.createElement("i");star.style.left=(Math.random()*100)+"%";star.style.top=(Math.random()*100)+"%";star.style.animationDelay=(Math.random()*4)+"s";star.style.animationDuration=(2+Math.random()*4)+"s";stars.appendChild(star)}
+    function render(){
+      const index=Math.min(5,Math.floor(elapsed/10));
+      const scene=scenes[index];
+      if(title.innerHTML!==scene.title){title.innerHTML=scene.title;copy.textContent=scene.copy;label.textContent=scene.label}
+      const seconds=Math.min(60,Math.floor(elapsed));
+      fill.style.width=(Math.min(60,elapsed)/60*100)+"%";
+      timeLabel.textContent="00:"+String(seconds).padStart(2,"0")+" / 01:00";
+      if(elapsed>=60)finish();
+    }
+    function finish(){if(finished)return;finished=true;elapsed=60;render();pauseBtn.textContent="✓ Yakunlandi";pauseBtn.disabled=true;document.querySelector(".cinema-progress").setAttribute("aria-hidden","true")}
+    function tick(now){if(finished)return;const dt=Math.min(.1,(now-last)/1000);last=now;if(!paused){elapsed=Math.min(60,elapsed+dt);render()}raf=requestAnimationFrame(tick)}
+    function start(){if(reduceMotion){elapsed=60;render();finish();return}last=performance.now();raf=requestAnimationFrame(tick)}
+    function skip(){cancelAnimationFrame(raf);finish();document.getElementById("mission").scrollIntoView({behavior:reduceMotion?"auto":"smooth"})}
+    pauseBtn.addEventListener("click",()=>{if(finished)return;paused=!paused;pauseBtn.textContent=paused?"▶ Davom etish":"Ⅱ Pauza";last=performance.now()});
+    skipBtn.addEventListener("click",skip);
+    exploreBtn.addEventListener("click",()=>{cancelAnimationFrame(raf);finish()});
+    // Video fayli tayyor bo‘lgach, shu manzilni oching: assets/idea-lab-global-intro.mp4
+    // Hozircha 60 soniyalik animatsion intro avtomatik ishlaydi.
+    if(video.querySelector("source")){cinema.classList.add("has-video");video.play().catch(()=>{})}
+    start();
+  })();
+  </script>
   <script src="assets/idea-shell.js"></script>
 </body>
 </html>
