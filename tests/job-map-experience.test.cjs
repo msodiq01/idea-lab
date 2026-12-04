@@ -58,12 +58,13 @@ test("cluster data contains only vacancies with exact latitude and longitude", (
 
 test("administrative district and province boundary overlays use credited geoBoundaries sources", () => {
   assert.match(script, /function addAdministrativeBoundaries\(\)/);
-  assert.match(script, /api\/current\/gbOpen\/"+country+"\/ADM2\//);
+  assert.match(script, /geoBoundaries-UZB-ADM2_simplified\.geojson/);
   assert.match(script, /geoBoundaries-UZB-ADM1_simplified\.geojson/);
   assert.match(script, /jm-admin-district-outline/);
   assert.match(script, /jm-admin-region-outline/);
   assert.match(script, /Ma’muriy chegaralar: geoBoundaries/);
   assert.match(script, /Bu chegara ish joyining aniq manzili emas/);
+  assert.match(script, /api\/current\/gbOpen/);
 });
 
 test("clicking a district boundary filters the vacancy list and highlights that district", () => {
@@ -80,7 +81,7 @@ test("map drilldown shows total country, then region and district vacancy counts
   assert.match(script, /jm-country-marker/);
   assert.match(script, /if\(zoom<4\.8&&items\.length\)/);
   assert.match(script, /if\(zoom>=4\.8&&zoom<8\.4\)/);
-  assert.match(script, /if\(zoom>=8\.4\)/);
+  assert.match(script, /if\(zoom>=8\.4&&selectedCountry\)/);
   assert.match(script, /jm-region-marker/);
   assert.match(script, /jm-district-marker/);
   assert.match(script, /loadDistrictCountBoundaries/);
@@ -107,10 +108,10 @@ test("opening an exact job pin zooms to building-level map detail", () => {
 test("global map counts vacancies by ISO country and loads country-specific administrative levels", () => {
   assert.match(script, /countryCode=toISO3\(/);
   assert.match(script, /function loadCountryMarkerPoints\(\)/);
-  assert.match(script, /api\/current\/gbOpen\/"+code+"\/ADM0\//);
+  assert.ok(script.includes('api/current/gbOpen/"+code+"/ADM0/'));
   assert.match(script, /function loadDistrictCountBoundaries\(code\)/);
-  assert.match(script, /gbOpen\/"+country+"\/ADM1\//);
-  assert.match(script, /gbOpen\/"+country+"\/ADM2\//);
+  assert.ok(script.includes('api/current/gbOpen/"+country+"/ADM1/'));
+  assert.ok(script.includes('api/current/gbOpen/"+country+"/ADM2/'));
   assert.match(script, /jm-global-adm1-outline/);
   assert.match(script, /jm-global-adm2-outline/);
   assert.match(html, /GLOBAL CAREER MAP/);
