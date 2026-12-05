@@ -669,3 +669,32 @@ test("resume readiness meter measures the seven sections shown in the Career for
   assert.match(server, /getResumeProgressChecks\(\)\.findIndex/);
   assert.match(page, /id="resumeProgressHint">0 \/ 7 ta asosiy bo‘lim to‘ldirilgan/);
 });
+
+test("platform matching falls back to the complete public vacancy catalogue", () => {
+  assert.match(server, /function scorePlatformVacancy\(job,profile\)/);
+  assert.match(server, /const matchedById=new Map\(\)/);
+  assert.match(server, /\(Array\.isArray\(jobs\)\?jobs:\[\]\)\.forEach/);
+  assert.match(server, /if\(match\.score<25\)return/);
+  assert.match(server, /Server moslik xizmati vaqtincha javob bermadi/);
+  assert.match(server, /Barcha e’lonlarni pastdagi katalogdan ko‘rishingiz mumkin/);
+  const start=server.indexOf("function normalizeMatchText");
+  const end=server.indexOf("function renderExternalMatches",start);
+  const sandbox={clean:value=>String(value??"").trim()};
+  vm.runInNewContext(server.slice(start,end)+";globalThis.scorePlatformVacancy=scorePlatformVacancy;",sandbox);
+  const profile={desired_roles:["administrator"],skill_tags:["excel","rus tili"],experience_years:0,city:"Samarqand",employment_types:["part_time"]};
+  const role=sandbox.scorePlatformVacancy({title:"Administrator",description:"Excel bilan ishlash",required_skills:["Excel"],experience_years_min:0,region_label:"Samarqand viloyati",employment_type:"part_time"},profile);
+  assert.ok(role.score>=25);
+  assert.ok(role.reasons.some(reason=>reason.includes("Kasbiy yo‘nalish")));
+  const unrelated=sandbox.scorePlatformVacancy({title:"Payvandchi",description:"Metall bilan ishlash",required_skills:["Payvandlash"],experience_years_min:3,region_label:"Buxoro",employment_type:"full_time"},profile);
+  assert.equal(unrelated.score,0);
+});
+
+test("public vacancy visibility does not hide genuine listings because a description or skill says test", () => {
+  const start=server.indexOf("function isTestVacancy");
+  const end=server.indexOf("function buildExternalVacancyFallback",start);
+  const sandbox={clean:value=>String(value??"").trim()};
+  vm.runInNewContext(server.slice(start,end)+";globalThis.isTestVacancy=isTestVacancy;",sandbox);
+  assert.equal(sandbox.isTestVacancy({title:"QA mutaxassisi",company_name:"Real kompaniya",description:"Test jarayonlarini boshqaradi",required_skills:["test"]}),false);
+  assert.equal(sandbox.isTestVacancy({title:"Test",company_name:"",description:""}),true);
+  assert.equal(sandbox.isTestVacancy({title:"Pizza maker",company_name:"Restoran",description:"Tajriba shart emas"}),false);
+});
