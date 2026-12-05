@@ -306,7 +306,7 @@ test("job post RPC exposes one complete validated signature", () => {
   assert.match(jobPostRpcMigration, /p_description is null or char_length\(btrim\(p_description\)\) not between 40 and 3000/);
   assert.match(jobPostRpcMigration, /p_contact_name text/);
   assert.match(jobPostRpcMigration, /p_contact_phone text/);
-  assert.ok(page.includes("idea-data.js?v=20261202-employer-edit-1"));
+  assert.ok(page.includes("idea-data.js?v=20261205-employer-confirmation-1"));
 });
 
 
@@ -588,7 +588,7 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
   assert.ok(page.includes("window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId)"));
   assert.ok(!page.includes('onclick="return window.IDEALAB_CAREER_OPEN_EMPLOYER'));
-  assert.ok(page.includes("idea-careers-server.js?v=20261205-match-catalog-fallback-1"));
+  assert.ok(page.includes("idea-careers-server.js?v=20261205-match-trust-1"));
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
