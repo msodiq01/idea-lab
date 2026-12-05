@@ -654,3 +654,15 @@ test("IDEA MATCH separates skills listed in the resume from vacancy requirements
   assert.match(read("assets/idea-career-studio.css"), /\.career-match-skill-check/);
   assert.match(read("assets/idea-career-studio.css"), /@media\(max-width:560px\)/);
 });
+
+
+test("resume readiness meter measures the seven sections shown in the Career form", () => {
+  assert.match(server, /function getResumeProgressChecks\(\)/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeCity"\)\?\.value\)\)/);
+  assert.match(server, /splitTags\(\$\("resumeSkills"\)\?\.value\|\|"",30\)\.length>0/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeEducation"\)\?\.value\)\)/);
+  assert.match(server, /const checks=getResumeProgressChecks\(\)/);
+  assert.match(server, /completed\+" \/ 7 ta asosiy bo‘lim to‘ldirilgan/);
+  assert.match(server, /getResumeProgressChecks\(\)\.findIndex/);
+  assert.match(page, /id="resumeProgressHint">0 \/ 7 ta asosiy bo‘lim to‘ldirilgan/);
+});
