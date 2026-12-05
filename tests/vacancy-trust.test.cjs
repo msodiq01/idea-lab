@@ -26,7 +26,7 @@ test("public vacancy cards separate employer-confirmed, platform, and external o
   }
   assert.match(server, /node\.dataset\.ilEmployerConfirmed=job\.employer_confirmed_at\?/);
   assert.match(external, /dataset\.ilExternalVacancy/);
-  assert.match(trust, /data-ilExternalVacancy/);
+  assert.match(trust, /dataset\.ilExternalVacancy/);
 });
 
 test("moderator confirmation is separate from publication approval", () => {
