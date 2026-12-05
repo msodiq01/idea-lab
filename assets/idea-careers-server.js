@@ -882,6 +882,29 @@
             const list=document.createElement("ul");reasons.forEach(reason=>{const li=document.createElement("li");li.textContent=reason;list.append(li);});
             why.append(whyTitle,list);panel.append(why);
           }
+          const requiredSkills=(Array.isArray(job.required_skills)?job.required_skills:[]).map(value=>String(value||"").trim()).filter(Boolean);
+          if(requiredSkills.length){
+            const candidateSkills=new Set((profile.skill_tags||[]).map(normalizeMatchText).filter(Boolean));
+            const listedSkills=requiredSkills.filter(skill=>candidateSkills.has(normalizeMatchText(skill)));
+            const unlistedSkills=requiredSkills.filter(skill=>!candidateSkills.has(normalizeMatchText(skill)));
+            const skillPanel=document.createElement("div");skillPanel.className="career-match-skill-check";
+            const skillHeading=document.createElement("strong");skillHeading.textContent="Ko‘nikmalar bo‘yicha tekshiruv";
+            const skillHelp=document.createElement("p");skillHelp.textContent="Vakansiya talablari rezyumengizda yozilgan ko‘nikmalar bilan solishtirildi.";
+            skillPanel.append(skillHeading,skillHelp);
+            const skillGroups=document.createElement("div");skillGroups.className="career-match-skill-groups";
+            const addSkillGroup=(label,items,kind,emptyText)=>{
+              const group=document.createElement("div");group.className="career-match-skill-group "+kind;
+              const title=document.createElement("span");title.className="career-match-caption";title.textContent=label;
+              const list=document.createElement("ul");
+              if(items.length){items.forEach(skill=>{const item=document.createElement("li");item.textContent=skill;list.append(item);});}
+              else{const item=document.createElement("li");item.textContent=emptyText;item.className="is-empty";list.append(item);}
+              group.append(title,list);skillGroups.append(group);
+            };
+            addSkillGroup("Rezyumeda ko‘rsatilgan",listedSkills,"is-matched","Hozircha aniq mos ko‘nikma topilmadi.");
+            addSkillGroup("Rezyumeda ko‘rsatilmagan",unlistedSkills,"is-unlisted","Barcha ko‘nikmalar rezyumeda ko‘rsatilgan.");
+            skillPanel.append(skillGroups);
+            panel.append(skillPanel);
+          }
           const disclaimer=document.createElement("p");disclaimer.className="career-match-disclaimer";disclaimer.textContent="Moslik foizi yo‘naltiruvchi baho, ishga qabul qilish kafolati emas.";panel.append(disclaimer);
           node.append(panel);
           const contact=contactBlock(job);if(contact)node.append(contact);
