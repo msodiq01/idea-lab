@@ -588,7 +588,7 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
   assert.ok(page.includes("window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId)"));
   assert.ok(!page.includes('onclick="return window.IDEALAB_CAREER_OPEN_EMPLOYER'));
-  assert.ok(page.includes("idea-careers-server.js?v=20261205-resume-progress-7-1"));
+  assert.ok(page.includes("idea-careers-server.js?v=20261205-match-catalog-fallback-1"));
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
