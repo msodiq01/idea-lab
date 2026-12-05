@@ -585,7 +585,7 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
   assert.ok(page.includes("window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId)"));
   assert.ok(!page.includes('onclick="return window.IDEALAB_CAREER_OPEN_EMPLOYER'));
-  assert.ok(page.includes("idea-careers-server.js?v=20261204-structured-address-1"));
+  assert.ok(page.includes("idea-careers-server.js?v=20261205-match-skill-check-1"));
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
@@ -614,7 +614,7 @@ test("Career first-time experience uses concise role choices and progressive fil
   for (const id of ["jobSearch","jobLocationFilter","jobSalaryFilter","jobSort","jobFilter"]) {
     assert.ok(page.includes('id="'+id+'"'), "filter control must remain available: "+id);
   }
-  assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-resume-clarity-1"));
+  assert.ok(page.includes("assets/idea-career-studio.css?v=20261205-match-skill-check-1"));
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /career-mode-actions/);
   assert.match(css, /hero-actions[.]career-mode-actions/);
