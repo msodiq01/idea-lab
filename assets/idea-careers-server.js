@@ -371,14 +371,17 @@
   }
   function isTestVacancy(job){
     const title=clean(job.title).toLocaleLowerCase("uz-UZ");
-    const fields=[job.company_name,job.description,job.schedule_label,...(job.required_skills||[])].map(clean).filter(Boolean);
-    const placeholders=fields.some(value=>{
-      const text=value.toLocaleLowerCase("uz-UZ").trim();
-      return /^(appexs|nome|ish qilish|test|sss+|a{6,}|sdgdfg+)$/i.test(text)
-        || /^(a{6,}|s{5,}|[a-z]{2,}(g{3,}|d{3,}|f{3,})[a-z]*)$/i.test(text);
-    });
-    const pizzaTest=/^pizza(?: maker)?$/i.test(title) && (placeholders || fields.length<2);
-    return placeholders || pizzaTest;
+    // Only classify a listing as a placeholder from its identity fields.
+    // A real vacancy must not disappear just because its description or one
+    // required skill contains a common word such as "test".
+    const identity=[title,clean(job.company_name).toLocaleLowerCase("uz-UZ")].filter(Boolean);
+    const placeholders=identity.some(value=>
+      /^(appexs|nome|ish qilish|test|sss+|a{6,}|sdgdfg+)$/i.test(value)
+      || /^(a{6,}|s{5,}|[a-z]{2,}(g{3,}|d{3,}|f{3,})[a-z]*)$/i.test(value)
+    );
+    const pizzaTest=/^pizza(?: maker)?$/i.test(title)
+      &&(!clean(job.company_name)||!clean(job.description));
+    return placeholders||pizzaTest;
   }
   function buildExternalVacancyFallback(job){
     const node=document.createElement("article");
@@ -397,7 +400,7 @@
     const contact=document.createElement("p");
     contact.className="notice";
     const phones=Array.isArray(job.contacts)?job.contacts:[];
-    if(phones.length){
+    if(job.contact_public_consent===true&&phones.length){
       contact.append(document.createTextNode("Aloqa: "));
       phones.forEach((phone,index)=>{
         if(index)contact.append(document.createTextNode(" · "));
@@ -406,13 +409,13 @@
         link.textContent=phone;
         contact.append(link);
       });
-    }else if(job.telegram){
+    }else if(job.contact_public_consent===true&&job.telegram){
       const link=document.createElement("a");
       link.href="https://t.me/"+encodeURIComponent(job.telegram);
       link.target="_blank";link.rel="noopener noreferrer";
       link.textContent="@"+job.telegram;
       contact.append(document.createTextNode("Telegram: "),link);
-    }else contact.textContent="Ochiq aloqa manbada ko‘rsatilmagan.";
+    }else contact.textContent="Aloqa uchun asl manbaga o‘ting; kontakt ma’lumoti manbadan ko‘chirilmagan.";
     node.append(contact);
     const source=document.createElement("p");
     source.className="career-description";
@@ -520,6 +523,8 @@
       node.dataset.ilSalary=clean(job.salary_label)||"Maosh kelishiladi";
       node.dataset.ilSchedule=clean(job.schedule_label)||employmentType(job.employment_type);
       node.dataset.ilPublished=clean(job.created_at||job.published_at);
+      node.dataset.ilVacancyOrigin="platform";
+      node.dataset.ilEmployerConfirmed=job.employer_confirmed_at?"true":"false";
       const latitude=Number(job.latitude??job.lat??job.location_latitude);
       const longitude=Number(job.longitude??job.lng??job.location_longitude);
       if(Number.isFinite(latitude)&&Math.abs(latitude)<=90&&(job.latitude??job.lat??job.location_latitude)!=null)node.dataset.ilLatitude=String(latitude);
@@ -583,41 +588,49 @@
   function splitTags(value,max){
     return clean(value).split(",").map(x=>x.trim()).filter(Boolean).slice(0,max);
   }
+  function getResumeProgressChecks(){
+    const years=Number($("resumeYears")?.value);
+    return [
+      Boolean(clean($("resumeFullName")?.value)),
+      Boolean(clean($("resumeCity")?.value)),
+      splitTags($("resumeRoles")?.value||"",8).length>0,
+      splitTags($("resumeSkills")?.value||"",30).length>0,
+      Number.isInteger(years)&&years>=0&&years<=50,
+      Boolean(clean($("resumeEducation")?.value)),
+      Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))
+    ];
+  }
   function updateSeekerCabinet(applicationCount,unreadCount){
     if(Number.isFinite(applicationCount))seekerApplicationCount=applicationCount;
     if(Number.isFinite(unreadCount))seekerUnreadCount=unreadCount;
     const guidance=[
       {id:"resumeFullName",title:"Ism-familiyangizni kiriting",description:"Ish beruvchi sizni rezyumeda tanishi uchun to‘liq ism-familiyangizni yozing."},
+      {id:"resumeCity",title:"Hududingizni kiriting",description:"Qaysi shahar yoki hududda ishlashingiz mumkinligini ko‘rsating."},
       {id:"resumeRoles",title:"Qidirayotgan kasbingizni yozing",description:"Masalan: administrator, sotuvchi yoki yordamchi. Bir nechta kasbni vergul bilan ajrating."},
-      {id:"resumeYears",title:"Tajriba yilingizni belgilang",description:"Tajribangiz bo‘lmasa, 0 ni qoldiring. Bu boshlang‘ich lavozimlar va amaliyotlarni topishga yordam beradi."},
+      {id:"resumeSkills",title:"Ko‘nikmalaringizni qo‘shing",description:"Excel, tillar, muloqot yoki kasbiy dasturlar kabi bilimingizni yozing."},
+      {id:"resumeYears",title:"Tajriba yilingizni belgilang",description:"Tajribangiz bo‘lmasa, 0 ni qoldiring. Bu boshlang‘ich lavozimlarni topishga yordam beradi."},
+      {id:"resumeEducation",title:"Ta’lim va kurslarni kiriting",description:"O‘qish joyingiz, yo‘nalishingiz yoki tugatgan kurslaringizni yozing."},
       {id:"resumeEmploymentTypes",title:"Sizga mos ish turini tanlang",description:"To‘liq ish kuni, yarim stavka, masofaviy ish yoki amaliyotni tanlang."}
     ];
-    const checks=[
-      Boolean(clean($("resumeFullName")?.value)),
-      splitTags($("resumeRoles")?.value||"",8).length>0,
-      Number.isInteger(Number($("resumeYears")?.value))&&Number($("resumeYears")?.value)>=0&&Number($("resumeYears")?.value)<=50,
-      Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))
-    ];
+    const checks=getResumeProgressChecks();
     const completed=checks.filter(Boolean).length,percent=Math.round(completed/checks.length*100);
-    // Keep the form-level meter and cabinet overview in sync using the same seven checks.
     [["resumeProgressValue","resumeProgressBar","resumeProgressHint"],["ilSeekerResumePercent","ilSeekerResumeProgress","ilSeekerResumeHint"]].forEach(([valueId,barId,hintId])=>{
       const value=$(valueId),bar=$(barId),track=bar?.parentElement;
       if(value)value.textContent=percent+"%";
       if(bar)bar.style.width=percent+"%";
       if(track)track.setAttribute("aria-valuenow",String(percent));
       const hint=$(hintId);
-      if(hint)hint.textContent=percent===100?"Asosiy ma’lumotlar to‘liq. Rezyumeni yangilab turishni unutmang.":completed+" / "+checks.length+" ta asosiy qadam bajarilgan. Qolganini to‘ldiring.";
+      if(hint)hint.textContent=percent===100?"Barcha 7 ta asosiy bo‘lim to‘ldirilgan. Rezyumeni yangilab turishni unutmang.":completed+" / 7 ta asosiy bo‘lim to‘ldirilgan. Qolganini to‘ldiring.";
     });
     const nextIndex=checks.findIndex(done=>!done),next=guidance[nextIndex];
     const nextTitle=$("resumeNextTitle"),nextDescription=$("resumeNextDescription"),nextButton=$("resumeNextButton");
-    if(nextTitle)nextTitle.textContent=next?"Keyingi qadam: "+next.title:"Ajoyib! Rezyumening asosiy qismlari to‘liq.";
+    if(nextTitle)nextTitle.textContent=next?"Keyingi qadam: "+next.title:"Ajoyib! Rezyumening 7 ta asosiy bo‘limi to‘liq.";
     if(nextDescription)nextDescription.textContent=next?next.description:"Endi mos vakansiyalarni ko‘rib chiqing va rezyumeni kerak bo‘lsa yangilab boring.";
     if(nextButton){nextButton.disabled=!next;nextButton.textContent=next?"To‘ldirishga o‘tish":"Rezyume tayyor";}
     if(nextButton&&!nextButton.dataset.bound){
       nextButton.dataset.bound="true";
       nextButton.addEventListener("click",()=>{
-        const latestChecks=[Boolean(clean($("resumeFullName")?.value)),splitTags($("resumeRoles")?.value||"",8).length>0,Number.isInteger(Number($("resumeYears")?.value))&&Number($("resumeYears")?.value)>=0&&Number($("resumeYears")?.value)<=50,Boolean($("resumeEmploymentTypes")?.querySelector('input[type="checkbox"]:checked'))];
-        const index=latestChecks.findIndex(done=>!done),target=guidance[index]?.id;
+        const index=getResumeProgressChecks().findIndex(done=>!done),target=guidance[index]?.id;
         const field=target==="resumeEmploymentTypes"?$("resumeEmploymentTypes"):$(target);
         if(!field)return;
         field.scrollIntoView({behavior:"smooth",block:"center"});
@@ -735,6 +748,38 @@
       .replace(/[ʻ’‘`]/g,"'")
       .replace(/[^a-z0-9а-яёғқҳўү\s]/gi," ")
       .replace(/\s+/g," ").trim();
+  }
+  function scorePlatformVacancy(job,profile){
+    const roles=(profile.desired_roles||[]).map(normalizeMatchText).filter(Boolean);
+    const skills=(profile.skill_tags||[]).map(normalizeMatchText).filter(Boolean);
+    const title=normalizeMatchText(job.title);
+    const description=normalizeMatchText(job.description);
+    const required=(Array.isArray(job.required_skills)?job.required_skills:[]).map(normalizeMatchText).filter(Boolean);
+    const whole=(haystack,needle)=>!!needle&&(" "+haystack+" ").includes(" "+needle+" ");
+    const roleHit=roles.some(role=>whole(title,role));
+    const matchedSkills=skills.filter(skill=>skill.length>1&&(required.length
+      ?required.some(item=>item===skill||whole(item,skill)||whole(skill,item))
+      :whole(title+" "+description,skill)));
+    let score=roleHit?35:0;
+    const skillTotal=required.length||Math.min(skills.length,5);
+    if(matchedSkills.length&&skillTotal)score+=Math.min(35,Math.round(35*matchedSkills.length/Math.max(1,Math.min(skillTotal,5))));
+    const years=Math.max(0,Number(profile.experience_years)||0);
+    const requiredYears=Math.max(0,Number(job.experience_years_min)||0);
+    if(years>=requiredYears){score+=15;if(requiredYears>0){}}
+    const city=normalizeMatchText(profile.city||"");
+    const place=normalizeMatchText([job.region_label,job.district_label,job.location_label].filter(Boolean).join(" "));
+    const cityHit=!!city&&whole(place,city);
+    if(cityHit)score+=10;
+    const typeHit=(profile.employment_types||[]).includes(job.employment_type);
+    if(typeHit)score+=5;
+    const reasons=[];
+    if(roleHit)reasons.push("Kasbiy yo‘nalishingiz lavozim nomiga mos");
+    if(matchedSkills.length)reasons.push("Mos ko‘nikmalar: "+matchedSkills.slice(0,5).join(", "));
+    if(requiredYears>0&&years>=requiredYears)reasons.push("Tajriba talabi mos");
+    else if(requiredYears>years)reasons.push("Tajriba talabini ish beruvchi bilan aniqlashtiring");
+    if(cityHit)reasons.push("Hudud mos");
+    if(typeHit)reasons.push("Bandlik turi mos");
+    return {score:Math.min(100,score),reasons};
   }
   function scoreExternalVacancy(job,profile){
     const roles=(profile.desired_roles||[]).map(normalizeMatchText).filter(Boolean);
@@ -859,57 +904,100 @@
       empty(matchBox,"Mos vakansiyalarni topish uchun rezyumeda kamida bitta kasb yoki lavozimni kiriting.");
       return;
     }
-    let platformLoaded=false;
+    let serverMatches=[];
     try{
       const result=await data.listMatchingJobs();
-      if(result?.ok){
-        const jobs=Array.isArray(result.data)?result.data:[];
-        jobs.forEach(job=>{
-          const reasons=Array.isArray(job.match_reasons)?job.match_reasons.filter(Boolean):[];
-          const scoreValue=Math.max(0,Math.min(100,Number(job.match_score)||0));
-          const node=card(job.title,[job.company_name,locationLabel(job),employmentType(job.employment_type),job.schedule_label||"",job.experience_years_min>0?"Eng kam tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.required_skills?.length?"Kerakli ko‘nikmalar: "+job.required_skills.join(", "):"",job.salary_label||"Maosh: kelishiladi"]);
-          node.classList.add("career-match-card");
-          const panel=document.createElement("section");panel.className="career-match-panel";panel.setAttribute("aria-label","Vakansiya mosligi");
-          const top=document.createElement("div");top.className="career-match-top";
-          const label=document.createElement("strong");label.textContent="Rezyumega mosligi";
-          const score=document.createElement("span");score.className="career-match-score";score.textContent=scoreValue+"%";
-          top.append(label,score);panel.append(top);
-          const track=document.createElement("div");track.className="career-match-track";track.setAttribute("role","meter");track.setAttribute("aria-label","Moslik foizi");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(scoreValue));
-          const fill=document.createElement("span");fill.className="career-match-fill";fill.style.width=scoreValue+"%";track.append(fill);panel.append(track);
-          if(reasons.length){
-            const why=document.createElement("div");why.className="career-match-reasons";
-            const whyTitle=document.createElement("span");whyTitle.className="career-match-caption";whyTitle.textContent="Nega tavsiya qilindi?";
-            const list=document.createElement("ul");reasons.forEach(reason=>{const li=document.createElement("li");li.textContent=reason;list.append(li);});
-            why.append(whyTitle,list);panel.append(why);
-          }
-          const disclaimer=document.createElement("p");disclaimer.className="career-match-disclaimer";disclaimer.textContent="Moslik foizi yo‘naltiruvchi baho, ishga qabul qilish kafolati emas.";panel.append(disclaimer);
-          node.append(panel);
-          const contact=contactBlock(job);if(contact)node.append(contact);
-          const actions=document.createElement("div");actions.className="card-actions";
-          const apply=document.createElement("button");apply.className="btn green career-apply-action";apply.type="button";
-          const alreadyApplied=appliedJobIds.has(job.id);apply.textContent=alreadyApplied?"Ariza yuborilgan":"Ariza yuborish";apply.disabled=alreadyApplied;apply.hidden=false;
-          apply.addEventListener("click",()=>{
-            if(!userId){location.href="auth.html?next=career.html";return;}
-            selectedJob=job;$("ilApplyTitle").textContent=job.title+" — ariza";$("ilApplyMessage").value="";
-            applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});
-          });
-          actions.append(apply);node.append(actions);matchBox.append(node);
-        });
-        platformLoaded=true;
-      }else{
+      if(result?.ok&&Array.isArray(result.data))serverMatches=result.data;
+      else{
         const message=document.createElement("p");message.className="notice";
-        message.textContent="Platformadagi moslik xizmatiga vaqtincha ulanib bo‘lmadi. Tashqi e’lonlar ham tekshirilmoqda.";
+        message.textContent="Server moslik xizmati vaqtincha javob bermadi. Ochiq vakansiyalar rezyumeingiz bilan shu sahifada qayta solishtirilmoqda.";
         matchBox.append(message);
       }
     }catch(error){
       const message=document.createElement("p");message.className="notice";
-      message.textContent="Moslik xizmatida vaqtinchalik xatolik yuz berdi. Tashqi e’lonlar ham tekshirilmoqda.";
+      message.textContent="Server moslik xizmati vaqtincha ishlamayapti. Ochiq vakansiyalar rezyumeingiz bilan shu sahifada qayta solishtirilmoqda.";
       matchBox.append(message);
     }
 
-    if(!platformLoaded){
+    // Always compare the complete public catalogue as a second matching path.
+    // This prevents a narrow/empty RPC result from hiding otherwise suitable jobs.
+    const matchedById=new Map();
+    serverMatches.forEach(job=>{
+      const id=job.id||job.job_post_id;
+      if(!id)return;
+      matchedById.set(id,{
+        job,
+        score:Math.max(0,Math.min(100,Number(job.match_score)||0)),
+        reasons:Array.isArray(job.match_reasons)?job.match_reasons.filter(Boolean):[]
+      });
+    });
+    (Array.isArray(jobs)?jobs:[]).forEach(job=>{
+      if(isTestVacancy(job))return;
+      const match=scorePlatformVacancy(job,profile);
+      if(match.score<25)return;
+      const id=job.id||job.job_post_id;
+      if(!id)return;
+      const existing=matchedById.get(id);
+      if(!existing||match.score>existing.score)matchedById.set(id,{job,score:match.score,reasons:match.reasons});
+    });
+    const platformMatches=Array.from(matchedById.values())
+      .sort((a,b)=>b.score-a.score||Date.parse(b.job.published_at||b.job.created_at||0)-Date.parse(a.job.published_at||a.job.created_at||0))
+      .slice(0,100);
+    platformMatches.forEach(({job,score:scoreValue,reasons})=>{
+      const node=card(job.title,[job.company_name,locationLabel(job),employmentType(job.employment_type),job.schedule_label||"",job.experience_years_min>0?"Eng kam tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.required_skills?.length?"Kerakli ko‘nikmalar: "+job.required_skills.join(", "):"",job.salary_label||"Maosh: kelishiladi"]);
+      node.classList.add("career-match-card");
+      const panel=document.createElement("section");panel.className="career-match-panel";panel.setAttribute("aria-label","Vakansiya mosligi");
+      const top=document.createElement("div");top.className="career-match-top";
+      const label=document.createElement("strong");label.textContent="Rezyumega mosligi";
+      const score=document.createElement("span");score.className="career-match-score";score.textContent=scoreValue+"%";
+      top.append(label,score);panel.append(top);
+      const track=document.createElement("div");track.className="career-match-track";track.setAttribute("role","meter");track.setAttribute("aria-label","Moslik foizi");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(scoreValue));
+      const fill=document.createElement("span");fill.className="career-match-fill";fill.style.width=scoreValue+"%";track.append(fill);panel.append(track);
+      if(reasons.length){
+        const why=document.createElement("div");why.className="career-match-reasons";
+        const whyTitle=document.createElement("span");whyTitle.className="career-match-caption";whyTitle.textContent="Nega tavsiya qilindi?";
+        const list=document.createElement("ul");reasons.forEach(reason=>{const li=document.createElement("li");li.textContent=reason;list.append(li);});
+        why.append(whyTitle,list);panel.append(why);
+      }
+      const requiredSkills=(Array.isArray(job.required_skills)?job.required_skills:[]).map(value=>String(value||"").trim()).filter(Boolean);
+      if(requiredSkills.length){
+        const candidateSkills=new Set((profile.skill_tags||[]).map(normalizeMatchText).filter(Boolean));
+        const listedSkills=requiredSkills.filter(skill=>candidateSkills.has(normalizeMatchText(skill)));
+        const unlistedSkills=requiredSkills.filter(skill=>!candidateSkills.has(normalizeMatchText(skill)));
+        const skillPanel=document.createElement("div");skillPanel.className="career-match-skill-check";
+        const skillHeading=document.createElement("strong");skillHeading.textContent="Ko‘nikmalar bo‘yicha tekshiruv";
+        const skillHelp=document.createElement("p");skillHelp.textContent="Vakansiya talablari rezyumengizda yozilgan ko‘nikmalar bilan solishtirildi.";
+        skillPanel.append(skillHeading,skillHelp);
+        const skillGroups=document.createElement("div");skillGroups.className="career-match-skill-groups";
+        const addSkillGroup=(label,items,kind,emptyText)=>{
+          const group=document.createElement("div");group.className="career-match-skill-group "+kind;
+          const title=document.createElement("span");title.className="career-match-caption";title.textContent=label;
+          const list=document.createElement("ul");
+          if(items.length){items.forEach(skill=>{const item=document.createElement("li");item.textContent=skill;list.append(item);});}
+          else{const item=document.createElement("li");item.textContent=emptyText;item.className="is-empty";list.append(item);}
+          group.append(title,list);skillGroups.append(group);
+        };
+        addSkillGroup("Rezyumeda ko‘rsatilgan",listedSkills,"is-matched","Hozircha aniq mos ko‘nikma topilmadi.");
+        addSkillGroup("Rezyumeda ko‘rsatilmagan",unlistedSkills,"is-unlisted","Barcha ko‘nikmalar rezyumeda ko‘rsatilgan.");
+        skillPanel.append(skillGroups);
+        panel.append(skillPanel);
+      }
+      const disclaimer=document.createElement("p");disclaimer.className="career-match-disclaimer";disclaimer.textContent="Moslik foizi yo‘naltiruvchi baho, ishga qabul qilish kafolati emas.";panel.append(disclaimer);
+      node.append(panel);
+      const contact=contactBlock(job);if(contact)node.append(contact);
+      const actions=document.createElement("div");actions.className="card-actions";
+      const apply=document.createElement("button");apply.className="btn green career-apply-action";apply.type="button";
+      const alreadyApplied=appliedJobIds.has(job.id);apply.textContent=alreadyApplied?"Ariza yuborilgan":"Ariza yuborish";apply.disabled=alreadyApplied;apply.hidden=false;
+      apply.addEventListener("click",()=>{
+        if(!userId){location.href="auth.html?next=career.html";return;}
+        selectedJob=job;$("ilApplyTitle").textContent=job.title+" — ariza";$("ilApplyMessage").value="";
+        applicationPanel.hidden=false;applicationPanel.scrollIntoView({behavior:"smooth",block:"center"});
+      });
+      actions.append(apply);node.append(actions);matchBox.append(node);
+    });
+    if(!platformMatches.length){
       const message=document.createElement("p");message.className="notice";
-      message.textContent="Platformada hozircha mos tasdiqlangan vakansiya topilmadi.";
+      message.textContent="Hozircha rezyumengizga yetarlicha mos faol vakansiya topilmadi. Barcha e’lonlarni pastdagi katalogdan ko‘rishingiz mumkin.";
       matchBox.append(message);
     }
     renderExternalMatches(profile);
@@ -944,6 +1032,22 @@
     else jobResult.data.forEach(job=>{
       const node=card(job.title,[job.company_name,job.location_label,employmentType(job.employment_type),job.schedule_label||"",job.experience_years_min>0?"Eng kam tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.required_skills?.length?"Ko‘nikmalar: "+job.required_skills.join(", "):"",job.salary_label||"Maosh: kelishiladi",job.description,"Yuborilgan: "+new Date(job.created_at).toLocaleString("uz-UZ")]);
       const actions=document.createElement("div");actions.className="card-actions";
+      const employerConfirm=document.createElement("button");
+      employerConfirm.className="btn secondary";
+      employerConfirm.type="button";
+      employerConfirm.textContent=job.employer_confirmed_at?"Ish beruvchi tasdig‘i qayd etilgan":"Ish beruvchi tasdig‘ini qayd etish";
+      employerConfirm.disabled=Boolean(job.employer_confirmed_at);
+      employerConfirm.addEventListener("click",async()=>{
+        if(!window.confirm("Ish beruvchi yoki uning vakili bilan bevosita bog‘lanib, aynan shu vakansiya hali faol ekanini va shartlarini tekshirdingizmi?"))return;
+        const note=window.prompt("Ichki tekshiruv qaydi (kamida 5 belgi):","Ish beruvchi vakili bilan bevosita bog‘lanib tasdiqlandi");
+        if(note===null)return;
+        if(note.trim().length<5){alert("Tekshiruv qaydi kamida 5 belgidan iborat bo‘lishi kerak.");return;}
+        employerConfirm.disabled=true;
+        const result=await data.setJobEmployerConfirmation(job.job_post_id,true,note);
+        if(!result.ok||result.data!==true){alert(errorText(result));employerConfirm.disabled=false;return;}
+        await loadModeration();await loadJobs();
+      });
+      actions.append(employerConfirm);
       [["Vakansiyani tasdiqlash",true],["Rad etish",false]].forEach(([label,approve])=>{
         const button=document.createElement("button");button.className="btn";button.type="button";button.textContent=label;
         button.addEventListener("click",async()=>{button.disabled=true;const reviewed=await data.reviewJobPost(job.job_post_id,approve);if(!reviewed.ok||reviewed.data!==true){alert(errorText(reviewed));button.disabled=false;return;}await loadModeration();await loadJobs();await loadOwnedJobs();});
