@@ -400,7 +400,7 @@
     const contact=document.createElement("p");
     contact.className="notice";
     const phones=Array.isArray(job.contacts)?job.contacts:[];
-    if(phones.length){
+    if(job.contact_public_consent===true&&phones.length){
       contact.append(document.createTextNode("Aloqa: "));
       phones.forEach((phone,index)=>{
         if(index)contact.append(document.createTextNode(" · "));
@@ -409,13 +409,13 @@
         link.textContent=phone;
         contact.append(link);
       });
-    }else if(job.telegram){
+    }else if(job.contact_public_consent===true&&job.telegram){
       const link=document.createElement("a");
       link.href="https://t.me/"+encodeURIComponent(job.telegram);
       link.target="_blank";link.rel="noopener noreferrer";
       link.textContent="@"+job.telegram;
       contact.append(document.createTextNode("Telegram: "),link);
-    }else contact.textContent="Ochiq aloqa manbada ko‘rsatilmagan.";
+    }else contact.textContent="Aloqa uchun asl manbaga o‘ting; kontakt ma’lumoti manbadan ko‘chirilmagan.";
     node.append(contact);
     const source=document.createElement("p");
     source.className="career-description";
