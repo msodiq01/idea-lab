@@ -755,8 +755,9 @@
     const required=(Array.isArray(job.required_skills)?job.required_skills:[]).map(normalizeMatchText).filter(Boolean);
     const whole=(haystack,needle)=>!!needle&&(" "+haystack+" ").includes(" "+needle+" ");
     const roleHit=roles.some(role=>whole(title,role));
-    const skillPool=required.length?required:[...new Set((title+" "+description).split(" ").filter(Boolean))];
-    const matchedSkills=skills.filter(skill=>skill.length>1&&skillPool.some(item=>item===skill||whole(" "+item+" ",skill)));
+    const matchedSkills=skills.filter(skill=>skill.length>1&&(required.length
+      ?required.some(item=>item===skill||whole(item,skill)||whole(skill,item))
+      :whole(title+" "+description,skill)));
     let score=roleHit?35:0;
     const skillTotal=required.length||Math.min(skills.length,5);
     if(matchedSkills.length&&skillTotal)score+=Math.min(35,Math.round(35*matchedSkills.length/Math.max(1,Math.min(skillTotal,5))));
