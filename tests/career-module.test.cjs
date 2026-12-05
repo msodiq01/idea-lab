@@ -489,7 +489,7 @@ test("resume guidance identifies the next incomplete field and offers a direct f
   assert.match(server, /const guidance=\[/);
   assert.match(server, /const nextIndex=checks\.findIndex\(done=>!done\)/);
   assert.match(server, /scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/);
-  assert.match(server, /Rezyumening asosiy qismlari to‘liq/);
+  assert.match(server, /Rezyumening 7 ta asosiy bo‘limi to‘liq/);
   assert.match(read("assets/idea-career-studio.css"), /\.resume-next-step/);
 });
 
@@ -504,14 +504,14 @@ test("resume editing clearly warns about unsaved changes and resets after loadin
 });
 
 
-test("resume readiness counts only essential fields and accepts zero years of experience", () => {
+test("resume readiness measures seven profile sections and accepts zero years of experience", () => {
   assert.match(server, /const guidance=\[\s*\{id:"resumeFullName"/);
   assert.match(server, /\{id:"resumeRoles"/);
   assert.match(server, /\{id:"resumeYears"/);
   assert.match(server, /Number\.isInteger\(Number\(\$\("resumeYears"\)\?\.value\)\).*<=50/);
   assert.match(server, /const latestChecks=\[Boolean\(clean\(\$\("resumeFullName"/);
   const progressBlock=server.slice(server.indexOf("function updateSeekerCabinet"),server.indexOf("let seekerApplicationCount"));
-  assert.doesNotMatch(progressBlock, /resumeCity|resumeSkills|resumeEducation/);
+  assert.match(progressBlock, /resumeCity/);\n  assert.match(progressBlock, /resumeSkills/);\n  assert.match(progressBlock, /resumeEducation/);\n  assert.match(progressBlock, /completed\\+" \\/ 7 ta asosiy bo‘lim to‘ldirilgan/);
 });
 
 test("resume labels clearly mark optional fields and explain zero-experience entry", () => {
@@ -585,7 +585,7 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
   assert.ok(page.includes("window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId)"));
   assert.ok(!page.includes('onclick="return window.IDEALAB_CAREER_OPEN_EMPLOYER'));
-  assert.ok(page.includes("idea-careers-server.js?v=20261205-match-skill-check-1"));
+  assert.ok(page.includes("idea-careers-server.js?v=20261205-resume-progress-7-1"));
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
