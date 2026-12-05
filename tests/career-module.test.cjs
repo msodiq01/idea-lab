@@ -643,3 +643,14 @@ test("career employer map picker stores optional validated workplace coordinates
   assert.match(migration, /job_posts_coordinates_pair_check/);
   assert.match(migration, /security invoker/i);
 });
+
+
+test("IDEA MATCH separates skills listed in the resume from vacancy requirements not yet listed", () => {
+  assert.match(server, /const requiredSkills=\(Array\.isArray\(job\.required_skills\)\?job\.required_skills:\[\]\)/);
+  assert.match(server, /const candidateSkills=new Set\(\(profile\.skill_tags\|\|\[\]\)\.map\(normalizeMatchText\)/);
+  assert.match(server, /Rezyumeda ko‘rsatilgan/);
+  assert.match(server, /Rezyumeda ko‘rsatilmagan/);
+  assert.match(server, /Hozircha aniq mos ko‘nikma topilmadi/);
+  assert.match(read("assets/idea-career-studio.css"), /\.career-match-skill-check/);
+  assert.match(read("assets/idea-career-studio.css"), /@media\(max-width:560px\)/);
+});
