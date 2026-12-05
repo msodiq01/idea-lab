@@ -505,15 +505,15 @@ test("resume editing clearly warns about unsaved changes and resets after loadin
 
 
 test("resume readiness measures seven profile sections and accepts zero years of experience", () => {
-  assert.match(server, /function getResumeProgressChecks\\(\\)/);
-  assert.match(server, /Boolean\\(clean\\(\\$\\("resumeCity"\\)\\?\\.value\\)\\)/);
-  assert.match(server, /splitTags\\(\\$\\("resumeSkills"\\)\\?\\.value\\|\\|""/);
-  assert.match(server, /Boolean\\(clean\\(\\$\\("resumeEducation"\\)\\?\\.value\\)\\)/);
-  assert.match(server, /Number\\.isInteger\\(years\\)&&years>=0&&years<=50/);
-  assert.match(server, /const checks=getResumeProgressChecks\\(\\)/);
-  assert.match(server, /getResumeProgressChecks\\(\\)\\.findIndex/);
+  assert.match(server, /function getResumeProgressChecks\(\)/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeCity"\)\?\.value\)\)/);
+  assert.match(server, /splitTags\(\$\("resumeSkills"\)\?\.value\|\|""/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeEducation"\)\?\.value\)\)/);
+  assert.match(server, /Number\.isInteger\(years\)&&years>=0&&years<=50/);
+  assert.match(server, /const checks=getResumeProgressChecks\(\)/);
+  assert.match(server, /getResumeProgressChecks\(\)\.findIndex/);
   const progressBlock=server.slice(server.indexOf("function updateSeekerCabinet"),server.indexOf("let seekerApplicationCount"));
-  assert.match(progressBlock, /completed\\+" \\/ 7 ta asosiy bo‘lim to‘ldirilgan/);
+  assert.match(progressBlock, /completed\+" \/ 7 ta asosiy bo‘lim to‘ldirilgan/);
   assert.match(progressBlock, /resumeEmploymentTypes/);
 });
 
