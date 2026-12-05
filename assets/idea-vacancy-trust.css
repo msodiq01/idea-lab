@@ -4,7 +4,7 @@
 .il-vacancy-trust-heading strong{font-size:13px;color:#f4f1ff}
 .il-vacancy-trust-heading span{font-size:11px;line-height:1.5;color:#aaa4c2}
 .il-vacancy-trust-buttons{display:flex;flex-wrap:wrap;gap:8px}
-.il-vacancy-trust-button{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(255,255,255,.11);border-radius:999px;background:rgba(9,14,28,.72);color:#c9c5dc;font:600 11px/1.2 inherit;cursor:pointer}
+.il-vacancy-trust-button{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(255,255,255,.11);border-radius:999px;background:rgba(9,14,28,.72);color:#c9c5dc;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer}
 .il-vacancy-trust-button small{display:inline-grid;min-width:20px;height:20px;place-items:center;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.08);color:#bcb5d5;font-size:10px}
 .il-vacancy-trust-button.is-active{border-color:rgba(167,139,250,.55);background:rgba(117,101,255,.2);color:#fff}
 .il-vacancy-trust-button.is-active small{background:rgba(167,139,250,.22);color:#fff}
@@ -16,3 +16,4 @@
 .il-vacancy-trust-badges small{font-size:10px;line-height:1.4;color:#aaa4c2}
 .il-vacancy-trust-empty{grid-column:1/-1;margin:10px 0;padding:18px;border:1px dashed rgba(167,139,250,.25);border-radius:12px;color:#bdb6d1;text-align:center;font-size:12px;line-height:1.5}
 @media(max-width:560px){.il-vacancy-trust-filter{padding:12px}.il-vacancy-trust-buttons{display:grid;grid-template-columns:1fr 1fr}.il-vacancy-trust-button{justify-content:space-between;padding:10px 9px;font-size:10px}}
+\n#jobList > .card.is-trust-filter-hidden{display:none!important}\n
