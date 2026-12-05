@@ -90,6 +90,7 @@
       totals[kind] += 1;
       addTrustBadge(card, kind);
       card.hidden = active !== "all" && active !== kind;
+      card.classList.toggle("is-trust-filter-hidden", active !== "all" && active !== kind);
     });
     labels.forEach(item => {
       const button = buttons.querySelector('[data-trust-filter="' + item.id + '"]');
