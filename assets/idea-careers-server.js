@@ -523,6 +523,8 @@
       node.dataset.ilSalary=clean(job.salary_label)||"Maosh kelishiladi";
       node.dataset.ilSchedule=clean(job.schedule_label)||employmentType(job.employment_type);
       node.dataset.ilPublished=clean(job.created_at||job.published_at);
+      node.dataset.ilVacancyOrigin="platform";
+      node.dataset.ilEmployerConfirmed=job.employer_confirmed_at?"true":"false";
       const latitude=Number(job.latitude??job.lat??job.location_latitude);
       const longitude=Number(job.longitude??job.lng??job.location_longitude);
       if(Number.isFinite(latitude)&&Math.abs(latitude)<=90&&(job.latitude??job.lat??job.location_latitude)!=null)node.dataset.ilLatitude=String(latitude);
@@ -1030,6 +1032,22 @@
     else jobResult.data.forEach(job=>{
       const node=card(job.title,[job.company_name,job.location_label,employmentType(job.employment_type),job.schedule_label||"",job.experience_years_min>0?"Eng kam tajriba: "+job.experience_years_min+" yil":"Tajriba shart emas",job.required_skills?.length?"Ko‘nikmalar: "+job.required_skills.join(", "):"",job.salary_label||"Maosh: kelishiladi",job.description,"Yuborilgan: "+new Date(job.created_at).toLocaleString("uz-UZ")]);
       const actions=document.createElement("div");actions.className="card-actions";
+      const employerConfirm=document.createElement("button");
+      employerConfirm.className="btn secondary";
+      employerConfirm.type="button";
+      employerConfirm.textContent=job.employer_confirmed_at?"Ish beruvchi tasdig‘i qayd etilgan":"Ish beruvchi tasdig‘ini qayd etish";
+      employerConfirm.disabled=Boolean(job.employer_confirmed_at);
+      employerConfirm.addEventListener("click",async()=>{
+        if(!window.confirm("Ish beruvchi yoki uning vakili bilan bevosita bog‘lanib, aynan shu vakansiya hali faol ekanini va shartlarini tekshirdingizmi?"))return;
+        const note=window.prompt("Ichki tekshiruv qaydi (kamida 5 belgi):","Ish beruvchi vakili bilan bevosita bog‘lanib tasdiqlandi");
+        if(note===null)return;
+        if(note.trim().length<5){alert("Tekshiruv qaydi kamida 5 belgidan iborat bo‘lishi kerak.");return;}
+        employerConfirm.disabled=true;
+        const result=await data.setJobEmployerConfirmation(job.job_post_id,true,note);
+        if(!result.ok||result.data!==true){alert(errorText(result));employerConfirm.disabled=false;return;}
+        await loadModeration();await loadJobs();
+      });
+      actions.append(employerConfirm);
       [["Vakansiyani tasdiqlash",true],["Rad etish",false]].forEach(([label,approve])=>{
         const button=document.createElement("button");button.className="btn";button.type="button";button.textContent=label;
         button.addEventListener("click",async()=>{button.disabled=true;const reviewed=await data.reviewJobPost(job.job_post_id,approve);if(!reviewed.ok||reviewed.data!==true){alert(errorText(reviewed));button.disabled=false;return;}await loadModeration();await loadJobs();await loadOwnedJobs();});
