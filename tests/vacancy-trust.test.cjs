@@ -25,7 +25,7 @@ test("public vacancy cards separate employer-confirmed, platform, and external o
     assert.ok(trust.includes(label), "missing trust filter: " + label);
   }
   assert.match(server, /node\.dataset\.ilEmployerConfirmed=job\.employer_confirmed_at\?/);
-  assert.match(external, /data-il-external-vacancy/);
+  assert.match(external, /dataset\\.ilExternalVacancy/);
   assert.match(trust, /data-ilExternalVacancy/);
 });
 
