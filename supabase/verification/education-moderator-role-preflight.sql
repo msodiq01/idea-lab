@@ -59,7 +59,7 @@ begin
     raise notice 'public.user_roles is absent in this staging database; no role counts can be inspected.';
   else
     execute $query$
-      select string_agg(role || '=' || assignment_count::text, ', ' order by role)
+      select string_agg(role::text || '=' || assignment_count::text, ', ' order by role)
       from (
         select role, count(*)::bigint as assignment_count
         from public.user_roles
