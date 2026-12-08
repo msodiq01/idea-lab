@@ -88,6 +88,16 @@
     card.append(head, title, details, capacity);
     if (row.description) card.append(node("p", "", row.description));
 
+    if (mode === "teacher" && row.status === "published") {
+      const join = node("button", "smallbtn hot", "Jonli sinfxonani ochish");
+      join.type = "button";
+      join.addEventListener("click", () => {
+        if (window.IDEA_EDU_CLASSROOM) window.IDEA_EDU_CLASSROOM.open(row.id, "teacher");
+        else message("teacherSessionsMessage", "Jonli sinfxona moduli yuklanmadi.", true);
+      });
+      card.append(join);
+    }
+
     if (mode === "teacher" && row.status === "draft") {
       const submit = node("button", "smallbtn hot", "Tekshiruvga yuborish");
       submit.type = "button";
@@ -253,6 +263,15 @@
           node("p", "", (session ? session.subject + " · " + formatDate(session.starts_at, session.timezone) : "Mashg‘ulot ma’lumoti") +
             " · " + (labels[row.status] || row.status))
         );
+        if (row.status === "confirmed" && session?.status === "published") {
+          const join = node("button", "smallbtn hot", "Jonli darsga kirish");
+          join.type = "button";
+          join.addEventListener("click", () => {
+            if (window.IDEA_EDU_CLASSROOM) window.IDEA_EDU_CLASSROOM.open(session.id, "student");
+            else message("openSessionsMessage", "Jonli sinfxona moduli yuklanmadi.", true);
+          });
+          card.append(join);
+        }
         enrollments.append(card);
       });
     }
