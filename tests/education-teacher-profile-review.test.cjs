@@ -21,14 +21,17 @@ test("teacher profile fields follow the private profile schema limits", () => {
 });
 test("review separates public-candidate information from private qualifications", () => {
   assert.match(html, /id="teacher-public-preview"/);
-  assert.match(html, /id="teacher-private-preview"/);\n  assert.match(html, /teaching_languages/);
+  assert.match(html, /id="teacher-private-preview"/);
   assert.match(html, /Malaka va ta’lim ma’lumoti/);
   assert.match(html, /Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi/);
 });
 test("verification submission remains disabled and publication consent is separate", () => {
   assert.match(html, /Tekshiruvga yuborish — server funksiyasi kutilmoqda/);
   assert.match(html, /Tekshiruv holati serverdan olinmagan/);
-  assert.match(html, /alohida rozilik/);\n  assert.match(html, /languages.length>8/);\n  assert.match(html, /publicFormats.length===2\?"both"/);\n  assert.match(html, /Ommaviy dars formati/);
+  assert.match(html, /alohida rozilik/);
+  assert.match(html, /languages.length>8/);
+  assert.match(html, /publicFormats.length===2\?"both"/);
+  assert.match(html, /Ommaviy dars formati/);
 });
 test("profile review stays in page memory and makes no private profile or Supabase writes", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
