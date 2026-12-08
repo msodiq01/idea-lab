@@ -350,10 +350,7 @@
       if (summary) summary.textContent = "Tasdiqlangan mashg‘ulotlar: 0 ta";
       return;
     }
-    if (!isMonth) {
-      const heading = node("div", "schedule-weekday", "Dushanba · Seshanba · Chorshanba · Payshanba · Juma · Shanba · Yakshanba");
-      if (scheduleView === "week") root.append(heading);
-    } else {
+    if (isMonth) {
       weekdayNames.forEach((name) => root.append(node("div", "schedule-weekday", name)));
     }
     const todayKey = dateKey(new Date());
@@ -362,7 +359,7 @@
       const dayEvents = studentConfirmedSessions.filter((row) => dateKey(new Date(row.starts_at)) === key)
         .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
       const cell = node("div", "schedule-day" + (isMonth && date.getMonth() !== scheduleAnchor.getMonth() ? " is-outside" : "") + (key === todayKey ? " is-today" : ""), "");
-      cell.append(node("div", "schedule-day-number", formatPeriod(date, { day: "numeric", weekday: scheduleView === "day" ? "long" : undefined })));
+      cell.append(node("div", "schedule-day-number", formatPeriod(date, { day: "numeric", weekday: isMonth ? undefined : "short" })));
       if (!dayEvents.length) {
         cell.append(node("div", "schedule-empty-day", "Dars yo‘q"));
       } else {
