@@ -64,10 +64,17 @@
       frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       frame.allowFullscreen = true;
       const copy = textNode("div", "video-copy", "");
+      const fallback = document.createElement("a");
+      fallback.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(row.youtube_video_id);
+      fallback.target = "_blank";
+      fallback.rel = "noopener noreferrer";
+      fallback.className = "textlink";
+      fallback.textContent = "Video ochilmasa, YouTube’da ko‘rish";
       copy.append(
         textNode("h3", "", row.title),
         textNode("p", "", row.description || "Tanishtiruv darsi"),
-        textNode("p", "", "Ustoz: " + row.teacher_display_name + " · Fan: " + row.subject)
+        textNode("p", "", "Ustoz: " + row.teacher_display_name + " · Fan: " + row.subject),
+        fallback
       );
       card.append(frame, copy);
       feed.append(card);
