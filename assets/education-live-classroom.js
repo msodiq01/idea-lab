@@ -158,15 +158,15 @@
     joining = false;
     const closingRoom = room;
     room = null;
-    if (closingRoom) {
-      try { await closingRoom.disconnect(); } catch (_) {}
-      try { closingRoom.removeAllListeners(); } catch (_) {}
-    }
     activeSessionId = null;
     activeRole = null;
     if ($("ideaClassroomDialog")?.open) $("ideaClassroomDialog").close();
     clearClassroomMedia();
     status("");
+    if (closingRoom) {
+      try { await closingRoom.disconnect(); } catch (_) {}
+      try { closingRoom.removeAllListeners(); } catch (_) {}
+    }
   }
 
   async function openRoom(sessionId, role) {
