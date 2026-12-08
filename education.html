@@ -351,6 +351,9 @@
     document.getElementById('searchTeachers').addEventListener('click',filterTeachers);
     document.getElementById('teacherSearch').addEventListener('keydown',e=>{if(e.key==='Enter')filterTeachers()});
     document.querySelectorAll('[data-demo]').forEach(btn=>btn.addEventListener('click',()=>alert('Bu namuna tugmasi. Haqiqiy ustoz profili va dars so‘rovi keyingi bosqichda ulanadi.')));
+    document.querySelectorAll('.edu-side-nav a').forEach(link=>link.addEventListener('click',()=>{
+      document.querySelectorAll('.edu-side-nav a').forEach(item=>item.classList.toggle('active',item===link));
+    }));
   </script>
   <script src="assets/education-videos.js" defer></script>
   <script src="assets/idea-shell.js" defer></script>
