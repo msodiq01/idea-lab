@@ -292,7 +292,7 @@
             try {
               const type = $("sessionType").value;
               const startValue = $("sessionStartsAt").value;
-              const startsAt = new Date(startValue);
+              const startsAt = new Date(startValue + ":00+05:00");
               if (!startValue || Number.isNaN(startsAt.getTime()) || startsAt <= new Date()) {
                 throw new Error("Kelajakdagi dars sanasi va vaqtini tanlang.");
               }
