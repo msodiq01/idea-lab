@@ -105,3 +105,27 @@ test("learners can cancel only their pending enrollment requests through the RLS
   assert.match(script, /Yozilish so‘rovi bekor qilindi/);
   assert.match(migration, /Only the session teacher may review a pending enrollment/);
 });
+
+test("learner schedule provides month, week, day, today and previous/next navigation", () => {
+  for (const id of ["schedulePrev", "scheduleNext", "scheduleToday", "schedulePeriodLabel", "scheduleSummary"]) {
+    assert.ok(page.includes('id="' + id + '"'), "missing schedule control: " + id);
+  }
+  for (const view of ["month", "week", "day"]) {
+    assert.ok(page.includes('data-schedule-view="' + view + '"'), "missing calendar view: " + view);
+  }
+  assert.match(script, /function renderScheduleCalendar\(\)/);
+  assert.match(script, /function moveSchedulePeriod\(direction\)/);
+  assert.match(script, /scheduleView === "month"/);
+  assert.match(script, /scheduleView === "week"/);
+  assert.match(script, /scheduleView === "day"/);
+  assert.match(script, /scheduleToday/);
+});
+
+test("calendar displays only confirmed enrolled lessons and opens the matching live classroom", () => {
+  assert.match(script, /mine\.filter\(\(row\) => row\.status === "confirmed"\)/);
+  assert.match(script, /studentConfirmedSessions = confirmed/);
+  assert.match(script, /row\.session_type === "group" \? "Guruh" : "Individual"/);
+  assert.match(script, /IDEA_EDU_CLASSROOM\.open\(row\.id, "student"\)/);
+  assert.match(script, /Dars kartasini tanlab jonli sinfxonani oching/);
+  assert.match(page, /schedule-calendar/);
+});
