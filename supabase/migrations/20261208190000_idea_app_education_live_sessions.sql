@@ -89,8 +89,9 @@ begin
 
   -- Moderators are assigned only through trusted auth.users.app_metadata.
   -- user_metadata is intentionally not consulted because users can edit it.
-  if coalesce(auth.jwt() -> 'app_metadata' ->> 'education_moderator', 'false') = 'true' then
-    if old.status <> 'pending_review' or new.status not in ('published', 'rejected') then
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'education_moderator', 'false') = 'true'
+     and old.status = 'pending_review' then
+    if new.status not in ('published', 'rejected') then
       raise exception 'Moderators may publish or reject sessions awaiting review only';
     end if;
     if new.title is distinct from old.title
