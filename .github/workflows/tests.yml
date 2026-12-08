@@ -69,7 +69,10 @@ jobs:
         run: |
           psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE SCHEMA idea_app;"
           psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208200000_idea_app_education_subject_catalog.sql
-      - name: Verify public RLS and read-only grants
+          psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208230000_idea_app_education_teacher_public_projection.sql
+      - name: Verify public catalogue and teacher projection RLS and grants
         env:
           PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-subject-catalog.integration.sql
+        run: |
+          psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-subject-catalog.integration.sql
+          psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-public-projection.integration.sql
