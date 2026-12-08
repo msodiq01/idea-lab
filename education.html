@@ -440,26 +440,23 @@
   </script>
 
   <script>
-    const dialog=document.getElementById('createDialog');
-    ['openCreate','openCreate2','openCreate3'].forEach(id=>document.getElementById(id).addEventListener('click',()=>dialog.showModal()));
-    document.getElementById('closeDialog').addEventListener('click',()=>dialog.close());
-    document.getElementById('demoSubmit').addEventListener('click',()=>{
-      const subject=document.getElementById('offerSubject').value.trim();
-      document.getElementById('dialogMessage').textContent=subject?'Taklif turi tanlandi. Haqiqiy yuborish va saqlash keyingi texnik bosqichda ulanadi.':'Avval fan yoki yo‘nalishni kiriting.';
-    });
+  (function(){
+    "use strict";
+    const byId=id=>document.getElementById(id);
+    ["startStudent","startStudentSecondary"].forEach(id=>byId(id)?.addEventListener("click",()=>window.IDEA_EDUCATION_START_ROLE("student")));
+    ["startTeacher","startTeacherSecondary","startTeacherTertiary"].forEach(id=>byId(id)?.addEventListener("click",()=>window.IDEA_EDUCATION_START_ROLE("teacher")));
+    byId("openEducationCabinet")?.addEventListener("click",()=>window.IDEA_EDUCATION_OPEN_CABINET());
     function filterTeachers(){
-      const message=document.getElementById("teacherList");
-      message.textContent="O‘qituvchilar katalogi tasdiqlangan profillar bazaga ulangach qidiruv bilan ishlaydi.";
+      const message=byId("teacherList");
+      if(message)message.textContent="O‘qituvchilar katalogi tasdiqlangan profillar bazaga ulangach qidiruv bilan ishlaydi.";
     }
-    document.getElementById('searchTeachers').addEventListener('click',filterTeachers);
-    document.getElementById('teacherSearch').addEventListener('keydown',e=>{if(e.key==='Enter')filterTeachers()});
-    ["startStudent","startStudentSecondary"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>window.IDEA_EDUCATION_START_ROLE("student")));
-    ["startTeacher","startTeacherSecondary","startTeacherTertiary"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>window.IDEA_EDUCATION_START_ROLE("teacher")));
-    document.getElementById("openEducationCabinet")?.addEventListener("click",()=>window.IDEA_EDUCATION_OPEN_CABINET());
-    document.querySelectorAll('.edu-side-nav a').forEach(link=>link.addEventListener('click',()=>{
-      document.querySelectorAll('.edu-side-nav a').forEach(item=>item.classList.toggle('active',item===link));
+    byId("searchTeachers")?.addEventListener("click",filterTeachers);
+    byId("teacherSearch")?.addEventListener("keydown",event=>{if(event.key==="Enter")filterTeachers();});
+    document.querySelectorAll(".edu-side-nav a").forEach(link=>link.addEventListener("click",()=>{
+      document.querySelectorAll(".edu-side-nav a").forEach(item=>item.classList.toggle("active",item===link));
     }));
-  </script>
+  })();
+</script>
 
   <script>
   (function () {
