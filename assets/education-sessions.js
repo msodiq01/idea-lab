@@ -8,6 +8,7 @@
   let user = null;
   let activeRole = null;
   let ownSessions = [];
+  let availableSessions = [];
 
   const labels = {
     draft: "Qoralama",
@@ -52,6 +53,29 @@
 
   function empty(root, text) {
     root.replaceChildren(node("div", "edu-empty", text));
+  }
+  function applyOpenSessionFilters() {
+    const root = $("openSessionsList");
+    if (!root) return;
+    const query = ($("openSessionSearch")?.value || "").trim().toLocaleLowerCase("uz");
+    const type = $("openSessionType")?.value || "";
+    const sort = $("openSessionSort")?.value || "soonest";
+    const rows = availableSessions.filter((row) => {
+      const searchable = [row.title, row.subject, row.description].filter(Boolean).join(" ").toLocaleLowerCase("uz");
+      return (!query || searchable.includes(query)) && (!type || row.session_type === type);
+    }).sort((a, b) => {
+      const difference = new Date(a.starts_at) - new Date(b.starts_at);
+      return sort === "latest" ? -difference : difference;
+    });
+    const count = $("openSessionCount");
+    if (count) count.textContent = rows.length + " ta mos mashg‘ulot";
+    if (!rows.length) {
+      empty(root, availableSessions.length
+        ? "Bu qidiruv va filtr bo‘yicha mashg‘ulot topilmadi. Filtrlarni o‘zgartirib ko‘ring."
+        : "Hozircha yozilish mumkin bo‘lgan ochiq mashg‘ulot yo‘q. Yangi darslar e’lon qilinganda shu yerda chiqadi.");
+      return;
+    }
+    root.replaceChildren(...rows.map((row) => renderSessionCard(row, "student")));
   }
 
   async function getContext(role) {
@@ -238,8 +262,8 @@
     const mineBySession = new Map(mine.map((row) => [row.session_id, row.status]));
     const available = (publicResult.data || []).filter((row) => !mineBySession.has(row.id) && row.teacher_id !== user.id);
 
-    if (!available.length) empty(openList, "Hozircha yozilish mumkin bo‘lgan ochiq mashg‘ulot yo‘q. Yangi darslar e’lon qilinganda shu yerda chiqadi.");
-    else openList.replaceChildren(...available.map((row) => renderSessionCard(row, "student")));
+    availableSessions = available;
+    applyOpenSessionFilters();
 
     const sessionIds = [...new Set(mine.map((row) => row.session_id))];
     let sessionRows = [];
@@ -369,6 +393,14 @@
       message(target, error.message || "Mashg‘ulotlar yuklanmadi.", true);
     }
   }
+
+  ["openSessionSearch", "openSessionType", "openSessionSort"].forEach((id) => {
+    const control = $(id);
+    if (control && !control.dataset.bound) {
+      control.dataset.bound = "true";
+      control.addEventListener(id === "openSessionSearch" ? "input" : "change", applyOpenSessionFilters);
+    }
+  });
 
   document.addEventListener("idea:education-workspace-ready", (event) => {
     const role = event.detail && event.detail.role;
