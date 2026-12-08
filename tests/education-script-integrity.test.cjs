@@ -3,21 +3,18 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const vm = require("node:vm");
 
 const page = fs.readFileSync(path.join(__dirname, "../education.html"), "utf8");
 
-test("education page has balanced, valid script tags", () => {
+test("public education page keeps HTML script tags balanced", () => {
   const openings = page.match(/<script\b/gi) || [];
   const closings = page.match(/<\/script>/gi) || [];
   assert.equal(openings.length, closings.length, "Har bir script tegi to‘g‘ri yopilishi kerak");
-  assert.doesNotMatch(page, /<\\\/script>/i, "HTML ichida escape qilingan script yopilishi qolmasligi kerak");
 });
 
-test("all inline education scripts pass JavaScript syntax parsing", () => {
+test("public education discovery page does not require client scripts to browse", () => {
   const scripts = [...page.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
-  assert.ok(scripts.length >= 2, "Ta’lim sahifasining inline skriptlari topilishi kerak");
-  for (const [index, match] of scripts.entries()) {
-    if (match[1].trim()) assert.doesNotThrow(() => new vm.Script(match[1]), "Inline script #" + (index + 1) + " sintaksisi");
-  }
+  assert.equal(scripts.length, 0, "Ochiq tanishuv sahifasi kabinet yoki auth skriptlariga bog‘liq bo‘lmasligi kerak");
+  assert.match(page, /href="#yonalishlar"/);
+  assert.match(page, /href="#imkoniyatlar"/);
 });
