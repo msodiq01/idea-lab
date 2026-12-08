@@ -44,6 +44,9 @@ test("enrollment is self-service, seat-limited, and teacher-reviewed", () => {
   assert.match(migration, /v_occupied >= v_capacity/);
   assert.match(migration, /education_session_enrollments_teacher_review/);
   assert.match(migration, /new\.status not in \('confirmed', 'rejected'\)/);
+  assert.match(migration, /new\.starts_at <= now\(\)/);
+  assert.match(migration, /v_starts_at <= now\(\)/);
+  assert.match(migration, /Enrollment is closed because this lesson has started/);
 });
 
 test("Tashkent wall-clock input is stored with the declared Asia/Tashkent timezone", () => {
