@@ -52,5 +52,5 @@ test("saved education profiles can be edited without replacing an existing avata
   assert.match(page, /if\(!selectedPhoto&&!editingProfile\)/);
   assert.match(page, /existingProfile&&existingProfile\.avatar_storage_path/);
   assert.match(page, /existingProfile&&existingProfile\.resume_storage_path/);
-  assert.match(page, /$("editEducationProfile")\.addEventListener/);
+  assert.ok(page.includes('$("editEducationProfile").addEventListener'));
 });
