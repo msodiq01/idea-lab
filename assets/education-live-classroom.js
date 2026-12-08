@@ -1,0 +1,220 @@
+/* IDEA LAB — supervised LiveKit classroom UI */
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  let room = null;
+  let activeSessionId = null;
+  let activeRole = null;
+  let livekit = null;
+  let joining = false;
+
+  function ensureDialog() {
+    if ($("ideaClassroomDialog")) return;
+    const style = document.createElement("style");
+    style.textContent = `
+      #ideaClassroomDialog{width:min(1120px,96vw);max-width:1120px;height:min(92vh,860px);max-height:92vh;padding:0;border:1px solid rgba(150,103,255,.4);border-radius:20px;background:#090e1d;color:#f5f6ff;overflow:hidden}
+      #ideaClassroomDialog::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
+      .ic-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.1);background:#11182b}
+      .ic-head h2{font-size:16px;margin:0}.ic-head p{font-size:11px;color:#a5abc2;margin:3px 0 0}
+      .ic-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;height:calc(100% - 64px);min-height:0}
+      .ic-stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px;gap:12px}
+      .ic-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-content:start;overflow:auto;flex:1}
+      .ic-tile{position:relative;aspect-ratio:16/9;min-height:150px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:linear-gradient(145deg,#171d35,#080d19);overflow:hidden;display:grid;place-items:center}
+      .ic-tile video{width:100%;height:100%;object-fit:contain;background:#050812}.ic-tile .ic-name{position:absolute;left:9px;bottom:8px;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.65);font-size:11px}
+      .ic-avatar{font-size:28px;color:#c9b7ff}.ic-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+      .ic-controls button,.ic-close{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 13px;background:#1a2340;color:#fff;font-size:12px;font-weight:800}
+      .ic-controls button[aria-pressed=true]{background:#4b337e;border-color:#a17aff}.ic-controls button:disabled{opacity:.45;cursor:not-allowed}
+      .ic-side{padding:16px;border-left:1px solid rgba(255,255,255,.1);background:#10172a;overflow:auto}.ic-side h3{font-size:13px;margin:0 0 12px}
+      .ic-participant{font-size:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#d8dced}
+      .ic-status{font-size:12px;color:#b8c8dc;min-height:18px;text-align:center}.ic-error{color:#ffb3b3}
+      .ic-audio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+      @media(max-width:700px){#ideaClassroomDialog{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ic-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 145px}.ic-side{border-left:0;border-top:1px solid rgba(255,255,255,.1);padding:10px 14px}.ic-side h3{margin-bottom:5px}.ic-participant{display:inline-block;margin-right:10px;border:0}.ic-videos{grid-template-columns:1fr 1fr}.ic-tile{min-height:100px}.ic-controls button{padding:9px 10px}}
+    `;
+    document.head.append(style);
+    const dialog = document.createElement("dialog");
+    dialog.id = "ideaClassroomDialog";
+    dialog.innerHTML = `
+      <header class="ic-head"><div><h2 id="icTitle">Jonli sinfxona</h2><p id="icSubtitle">Xavfsiz ulanish tayyorlanmoqda…</p></div><button class="ic-close" id="icClose" type="button">Chiqish</button></header>
+      <div class="ic-layout"><section class="ic-stage"><div class="ic-videos" id="icVideos"><div class="ic-tile"><span class="ic-avatar">◎</span><span class="ic-name">Ulanish kutilmoqda</span></div></div>
+      <div class="ic-status" id="icStatus" role="status" aria-live="polite"></div><div class="ic-controls" id="icControls">
+        <button id="icMic" type="button" aria-pressed="false" hidden>Mikrofon</button><button id="icCamera" type="button" aria-pressed="false" hidden>Kamera</button><button id="icShare" type="button" aria-pressed="false" hidden>Ekranni ulashish</button>
+      </div></section><aside class="ic-side"><h3>Ishtirokchilar</h3><div id="icParticipants"></div><p style="font-size:10px;color:#8f9ab5;margin-top:14px">Dars davomida ustoz ko‘rsatmalariga amal qiling. Ushbu xona yozib olinmaydi.</p></aside></div>`;
+    document.body.append(dialog);
+    $("icClose").addEventListener("click", closeRoom);
+    dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeRoom(); });
+    $("icMic").addEventListener("click", () => toggleTrack("mic"));
+    $("icCamera").addEventListener("click", () => toggleTrack("camera"));
+    $("icShare").addEventListener("click", () => toggleTrack("share"));
+  }
+
+  function status(text, error = false) {
+    const el = $("icStatus");
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("ic-error", error);
+  }
+
+  function participantLabel(participant) {
+    return participant?.isLocal ? (activeRole === "teacher" ? "Siz — o‘qituvchi" : "Siz — o‘quvchi") : "Dars ishtirokchisi";
+  }
+
+  function refreshParticipants() {
+    if (!room || !$("icParticipants")) return;
+    const entries = [room.localParticipant, ...room.remoteParticipants.values()];
+    $("icParticipants").replaceChildren(...entries.map((participant) => {
+      const item = document.createElement("div");
+      item.className = "ic-participant";
+      item.textContent = "● " + participantLabel(participant);
+      return item;
+    }));
+  }
+
+  function tileFor(key, label) {
+    let tile = document.querySelector('[data-ic-tile="' + key + '"]');
+    if (tile) return tile;
+    tile = document.createElement("div");
+    tile.className = "ic-tile";
+    tile.dataset.icTile = key;
+    const avatar = document.createElement("span");
+    avatar.className = "ic-avatar";
+    avatar.textContent = "◎";
+    const name = document.createElement("span");
+    name.className = "ic-name";
+    name.textContent = label;
+    tile.append(avatar, name);
+    $("icVideos").append(tile);
+    return tile;
+  }
+
+  function attachTrack(track, participant, publication) {
+    if (track.kind === "audio") {
+      const audio = track.attach();
+      audio.className = "ic-audio";
+      $("icVideos").append(audio);
+      return;
+    }
+    const key = participant.isLocal ? "local" : participant.sid;
+    const tile = tileFor(key, participantLabel(participant));
+    const video = track.attach();
+    video.autoplay = true;
+    video.playsInline = true;
+    if (participant.isLocal) video.muted = true;
+    const old = tile.querySelector("video");
+    if (old) old.remove();
+    tile.insertBefore(video, tile.querySelector(".ic-name"));
+    const avatar = tile.querySelector(".ic-avatar");
+    if (avatar) avatar.hidden = true;
+  }
+
+  function removeParticipant(participant) {
+    const tile = document.querySelector('[data-ic-tile="' + participant.sid + '"]');
+    if (tile) tile.remove();
+    refreshParticipants();
+  }
+
+  async function toggleTrack(kind) {
+    if (!room || activeRole !== "teacher") return;
+    const button = kind === "mic" ? $("icMic") : kind === "camera" ? $("icCamera") : $("icShare");
+    button.disabled = true;
+    try {
+      const participant = room.localParticipant;
+      const current = button.getAttribute("aria-pressed") === "true";
+      if (kind === "mic") await participant.setMicrophoneEnabled(!current);
+      if (kind === "camera") await participant.setCameraEnabled(!current);
+      if (kind === "share") await participant.setScreenShareEnabled(!current);
+      button.setAttribute("aria-pressed", String(!current));
+      button.textContent = kind === "mic" ? (!current ? "Mikrofonni o‘chirish" : "Mikrofonni yoqish")
+        : kind === "camera" ? (!current ? "Kamerani o‘chirish" : "Kamerani yoqish")
+        : (!current ? "Ulashishni to‘xtatish" : "Ekranni ulashish");
+    } catch (error) {
+      status(error?.message || "Qurilmani boshqarib bo‘lmadi.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function closeRoom() {
+    if (room) {
+      try { await room.disconnect(); } catch (_) {}
+      room = null;
+    }
+    activeSessionId = null;
+    activeRole = null;
+    if ($("ideaClassroomDialog")?.open) $("ideaClassroomDialog").close();
+    if ($("icVideos")) $("icVideos").replaceChildren();
+    if ($("icParticipants")) $("icParticipants").replaceChildren();
+    ["icMic", "icCamera", "icShare"].forEach((id) => {
+      const button = $(id);
+      if (button) { button.hidden = true; button.setAttribute("aria-pressed", "false"); }
+    });
+  }
+
+  async function openRoom(sessionId, role) {
+    if (joining) return;
+    if (typeof sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(sessionId)) {
+      window.alert("Dars identifikatori noto‘g‘ri.");
+      return;
+    }
+    joining = true;
+    ensureDialog();
+    activeSessionId = sessionId;
+    activeRole = role === "teacher" ? "teacher" : "student";
+    $("icTitle").textContent = "Jonli sinfxona";
+    $("icSubtitle").textContent = activeRole === "teacher" ? "O‘qituvchi rejimi" : "O‘quvchi rejimi · faqat tomosha qilish";
+    $("icVideos").replaceChildren();
+    $("icParticipants").replaceChildren();
+    status("Xavfsiz kirish ruxsati olinmoqda…");
+    $("ideaClassroomDialog").showModal();
+
+    try {
+      const auth = window.IDEALAB_AUTH;
+      const client = auth && auth.getClient();
+      if (!client) throw new Error("Akkaunt xizmati ulanmagan. Qayta kiring.");
+      const sessionResult = await auth.getSession();
+      if (!sessionResult.ok || !sessionResult.data?.session?.access_token) {
+        throw new Error("Sessiya topilmadi. Qayta kiring.");
+      }
+      const response = await client.functions.invoke("education-livekit-token", {
+        body: { sessionId: activeSessionId }
+      });
+      if (response.error) throw response.error;
+      const data = response.data;
+      if (!data?.url || !data?.token) throw new Error(data?.error || "Jonli sinfxona hozircha sozlanmagan.");
+      if (!livekit) livekit = await import("https://esm.sh/livekit-client@2.15.6");
+      const { Room, RoomEvent, Track } = livekit;
+      room = new Room({ adaptiveStream: true, dynacast: true, stopLocalTrackOnUnpublish: true });
+      room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant, publication));
+      room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
+      room.on(RoomEvent.ParticipantConnected, refreshParticipants);
+      room.on(RoomEvent.ParticipantDisconnected, removeParticipant);
+      room.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
+        const track = publication.track;
+        if (track) attachTrack(track, participant, publication);
+      });
+      room.on(RoomEvent.LocalTrackUnpublished, (publication, participant) => {
+        if (publication.track) publication.track.detach().forEach((element) => element.remove());
+        if (participant?.isLocal && publication.kind === Track.Kind.Video) {
+          const tile = document.querySelector('[data-ic-tile="local"]');
+          if (tile) { const avatar = tile.querySelector(".ic-avatar"); if (avatar) avatar.hidden = false; }
+        }
+      });
+      room.on(RoomEvent.Disconnected, () => status("Sinfxonadan uzildingiz."));
+      await room.connect(data.url, data.token);
+      refreshParticipants();
+      if (activeRole === "teacher") {
+        $("icMic").hidden = false; $("icCamera").hidden = false; $("icShare").hidden = false;
+        status("Ulandingiz. Mikrofon va kamerani kerak bo‘lganda yoqing.");
+      } else {
+        status("Darsga ulandingiz. Siz tomosha qilish rejimidasiz.");
+      }
+    } catch (error) {
+      status(error?.message || "Sinfxonaga ulanib bo‘lmadi.", true);
+      if (room) { try { await room.disconnect(); } catch (_) {} room = null; }
+    } finally {
+      joining = false;
+    }
+  }
+
+  window.IDEA_EDU_CLASSROOM = Object.freeze({ open: openRoom, close: closeRoom });
+})();
