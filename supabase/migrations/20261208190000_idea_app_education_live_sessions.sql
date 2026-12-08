@@ -59,6 +59,10 @@ begin
   end if;
 
   if tg_op = 'INSERT' then
+    if new.starts_at <= now() then
+      raise exception 'A lesson must be scheduled for a future time';
+    end if;
+
     if new.teacher_id <> (select auth.uid()) then
       raise exception 'A teacher can create only their own session';
     end if;
@@ -81,6 +85,10 @@ begin
   if new.teacher_id <> old.teacher_id
      or new.teacher_display_name <> old.teacher_display_name then
     raise exception 'Session ownership and teacher identity cannot be changed';
+  end if;
+
+  if new.starts_at <= now() then
+    raise exception 'A lesson must be scheduled for a future time';
   end if;
 
   if new.status is distinct from old.status then
@@ -187,6 +195,7 @@ declare
   v_teacher_id uuid;
   v_capacity integer;
   v_session_status text;
+  v_starts_at timestamptz;
   v_name text;
   v_occupied integer;
 begin
@@ -199,14 +208,17 @@ begin
       raise exception 'Students may enroll only themselves';
     end if;
 
-    select s.teacher_id, s.max_students, s.status
-      into v_teacher_id, v_capacity, v_session_status
+    select s.teacher_id, s.max_students, s.status, s.starts_at
+      into v_teacher_id, v_capacity, v_session_status, v_starts_at
       from idea_app.education_sessions s
      where s.id = new.session_id
      for update;
 
     if not found or v_session_status <> 'published' then
       raise exception 'This session is not open for enrollment';
+    end if;
+    if v_starts_at <= now() then
+      raise exception 'Enrollment is closed because this lesson has started';
     end if;
     if v_teacher_id = new.student_id then
       raise exception 'A teacher cannot enroll in their own session';
