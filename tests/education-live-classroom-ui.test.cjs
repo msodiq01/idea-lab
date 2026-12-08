@@ -54,3 +54,20 @@ test("only published teacher lessons and confirmed learner enrollments expose cl
   assert.match(sessions, /IDEA_EDU_CLASSROOM\.open\(row\.id, "teacher"\)/);
   assert.match(sessions, /IDEA_EDU_CLASSROOM\.open\(session\.id, "student"\)/);
 });
+
+test("closing a classroom invalidates stale joins without unlocking a newer join", () => {
+  assert.match(classroom, /joining = false;/);
+  assert.match(classroom, /if \(attempt === joinGeneration\) joining = false/);
+  assert.match(classroom, /body: \{ sessionId \}/);
+  assert.match(classroom, /if \(attempt !== joinGeneration\) return;[\s\S]*const \{ Room, RoomEvent, Track \}/);
+  assert.match(classroom, /room !== attemptRoom/);
+});
+
+test("reconnect events update classroom state and unexpected disconnect resets controls", () => {
+  assert.match(classroom, /RoomEvent\.Reconnecting/);
+  assert.match(classroom, /RoomEvent\.Reconnected/);
+  assert.match(classroom, /Sinfxonadan uzildingiz\. Qayta kirish uchun darsni qayta oching\./);
+  assert.match(classroom, /function resetControls\(\)/);
+  assert.match(classroom, /function clearClassroomMedia\(\)/);
+  assert.match(classroom, /removeAllListeners\(\)/);
+});
