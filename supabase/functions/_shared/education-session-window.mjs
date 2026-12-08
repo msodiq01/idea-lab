@@ -1,8 +1,4 @@
-export function isWithinEducationSessionWindow(
-  startsAtValue: string | number | Date,
-  durationMinutesValue: unknown,
-  now = Date.now(),
-): boolean {
+export function isWithinEducationSessionWindow(startsAtValue, durationMinutesValue, now = Date.now()) {
   const startsAt = new Date(startsAtValue).getTime();
   const durationMinutes = Number(durationMinutesValue);
   if (
