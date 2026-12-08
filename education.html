@@ -27,6 +27,7 @@
     @media(max-width:560px){.nav{min-height:62px}.navright>a:not(.back){display:none}.hero{padding:48px 0 22px}.hero h1{letter-spacing:-1.6px}.lead{font-size:14px}.hero-art{min-height:190px}.orbit{transform:scale(.8)}.quick{margin-bottom:30px}.cards,.split{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:7px}.searchbar{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.card{padding:17px}}
   
     .edu-gate[hidden]{display:none!important}
+    body:not(.education-ready) main [data-education-page]:not([data-education-page="home"]){display:none!important}
     body:not(.education-ready) .navright a:not(.back){display:none!important}
     .edu-gate{width:min(760px,92%);margin:38px auto 70px;padding:28px;border:1px solid rgba(150,103,255,.3);border-radius:24px;background:linear-gradient(145deg,#171d35,#0e1428);box-shadow:0 24px 80px rgba(0,0,0,.28)}
     .edu-gate h1{font-size:clamp(25px,4vw,38px);line-height:1.12;margin:10px 0}.edu-gate p{color:var(--muted);font-size:13px}.edu-gate .gate-step{display:none}.edu-gate .gate-step.active{display:block}
@@ -279,11 +280,7 @@
 
     <section class="wrap" id="ustozlar" data-education-page="teachers">
       <div class="section-head"><div><div class="eyebrow">USTOZ VA O‘QUVCHI UCHRASHUVI</div><h2>O‘zingizga mos ustozni toping</h2><p>Fan, til va dars shakli bo‘yicha qidiring. Profil ma’lumotlari va malaka holatini alohida ko‘ring.</p></div></div>
-      <div class="searchbar">
-        <input class="field" id="teacherSearch" type="search" placeholder="Fan yoki mutaxassislikni kiriting…">
-        <select class="field" id="teacherMode"><option value="">Barcha dars shakllari</option><option>Individual</option><option>Guruh</option><option>Jonli onlayn</option></select>
-        <button class="btn primary" id="searchTeachers">Qidirish</button>
-      </div>
+
       <div class="edu-empty" id="teacherList">Hozircha ommaviy katalogda tasdiqlangan o‘qituvchi profillari mavjud emas. Tasdiqlangan ustozlar shu yerda ko‘rinadi.</div>
     </section>
 
@@ -446,12 +443,6 @@
     ["startStudent","startStudentSecondary"].forEach(id=>byId(id)?.addEventListener("click",()=>window.IDEA_EDUCATION_START_ROLE("student")));
     ["startTeacher","startTeacherSecondary","startTeacherTertiary"].forEach(id=>byId(id)?.addEventListener("click",()=>window.IDEA_EDUCATION_START_ROLE("teacher")));
     byId("openEducationCabinet")?.addEventListener("click",()=>window.IDEA_EDUCATION_OPEN_CABINET());
-    function filterTeachers(){
-      const message=byId("teacherList");
-      if(message)message.textContent="O‘qituvchilar katalogi tasdiqlangan profillar bazaga ulangach qidiruv bilan ishlaydi.";
-    }
-    byId("searchTeachers")?.addEventListener("click",filterTeachers);
-    byId("teacherSearch")?.addEventListener("keydown",event=>{if(event.key==="Enter")filterTeachers();});
     document.querySelectorAll(".edu-side-nav a").forEach(link=>link.addEventListener("click",()=>{
       document.querySelectorAll(".edu-side-nav a").forEach(item=>item.classList.toggle("active",item===link));
     }));
