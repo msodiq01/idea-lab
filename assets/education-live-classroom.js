@@ -193,17 +193,19 @@
       const client = auth && auth.getClient();
       if (!client) throw new Error("Akkaunt xizmati ulanmagan. Qayta kiring.");
       const sessionResult = await auth.getSession();
+      if (attempt !== joinGeneration) return;
       if (!sessionResult.ok || !sessionResult.data?.session?.access_token) {
         throw new Error("Sessiya topilmadi. Qayta kiring.");
       }
       const response = await client.functions.invoke("education-livekit-token", {
-        body: { sessionId: activeSessionId }
+        body: { sessionId }
       });
       if (attempt !== joinGeneration) return;
       if (response.error) throw response.error;
       const data = response.data;
       if (!data?.url || !data?.token) throw new Error(data?.error || "Jonli sinfxona hozircha sozlanmagan.");
       if (!livekit) livekit = await import("https://esm.sh/livekit-client@2.15.6");
+      if (attempt !== joinGeneration) return;
       const { Room, RoomEvent, Track } = livekit;
       attemptRoom = new Room({ adaptiveStream: true, dynacast: true, stopLocalTrackOnUnpublish: true });
       room = attemptRoom;
