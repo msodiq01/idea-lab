@@ -26,7 +26,11 @@ test("public users can read published sessions but not private enrollments", () 
   assert.match(migration, /education_sessions_public_published[\s\S]*status = 'published'/);
   assert.match(migration, /education_session_enrollments_participant_select/);
   assert.match(migration, /is_education_session_enrolled/);
-  assert.match(migration, /returns boolean[\\s\\S]*?as \\$\\$[\\s\\S]*?\\$\\$;/);
+  const helperStart = migration.indexOf("create or replace function idea_app.is_education_session_enrolled");
+  const helperEnd = migration.indexOf("revoke all on function idea_app.is_education_session_enrolled", helperStart);
+  const helper = migration.slice(helperStart, helperEnd);
+  assert.ok(helper.includes("as $"));
+  assert.ok(helper.includes("\\n$;"));
   assert.match(migration, /education_sessions_enrolled_student_select/);
   assert.match(migration, /student_id = \(select auth\.uid\(\)\)/);
   assert.match(migration, /s\.teacher_id = \(select auth\.uid\(\)\)/);
