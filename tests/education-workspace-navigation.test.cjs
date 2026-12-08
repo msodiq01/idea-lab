@@ -41,3 +41,20 @@ test("future-connected learner sections clearly distinguish empty states from li
   assert.match(page, /id="testlar"[\s\S]*?test yoki topshiriq biriktirilmagan/);
   assert.match(page, /id="xabarlar"[\s\S]*?Hozircha yangi xabarlar yo‘q/);
 });
+
+test("teacher and student workspaces expose only their role-specific navigation", () => {
+  assert.match(page, /data-teacher-only hidden/);
+  assert.match(page, /data-student-only/);
+  assert.match(page, /document\.querySelectorAll\("\[data-teacher-only\]"\)[\s\S]*?link\.hidden=!teacher/);
+  assert.match(page, /document\.querySelectorAll\("\[data-student-only\]"\)[\s\S]*?link\.hidden=teacher/);
+  assert.match(page, /id="teacherWorkspace" hidden/);
+  assert.match(page, /id="ustoz-darslar" data-teacher-section hidden/);
+  assert.match(page, /id="ustoz-oquvchilar" data-teacher-section hidden/);
+  assert.match(page, /teacher_verification_status/);
+});
+
+test("teacher dashboard does not invent live lesson or student counts", () => {
+  assert.match(page, /Faol mashg‘ulotlar · ulanish kutilmoqda/);
+  assert.match(page, /O‘quvchilar · ulanish kutilmoqda/);
+  assert.match(page, /keyingi backend bosqichida ulanadi/);
+});
