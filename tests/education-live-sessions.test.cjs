@@ -139,7 +139,7 @@ test("teacher students page searches and filters enrollment records grouped by l
   assert.match(script, /teacherSessionsById\.get\(row\.session_id\)/);
   assert.match(script, /teacher-student-group-list/);
   assert.match(script, /Guruh mashg‘uloti/);
-  assert.match(script, /Javob kutilmoqda/);
+  assert.match(page, /Javob kutilmoqda/);
   assert.match(script, /addEventListener\(id === "teacherStudentSearch" \? "input" : "change", applyTeacherStudentFilters\)/);
 });
 
