@@ -1,0 +1,62 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.resolve(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
+
+test("teacher cabinet exposes a weekly availability navigation section", () => {
+  assert.match(html, /id="availabilityNav"/);
+  assert.match(html, /href="#availability-panel"/);
+  assert.match(html, /id="availability-panel"/);
+  assert.match(html, /id="availability-days"/);
+});
+
+test("weekly availability includes all seven days and the declared Tashkent timezone", () => {
+  for (const day of ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"]) {
+    assert.ok(html.includes(day), "Missing weekday: " + day);
+  }
+  assert.match(html, /Asia\/Tashkent/);
+  assert.match(html, /UTC\+05:00/);
+});
+
+test("weekly availability validates 24-hour times, ordering, and overlapping intervals", () => {
+  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
+  const scheduleScript = scripts.find(source => source.includes("function validate(dayKey,slot)"));
+  assert.ok(scheduleScript, "weekly availability controller script is missing");
+  assert.match(scheduleScript, /\^\(\[01\]\\d\|2\[0-3\]\):\[0-5\]\\d\$/);
+  assert.match(scheduleScript, /if\(end<=start\)/);
+  assert.match(scheduleScript, /start<toMinutes\(other\.end\)&&end>toMinutes\(other\.start\)/);
+  assert.match(scheduleScript, /slots\.length>=6/);
+});
+
+test("weekly availability provides add/remove controls and accessible validation states", () => {
+  assert.match(html, /Vaqt qo‘shish/);
+  assert.match(html, /Olib tashlash/);
+  assert.match(html, /aria-invalid/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /role="status"/);
+});
+
+test("weekly availability is explicitly in-memory and not a booking calendar", () => {
+  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
+  const scheduleScript = scripts.find(source => source.includes("function validate(dayKey,slot)"));
+  assert.ok(scheduleScript);
+  assert.match(scheduleScript, /const schedule=new Map\(/);
+  assert.doesNotMatch(scheduleScript, /IDEALAB_DATA|IDEALAB_AUTH|supabase|education_profiles|\.insert\(|\.update\(|\.upsert\(/);
+  assert.match(html, /hali band qilingan darslar jadvali emas/);
+  assert.match(html, /faqat sahifa xotirasida/);
+});
+
+test("all inline scripts in the teacher cabinet parse successfully", () => {
+  const scripts = html.split("<script").slice(1)
+    .map(chunk => chunk.split("</script>")[0].replace(/^[^>]*>/, "").trim())
+    .filter(Boolean);
+  assert.ok(scripts.length > 0);
+  scripts.forEach((source, index) => {
+    assert.doesNotThrow(() => new vm.Script(source, { filename: "teacher-cabinet.html#inline-" + index }));
+  });
+});
