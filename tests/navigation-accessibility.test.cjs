@@ -122,3 +122,8 @@ test("Stage 14 renders all grouped platform sections visibly in the top navigati
  assert.match(css,/Stage 15 — reduce navigation noise/);
  assert.match(css,/\.il-section-group/);
 });
+
+test("Education and Science is directly reachable from the shared primary navigation",()=>{
+ const shell=read("assets/idea-shell.js");
+ assert.match(shell,/\[\"Ta’lim va ilm-fan\",\"education\.html\"\]/);
+});
