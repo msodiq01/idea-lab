@@ -7,11 +7,23 @@ const root = path.join(__dirname, "..");
 const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
 const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261208120000_idea_app_education_profiles.sql"), "utf8");
 
-test("education entry requires IDEA LAB authentication before revealing the workspace", () => {
-  assert.match(page, /auth\.html\?next=education\.html/);
-  assert.match(page, /body:not\(\.education-ready\) main,body:not\(\.education-ready\) footer\{display:none/i);
-  assert.match(page, /auth\.getSession\(\)/);
-  assert.match(page, /if\(!user\)\{show\("gateLogin"\)/);
+test("education discovery is visible before authentication or role selection", () => {
+  assert.match(page, /id="educationGate" aria-live="polite" hidden/);
+  assert.match(page, /\\.edu-gate\\[hidden\\]\\{display:none/i);
+  assert.doesNotMatch(page, /body:not\\(\\.education-ready\\) main,body:not\\(\\.education-ready\\) footer/);
+  assert.match(page, /function enterPublicWorkspace\\(\\)/);
+  assert.match(page, /educationRole="guest"/);
+  assert.match(page, /idea:education-workspace-ready/);
+});
+
+test("authentication and role-specific profile creation happen only after user intent", () => {
+  assert.match(page, /function requestRole\\(role\\)/);
+  assert.match(page, /education.html\\?intent=/);
+  assert.match(page, /encodeURIComponent\\("education.html\\?intent="\\+role\\)/);
+  assert.match(page, /id="startStudent"/);
+  assert.match(page, /id="startTeacher"/);
+  assert.match(page, /id="openEducationCabinet"/);
+  assert.match(page, /function openCabinet\\(\\)/);
 });
 
 test("education onboarding separates student and teacher profiles and supports adding the second role", () => {
@@ -53,4 +65,19 @@ test("saved education profiles can be edited without replacing an existing avata
   assert.match(page, /existingProfile&&existingProfile\.avatar_storage_path/);
   assert.match(page, /existingProfile&&existingProfile\.resume_storage_path/);
   assert.ok(page.includes('$("editEducationProfile").addEventListener'));
+});
+
+test("public discovery does not display fake teacher or course records or inert demo actions", () => {
+  assert.doesNotMatch(page, /data-demo=/);
+  assert.doesNotMatch(page, /Namuna profil/);
+  assert.doesNotMatch(page, /id="createDialog"|id="demoSubmit"/);
+  assert.match(page, /id="teacherList">Hozircha ommaviy katalogda tasdiqlangan o‘qituvchi profillari mavjud emas/);
+  assert.match(page, /id="courseList">Hozircha nashr qilingan kurslar mavjud emas/);
+});
+
+test("guest users cannot open private learner cabinet or messages routes", () => {
+  assert.match(page, /id="kabinet" data-student-section/);
+  assert.match(page, /id="xabarlar" data-authenticated-section/);
+  assert.match(page, /const role = document.body.dataset.educationRole \\|\\| "guest"/);
+  assert.match(page, /data-authenticated-section/);
 });
