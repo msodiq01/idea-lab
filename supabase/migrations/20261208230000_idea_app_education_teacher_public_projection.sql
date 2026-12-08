@@ -88,7 +88,7 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, idea_app
-as $
+as $function$
   select exists (
     select 1
       from idea_app.education_teacher_public_profiles p
@@ -107,7 +107,7 @@ as $
        and s.is_active = true
        and c.is_active = true
   );
-$;
+$function$;
 
 revoke all on function idea_app.education_teacher_public_subject_is_visible(uuid, uuid)
   from public, anon, authenticated;
