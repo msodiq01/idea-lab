@@ -14,6 +14,8 @@
   let studentConfirmedSessions = [];
   let scheduleView = "month";
   let scheduleAnchor = new Date();
+  let teacherStudentRows = [];
+  let teacherSessionsById = new Map();
 
   const labels = {
     draft: "Qoralama",
@@ -232,6 +234,78 @@
     return card;
   }
 
+  function applyTeacherStudentFilters() {
+    const root = $("teacherStudentsList");
+    if (!root) return;
+    const query = ($("teacherStudentSearch")?.value || "").trim().toLocaleLowerCase("uz");
+    const status = $("teacherStudentStatus")?.value || "";
+    const rows = teacherStudentRows.filter((row) => {
+      const session = teacherSessionsById.get(row.session_id);
+      const searchable = [row.student_display_name, session?.title, session?.subject, row.note]
+        .filter(Boolean).join(" ").toLocaleLowerCase("uz");
+      return (!query || searchable.includes(query)) && (!status || row.status === status);
+    });
+    const count = $("teacherStudentCount");
+    if (count) count.textContent = rows.length + " ta yozilish · " +
+      rows.filter((row) => row.status === "pending").length + " ta javob kutilmoqda";
+    if (!rows.length) {
+      empty(root, teacherStudentRows.length
+        ? "Tanlangan qidiruv yoki holat bo‘yicha o‘quvchi topilmadi."
+        : "Mashg‘ulotlaringizga hali yozilish so‘rovi kelmagan.");
+      return;
+    }
+    const groups = new Map();
+    rows.forEach((row) => {
+      if (!groups.has(row.session_id)) groups.set(row.session_id, []);
+      groups.get(row.session_id).push(row);
+    });
+    root.replaceChildren();
+    groups.forEach((groupRows, sessionId) => {
+      const session = teacherSessionsById.get(sessionId);
+      const section = node("section", "teacher-student-group", "");
+      const head = node("div", "teacher-student-group-head", "");
+      const title = node("div", "", "");
+      title.append(
+        node("h3", "", session?.title || "Mashg‘ulot"),
+        node("p", "", (session?.subject || "Fan ko‘rsatilmagan") + " · " +
+          (session?.session_type === "group" ? "Guruh mashg‘uloti" : "Individual dars"))
+      );
+      head.append(title, node("span", "tag", groupRows.length + " ta o‘quvchi"));
+      section.append(head);
+      const list = node("div", "teacher-student-group-list", "");
+      groupRows.forEach((row) => {
+        const card = node("article", "teacher-student-card", "");
+        card.append(statusTag(row.status), node("h4", "", row.student_display_name || "O‘quvchi"));
+        if (row.note) card.append(node("p", "", row.note));
+        if (row.status === "pending") {
+          const actions = node("div", "card-actions", "");
+          for (const [nextStatus, caption] of [["confirmed", "Qabul qilish"], ["rejected", "Rad etish"]]) {
+            const button = node("button", "smallbtn" + (nextStatus === "confirmed" ? " hot" : ""), caption);
+            button.type = "button";
+            button.addEventListener("click", async () => {
+              button.disabled = true;
+              try {
+                const update = await db(client).from("education_session_enrollments")
+                  .update({ status: nextStatus }).eq("id", row.id).select("id").single();
+                if (update.error) throw update.error;
+                message("teacherStudentsMessage", nextStatus === "confirmed" ? "O‘quvchi qabul qilindi." : "So‘rov rad etildi.");
+                await loadTeacher();
+              } catch (error) {
+                message("teacherStudentsMessage", error.message || "So‘rov holatini yangilab bo‘lmadi.", true);
+                button.disabled = false;
+              }
+            });
+            actions.append(button);
+          }
+          card.append(actions);
+        }
+        list.append(card);
+      });
+      section.append(list);
+      root.append(section);
+    });
+  }
+
   async function loadTeacher() {
     const list = $("teacherSessionsList");
     const students = $("teacherStudentsList");
@@ -250,7 +324,9 @@
 
     const ids = ownSessions.map((row) => row.id);
     if (!ids.length) {
-      empty(students, "Mashg‘ulotlaringizga yozilgan o‘quvchilar hozircha yo‘q.");
+      teacherStudentRows = [];
+      teacherSessionsById = new Map();
+      applyTeacherStudentFilters();
       return;
     }
     const enrollmentResult = await db(client).from("education_session_enrollments")
@@ -259,48 +335,9 @@
       .order("created_at", { ascending: false })
       .limit(100);
     if (enrollmentResult.error) throw enrollmentResult.error;
-    const rows = enrollmentResult.data || [];
-    if (!rows.length) {
-      empty(students, "Hozircha darslaringizga yozilish so‘rovi kelmagan.");
-      return;
-    }
-
-    students.replaceChildren();
-    rows.forEach((row) => {
-      const session = ownSessions.find((item) => item.id === row.session_id);
-      const card = node("article", "card", "");
-      card.append(
-        node("h3", "", row.student_display_name || "O‘quvchi"),
-        node("p", "", (session ? session.title : "Mashg‘ulot") + " · " + (labels[row.status] || row.status))
-      );
-      if (row.note) card.append(node("p", "", row.note));
-      if (row.status === "pending") {
-        const actions = node("div", "card-actions", "");
-        for (const [status, caption] of [["confirmed", "Qabul qilish"], ["rejected", "Rad etish"]]) {
-          const button = node("button", "smallbtn" + (status === "confirmed" ? " hot" : ""), caption);
-          button.type = "button";
-          button.addEventListener("click", async () => {
-            button.disabled = true;
-            try {
-              const update = await db(client).from("education_session_enrollments")
-                .update({ status })
-                .eq("id", row.id)
-                .select("id")
-                .single();
-              if (update.error) throw update.error;
-              message("teacherStudentsMessage", status === "confirmed" ? "O‘quvchi qabul qilindi." : "So‘rov rad etildi.");
-              await loadTeacher();
-            } catch (error) {
-              message("teacherStudentsMessage", error.message || "So‘rov holatini yangilab bo‘lmadi.", true);
-              button.disabled = false;
-            }
-          });
-          actions.append(button);
-        }
-        card.append(actions);
-      }
-      students.append(card);
-    });
+    teacherStudentRows = enrollmentResult.data || [];
+    teacherSessionsById = new Map(ownSessions.map((row) => [row.id, row]));
+    applyTeacherStudentFilters();
   }
 
   function dateKey(date) {
@@ -527,6 +564,14 @@
       message(target, error.message || "Mashg‘ulotlar yuklanmadi.", true);
     }
   }
+
+  ["teacherStudentSearch", "teacherStudentStatus"].forEach((id) => {
+    const control = $(id);
+    if (control && !control.dataset.bound) {
+      control.dataset.bound = "true";
+      control.addEventListener(id === "teacherStudentSearch" ? "input" : "change", applyTeacherStudentFilters);
+    }
+  });
 
   $("schedulePrev")?.addEventListener("click", () => moveSchedulePeriod(-1));
   $("scheduleNext")?.addEventListener("click", () => moveSchedulePeriod(1));
