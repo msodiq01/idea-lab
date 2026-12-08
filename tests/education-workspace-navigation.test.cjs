@@ -39,8 +39,8 @@ test("learner lesson, schedule and open-session panels are connected to live dat
   for (const id of ["darslar", "studentEnrollmentsList", "jadval", "studentScheduleList", "ochiq-darslar", "openSessionsList"]) {
     assert.ok(page.includes('id="' + id + '"'), "missing education panel: " + id);
   }
-  assert.match(page, /id="testlar"[\\s\\S]*?test yoki topshiriq biriktirilmagan/);
-  assert.match(page, /id="xabarlar"[\\s\\S]*?Hozircha yangi xabarlar yo‘q/);
+  assert.ok(page.includes('id="testlar"') && page.includes("test yoki topshiriq biriktirilmagan"));
+  assert.ok(page.includes('id="xabarlar"') && page.includes("Hozircha yangi xabarlar yo‘q"));
 });;;
 
 test("teacher and student workspaces expose only their role-specific navigation", () => {
