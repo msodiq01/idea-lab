@@ -138,7 +138,7 @@
             <div><small>Qulay vaqt</small><b id="workspaceAvailability">—</b></div>
           </div>
           <p class="student-profile-bio" id="workspaceBio">Profilingiz haqidagi ma’lumot shu yerda ko‘rinadi.</p>
-          <div class="edu-shortcuts"><a href="#ustozlar">Ustoz topish →</a><a href="#ochiq-darslar">Ochiq darslar →</a><a href="#videoDarslar">Video darslar →</a></div>
+          <div class="edu-shortcuts"><button class="smallbtn" id="editEducationProfile" type="button">Profilni tahrirlash</button><a href="#ustozlar">Ustoz topish →</a><a href="#ochiq-darslar">Ochiq darslar →</a><a href="#videoDarslar">Video darslar →</a></div>
         </article>
         <article class="edu-panel">
           <h3>Ta’lim jarayoni</h3>
@@ -355,15 +355,35 @@
     "use strict";
     const $=id=>document.getElementById(id);
     const gateSteps=["gateLoading","gateLogin","gateRole","gateProfile","gateChooseProfile"];
-    let client=null,user=null,profiles=[],activeRole="student",selectedPhoto=null,selectedResume=null;
+    let client=null,user=null,profiles=[],activeRole="student",selectedPhoto=null,selectedResume=null,editingProfile=false;
     const show=id=>{gateSteps.forEach(key=>$(key).classList.toggle("active",key===id));$("gateError").textContent="";};
     const msg=value=>$("gateError").textContent=value||"";
     const roleLabel=role=>role==="teacher"?"O‘qituvchi":"O‘quvchi";
     const schema=()=>client.schema("idea_app");
-    function setRole(role){activeRole=role;selectedPhoto=null;selectedResume=null;$("profileHeading").textContent=roleLabel(role)+" profilini to‘ldiring";$("profileIntro").textContent=role==="teacher"?"Fanlaringiz, tajribangiz va ta’lim rezyumangizni kiriting. Profil tekshirilmaguncha ustoz sifatida tasdiqlangan deb ko‘rsatilmaydi.":"Qiziqishlaringiz, fanlaringiz, bilim darajangiz va o‘rganish maqsadingizni kiriting.";const teacher=role==="teacher";["teacherExperienceField","teacherMethodField","teacherQualificationField","teacherResumeField"].forEach(id=>$(id).style.display=teacher?"grid":"none");["studentLevelField","studentGoalField"].forEach(id=>$(id).style.display=teacher?"none":"grid");$("eduExperience").required=teacher;$("eduMethod").required=teacher;$("eduQualification").required=teacher;$("eduLevel").required=!teacher;$("eduGoal").required=!teacher;$("eduAvatar").value="";$("eduResume").value="";$("eduAvatarPreview").hidden=true;$("educationProfileForm").reset();show("gateProfile");}
+    function setRole(role){activeRole=role;editingProfile=false;selectedPhoto=null;selectedResume=null;$("eduAvatar").required=true;$("profileHeading").textContent=roleLabel(role)+" profilini to‘ldiring";$("profileIntro").textContent=role==="teacher"?"Fanlaringiz, tajribangiz va ta’lim rezyumangizni kiriting. Profil tekshirilmaguncha ustoz sifatida tasdiqlangan deb ko‘rsatilmaydi.":"Qiziqishlaringiz, fanlaringiz, bilim darajangiz va o‘rganish maqsadingizni kiriting.";const teacher=role==="teacher";["teacherExperienceField","teacherMethodField","teacherQualificationField","teacherResumeField"].forEach(id=>$(id).style.display=teacher?"grid":"none");["studentLevelField","studentGoalField"].forEach(id=>$(id).style.display=teacher?"none":"grid");$("eduExperience").required=teacher;$("eduMethod").required=teacher;$("eduQualification").required=teacher;$("eduLevel").required=!teacher;$("eduGoal").required=!teacher;$("eduAvatar").value="";$("eduResume").value="";$("eduAvatarPreview").hidden=true;$("educationProfileForm").reset();show("gateProfile");}
     async function uploadFile(file,folder,allowed,sizeLimit){if(!file)return null;if(!allowed.includes(file.type)||file.size>sizeLimit)throw new Error("Fayl turi yoki hajmi ruxsat etilgan chegaradan oshdi.");const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"pdf";const path=user.id+"/"+folder+"/"+crypto.randomUUID()+"."+ext;const result=await client.storage.from("idea-user-assets").upload(path,file,{upsert:false,contentType:file.type});if(result.error)throw result.error;return path;}
     async function loadProfiles(){const result=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(result.error)throw result.error;profiles=result.data||[];if(!profiles.length){show("gateRole");return;}renderRoleChoices();show("gateChooseProfile");}
     function renderRoleChoices(){const root=$("savedRoleChoices");root.innerHTML="";$("addSecondRole").hidden=profiles.length>=2;profiles.forEach(profile=>{const button=document.createElement("button");button.className="gate-role";button.type="button";button.innerHTML="<span>"+(profile.role==="teacher"?"👩‍🏫":"🧑‍🎓")+"</span><b>"+roleLabel(profile.role)+"</b><small>Saqlangan ta’lim profilingiz bilan davom eting</small>";button.addEventListener("click",()=>enterWorkspace(profile.role));root.appendChild(button);});}
+    function editSavedProfile(role){
+      const profile=profiles.find(item=>item.role===role);
+      if(!profile)return;
+      setRole(role);
+      editingProfile=true;
+      $("eduAvatar").required=false;
+      $("profileHeading").textContent=roleLabel(role)+" profilini tahrirlash";
+      $("profileIntro").textContent="O‘zgartirishlaringiz saqlangandan so‘ng profilingiz yangilanadi. Avvalgi rasm yoki rezyumeni almashtirmasangiz, ular saqlanib qoladi.";
+      $("eduDisplayName").value=profile.display_name||"";
+      $("eduSubjects").value=Array.isArray(profile.subjects)?profile.subjects.join(", "):"";
+      $("eduBio").value=profile.bio||"";
+      $("eduLanguages").value=profile.languages||"";
+      $("eduAvailability").value=profile.availability||"";
+      $("eduLevel").value=profile.learning_level||"";
+      $("eduGoal").value=profile.learning_goal||"";
+      $("eduExperience").value=profile.experience_years??"";
+      $("eduMethod").value=profile.teaching_method||"";
+      $("eduQualification").value=profile.qualifications||"";
+      show("gateProfile");
+    }
     function enterWorkspace(role){
       if(role)document.body.dataset.educationRole=role;
       const profile=profiles.find(item=>item.role===role)||profiles[0]||null;
@@ -372,6 +392,7 @@
         $("workspaceName").textContent=profile.display_name||"Ta’lim foydalanuvchisi";
         $("workspaceRole").textContent=roleLabel(profile.role);
         $("workspaceRoleStat").textContent=roleLabel(profile.role);
+        $("workspaceAvatar").textContent=(profile.display_name||"🎓").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toLocaleUpperCase("uz")||"🎓";
         $("workspaceSubjects").textContent=Array.isArray(profile.subjects)&&profile.subjects.length?profile.subjects.join(" · "):"Fan yo‘nalishlari hali kiritilmagan";
         $("workspaceLevel").textContent=role==="teacher"?(Number(profile.experience_years||0)+" yil tajriba"):({beginner:"Boshlang‘ich",intermediate:"O‘rta",advanced:"Yuqori"}[profile.learning_level]||"Kiritilmagan");
         $("workspaceGoal").textContent=role==="teacher"?(profile.teaching_method||"Kiritilmagan"):(profile.learning_goal||"Kiritilmagan");
@@ -395,6 +416,7 @@
     }
     async function init(){const auth=window.IDEALAB_AUTH;const configured=auth&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok;if(!configured){show("gateLogin");msg("Akkaunt xizmati hozircha ulanmagan. Tizim tayyor bo‘lmaguncha ta’lim bo‘limi ochilmaydi.");return;}client=auth.getClient();try{const result=await auth.getSession();if(!result.ok){show("gateLogin");msg((result.error&&result.error.message)||"Akkaunt sessiyasini tekshirib bo‘lmadi.");return;}user=result.data&&result.data.session&&result.data.session.user;if(!user){show("gateLogin");return;}await loadProfiles();}catch(error){show("gateLoading");$("gateLoadingText").textContent="Ta’lim profilingizni yuklashda muammo yuz berdi.";const detail=[error&&error.code,error&&error.message].filter(Boolean).join(" — ");$("gateLoadingError").textContent="Xatolik: "+(detail||"Noma’lum xatolik")+". Sahifani qayta yuklab ko‘ring. Muammo davom etsa, shu xabarni yuboring."; $("retryEducation").hidden=false;}}
     $("retryEducation").addEventListener("click",()=>location.reload());
+    $("editEducationProfile").addEventListener("click",()=>editSavedProfile(document.body.dataset.educationRole||"student"));
     $("eduAvatar").addEventListener("change",event=>{const file=event.target.files[0];selectedPhoto=file||null;if(file){$("eduAvatarPreview").src=URL.createObjectURL(file);$("eduAvatarPreview").hidden=false;}});
     $("eduResume").addEventListener("change",event=>{selectedResume=event.target.files[0]||null;});
     document.querySelectorAll("[data-role]").forEach(button=>button.addEventListener("click",()=>setRole(button.dataset.role)));
@@ -403,12 +425,13 @@
     $("educationProfileForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("saveEducationProfile");button.disabled=true;button.textContent="Saqlanmoqda…";try{
       const displayName=$("eduDisplayName").value.trim(),subjects=$("eduSubjects").value.split(",").map(x=>x.trim()).filter(Boolean),bio=$("eduBio").value.trim();
       if(!displayName||!subjects.length||!bio)throw new Error("Ism, fan yo‘nalishi va qisqacha ma’lumot majburiy.");
-      if(!selectedPhoto)throw new Error("Profil rasmini yuklash majburiy.");
-      const avatarPath=await uploadFile(selectedPhoto,"avatars",["image/jpeg","image/png","image/webp"],5*1024*1024);
-      const resumePath=activeRole==="teacher"?await uploadFile(selectedResume,"project-files",["application/pdf"],5*1024*1024):null;
+      if(!selectedPhoto&&!editingProfile)throw new Error("Profil rasmini yuklash majburiy.");
+      const existingProfile=profiles.find(item=>item.role===activeRole);
+      const avatarPath=selectedPhoto?await uploadFile(selectedPhoto,"avatars",["image/jpeg","image/png","image/webp"],5*1024*1024):(existingProfile&&existingProfile.avatar_storage_path||null);
+      const resumePath=activeRole==="teacher"?(selectedResume?await uploadFile(selectedResume,"project-files",["application/pdf"],5*1024*1024):(existingProfile&&existingProfile.resume_storage_path||null)):null;
       const payload={user_id:user.id,role:activeRole,display_name:displayName,subjects,bio,languages:$("eduLanguages").value.trim(),availability:$("eduAvailability").value.trim(),avatar_storage_path:avatarPath,learning_level:activeRole==="student"?$("eduLevel").value:null,learning_goal:activeRole==="student"?$("eduGoal").value.trim():null,experience_years:activeRole==="teacher"?Number($("eduExperience").value):null,teaching_method:activeRole==="teacher"?$("eduMethod").value.trim():null,qualifications:activeRole==="teacher"?$("eduQualification").value.trim():null,resume_storage_path:resumePath};
       const existing=await schema().from("education_profiles").select("user_id").eq("user_id",user.id).eq("role",activeRole).maybeSingle();if(existing.error)throw existing.error;let result;if(existing.data){const updates={...payload};delete updates.user_id;delete updates.role;updates.updated_at=new Date().toISOString();result=await schema().from("education_profiles").update(updates).eq("user_id",user.id).eq("role",activeRole).select("role").single();}else{result=await schema().from("education_profiles").insert(payload).select("role").single();}if(result.error)throw result.error;
-      const refreshed=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(refreshed.error)throw refreshed.error;profiles=refreshed.data||[];renderRoleChoices();show("gateChooseProfile");
+      const refreshed=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(refreshed.error)throw refreshed.error;profiles=refreshed.data||[];editingProfile=false;selectedPhoto=null;selectedResume=null;renderRoleChoices();show("gateChooseProfile");
     }catch(error){msg("Profil saqlanmadi: "+(error.message||"noma’lum xatolik")+". Fayl yuklangan bo‘lsa, keyinroq tozalash mumkin; sahifani yangilab qayta urinib ko‘ring.");}finally{button.disabled=false;button.textContent="Profilni saqlash va davom etish";}});
     init();
   })();
