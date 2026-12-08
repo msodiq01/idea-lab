@@ -22,6 +22,17 @@ test("only a teacher profile can create sessions and verification is required to
   assert.match(migration, /new\.status <> 'pending_review'/);
 });
 
+test("Only trusted app-metadata moderators can publish or reject sessions", () => {
+  assert.match(migration, /education_sessions_moderator_queue/);
+  assert.match(migration, /education_sessions_moderator_review/);
+  assert.match(migration, /auth\.jwt\(\)\s*->\s*'app_metadata'[\s\S]*education_moderator/);
+  assert.match(migration, /old\.status <> 'pending_review'[\s\S]*new\.status not in \('published', 'rejected'\)/);
+  assert.doesNotMatch(migration, /user_metadata[\s\S]{0,100}education_moderator/i);
+  assert.match(script, /user\.app_metadata\?\.education_moderator === true/);
+  assert.match(script, /educationModeratorQueue/);
+  assert.match(script, /update\(\{ status \}\)/);
+});
+
 test("public users can read published sessions but not private enrollments", () => {
   assert.match(migration, /education_sessions_public_published[\s\S]*status = 'published'/);
   assert.match(migration, /education_session_enrollments_participant_select/);
@@ -62,6 +73,13 @@ test("frontend uses real Supabase records for teacher scheduling and student enr
   assert.match(script, /status: "pending_review"/);
   assert.match(script, /insert\(\{ session_id: row\.id \}\)/);
   assert.match(script, /update\(\{ status \}\)/);
+});
+
+test("moderator UI is built only for trusted moderator claims", () => {
+  assert.match(script, /loadModeratorQueue/);
+  assert.match(script, /Darslar tekshiruvi/);
+  assert.match(script, /Tasdiqlash/);
+  assert.match(script, /Rad etish/);
 });
 
 test("education page exposes teacher scheduling and learner discovery panels", () => {
