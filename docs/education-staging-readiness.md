@@ -2,86 +2,97 @@
 
 ## Purpose and hard boundary
 
-This runbook prepares a separate Supabase staging project for Education profile and moderation work. It does not authorize production changes.
+This runbook prepares a separate Supabase staging project for Education profile and catalogue work. It does not authorize production changes.
 
-- Create a completely separate Supabase project named clearly as IDEA LAB staging.
-- Do not reuse the production project, production database password, production API keys, or production service-role key.
-- Do not copy production user records, personal information, resumes, profile images, or other private files into staging.
+- Staging is a separate Supabase project; keep its dashboard clearly distinguished from production.
+- Do not reuse production database passwords, API keys, service-role keys, or production data.
 - Use synthetic test accounts and synthetic documents only.
 - Never paste passwords, access tokens, anon keys, service-role keys, SMTP credentials, or database connection strings into ChatGPT, GitHub issues, pull requests, or source files.
 - Do not merge, deploy, link a CLI session, or execute SQL against production as part of this runbook.
 
-## Stage A — create the isolated project manually
+## Stage A — isolated project confirmation
 
-1. In the Supabase dashboard, create a new project in the correct IDEA LAB organization.
-2. Give it an unmistakable name such as `IDEA LAB — STAGING`.
-3. Choose a region suitable for the application and record the project reference in the team's private environment inventory. Do not post credentials or connection strings.
-4. Set a new, unique database password and store it only in the team's approved password manager.
-5. Confirm the dashboard project name and project reference both identify staging before doing any database work.
-6. Keep production and staging browser tabs visibly distinguishable. If there is any doubt about the selected project, stop.
+1. Confirm the project name and reference in the Supabase dashboard before every write.
+2. Keep the staging project reference in the team's private environment inventory; do not publish credentials or connection strings.
+3. Use a unique staging database password stored only in the approved password manager.
+4. Keep staging Auth redirect URLs restricted to staging origins and use controlled test inboxes.
+5. Do not copy production user records, personal information, resumes, profile images, or private files.
 
-## Stage B — safe Auth and Storage configuration
+## Stage B — Auth and Storage safeguards
 
-1. Configure staging Auth redirect URLs to staging origins only. Do not add the production site as a staging redirect.
-2. Use test-only email addresses and a staging-specific mail provider/configuration. Do not send real user notifications from staging.
-3. If email confirmation is enabled, test only with controlled test inboxes.
-4. Inspect existing Storage buckets and policies before creating any bucket. Use synthetic files only.
-5. Do not enable public access for teacher resumes, qualifications/document fields, identity evidence, or private profile documents.
-6. Keep private files in private buckets and use short-lived, owner-authorized access only after a separate policy review.
+1. Use test-only email addresses and staging-specific mail configuration. Do not send real user notifications from staging.
+2. Inspect existing Storage buckets and policies before creating any bucket.
+3. Do not enable public access for teacher resumes, qualifications, identity evidence, or private profile documents.
+4. Keep private files in private buckets with short-lived, owner-authorized access only after a separate policy review.
+5. The current Education UI is preview-only; no teacher document upload or trusted submission endpoint is enabled.
 
-## Stage C — repository and migration inventory (read-only first)
+## Stage C — migration inventory and scope decision
 
-The repository contains more migrations than the Education subset. The Education CI workflow creates a disposable PostgreSQL database and applies four Education migrations, but that CI database is not a Supabase staging project.
+The repository has 65 SQL files in `supabase/migrations/`, but they are not a self-contained, universally replayable baseline for a brand-new project.
 
-Before linking a CLI or applying migrations:
+Important findings:
 
-1. Inventory every file under `supabase/migrations/`, not only the four Education files.
-2. Review the complete migration history and identify prerequisites, existing schemas, extensions, triggers, functions, and policies.
-3. Confirm which migrations are already represented in the staging project's migration history.
-4. Confirm the staging project reference from its dashboard one more time.
-5. If the repository migration history is incomplete or does not match staging, stop and prepare a reconciliation plan. Do not guess or repair migration history.
+- `supabase/schema.sql` is a separate legacy `public`-schema bootstrap file, not one of the 65 timestamped migrations. It creates legacy public tables and permissive initial discovery policies. It must not be treated as an Education prerequisite or applied to production.
+- `20261115_security_hardening.sql` assumes legacy `public` tables such as `projects`, `profiles`, `job_posts`, and `specialist_profiles` already exist. It is not safe to run first on an empty project.
+- The tracked migration directory does not create `public.user_roles`, although career moderation, IDEA COIN administration, and the Education moderator preflight expect it. The staging project currently has no such table. Do not invent a parallel role table or grant moderator authority until the existing role model is resolved.
+- The separate Education CI workflow uses a disposable PostgreSQL database. It is not the staging Supabase project.
 
-After the inventory is reviewed, a maintainer may authenticate the Supabase CLI locally and link it to the staging project only. Keep the project reference explicit. Never put a database password or token in a command that will be saved in shell history.
+For the current Education staging slice, use the narrower dependency chain below rather than replaying unrelated legacy, supplier-verification, career, marketplace, or IDEA COIN migrations:
 
-Use read-only inspection first:
-- Check the linked project reference and dashboard project name.
-- Inspect the migration list.
-- Run a dry-run plan, if supported by the installed CLI version.
-- Review every proposed migration in order and check that the target is staging.
+1. `20261116120000_idea_app_identity_organizations.sql` — creates the private `idea_app` schema and foundational identity/organization tables. This is the schema prerequisite used to avoid importing the legacy public baseline.
+2. `20261208120000_idea_app_education_profiles.sql` — private student/teacher profiles.
+3. `20261208200000_idea_app_education_subject_catalog.sql` — public subject taxonomy.
+4. `20261208230000_idea_app_education_teacher_public_projection.sql` — separate, public-safe teacher projection.
+5. `20261208233000_idea_lab_public_education_subject_catalog_rpc.sql` — read-only subject catalogue RPC.
 
-**Do not run `supabase db push`, `supabase db reset`, `supabase migration repair`, or any SQL apply command yet.** A dry-run is not authorization to apply. The full migration inventory and proposed plan must be reviewed before any write.
+Items 3–5 are currently in open draft PRs, not merged into `main`. They may be used for staging verification only after the exact PR head and successful CI checks are confirmed. Staging verification does not merge those PRs.
 
-## Stage D — Education-specific staging gates
+The test workflow applies this same five-file chain to a disposable PostgreSQL database, beginning with the repository's identity/organization migration rather than manually creating `idea_app`. It then runs the four Education integration SQL suites. A passing CI run is evidence for the disposable test database only; it is not evidence that staging has been migrated.
 
-Only after Stage C is complete and explicitly reviewed:
+Before any staging write:
+- Reconfirm the target project reference from the dashboard.
+- Confirm the staging migration history is empty or reconcile it without guessing.
+- Confirm the exact migration file versions and order above.
+- Confirm the current CI run passes all required jobs.
+- Review each migration's DDL, RLS, grants, functions, and rollback implications.
+- Stop if the repository branch, PR head, or target project is ambiguous.
 
-1. Apply the reviewed repository migrations to staging only, in their intended order.
-2. Verify the private profile table has owner-only row access and that browser roles cannot update verification status.
-3. Verify anonymous users cannot read private teacher profiles or qualification/document fields.
-4. Verify the public teacher projection exposes only the explicitly granted public columns and only published profiles meeting all verification, moderator approval, and teacher-consent requirements.
-5. Run `supabase/verification/education-moderator-role-preflight.sql` against staging. It reports schema, policies, grants, and aggregate role counts; it must not be modified to print user IDs or emails.
-6. Review the moderator role assignment process with a trusted maintainer. Do not assume a moderator account exists.
-7. Test owner isolation with at least two synthetic teacher accounts.
-8. Test duplicate submissions, invalid fields, status tampering, unauthorized moderator actions, consent withdrawal, and rate limiting.
-9. Verify private Storage policies with synthetic files before any upload UI or endpoint is enabled.
+Do not run `supabase db push`, `supabase db reset`, `supabase migration repair`, or apply unrelated migrations as a shortcut.
 
-## Stage E — approval required before implementation
+## Stage D — Education-specific staging verification
 
-Do not implement or enable a trusted teacher submission Edge Function until all of the following are true:
+After the reviewed Education chain is applied to staging only:
 
-- A separate staging project exists and its project reference is confirmed.
-- The full migration inventory and staging migration plan have been reviewed.
-- Staging-only migrations have been applied and verified.
-- Moderator authority and role-management path are confirmed.
-- Owner isolation, protected status fields, public projection, consent, withdrawal, and Storage tests pass.
+1. Verify `idea_app.education_profiles` has owner-only row access.
+2. Verify browser roles cannot write `teacher_verification_status`.
+3. Verify anonymous users cannot read private teacher profiles, qualifications, resume paths, or avatar storage paths.
+4. Verify the public teacher projection exposes only its explicit public column allowlist.
+5. Verify only published, verified, moderator-approved, consented teacher profiles are visible.
+6. Verify subject links are visible only for published profiles and active subjects/categories.
+7. Run `supabase/verification/education-moderator-role-preflight.sql` only after confirming `public.user_roles` exists. The current staging project does not have this table, so the moderator preflight is presently blocked; do not execute its aggregate query until the table is confirmed.
+8. Test owner isolation with at least two synthetic teacher accounts.
+9. Test invalid fields, status tampering, consent withdrawal, duplicate submissions, and unauthorized reads/writes.
+10. Inspect Storage policies separately before enabling any upload flow.
+
+## Stage E — gates before enabling workflow
+
+Do not implement or enable a trusted teacher submission/moderation Edge Function until all of the following are true:
+
+- The Education migration chain is applied and verified in staging.
+- Moderator authority and the existing role-management path are confirmed; no substitute role system is created.
+- Owner isolation, protected verification status, public projection, consent, withdrawal, and Storage tests pass.
 - The user explicitly authorizes the next staging-only implementation step.
 
-Production deployment and production database changes require a separate explicit authorization after staging verification.
+Production deployment and production database changes require separate explicit authorization after staging verification.
 
 ## Current status
 
-- Staging project: not yet confirmed.
-- Production database: not accessed or modified by this runbook.
-- Education CI PostgreSQL: disposable test database only, not staging.
+- Staging project: created and confirmed; migration history is empty.
+- Staging schemas: no application tables exist in `public`, `idea_app`, or `idea_private`.
+- Staging writes: none performed yet.
+- Education dependency plan: narrowed to the five-file chain in Stage C.
+- Education CI: updated to test the repository identity/organization prerequisite plus the four Education migrations in a disposable PostgreSQL database; verify the latest run before staging writes.
+- Moderator role table: `public.user_roles` is absent from the staging project and its creation migration is absent from the tracked migration directory.
+- Production database: not accessed or modified.
 - Teacher profile editor: local page-memory preview only.
 - Teacher verification submission: intentionally disabled.
