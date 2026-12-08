@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
+const html = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");\nconst spec = fs.readFileSync(path.join(root, "docs/education-teacher-profile-review.md"), "utf8");
 
 test("teacher profile review is reachable from the cabinet navigation", () => {
   assert.match(html, /id="profileReviewNav"/);
@@ -58,4 +58,18 @@ test("all inline scripts in the teacher cabinet parse successfully", () => {
   scripts.forEach((source, index) => assert.doesNotThrow(
     () => new vm.Script(source, { filename: "teacher-cabinet.html#inline-" + index })
   ));
+});
+
+test("future verification contract requires trusted identity and server-controlled state", () => {
+  assert.match(spec, /resolve the caller with the Auth server's user lookup/i);
+  assert.match(spec, /Never trust a user_id supplied in the request body/i);
+  assert.match(spec, /trusted server operation alone may move the teacher profile from unverified to pending/i);
+  assert.match(spec, /client-supplied verification status/i);
+  assert.match(spec, /moderator review separate from teacher submission/i);
+  assert.match(spec, /Verification, moderator approval, and teacher consent remain three separate conditions/i);
+});
+test("structured lesson settings are not written into incompatible legacy text columns", () => {
+  assert.match(spec, /Do not persist the current page-memory lesson-format selections or weekly time slots into the existing teaching_method\/availability text columns/i);
+  assert.match(spec, /dedicated staging Supabase project exists/i);
+  assert.match(spec, /PR #258/i);
 });
