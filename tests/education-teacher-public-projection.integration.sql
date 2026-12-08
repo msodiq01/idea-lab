@@ -34,7 +34,7 @@ cross join lateral (
 ) s
 where p.display_name='Published Teacher';
 
-DO $
+DO $$
 BEGIN
   IF to_regprocedure('idea_app.education_teacher_public_subject_is_visible(uuid,uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'RLS helper must not live in the API-exposed idea_app schema';
