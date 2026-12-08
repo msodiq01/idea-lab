@@ -59,7 +59,7 @@
     body[data-education-role="student"] [data-teacher-section]{display:none}
     @media(max-width:800px){.edu-dashboard{grid-template-columns:1fr}}
     @media(max-width:560px){.edu-stat-grid{grid-template-columns:1fr 1fr}.edu-panel{padding:16px}}
-    body.education-ready main,body.education-ready footer{margin-left:238px}
+    .student-profile-heading{display:flex;align-items:center;gap:15px}.student-profile-heading h3{font-size:20px;margin:8px 0 4px}.student-profile-avatar{width:68px;height:68px;flex:0 0 68px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(140deg,#754de0,#27395f);font-size:28px;border:1px solid rgba(255,255,255,.12)}.student-profile-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.student-profile-details>div{padding:11px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.035);min-width:0}.student-profile-details small,.student-next-lesson small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.student-profile-details b{display:block;font-size:12px;overflow-wrap:anywhere}.student-profile-bio{margin-top:14px!important;line-height:1.65}.student-stat-grid{grid-template-columns:1fr 1fr 1fr}.student-next-lesson{display:grid;gap:4px;margin-top:15px;padding:14px;border-radius:12px;background:rgba(150,103,255,.08);border:1px solid rgba(150,103,255,.2)}.student-next-lesson b{font-size:13px}.student-next-lesson span{font-size:11px;color:var(--muted)}.student-cabinet-subhead{margin:30px 0 14px}.student-cabinet-links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.student-cabinet-links .card{display:grid;gap:7px;margin:0}.student-cabinet-links b{font-size:13px}.student-cabinet-links span{font-size:11px;color:var(--muted)}@media(max-width:800px){.student-cabinet-links{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.student-profile-heading{align-items:flex-start}.student-profile-avatar{width:54px;height:54px;flex-basis:54px;border-radius:16px}.student-profile-details{grid-template-columns:1fr}.student-stat-grid{grid-template-columns:1fr}.student-cabinet-links{grid-template-columns:1fr}}\n    body.education-ready main,body.education-ready footer{margin-left:238px}
     body.education-ready main .wrap{width:min(1080px,94%)}
     @media(max-width:760px){body.education-ready .edu-sidebar{position:sticky;top:62px;bottom:auto;width:100%;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;white-space:nowrap}body.education-ready .edu-side-label{display:none}.edu-side-nav{display:flex;gap:6px;width:max-content}.edu-side-nav a{padding:9px 11px;flex:0 0 auto}body.education-ready main,body.education-ready footer{margin-left:0}body.education-ready main .wrap{width:min(1160px,92%)}}
   </style>
@@ -124,25 +124,40 @@
   </aside>
   <main id="top">
     <section class="wrap edu-workspace-section" id="kabinet" data-education-page="cabinet">
-      <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM MAYDONI</div><h2 id="workspaceWelcome">Mening kabinetim</h2><p>Ta’lim profilingiz, darslaringiz va keyingi qadamlaringiz shu yerda jamlanadi.</p></div></div>
+      <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM MAYDONI</div><h2 id="workspaceWelcome">Mening kabinetim</h2><p>O‘quv rejangiz, darslaringiz va ta’lim natijalaringiz uchun shaxsiy boshqaruv markazi.</p></div></div>
       <div class="edu-dashboard">
-        <article class="edu-panel">
-          <div class="tag" id="workspaceRole">Ta’lim profili</div>
-          <h3 id="workspaceName" style="margin-top:12px">Profil ma’lumotlari yuklanmoqda</h3>
-          <p id="workspaceSubjects">Fan yo‘nalishlari</p>
-          <div class="edu-shortcuts"><a href="#darslar">Mening darslarim →</a><a href="#jadval">Jadval →</a><a href="#videoDarslar">Video darslar →</a></div>
+        <article class="edu-panel student-profile-panel">
+          <div class="student-profile-heading">
+            <div class="student-profile-avatar" id="workspaceAvatar" aria-hidden="true">🎓</div>
+            <div><div class="tag" id="workspaceRole">O‘quvchi profili</div><h3 id="workspaceName">Profil ma’lumotlari yuklanmoqda</h3><p id="workspaceSubjects">Fan yo‘nalishlari yuklanmoqda</p></div>
+          </div>
+          <div class="student-profile-details">
+            <div><small>Bilim darajasi</small><b id="workspaceLevel">—</b></div>
+            <div><small>O‘rganish maqsadi</small><b id="workspaceGoal">—</b></div>
+            <div><small>Ta’lim tillari</small><b id="workspaceLanguages">—</b></div>
+            <div><small>Qulay vaqt</small><b id="workspaceAvailability">—</b></div>
+          </div>
+          <p class="student-profile-bio" id="workspaceBio">Profilingiz haqidagi ma’lumot shu yerda ko‘rinadi.</p>
+          <div class="edu-shortcuts"><a href="#ustozlar">Ustoz topish →</a><a href="#ochiq-darslar">Ochiq darslar →</a><a href="#videoDarslar">Video darslar →</a></div>
         </article>
         <article class="edu-panel">
-          <h3>Ta’lim holati</h3>
+          <h3>Ta’lim jarayoni</h3>
           <p id="workspaceStatus">Profil ma’lumotlari tekshirilmoqda.</p>
-          <div class="edu-stat-grid">
-            <div class="edu-stat"><b>Profil</b><small>Saqlangan</small></div>
-            <div class="edu-stat"><b id="workspaceRoleStat">—</b><small>Faol rol</small></div>
-            <div class="edu-stat"><b>IDEA LAB</b><small>Ta’lim muhiti</small></div>
+          <div class="edu-stat-grid student-stat-grid">
+            <div class="edu-stat"><b id="studentConfirmedCount">—</b><small>Tasdiqlangan darslar</small></div>
+            <div class="edu-stat"><b id="studentPendingCount">—</b><small>Javob kutilayotgan so‘rovlar</small></div>
+            <div class="edu-stat"><b id="studentAvailableCount">—</b><small>Ochiq mashg‘ulotlar</small></div>
           </div>
+          <div class="student-next-lesson" id="studentNextLesson"><small>Keyingi dars</small><b>Darslar yuklanmoqda…</b><span>Jadval yangilangach shu yerda ko‘rinadi.</span></div>
         </article>
       </div>
-      
+      <div class="section-head student-cabinet-subhead"><div><div class="eyebrow">TEZKOR BOSHQARUV</div><h2>Ta’lim bo‘limlari</h2><p>Kerakli sahifaga to‘g‘ridan-to‘g‘ri o‘ting.</p></div></div>
+      <div class="student-cabinet-links">
+        <a class="card" href="#darslar"><b>◷ Mening darslarim</b><span>Yozilgan darslar va ularning holati</span></a>
+        <a class="card" href="#jadval"><b>▦ Darslar jadvali</b><span>Tasdiqlangan mashg‘ulotlar va vaqtlar</span></a>
+        <a class="card" href="#testlar"><b>✓ Testlar va topshiriqlar</b><span>Bilimni tekshirish va natijalarni ko‘rish</span></a>
+        <a class="card" href="#xabarlar"><b>✉ Xabarlar</b><span>Ta’limga oid bildirishnomalar</span></a>
+      </div>
     </section>
     <section class="wrap edu-workspace-section" id="ustoz-kabinet" data-teacher-section hidden data-education-page="teacher-dashboard"><div class="edu-panel teacher-workspace" id="teacherWorkspace" hidden style="margin-top:14px">
         <div class="section-head"><div><div class="eyebrow">USTOZLAR UCHUN ISH MAYDONI</div><h2>O‘qituvchi boshqaruv paneli</h2><p>Darslaringizni rejalashtirish, o‘quvchilar bilan ishlash va ta’lim materiallarini boshqarish uchun yagona markaz.</p></div></div>
@@ -358,7 +373,12 @@
         $("workspaceRole").textContent=roleLabel(profile.role);
         $("workspaceRoleStat").textContent=roleLabel(profile.role);
         $("workspaceSubjects").textContent=Array.isArray(profile.subjects)&&profile.subjects.length?profile.subjects.join(" · "):"Fan yo‘nalishlari hali kiritilmagan";
-        $("workspaceStatus").textContent=role==="teacher"?"O‘qituvchi profilingiz saqlangan. Ommaviy ustoz sifatida chiqish uchun tasdiqlash holati alohida tekshiriladi.":"O‘quvchi profilingiz saqlangan. Fan va darslarni tanlab ta’lim yo‘lingizni boshlashingiz mumkin.";
+        $("workspaceLevel").textContent=role==="teacher"?(Number(profile.experience_years||0)+" yil tajriba"):({beginner:"Boshlang‘ich",intermediate:"O‘rta",advanced:"Yuqori"}[profile.learning_level]||"Kiritilmagan");
+        $("workspaceGoal").textContent=role==="teacher"?(profile.teaching_method||"Kiritilmagan"):(profile.learning_goal||"Kiritilmagan");
+        $("workspaceLanguages").textContent=profile.languages||"Kiritilmagan";
+        $("workspaceAvailability").textContent=profile.availability||"Kiritilmagan";
+        $("workspaceBio").textContent=profile.bio||"Qisqacha ma’lumot kiritilmagan.";
+        $("workspaceStatus").textContent=role==="teacher"?"O‘qituvchi profilingiz saqlangan. Ommaviy ustoz sifatida chiqish uchun tasdiqlash holati alohida tekshiriladi.":"O‘quvchi profilingiz saqlangan. Darsga yozilish va jadval holati shu kabinetda yangilanadi.";
         const teacher=role==="teacher";
         $("teacherWorkspace").hidden=!teacher;
         document.querySelectorAll("[data-teacher-only]").forEach(link=>link.hidden=!teacher);
