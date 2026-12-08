@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
         .eq("status", "confirmed")
         .maybeSingle();
       if (enrollmentError || !enrollment) {
-        return response(req, { error: "Faqat tasdiqlangan o‘quvchilar darsxonaга kira oladi." }, 403);
+        return response(req, { error: "Faqat tasdiqlangan o‘quvchilar darsxonaga kira oladi." }, 403);
       }
     }
 
