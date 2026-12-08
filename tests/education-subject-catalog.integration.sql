@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Runs only against a disposable PostgreSQL service in GitHub Actions.
 -- Verifies seeded rows, anonymous/authenticated read policies, and read-only grants.
 
@@ -73,3 +75,6 @@ BEGIN
 END
 $$;
 RESET ROLE;
+
+-- Restore the seeded catalogue for the next integration test file.
+ROLLBACK;
