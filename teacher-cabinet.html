@@ -332,7 +332,7 @@
       duration.select.addEventListener("change",()=>{config.duration=Number(duration.select.value);});
       delivery.select.addEventListener("change",()=>{config.delivery=delivery.select.value;});
       if(def.capacity){
-        const capacity=makeSelect(key==="group"?"Guruhdagi o‘quvchilar soni":"Ochiq dars sig‘imi","capacity-"+key",
+        const capacity=makeSelect(key==="group"?"Guruhdagi o‘quvchilar soni":"Ochiq dars sig‘imi","capacity-"+key,
           Array.from({length:def.capacity.max-def.capacity.min+1},(_,i)=>i+def.capacity.min),config.capacity);
         fields.append(capacity.wrap);
         capacity.select.addEventListener("change",()=>{config.capacity=Number(capacity.select.value);});
