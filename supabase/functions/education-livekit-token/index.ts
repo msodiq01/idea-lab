@@ -141,7 +141,7 @@ Deno.serve(async (req: Request) => {
       canPublish: isTeacher,
       canPublishData: isTeacher,
       canPublishSources: isTeacher
-        ? ["camera", "microphone", "screen_share", "screen_share_audio"] as Parameters<AccessToken["addGrant"]>[0]["canPublishSources"]
+        ? ["camera", "microphone", "screen_share", "screen_share_audio"] as unknown as Parameters<AccessToken["addGrant"]>[0]["canPublishSources"]
         : undefined,
     };
     token.addGrant(grant);
