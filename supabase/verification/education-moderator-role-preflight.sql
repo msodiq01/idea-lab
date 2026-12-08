@@ -66,7 +66,8 @@ select
   p.prosecdef as security_definer
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
-where pg_get_functiondef(p.oid) ilike '%user_roles%'
+where p.prokind in ('f', 'p', 'w')
+  and pg_get_functiondef(p.oid) ilike '%user_roles%'
 order by n.nspname, p.proname;
 
 -- 6) Check for triggers attached to user_roles.
