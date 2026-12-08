@@ -148,3 +148,7 @@ test("teacher roster only shows accept and reject actions for pending enrollment
   assert.match(script, /update\(\{ status: nextStatus \}\)\.eq\("id", row\.id\)/);
   assert.match(script, /nextStatus === "confirmed" \? "O‘quvchi qabul qilindi\." : "So‘rov rad etildi\."/);
 });
+
+test("guest discovery does not initialize private learner or teacher session workspace", () => {
+  assert.match(script, /const role = document\.body\.dataset\.educationRole;[\s\S]*?if \(role === "teacher" \|\| role === "student"\) init\(role\)/);
+});

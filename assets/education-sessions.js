@@ -607,6 +607,7 @@
     if (role === "teacher" || role === "student") init(role);
   });
   if (document.body.classList.contains("education-ready")) {
-    init(document.body.dataset.educationRole || "student");
+    const role = document.body.dataset.educationRole;
+    if (role === "teacher" || role === "student") init(role);
   }
 })();

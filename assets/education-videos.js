@@ -132,8 +132,9 @@
       return;
     }
     const sessionResult = await auth.getSession();
-    if (!sessionResult.ok || !sessionResult.data || !sessionResult.data.session) return;
-    const user = sessionResult.data.session.user;
+    const user = sessionResult.ok && sessionResult.data && sessionResult.data.session
+      ? sessionResult.data.session.user
+      : null;
     const db = schema(client);
 
     const publicResult = await db.from("education_intro_videos")
@@ -142,10 +143,12 @@
       .order("published_at", { ascending: false })
       .limit(30);
     if (publicResult.error) {
-      feed.replaceChildren(textNode("div", "empty", "Videolarni yuklash hozircha imkoni bo‘lmadi. Ma’lumotlar bazasi migratsiyasi va ruxsatlarini tekshirish kerak."));
+      feed.replaceChildren(textNode("div", "empty", "Video darslar katalogi hozircha tayyorlanmoqda. Tasdiqlangan videolar shu yerda ko‘rinadi."));
     } else {
       renderPublicVideos(publicResult.data || []);
     }
+
+    if (!user) return;
 
     const profileResult = await db.from("education_profiles")
       .select("role,teacher_verification_status")

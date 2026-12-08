@@ -42,3 +42,9 @@ test("The video feed reads only published rows and embeds via privacy-enhanced Y
   assert.match(script, /loading = "lazy"/);
   assert.match(script, /referrerPolicy = "strict-origin-when-cross-origin"/);
 });
+
+test("public video feed is queried for guests before private teacher submissions are loaded", () => {
+  assert.match(script, /const user = sessionResult\.ok[\s\S]*?\? sessionResult\.data\.session\.user[\s\S]*?: null/);
+  assert.match(script, /const publicResult = await db\.from\("education_intro_videos"\)/);
+  assert.match(script, /if \(!user\) return;[\s\S]*?from\("education_profiles"\)/);
+});
