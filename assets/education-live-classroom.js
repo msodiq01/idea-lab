@@ -94,7 +94,7 @@
       $("icVideos").append(audio);
       return;
     }
-    const key = participant.isLocal ? "local" : participant.sid;
+    const key = (participant.isLocal ? "local" : participant.sid) + "-" + (track.sid || publication?.trackSid || "video");
     const tile = tileFor(key, participantLabel(participant));
     const video = track.attach();
     video.autoplay = true;
@@ -185,7 +185,14 @@
       const { Room, RoomEvent, Track } = livekit;
       room = new Room({ adaptiveStream: true, dynacast: true, stopLocalTrackOnUnpublish: true });
       room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant, publication));
-      room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
+      room.on(RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
+        track.detach().forEach((element) => element.remove());
+        if (track.kind === "video") {
+          const key = (participant.isLocal ? "local" : participant.sid) + "-" + (track.sid || publication?.trackSid || "video");
+          const tile = document.querySelector('[data-ic-tile="' + key + '"]');
+          if (tile) tile.remove();
+        }
+      });
       room.on(RoomEvent.ParticipantConnected, refreshParticipants);
       room.on(RoomEvent.ParticipantDisconnected, removeParticipant);
       room.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
@@ -195,8 +202,9 @@
       room.on(RoomEvent.LocalTrackUnpublished, (publication, participant) => {
         if (publication.track) publication.track.detach().forEach((element) => element.remove());
         if (participant?.isLocal && publication.kind === Track.Kind.Video) {
-          const tile = document.querySelector('[data-ic-tile="local"]');
-          if (tile) { const avatar = tile.querySelector(".ic-avatar"); if (avatar) avatar.hidden = false; }
+          const key = "local-" + (publication.trackSid || "video");
+          const tile = document.querySelector('[data-ic-tile="' + key + '"]');
+          if (tile) tile.remove();
         }
       });
       room.on(RoomEvent.Disconnected, () => status("Sinfxonadan uzildingiz."));
