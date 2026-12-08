@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>O‘qituvchi profili | IDEA LAB</title>
+<link rel="stylesheet" href="assets/idea-shell.css">\n  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090b16;--panel:#111629;--panel2:#171d35;--line:rgba(255,255,255,.1);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--cyan:#65d8e8;--warn:#e9d2a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0%,rgba(112,69,223,.16),transparent 32%),var(--bg)!important;color:var(--text)!important;font:14px/1.6 Inter,system-ui,sans-serif!important}a{color:inherit;text-decoration:none}.wrap{width:min(900px,calc(100% - 32px));margin:auto}
+header{border-bottom:1px solid var(--line);background:rgba(8,11,22,.9)}.top{height:66px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:900;font-size:18px}.brand span{color:var(--purple)}.back{color:var(--muted);font-size:12px;font-weight:700}
+main{padding:28px 0 64px}.notice{padding:13px 15px;border:1px solid rgba(255,198,109,.27);background:rgba(255,198,109,.06);border-radius:12px;color:var(--warn);font-size:12px;margin-bottom:18px}.hero{margin-bottom:22px}.eyebrow{font-size:10px;letter-spacing:1.7px;color:#c2aaff;font-weight:800}.hero h1{font-size:clamp(26px,5vw,38px);letter-spacing:-1px;line-height:1.15;margin:7px 0}.hero p{color:var(--muted);font-size:13px;margin:0;max-width:700px}
+.progress{display:flex;gap:7px;margin:20px 0}.progress span{height:4px;flex:1;border-radius:9px;background:rgba(255,255,255,.1)}.progress span:first-child{background:var(--purple)}
+form{display:grid;gap:15px}.panel{border:1px solid var(--line);background:rgba(17,22,41,.92);border-radius:17px;padding:20px}.panel h2{font-size:15px;margin:0 0 4px}.hint{color:var(--muted);font-size:11px;margin:0 0 17px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px;min-width:0}.field.full{grid-column:1/-1}label{font-size:11px;font-weight:700;color:#e2e4f1}label small{color:var(--muted);font-weight:500}.required{color:#c2aaff}.field input,.field textarea,.field select{width:100%;min-height:43px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#0d1222;color:var(--text);padding:10px 12px;font:12px Inter;outline:none}.field textarea{min-height:100px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(150,103,255,.12)}.field input[aria-invalid=true],.field textarea[aria-invalid=true]{border-color:#e08b8b}.help{font-size:10px;color:var(--muted)}.counter{font-size:10px;color:var(--muted);text-align:right}.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);font-size:11px;font-weight:600}.checks input{accent-color:var(--purple)}.locked{padding:13px;border:1px dashed rgba(255,255,255,.16);border-radius:11px;color:var(--muted);font-size:11px}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px}.actions p{font-size:10px;color:var(--muted);margin:0;max-width:450px}.actions button{min-height:42px;padding:0 17px;border:1px solid rgba(150,103,255,.35);border-radius:10px;background:rgba(150,103,255,.12);color:#d7c8ff;font:700 11px Inter}.result{display:none;padding:12px 14px;border-radius:11px;font-size:11px}.result.show{display:block}.result.error{border:1px solid rgba(224,139,139,.3);background:rgba(224,139,139,.07);color:#f1baba}.result.ok{border:1px solid rgba(101,216,232,.25);background:rgba(101,216,232,.07);color:#a8e6ed}
+footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:10px}
+@media(max-width:620px){.wrap{width:calc(100% - 24px)}.top{height:60px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:15px}.actions{align-items:stretch;flex-direction:column}.actions button{width:100%}.back{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="teacher-cabinet.html">← O‘qituvchi kabineti</a></div></header>
+<main class="wrap">
+<div class="notice" role="status"><strong>Ko‘rib chiqish prototipi.</strong> Kiritilgan ma’lumotlar serverga yuborilmaydi va sahifadan chiqilganda saqlanmaydi. Haqiqiy saqlash staging xavfsizlik tekshiruvidan keyin ulanadi.</div>
+<section class="hero"><div class="eyebrow">O‘QITUVCHI KABINETI · PROFIL</div><h1>O‘zingiz haqingizda</h1><p>O‘quvchilarga sizni va dars berish yo‘nalishingizni tushunishga yordam beradigan ma’lumotlarni kiriting. Maxfiy malaka ma’lumotlari ommaviy profilga avtomatik chiqarilmaydi.</p></section>
+<div class="progress" aria-label="Profil to‘ldirish bosqichi: 1"><span></span><span></span><span></span><span></span></div>
+<form id="profileForm" novalidate>
+<section class="panel"><h2>1. Asosiy ma’lumotlar</h2><p class="hint">Profilingizda ko‘rsatiladigan ism va qisqacha tanishtiruv.</p>
+<div class="fields">
+<div class="field full"><label for="displayName">Ism va familiya <span class="required">*</span></label><input id="displayName" name="display_name" minlength="2" maxlength="120" required autocomplete="name" placeholder="Masalan: Ali Valiyev"><span class="help">2–120 belgi.</span></div>
+<div class="field full"><label for="bio">Qisqacha tanishtiruv <small>(ixtiyoriy)</small></label><textarea id="bio" name="bio" maxlength="1200" placeholder="Ta’limdagi yondashuvingiz va o‘quvchilarga qanday yordam berishingiz haqida..."></textarea><span class="counter" id="bioCount">0 / 1200</span></div>
+</div></section>
+<section class="panel"><h2>2. Fanlar va tillar</h2><p class="hint">O‘qitadigan fanlaringiz va dars o‘tishingiz mumkin bo‘lgan tillar.</p>
+<div class="fields">
+<div class="field full"><label for="subjects">O‘qitiladigan fanlar <span class="required">*</span></label><input id="subjects" name="subjects" required placeholder="Matematika, Fizika, Ingliz tili"><span class="help">Fanlarni vergul bilan ajrating. 1–20 ta fan, jami 1600 belgidan oshmasin.</span></div>
+<div class="field full"><label for="languages">Dars tillari <small>(ixtiyoriy)</small></label><input id="languages" name="languages" maxlength="300" placeholder="O‘zbek, Rus, Ingliz"></div>
+</div></section>
+<section class="panel"><h2>3. Dars berish tartibi</h2><p class="hint">Hozirgi profil sxemasida mavjud bo‘lgan matnli maydonlar.</p>
+<div class="fields">
+<div class="field"><label for="availability">Mavjud vaqtlar <small>(ixtiyoriy)</small></label><textarea id="availability" name="availability" maxlength="500" placeholder="Masalan: Dushanba–Juma, 15:00 dan keyin"></textarea></div>
+<div class="field"><label for="experience">Tajriba (yil) <span class="required">*</span></label><input id="experience" name="experience_years" type="number" min="0" max="60" step="1" required placeholder="0"><span class="help">0–60 yil.</span></div>
+<div class="field full"><label>Dars formatlari <small>(hozircha saqlanmaydi)</small></label><div class="checks"><label><input type="checkbox" disabled> Individual</label><label><input type="checkbox" disabled> Guruhli</label><label><input type="checkbox" disabled> Onlayn</label><label><input type="checkbox" disabled> An’anaviy</label></div><span class="help">Formatlar uchun alohida tuzilmali saqlash maydoni hali mavjud emas.</span></div>
+<div class="field full"><label for="method">Dars berish usulingiz <span class="required">*</span></label><textarea id="method" name="teaching_method" minlength="2" maxlength="300" required placeholder="Darslarni qanday tashkil qilasiz?"></textarea><span class="counter" id="methodCount">0 / 300</span></div>
+</div></section>
+<section class="panel"><h2>4. Malaka va hujjatlar</h2><p class="hint">Malaka tavsifi tekshiruv uchun kerak bo‘ladi; u ommaviy profilga chiqarilmaydi.</p>
+<div class="fields">
+<div class="field full"><label for="qualifications">Malaka va ta’lim <span class="required">*</span></label><textarea id="qualifications" name="qualifications" minlength="2" maxlength="1500" required placeholder="Ta’lim muassasasi, yo‘nalish, sertifikat yoki malaka haqida..."></textarea><span class="counter" id="qualCount">0 / 1500</span></div>
+<div class="field full"><label>Hujjatlar <small>(ixtiyoriy, hozircha o‘chirilgan)</small></label><div class="locked">Fayl yuklash hozircha yoqilmagan. Maxfiy saqlash joyi, fayl turi va hajmi bo‘yicha ruxsatlar staging’da tekshirilgandan keyin qo‘shiladi.</div></div>
+</div></section>
+<div id="formResult" class="result" role="status" aria-live="polite"></div>
+<div class="actions"><p>Bu prototip hech qanday ma’lumotni saqlamaydi. “Tekshirish” tugmasi faqat maydonlarni tekshiradi.</p><button type="submit">Maydonlarni tekshirish</button></div>
+</form>
+</main>
+<footer><div class="wrap">IDEA LAB · G‘oyalardan natijalargacha</div></footer>
+<script>
+(function(){
+ const form=document.getElementById('profileForm');
+ const result=document.getElementById('formResult');
+ const counters=[['bio','bioCount',1200],['method','methodCount',300],['qualifications','qualCount',1500]];
+ counters.forEach(([fieldId,countId,max])=>{
+   const field=document.getElementById(fieldId), count=document.getElementById(countId);
+   const update=()=>count.textContent=field.value.length+' / '+max;
+   field.addEventListener('input',update); update();
+ });
+ form.addEventListener('submit',event=>{
+   event.preventDefault();
+   result.className='result'; result.textContent='';
+   const name=document.getElementById('displayName');
+   const subjects=document.getElementById('subjects');
+   const exp=document.getElementById('experience');
+   const method=document.getElementById('method');
+   const qual=document.getElementById('qualifications');
+   const subjectList=subjects.value.split(',').map(x=>x.trim()).filter(Boolean);
+   const issues=[];
+   [name,subjects,exp,method,qual].forEach(el=>el.setAttribute('aria-invalid','false'));
+   if(name.value.trim().length<2||name.value.trim().length>120){issues.push('Ism va familiya 2–120 belgi bo‘lishi kerak.');name.setAttribute('aria-invalid','true');}
+   if(subjectList.length<1||subjectList.length>20||subjects.value.length>1600){issues.push('1–20 ta fan kiriting; jami 1600 belgidan oshmasin.');subjects.setAttribute('aria-invalid','true');}
+   if(!Number.isInteger(Number(exp.value))||Number(exp.value)<0||Number(exp.value)>60||exp.value===''){issues.push('Tajriba 0–60 oralig‘idagi butun son bo‘lishi kerak.');exp.setAttribute('aria-invalid','true');}
+   if(method.value.trim().length<2||method.value.length>300){issues.push('Dars berish usuli 2–300 belgi bo‘lishi kerak.');method.setAttribute('aria-invalid','true');}
+   if(qual.value.trim().length<2||qual.value.length>1500){issues.push('Malaka tavsifi 2–1500 belgi bo‘lishi kerak.');qual.setAttribute('aria-invalid','true');}
+   if(issues.length){result.classList.add('show','error');result.textContent=issues.join(' ');return;}
+   result.classList.add('show','ok');
+   result.textContent='Maydonlar dastlabki tekshiruvdan o‘tdi. Hech narsa saqlanmadi yoki yuborilmadi. Haqiqiy saqlash staging tekshiruvlaridan keyin ulanadi.';
+ });
+})();
+</script>
+\n<script src="assets/idea-shell.js" defer></script>\n</body>
+</html>
