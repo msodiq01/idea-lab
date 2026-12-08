@@ -62,3 +62,25 @@ test("teacher dashboard connects real session and enrollment management without 
   assert.match(page, /id="teacherStudentsList"/);
   assert.match(page, /Telefon raqami va boshqa shaxsiy aloqa ma’lumotlari/);
 });
+
+test("learner cabinet shows profile, learning goal, languages, availability and real lesson counters", () => {
+  for (const id of [
+    "workspaceAvatar", "workspaceLevel", "workspaceGoal", "workspaceLanguages",
+    "workspaceAvailability", "workspaceBio", "studentConfirmedCount",
+    "studentPendingCount", "studentAvailableCount", "studentNextLesson"
+  ]) assert.ok(page.includes('id="' + id + '"'), "missing learner cabinet field: " + id);
+  assert.match(page, /student-cabinet-links/);
+  assert.match(page, /Tasdiqlangan darslar/);
+  assert.match(page, /Javob kutilayotgan so‘rovlar/);
+});
+
+test("learner cabinet metrics come from Supabase enrollment and published-session records", () => {
+  const sessions = fs.readFileSync(path.join(__dirname, "..", "assets/education-sessions.js"), "utf8");
+  assert.match(sessions, /confirmedCount: confirmed\.length/);
+  assert.match(sessions, /pendingCount: mine\.filter\(\(row\) => row\.status === "pending"\)\.length/);
+  assert.match(sessions, /availableCount: available\.length/);
+  assert.match(sessions, /nextLesson: upcoming\[0\] \|\| null/);
+  assert.match(sessions, /idea:education-student-summary/);
+  assert.match(page, /idea:education-student-summary/);
+  assert.match(page, /title\.textContent = data\.nextLesson\.title/);
+});
