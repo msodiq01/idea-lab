@@ -22,6 +22,14 @@
     .status{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid rgba(101,216,232,.2);background:rgba(101,216,232,.055);border-radius:13px}.status-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(101,216,232,.12);font-size:18px}.status h3{font-size:13px;margin:0 0 4px}.status p{font-size:11px;color:var(--muted);margin:0}.state-pill{display:inline-block;margin-top:9px;padding:4px 8px;border-radius:30px;background:rgba(255,198,109,.09);color:#e9d2a2;font-size:9px;font-weight:800}
     .next{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px;border:1px solid rgba(150,103,255,.22);background:linear-gradient(110deg,rgba(111,69,223,.13),rgba(101,216,232,.035));border-radius:13px}.next b{display:block;font-size:12px}.next span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.next button{min-height:39px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#22243c;color:#8f94a9;font:700 10px Inter;white-space:nowrap}
     .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);min-height:112px}.tile .ico{font-size:19px}.tile b{display:block;font-size:11px;margin:7px 0 3px}.tile span{font-size:9px;color:var(--muted)}.empty{padding:20px;border:1px dashed rgba(255,255,255,.14);border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
+    .language-search-label{display:block;color:#c9cce0;font-size:11px;font-weight:700;margin:10px 0 6px}
+    #language-search{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter}
+    .language-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+    .language-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:#d8d9e8;font:600 11px Inter;text-align:left;cursor:pointer}
+    .language-choice[aria-pressed="true"]{border-color:rgba(150,103,255,.55);background:rgba(150,103,255,.13);color:#eee5ff}
+    .language-choice:disabled{opacity:.45;cursor:not-allowed}
+    .language-choice:focus-visible,#language-search:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    @media(max-width:760px){.language-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
     footer{padding:18px 0;border-top:1px solid var(--line);color:#7f879f;font-size:10px}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     @media(max-width:760px){.layout{grid-template-columns:1fr}.side{padding:11px}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav a,.nav button{flex:none;min-width:max-content}.side-label{padding-bottom:7px}.welcome{padding:22px}.mark{width:58px;height:58px;border-radius:17px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:420px){.wrap{width:calc(100% - 24px)}.top{height:62px}.back{font-size:10px}.welcome{align-items:flex-start}.mark{display:none}.content-card{padding:15px}.next{align-items:flex-start;flex-direction:column}.next button{width:100%}.grid{grid-template-columns:1fr 1fr}.tile{padding:11px;min-height:106px}}
@@ -43,6 +51,7 @@
         <a href="#overview" aria-current="page"><span class="ico">⌂</span>Umumiy ko‘rinish</a>
         <button type="button" disabled><span class="ico">◎</span>Mening profilim · keyingi bosqich</button>
         <a href="#subjects-panel" id="subjectsNav"><span class="ico">▦</span>Fanlar</a>
+        <a href="#languages-panel" id="languagesNav"><span class="ico">文</span>Tillar</a>
         <button type="button" disabled><span class="ico">◷</span>Dars jadvali · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">▶</span>Darslar · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
@@ -70,6 +79,17 @@
           <div class="subject-list" id="subject-list" aria-label="Fanlar ro‘yxati"></div>
           <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 20 ta fan tanlash mumkin. Tanlov hozircha serverga yuborilmaydi.</p>
         </div>
+      </article>
+      <article class="content-card" id="languages-panel" aria-labelledby="languages-title">
+        <div class="card-head"><h2 id="languages-title">Biladigan tillarim</h2><span class="tag">Ro‘yxatdan tanlash</span></div>
+        <p class="subject-hint">Muloqot qila oladigan tillaringizni belgilang. Bu tanlov hozircha faqat sahifa xotirasida turadi va profilingizga saqlanmaydi.</p>
+        <label class="language-search-label" for="language-search">Tilni qidiring</label>
+        <input id="language-search" type="search" placeholder="Masalan, ingliz tili…" autocomplete="off">
+        <p class="subject-count" id="language-count" aria-live="polite">0 / 10 ta til tanlandi</p>
+        <div class="selected-subjects" id="selected-languages" aria-label="Tanlangan tillar"></div>
+        <div class="language-list" id="language-list" aria-label="Tillar ro‘yxati"></div>
+        <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 10 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
+        <p class="subject-hint" id="language-save-note" role="status">Tanlov hozircha serverga yuborilmaydi.</p>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Keyingi qadam</h2><span class="tag">Hozircha yopiq</span></div>
@@ -181,6 +201,54 @@
 })();
 </script>
 
+<script>
+"use strict";
+(()=>{
+  const options=[
+    ["uz","O‘zbek tili"],["ru","Rus tili"],["en","Ingliz tili"],["tr","Turk tili"],
+    ["ar","Arab tili"],["zh","Xitoy tili"],["fr","Fransuz tili"],["de","Nemis tili"],
+    ["es","Ispan tili"],["ko","Koreys tili"],["ja","Yapon tili"],["it","Italyan tili"],
+    ["pt","Portugal tili"],["hi","Hind tili"],["fa","Fors tili"]
+  ];
+  const byId=id=>document.getElementById(id);
+  const search=byId("language-search"),list=byId("language-list");
+  const selectedBox=byId("selected-languages"),count=byId("language-count");
+  const selected=new Map();
+  function render(){
+    const term=search.value.trim().toLocaleLowerCase("uz");
+    const filtered=options.filter(item=>item[1].toLocaleLowerCase("uz").includes(term));
+    list.replaceChildren();
+    if(!filtered.length){
+      const empty=document.createElement("div");empty.className="empty";
+      empty.textContent="Bu nom bo‘yicha til topilmadi.";list.append(empty);
+    }else filtered.forEach(([code,label])=>{
+      const button=document.createElement("button");button.type="button";
+      button.className="language-choice";button.setAttribute("aria-pressed",String(selected.has(code)));
+      button.disabled=!selected.has(code)&&selected.size>=10;
+      const name=document.createElement("span");name.textContent=label;
+      const mark=document.createElement("span");mark.setAttribute("aria-hidden","true");
+      mark.textContent=selected.has(code)?"✓":"＋";button.append(name,mark);
+      button.addEventListener("click",()=>{
+        if(selected.has(code))selected.delete(code);
+        else if(selected.size<10)selected.set(code,label);
+        render();
+      });
+      list.append(button);
+    });
+    selectedBox.replaceChildren();
+    selected.forEach((label,code)=>{
+      const chip=document.createElement("span");chip.className="selected-chip";
+      const name=document.createElement("span");name.textContent=label;
+      const remove=document.createElement("button");remove.type="button";remove.className="remove-subject";
+      remove.textContent="×";remove.setAttribute("aria-label",label+" ni olib tashlash");
+      remove.addEventListener("click",()=>{selected.delete(code);render();});
+      chip.append(name,remove);selectedBox.append(chip);
+    });
+    count.textContent=selected.size+" / 10 ta til tanlandi";
+  }
+  if(search&&list&&selectedBox&&count){search.addEventListener("input",render);render();}
+})();
+</script>
 <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
