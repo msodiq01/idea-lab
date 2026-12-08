@@ -70,7 +70,10 @@
       .eq("role", role)
       .maybeSingle();
     if (profileResult.error) throw profileResult.error;
-    if (!profileResult.data) throw new Error("Ta’lim profilingiz topilmadi.");
+    if (!profileResult.data) {
+      if (user.app_metadata?.education_moderator === true) return null;
+      throw new Error("Ta’lim profilingiz topilmadi.");
+    }
     return profileResult.data;
   }
 
@@ -356,6 +359,7 @@
       if (user.app_metadata?.education_moderator === true) {
         await loadModeratorQueue();
       }
+      if (!profile) return;
       if (role === "teacher") {
         const form = $("educationSessionForm");
         const verification = $("sessionTeacherVerification");
