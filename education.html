@@ -53,6 +53,10 @@
     .edu-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
     .edu-shortcuts a{font-size:11px;font-weight:800;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04)}
     .edu-workspace-section{scroll-margin-top:95px}
+    .teacher-workspace{margin-bottom:20px}
+    .teacher-workspace .section-head{margin-bottom:8px}
+    body[data-education-role="teacher"] #darslar,body[data-education-role="teacher"] #jadval,body[data-education-role="teacher"] #testlar{display:none}
+    body[data-education-role="student"] [data-teacher-section]{display:none}
     @media(max-width:800px){.edu-dashboard{grid-template-columns:1fr}}
     @media(max-width:560px){.edu-stat-grid{grid-template-columns:1fr 1fr}.edu-panel{padding:16px}}
     body.education-ready main,body.education-ready footer{margin-left:238px}
@@ -102,6 +106,9 @@
     <nav class="edu-side-nav">
       <a href="#top" class="active"><span class="side-icon">⌂</span>Bosh sahifa</a>
       <a href="#kabinet"><span class="side-icon">▣</span>Mening kabinetim</a>
+      <a href="#ustoz-kabinet" data-teacher-only hidden><span class="side-icon">✦</span>Ustoz kabineti</a>
+      <a href="#ustoz-darslar" data-teacher-only hidden><span class="side-icon">▣</span>Mening mashg‘ulotlarim</a>
+      <a href="#ustoz-oquvchilar" data-teacher-only hidden><span class="side-icon">♙</span>O‘quvchilarim</a>
       <a href="#darslar"><span class="side-icon">◷</span>Mening darslarim</a>
       <a href="#jadval"><span class="side-icon">▦</span>Darslar jadvali</a>
       <a href="#ustozlar"><span class="side-icon">♙</span>O‘qituvchilar</a>
@@ -132,6 +139,20 @@
           </div>
         </article>
       </div>
+      <section class="edu-panel teacher-workspace" id="teacherWorkspace" hidden style="margin-top:14px">
+        <div class="section-head"><div><div class="eyebrow">USTOZLAR UCHUN ISH MAYDONI</div><h2>O‘qituvchi boshqaruv paneli</h2><p>Darslaringizni rejalashtirish, o‘quvchilar bilan ishlash va ta’lim materiallarini boshqarish uchun yagona markaz.</p></div></div>
+        <div class="edu-stat-grid">
+          <div class="edu-stat"><b id="teacherVerification">Tekshirilmoqda</b><small>Ustoz profili holati</small></div>
+          <div class="edu-stat"><b>—</b><small>Faol mashg‘ulotlar · ulanish kutilmoqda</small></div>
+          <div class="edu-stat"><b>—</b><small>O‘quvchilar · ulanish kutilmoqda</small></div>
+        </div>
+        <div class="edu-shortcuts">
+          <a href="#ustoz-darslar">Mashg‘ulotlarim →</a>
+          <a href="#ustoz-oquvchilar">O‘quvchilarim →</a>
+          <a href="#videoDarslar">Tanishtiruv videosi →</a>
+          <a href="#yaratish">Dars yoki kurs taklif qilish →</a>
+        </div>
+      </section>
     </section>
     <div class="wrap hero">
       <div class="hero-grid">
@@ -158,6 +179,14 @@
       </div>
     </div>
 
+    <section class="wrap edu-workspace-section" id="ustoz-darslar" data-teacher-section hidden>
+      <div class="section-head"><div><div class="eyebrow">O‘QITUVCHI ISH JARAYONI</div><h2>Mening mashg‘ulotlarim</h2><p>Individual darslar va guruh mashg‘ulotlarini shu yerdan boshqarasiz.</p></div></div>
+      <div class="edu-empty">Hozircha rejalashtirilgan mashg‘ulotlar mavjud emas. Dars yaratish va vaqt belgilash moduli ma’lumotlar bazasiga ulangach, mashg‘ulotlaringiz shu yerda ko‘rinadi.<div class="edu-shortcuts" style="justify-content:center"><a href="#yaratish">Yangi dars taklif qilish →</a><a href="#jadval">Jadvalni ko‘rish →</a></div></div>
+    </section>
+    <section class="wrap edu-workspace-section" id="ustoz-oquvchilar" data-teacher-section hidden>
+      <div class="section-head"><div><div class="eyebrow">USTOZ VA O‘QUVCHI HAMKORLIGI</div><h2>O‘quvchilarim</h2><p>Guruhlar, darsga yozilgan o‘quvchilar va ularning o‘quv jarayoni.</p></div></div>
+      <div class="edu-empty">Hozircha sizga biriktirilgan o‘quvchilar yo‘q. O‘quvchini darsga qabul qilish, guruh tarkibi va davomat funksiyalari keyingi backend bosqichida ulanadi. Shaxsiy ma’lumotlar faqat tegishli ruxsatga ega ustozga ko‘rsatiladi.</div>
+    </section>
     <section class="wrap edu-workspace-section" id="darslar">
       <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM JARAYONI</div><h2>Mening darslarim</h2><p>Yozilgan individual mashg‘ulotlar va guruh darslaringiz shu yerda ko‘rinadi.</p></div></div>
       <div class="edu-empty">Hozircha siz yozilgan darslar yo‘q. O‘qituvchi tanlang yoki kurslarni ko‘rib chiqing. Darsga yozilish va tasdiqlash funksiyasi keyingi ulash bosqichida ishga tushadi.<div class="edu-shortcuts" style="justify-content:center"><a href="#ustozlar">O‘qituvchi topish →</a><a href="#kurslar">Kurslarni ko‘rish →</a></div></div>
@@ -302,6 +331,14 @@
         $("workspaceRoleStat").textContent=roleLabel(profile.role);
         $("workspaceSubjects").textContent=Array.isArray(profile.subjects)&&profile.subjects.length?profile.subjects.join(" · "):"Fan yo‘nalishlari hali kiritilmagan";
         $("workspaceStatus").textContent=role==="teacher"?"O‘qituvchi profilingiz saqlangan. Ommaviy ustoz sifatida chiqish uchun tasdiqlash holati alohida tekshiriladi.":"O‘quvchi profilingiz saqlangan. Fan va darslarni tanlab ta’lim yo‘lingizni boshlashingiz mumkin.";
+        const teacher=role==="teacher";
+        $("teacherWorkspace").hidden=!teacher;
+        document.querySelectorAll("[data-teacher-only]").forEach(link=>link.hidden=!teacher);
+        document.querySelectorAll("[data-teacher-section]").forEach(section=>section.hidden=!teacher);
+        if(teacher){
+          const status=profile.teacher_verification_status||"unverified";
+          $("teacherVerification").textContent=({verified:"Tasdiqlangan",pending:"Tekshiruvda",rejected:"Qayta ko‘rib chiqish kerak",unverified:"Tasdiqlanmagan"})[status]||"Holat noma’lum";
+        }
       }
       document.body.classList.add("education-ready");
       $("educationGate").hidden=true;
