@@ -34,8 +34,18 @@ cross join lateral (
 ) s
 where p.display_name='Published Teacher';
 
-DO $$
+DO $
 BEGIN
+  IF to_regprocedure('idea_app.education_teacher_public_subject_is_visible(uuid,uuid)') IS NOT NULL THEN
+    RAISE EXCEPTION 'RLS helper must not live in the API-exposed idea_app schema';
+  END IF;
+  IF to_regprocedure('idea_private.education_teacher_public_subject_is_visible(uuid,uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Private RLS helper is missing';
+  END IF;
+  IF NOT has_function_privilege('anon','idea_private.education_teacher_public_subject_is_visible(uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','idea_private.education_teacher_public_subject_is_visible(uuid,uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'RLS roles need execute permission for the private helper';
+  END IF;
   IF has_table_privilege('anon','idea_app.education_teacher_public_profiles','INSERT')
      OR has_table_privilege('anon','idea_app.education_teacher_public_profiles','UPDATE')
      OR has_table_privilege('anon','idea_app.education_teacher_public_profiles','DELETE')
@@ -48,7 +58,12 @@ BEGIN
      OR has_column_privilege('anon','idea_app.education_teacher_public_profiles','teacher_verified','SELECT')
      OR has_column_privilege('anon','idea_app.education_teacher_public_profiles','publication_state','SELECT')
      OR has_column_privilege('anon','idea_app.education_teacher_public_profiles','moderator_approved_at','SELECT')
-     OR has_column_privilege('anon','idea_app.education_teacher_public_profiles','teacher_consent_at','SELECT') THEN
+     OR has_column_privilege('anon','idea_app.education_teacher_public_profiles','teacher_consent_at','SELECT')
+     OR has_column_privilege('authenticated','idea_app.education_teacher_public_profiles','user_id','SELECT')
+     OR has_column_privilege('authenticated','idea_app.education_teacher_public_profiles','teacher_verified','SELECT')
+     OR has_column_privilege('authenticated','idea_app.education_teacher_public_profiles','publication_state','SELECT')
+     OR has_column_privilege('authenticated','idea_app.education_teacher_public_profiles','moderator_approved_at','SELECT')
+     OR has_column_privilege('authenticated','idea_app.education_teacher_public_profiles','teacher_consent_at','SELECT') THEN
     RAISE EXCEPTION 'Private ownership and workflow columns must not be selectable';
   END IF;
 END
