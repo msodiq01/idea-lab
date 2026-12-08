@@ -22,7 +22,7 @@ insert into idea_app.education_teacher_public_profiles (
  ('00000000-0000-4000-8000-000000000002','Private Teacher','Private bio',
   array['uz'],'group',true,'private',null,null,null),
  ('00000000-0000-4000-8000-000000000003','Unverified Teacher','Unverified bio',
-  array['ru'],'both',false,'published',now(),now(),now()),
+  array['ru'],'both',false,'approved',now(),now(),null),
  ('00000000-0000-4000-8000-000000000004','Withdrawn Teacher','Withdrawn bio',
   array['uz'],'group',true,'withdrawn',now(),now(),null);
 
