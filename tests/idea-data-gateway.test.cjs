@@ -357,3 +357,32 @@ test("account page offers separate Supabase sign-up and sign-in with live public
   assert.ok(config.includes("sb_publishable_"));
   assert.doesNotMatch(config, /service_role\\s*[:=]|secret_key\\s*[:=]|database_password\\s*[:=]/i);
 });
+
+test("education subject catalogue uses the fixed public read-only RPC", async () => {
+  const rows = [{
+    category_slug: "languages", category_name_uz: "Tillar", category_name_ru: "Языки", category_name_en: "Languages",
+    subject_slug: "english-language", subject_name_uz: "Ingliz tili", subject_name_ru: "Английский язык", subject_name_en: "English language"
+  }];
+  const { api, calls } = load({ rpcData: rows });
+  const result = await api.listEducationSubjectCatalog();
+  assert.equal(result.ok, true);
+  assert.equal(result.data[0].subject_slug, "english-language");
+  assert.deepEqual(calls.filter(call => call.method === "rpc").map(call => call.name), ["idea_lab_list_education_subject_catalog"]);
+  assert.deepEqual(calls.find(call => call.method === "rpc").args, {});
+});
+
+test("education subject catalogue rejects malformed RPC rows", async () => {
+  const { api, calls } = load({ rpcData: [{ category_slug: "bad slug" }] });
+  const result = await api.listEducationSubjectCatalog();
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, "INVALID_EDUCATION_CATALOG");
+  assert.equal(calls.filter(call => call.method === "rpc").length, 1);
+});
+
+test("education subject catalogue does not issue a request in offline mode", async () => {
+  const { api, calls } = load({ configure: false });
+  const result = await api.listEducationSubjectCatalog();
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, "BACKEND_NOT_CONFIGURED");
+  assert.equal(calls.length, 0);
+});

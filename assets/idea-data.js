@@ -113,6 +113,25 @@
         schemaExposureRequired: false
       });
     },
+    listEducationSubjectCatalog() {
+      return runPublicCommand("idea_lab_list_education_subject_catalog", {}).then(result => {
+        if (!result.ok) return result;
+        if (!Array.isArray(result.data) || result.data.some(row =>
+          !row || typeof row.category_slug !== "string" ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.category_slug) ||
+          !requiredText(row.category_name_uz, 2, 100) ||
+          !requiredText(row.category_name_ru, 2, 100) ||
+          !requiredText(row.category_name_en, 2, 100) ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(row.subject_slug || "")) ||
+          !requiredText(row.subject_name_uz, 2, 100) ||
+          !requiredText(row.subject_name_ru, 2, 100) ||
+          !requiredText(row.subject_name_en, 2, 100)
+        )) {
+          return fail("INVALID_EDUCATION_CATALOG", "Ta’lim fanlari katalogi formati noto‘g‘ri.");
+        }
+        return { ok: true, data: result.data, error: null };
+      });
+    },
     listPublicProjects(options = {}) {
       return queryView(VIEWS.projects, query => query
         .order("published_at", { ascending: false })
