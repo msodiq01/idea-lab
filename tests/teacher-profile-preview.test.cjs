@@ -17,7 +17,7 @@ test("teacher profile preview uses the existing profile field constraints", () =
 });
 
 test("teacher profile preview never sends or persists private form data", () => {
-  assert.match(html, /Hech qanday ma’lumotni saqlamaydi/);
+  assert.match(html, /Kiritilgan ma’lumotlar serverga yuborilmaydi/);
   assert.match(html, /Hech narsa saqlanmadi yoki yuborilmadi/);
   assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|localStorage|sessionStorage|supabase\.createClient|\.from\(/i);
 });
