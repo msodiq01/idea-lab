@@ -143,7 +143,7 @@
       .order("published_at", { ascending: false })
       .limit(30);
     if (publicResult.error) {
-      feed.replaceChildren(textNode("div", "empty", "Videolarni yuklash hozircha imkoni bo‘lmadi. Ma’lumotlar bazasi migratsiyasi va ruxsatlarini tekshirish kerak."));
+      feed.replaceChildren(textNode("div", "empty", "Video darslar katalogi hozircha tayyorlanmoqda. Tasdiqlangan videolar shu yerda ko‘rinadi."));
     } else {
       renderPublicVideos(publicResult.data || []);
     }
