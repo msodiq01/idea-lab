@@ -290,15 +290,14 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, idea_app
-as $
+as $$
   select exists (
     select 1
       from idea_app.education_session_enrollments e
      where e.session_id = p_session_id
        and e.student_id = (select auth.uid())
   );
-$;
-
+$$;
 revoke all on function idea_app.is_education_session_enrolled(uuid) from public;
 grant execute on function idea_app.is_education_session_enrolled(uuid) to anon, authenticated;
 
