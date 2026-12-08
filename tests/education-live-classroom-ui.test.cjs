@@ -18,7 +18,7 @@ test("education page loads the live classroom module after session management", 
 
 test("classroom obtains a short-lived token from the protected Supabase function", () => {
   assert.match(classroom, /functions\.invoke\("education-livekit-token"/);
-  assert.match(classroom, /body: \{ sessionId: activeSessionId \}/);
+  assert.match(classroom, /body: \{ sessionId \}/);
   assert.match(gateway, /ttl: "10m"/);
   assert.match(gateway, /session\.status !== "published"/);
 });
@@ -44,7 +44,7 @@ test("classroom supports remote tracks, participant updates, and clean disconnec
   for (const event of ["TrackSubscribed", "TrackUnsubscribed", "ParticipantConnected", "ParticipantDisconnected"]) {
     assert.ok(classroom.includes("RoomEvent." + event), "missing " + event);
   }
-  assert.match(classroom, /room\.disconnect\(\)/);
+  assert.match(classroom, /attemptRoom\.disconnect\(\)/);
   assert.match(classroom, /setScreenShareEnabled/);
 });
 
