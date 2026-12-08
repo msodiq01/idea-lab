@@ -9,6 +9,8 @@
   let activeRole = null;
   let ownSessions = [];
   let availableSessions = [];
+  let studentEnrollmentRows = [];
+  let studentSessionsById = new Map();
 
   const labels = {
     draft: "Qoralama",
@@ -76,6 +78,67 @@
       return;
     }
     root.replaceChildren(...rows.map((row) => renderSessionCard(row, "student")));
+  }
+  function renderStudentEnrollment(row) {
+    const session = studentSessionsById.get(row.session_id);
+    const card = node("article", "card", "");
+    const head = node("div", "course-top", "");
+    head.append(node("span", "tag", session?.session_type === "group" ? "Guruh mashg‘uloti" : "Individual dars"));
+    head.append(statusTag(row.status));
+    card.append(head);
+    card.append(
+      node("h3", "", session ? session.title : "Mashg‘ulot"),
+      node("p", "", session ? session.subject + " · " + formatDate(session.starts_at, session.timezone) + " · " + session.duration_minutes + " daqiqa" : "Mashg‘ulot ma’lumoti")
+    );
+    if (row.status === "confirmed" && session?.status === "published") {
+      const join = node("button", "smallbtn hot", "Jonli darsga kirish");
+      join.type = "button";
+      join.addEventListener("click", () => {
+        if (window.IDEA_EDU_CLASSROOM) window.IDEA_EDU_CLASSROOM.open(session.id, "student");
+        else message("studentLessonsMessage", "Jonli sinfxona moduli yuklanmadi.", true);
+      });
+      card.append(join);
+    }
+    if (row.status === "pending") {
+      const cancel = node("button", "smallbtn", "Yozilishni bekor qilish");
+      cancel.type = "button";
+      cancel.addEventListener("click", async () => {
+        cancel.disabled = true;
+        try {
+          const result = await db(client).from("education_session_enrollments")
+            .delete().eq("id", row.id).select("id").single();
+          if (result.error) throw result.error;
+          message("studentLessonsMessage", "Yozilish so‘rovi bekor qilindi.");
+          await loadStudent();
+        } catch (error) {
+          message("studentLessonsMessage", error.message || "Yozilishni bekor qilib bo‘lmadi.", true);
+          cancel.disabled = false;
+        }
+      });
+      card.append(cancel);
+    }
+    return card;
+  }
+
+  function applyStudentLessonFilters() {
+    const root = $("studentEnrollmentsList");
+    if (!root) return;
+    const query = ($("studentLessonSearch")?.value || "").trim().toLocaleLowerCase("uz");
+    const status = $("studentLessonStatus")?.value || "";
+    const rows = studentEnrollmentRows.filter((row) => {
+      const session = studentSessionsById.get(row.session_id);
+      const searchable = [session?.title, session?.subject].filter(Boolean).join(" ").toLocaleLowerCase("uz");
+      return (!query || searchable.includes(query)) && (!status || row.status === status);
+    });
+    const count = $("studentLessonCount");
+    if (count) count.textContent = rows.length + " ta dars yozilishi";
+    if (!rows.length) {
+      empty(root, studentEnrollmentRows.length
+        ? "Tanlangan filtr bo‘yicha dars topilmadi."
+        : "Siz hali biror mashg‘ulotga yozilmagansiz. Ochiq mashg‘ulotlardan o‘zingizga mos darsni tanlang.");
+      return;
+    }
+    root.replaceChildren(...rows.map(renderStudentEnrollment));
   }
 
   async function getContext(role) {
@@ -276,29 +339,9 @@
     }
     const byId = new Map(sessionRows.map((row) => [row.id, row]));
 
-    if (!mine.length) empty(enrollments, "Siz hali biror mashg‘ulotga yozilmagansiz.");
-    else {
-      enrollments.replaceChildren();
-      mine.forEach((row) => {
-        const session = byId.get(row.session_id);
-        const card = node("article", "card", "");
-        card.append(
-          node("h3", "", session ? session.title : "Mashg‘ulot"),
-          node("p", "", (session ? session.subject + " · " + formatDate(session.starts_at, session.timezone) : "Mashg‘ulot ma’lumoti") +
-            " · " + (labels[row.status] || row.status))
-        );
-        if (row.status === "confirmed" && session?.status === "published") {
-          const join = node("button", "smallbtn hot", "Jonli darsga kirish");
-          join.type = "button";
-          join.addEventListener("click", () => {
-            if (window.IDEA_EDU_CLASSROOM) window.IDEA_EDU_CLASSROOM.open(session.id, "student");
-            else message("openSessionsMessage", "Jonli sinfxona moduli yuklanmadi.", true);
-          });
-          card.append(join);
-        }
-        enrollments.append(card);
-      });
-    }
+    studentEnrollmentRows = mine;
+    studentSessionsById = byId;
+    applyStudentLessonFilters();
 
     const confirmed = mine.filter((row) => row.status === "confirmed")
       .map((row) => byId.get(row.session_id)).filter(Boolean)
@@ -393,6 +436,14 @@
       message(target, error.message || "Mashg‘ulotlar yuklanmadi.", true);
     }
   }
+
+  ["studentLessonSearch", "studentLessonStatus"].forEach((id) => {
+    const control = $(id);
+    if (control && !control.dataset.bound) {
+      control.dataset.bound = "true";
+      control.addEventListener(id === "studentLessonSearch" ? "input" : "change", applyStudentLessonFilters);
+    }
+  });
 
   ["openSessionSearch", "openSessionType", "openSessionSort"].forEach((id) => {
     const control = $(id);
