@@ -34,6 +34,18 @@
     .gate-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.gate-field{display:grid;gap:6px}.gate-field.full{grid-column:1/-1}.gate-field label{font-size:11px;color:#d9d3f2;font-weight:700}.gate-field input,.gate-field textarea,.gate-field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1123;color:var(--text);font:12px Inter;min-width:0}.gate-field textarea{min-height:88px;resize:vertical}.gate-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}.gate-message{min-height:22px;margin-top:14px;color:#cbb9ff;font-size:12px}.gate-avatar{width:76px;height:76px;border-radius:20px;object-fit:cover;background:#252044;border:1px solid var(--line)}
     @media(max-width:580px){.edu-gate{padding:20px;margin-top:22px}.gate-grid,.gate-form{grid-template-columns:1fr}.gate-field.full{grid-column:auto}}
 
+  
+    /* IDEA LAB Education workspace sidebar */
+    .edu-sidebar{display:none}
+    body.education-ready .edu-sidebar{display:block;position:fixed;z-index:18;left:0;top:73px;bottom:0;width:238px;padding:22px 14px;background:rgba(12,16,32,.97);border-right:1px solid var(--line);overflow-y:auto}
+    .edu-side-label{padding:0 12px 10px;color:#9b8cbe;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
+    .edu-side-nav{display:grid;gap:5px}
+    .edu-side-nav a{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid transparent;border-radius:11px;color:#c2c7d9;font-size:12px;font-weight:700;transition:.18s}
+    .edu-side-nav a:hover,.edu-side-nav a.active{background:rgba(150,103,255,.14);border-color:rgba(150,103,255,.22);color:#fff}
+    .edu-side-nav .side-icon{width:22px;text-align:center;font-size:16px}
+    body.education-ready main,body.education-ready footer{margin-left:238px}
+    body.education-ready main .wrap{width:min(1080px,94%)}
+    @media(max-width:760px){body.education-ready .edu-sidebar{position:sticky;top:62px;bottom:auto;width:100%;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;white-space:nowrap}body.education-ready .edu-side-label{display:none}.edu-side-nav{display:flex;gap:6px;width:max-content}.edu-side-nav a{padding:9px 11px;flex:0 0 auto}body.education-ready main,body.education-ready footer{margin-left:0}body.education-ready main .wrap{width:min(1160px,92%)}}
   </style>
 </head>
 <body>
