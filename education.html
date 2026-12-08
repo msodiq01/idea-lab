@@ -490,6 +490,40 @@
   })();
   </script>
 
+  <script>
+  (function () {
+    "use strict";
+    const byId = (id) => document.getElementById(id);
+    document.addEventListener("idea:education-student-summary", (event) => {
+      const data = event.detail || {};
+      if (byId("studentConfirmedCount")) byId("studentConfirmedCount").textContent = String(data.confirmedCount ?? 0);
+      if (byId("studentPendingCount")) byId("studentPendingCount").textContent = String(data.pendingCount ?? 0);
+      if (byId("studentAvailableCount")) byId("studentAvailableCount").textContent = String(data.availableCount ?? 0);
+      const next = byId("studentNextLesson");
+      if (!next) return;
+      next.replaceChildren();
+      const label = document.createElement("small");
+      label.textContent = "Keyingi dars";
+      const title = document.createElement("b");
+      const detail = document.createElement("span");
+      if (data.nextLesson) {
+        title.textContent = data.nextLesson.title || "Ta’lim mashg‘uloti";
+        try {
+          detail.textContent = new Intl.DateTimeFormat("uz-UZ", {
+            dateStyle: "full", timeStyle: "short", timeZone: data.nextLesson.timezone || "Asia/Tashkent"
+          }).format(new Date(data.nextLesson.starts_at));
+        } catch (_) {
+          detail.textContent = new Date(data.nextLesson.starts_at).toLocaleString();
+        }
+      } else {
+        title.textContent = "Hozircha yaqinlashayotgan dars yo‘q";
+        detail.textContent = "Darsga yoziling yoki ustoz tasdiqlagan mashg‘ulotni kuting.";
+      }
+      next.append(label, title, detail);
+    });
+  })();
+  </script>
+
   <script src="assets/education-videos.js" defer></script>
   <script src="assets/education-sessions.js" defer></script>
   <script src="assets/education-live-classroom.js" defer></script>
