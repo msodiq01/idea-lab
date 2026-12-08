@@ -71,3 +71,9 @@ test("reconnect events update classroom state and unexpected disconnect resets c
   assert.match(classroom, /function clearClassroomMedia\(\)/);
   assert.match(classroom, /removeAllListeners\(\)/);
 });
+
+test("remote participant disconnect removes audio media elements", () => {
+  assert.match(classroom, /audio\.dataset\.icParticipantSid = participant\.sid/);
+  assert.match(classroom, /element\.dataset\.icParticipantSid === participant\.sid/);
+  assert.match(classroom, /element\.srcObject = null/);
+});
