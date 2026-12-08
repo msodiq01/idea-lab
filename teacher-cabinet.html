@@ -137,10 +137,10 @@
         <p class="subject-hint">Asosiy ma’lumotlaringizni kiriting. Keyin yakuniy ko‘rib chiqishda qaysi ma’lumotlar ommaviy profil uchun nomzod, qaysilari esa maxfiy ekanini ajratib ko‘rasiz.</p>
         <form id="teacher-profile-review-form" novalidate>
           <div class="profile-form-grid">
-            <div class="profile-field profile-field-wide"><label for="teacher-display-name">Ism va familiya *</label><input id="teacher-display-name" name="display_name" type="text" minlength="2" maxlength="120" autocomplete="name" required placeholder="Ism Familiya"><small>2–120 belgi.</small></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-display-name">Ism va familiya *</label><input id="teacher-display-name" name="display_name" type="text" minlength="2" maxlength="100" autocomplete="name" required placeholder="Ism Familiya"><small>2–100 belgi (ommaviy profil chegarasi).</small></div>
             <div class="profile-field"><label for="teacher-experience">Tajriba (yil) *</label><input id="teacher-experience" name="experience_years" type="number" min="0" max="60" step="1" required value="0"><small>0–60 yil.</small></div>
             <div class="profile-field"><label for="teacher-method">O‘qitish uslubim *</label><input id="teacher-method" name="teaching_method" type="text" minlength="2" maxlength="300" required placeholder="Masalan, amaliy mashqlar va muhokama"><small>2–300 belgi.</small></div>
-            <div class="profile-field profile-field-wide"><label for="teacher-bio">Qisqacha tanishtiruv</label><textarea id="teacher-bio" name="bio" maxlength="1200" rows="4" placeholder="O‘quvchilarga qanday yordam berishingiz haqida..."></textarea><small>Majburiy emas, 1 200 belgigacha.</small></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-bio">Qisqacha tanishtiruv</label><textarea id="teacher-bio" name="bio" maxlength="600" rows="4" placeholder="O‘quvchilarga qanday yordam berishingiz haqida..."></textarea><small>Majburiy emas, 600 belgigacha (ommaviy profil chegarasi).</small></div>
             <div class="profile-field profile-field-wide"><label for="teacher-qualifications">Malaka va ta’lim haqida ma’lumot *</label><textarea id="teacher-qualifications" name="qualifications" minlength="2" maxlength="1500" rows="4" required placeholder="Ta’limingiz, malakangiz va tegishli tajribangiz..."></textarea><small>2–1 500 belgi. Bu ma’lumot maxfiy ko‘rib chiqish uchun mo‘ljallangan.</small></div>
           </div>
           <p id="profile-form-status" class="subject-hint" role="status" aria-live="polite">Ma’lumotlar faqat ushbu sahifa xotirasida. Hozircha serverga saqlanmaydi.</p>
@@ -551,27 +551,31 @@
     const name=clean(fields.name.value),bio=clean(fields.bio.value);
     const experience=fields.experience.value;
     const method=clean(fields.method.value),qualifications=clean(fields.qualifications.value);
-    if(name.length<2||name.length>120)return showValidation("Ism va familiya 2–120 belgi bo‘lishi kerak.",fields.name);
+    if(name.length<2||name.length>100)return showValidation("Ommaviy profil uchun ism va familiya 2–100 belgi bo‘lishi kerak.",fields.name);
     if(experience===""||!Number.isInteger(Number(experience))||Number(experience)<0||Number(experience)>60)
       return showValidation("Tajriba 0–60 oralig‘idagi butun son bo‘lishi kerak.",fields.experience);
     if(method.length<2||method.length>300)return showValidation("O‘qitish uslubi 2–300 belgi bo‘lishi kerak.",fields.method);
-    if(bio.length>1200)return showValidation("Tanishtiruv 1 200 belgidan oshmasligi kerak.",fields.bio);
+    if(bio.length>600)return showValidation("Ommaviy profil uchun tanishtiruv 600 belgidan oshmasligi kerak.",fields.bio);
     if(qualifications.length<2||qualifications.length>1500)
       return showValidation("Malaka va ta’lim ma’lumoti 2–1 500 belgi bo‘lishi kerak.",fields.qualifications);
     const subjects=selectedLabels("selected-subjects");
     if(!subjects.length){status.textContent="Avval kamida bitta fan tanlang. Fanlar bo‘limiga qayting.";document.getElementById("subjectsNav")?.focus();return;}
     const languages=selectedLabels("selected-languages");
-    const formats=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]"))
-      .map(button=>button.querySelector("b")?.textContent||button.dataset.format);
+    if(languages.length>8){status.textContent="Ommaviy profil hozircha ko‘pi bilan 8 ta tilni qabul qiladi. Tillar bo‘limida tanlovni 8 tagacha kamaytiring.";document.getElementById("languagesNav")?.focus();return;}
+    const formatKeys=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]")).map(button=>button.dataset.format);
+    const publicFormats=formatKeys.filter(key=>key==="individual"||key==="group");
+    if(!publicFormats.length){status.textContent="Ommaviy profil uchun individual yoki guruhli dars formatidan kamida bittasini tanlang.";document.getElementById("lessonFormatsNav")?.focus();return;}
+    const publicLessonFormat=publicFormats.length===2?"both":publicFormats[0];
     publicBox.replaceChildren();privateBox.replaceChildren();
     addPair(publicBox,"Ism va familiya",name);
     addPair(publicBox,"Tanishtiruv",bio);
-    addPair(publicBox,"O‘qitiladigan fanlar",subjects.join(", "));
+    addPair(publicBox,"O‘qitiladigan fanlar (ko‘rib chiqish nusxasi)",subjects.join(", "));
     addPair(publicBox,"Muloqot tillari",languages.join(", "));
     addPair(publicBox,"Tajriba",Number(experience)+" yil");
-    addPair(publicBox,"O‘qitish uslubi",method);
-    addPair(publicBox,"Tanlangan dars formatlari",formats.join(", "));
+    addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
+    addPair(privateBox,"O‘qitish uslubi (hozircha maxfiy)",method);
     addPair(privateBox,"Malaka va ta’lim ma’lumoti",qualifications);
+    addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
     addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
     preview.hidden=false;
     status.textContent="Ko‘rib chiqish nusxasi tayyorlandi. Ma’lumotlar serverga yuborilmadi va saqlanmadi.";
