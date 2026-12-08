@@ -32,4 +32,6 @@ test("education moderator workflow explicitly blocks parallel role systems and p
   assert.match(doc, /No production migration, deployment, or role assignment/i);
   assert.match(doc, /explicit teacher consent/i);
   assert.match(doc, /append-only audit/i);
+  assert.match(doc, /historical status/i);
+  assert.match(doc, /Never weaken the server-side role check/i);
 });
