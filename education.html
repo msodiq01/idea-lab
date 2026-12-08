@@ -43,6 +43,18 @@
     .edu-side-nav a{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid transparent;border-radius:11px;color:#c2c7d9;font-size:12px;font-weight:700;transition:.18s}
     .edu-side-nav a:hover,.edu-side-nav a.active{background:rgba(150,103,255,.14);border-color:rgba(150,103,255,.22);color:#fff}
     .edu-side-nav .side-icon{width:22px;text-align:center;font-size:16px}
+    .edu-dashboard{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:0 auto 26px}
+    .edu-panel{background:linear-gradient(145deg,rgba(23,29,53,.96),rgba(15,20,38,.96));border:1px solid var(--line);border-radius:17px;padding:20px}
+    .edu-panel h2,.edu-panel h3{margin:0 0 8px}.edu-panel p{margin:0;color:var(--muted);font-size:12px}
+    .edu-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+    .edu-stat{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+    .edu-stat b{display:block;font-size:13px}.edu-stat small{font-size:10px;color:var(--muted)}
+    .edu-empty{padding:22px;border:1px dashed rgba(150,103,255,.32);border-radius:15px;color:var(--muted);font-size:12px;text-align:center;background:rgba(150,103,255,.04)}
+    .edu-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .edu-shortcuts a{font-size:11px;font-weight:800;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04)}
+    .edu-workspace-section{scroll-margin-top:95px}
+    @media(max-width:800px){.edu-dashboard{grid-template-columns:1fr}}
+    @media(max-width:560px){.edu-stat-grid{grid-template-columns:1fr 1fr}.edu-panel{padding:16px}}
     body.education-ready main,body.education-ready footer{margin-left:238px}
     body.education-ready main .wrap{width:min(1080px,94%)}
     @media(max-width:760px){body.education-ready .edu-sidebar{position:sticky;top:62px;bottom:auto;width:100%;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;white-space:nowrap}body.education-ready .edu-side-label{display:none}.edu-side-nav{display:flex;gap:6px;width:max-content}.edu-side-nav a{padding:9px 11px;flex:0 0 auto}body.education-ready main,body.education-ready footer{margin-left:0}body.education-ready main .wrap{width:min(1160px,92%)}}
@@ -89,15 +101,38 @@
     <div class="edu-side-label">Ta’lim menyusi</div>
     <nav class="edu-side-nav">
       <a href="#top" class="active"><span class="side-icon">⌂</span>Bosh sahifa</a>
-      <a href="#rollar"><span class="side-icon">▣</span>Mening kabinetim</a>
+      <a href="#kabinet"><span class="side-icon">▣</span>Mening kabinetim</a>
+      <a href="#darslar"><span class="side-icon">◷</span>Mening darslarim</a>
+      <a href="#jadval"><span class="side-icon">▦</span>Darslar jadvali</a>
       <a href="#ustozlar"><span class="side-icon">♙</span>O‘qituvchilar</a>
       <a href="#videoDarslar"><span class="side-icon">▶</span>Video darslar</a>
       <a href="#kurslar"><span class="side-icon">▤</span>Kurslar</a>
-      <a href="#qanday"><span class="side-icon">◷</span>Darslar va jadval</a>
+      <a href="#testlar"><span class="side-icon">✓</span>Testlar</a>
+      <a href="#xabarlar"><span class="side-icon">✉</span>Xabarlar</a>
       <a href="#ilmfan"><span class="side-icon">⚛</span>Ilm-fan</a>
     </nav>
   </aside>
   <main id="top">
+    <section class="wrap edu-workspace-section" id="kabinet">
+      <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM MAYDONI</div><h2 id="workspaceWelcome">Mening kabinetim</h2><p>Ta’lim profilingiz, darslaringiz va keyingi qadamlaringiz shu yerda jamlanadi.</p></div></div>
+      <div class="edu-dashboard">
+        <article class="edu-panel">
+          <div class="tag" id="workspaceRole">Ta’lim profili</div>
+          <h3 id="workspaceName" style="margin-top:12px">Profil ma’lumotlari yuklanmoqda</h3>
+          <p id="workspaceSubjects">Fan yo‘nalishlari</p>
+          <div class="edu-shortcuts"><a href="#darslar">Mening darslarim →</a><a href="#jadval">Jadval →</a><a href="#videoDarslar">Video darslar →</a></div>
+        </article>
+        <article class="edu-panel">
+          <h3>Ta’lim holati</h3>
+          <p id="workspaceStatus">Profil ma’lumotlari tekshirilmoqda.</p>
+          <div class="edu-stat-grid">
+            <div class="edu-stat"><b>Profil</b><small>Saqlangan</small></div>
+            <div class="edu-stat"><b id="workspaceRoleStat">—</b><small>Faol rol</small></div>
+            <div class="edu-stat"><b>IDEA LAB</b><small>Ta’lim muhiti</small></div>
+          </div>
+        </article>
+      </div>
+    </section>
     <div class="wrap hero">
       <div class="hero-grid">
         <div>
@@ -123,6 +158,22 @@
       </div>
     </div>
 
+    <section class="wrap edu-workspace-section" id="darslar">
+      <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM JARAYONI</div><h2>Mening darslarim</h2><p>Yozilgan individual mashg‘ulotlar va guruh darslaringiz shu yerda ko‘rinadi.</p></div></div>
+      <div class="edu-empty">Hozircha siz yozilgan darslar yo‘q. O‘qituvchi tanlang yoki kurslarni ko‘rib chiqing. Darsga yozilish va tasdiqlash funksiyasi keyingi ulash bosqichida ishga tushadi.<div class="edu-shortcuts" style="justify-content:center"><a href="#ustozlar">O‘qituvchi topish →</a><a href="#kurslar">Kurslarni ko‘rish →</a></div></div>
+    </section>
+    <section class="wrap edu-workspace-section" id="jadval">
+      <div class="section-head"><div><div class="eyebrow">VAQTNI REJALASHTIRING</div><h2>Darslar jadvali</h2><p>Individual va guruh mashg‘ulotlari uchun rejalashtirilgan vaqtlar.</p></div></div>
+      <div class="edu-empty">Jadval hozircha bo‘sh. Darsga yozilish va o‘qituvchi jadvali ma’lumotlari ulangach, mashg‘ulotlaringiz shu yerda avtomatik ko‘rinadi.</div>
+    </section>
+    <section class="wrap edu-workspace-section" id="testlar">
+      <div class="section-head"><div><div class="eyebrow">BILIMNI BAHOLASH</div><h2>Testlar va topshiriqlar</h2><p>Fanlar bo‘yicha bilimni tekshirish va bajarilgan ishlarni kuzatish.</p></div></div>
+      <div class="edu-empty">Siz uchun hozircha test yoki topshiriq biriktirilmagan. O‘qituvchi test yaratish va natijalarni saqlash moduli ishga tushgach, bu bo‘limdan foydalanishingiz mumkin.</div>
+    </section>
+    <section class="wrap edu-workspace-section" id="xabarlar">
+      <div class="section-head"><div><div class="eyebrow">TA’LIM ALOQASI</div><h2>Xabarlar va bildirishnomalar</h2><p>Darslar, jadval o‘zgarishlari va ta’limga oid muhim xabarlar.</p></div></div>
+      <div class="edu-empty">Hozircha yangi xabarlar yo‘q. Xabar almashish moduli xavfsiz ruxsatlar va moderatsiya bilan alohida ulanadi.</div>
+    </section>
     <section class="wrap" id="rollar">
       <div class="section-head"><div><div class="eyebrow">BIR PLATFORMADA IKKI TOMON</div><h2>Bugun o‘rganing, ertaga o‘rgating</h2><p>Har bir foydalanuvchi ham o‘quvchi, ham ta’lim yaratuvchisi bo‘lishi mumkin.</p></div></div>
       <div class="split">
@@ -241,7 +292,20 @@
     async function uploadFile(file,folder,allowed,sizeLimit){if(!file)return null;if(!allowed.includes(file.type)||file.size>sizeLimit)throw new Error("Fayl turi yoki hajmi ruxsat etilgan chegaradan oshdi.");const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"pdf";const path=user.id+"/"+folder+"/"+crypto.randomUUID()+"."+ext;const result=await client.storage.from("idea-user-assets").upload(path,file,{upsert:false,contentType:file.type});if(result.error)throw result.error;return path;}
     async function loadProfiles(){const result=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(result.error)throw result.error;profiles=result.data||[];if(!profiles.length){show("gateRole");return;}renderRoleChoices();show("gateChooseProfile");}
     function renderRoleChoices(){const root=$("savedRoleChoices");root.innerHTML="";$("addSecondRole").hidden=profiles.length>=2;profiles.forEach(profile=>{const button=document.createElement("button");button.className="gate-role";button.type="button";button.innerHTML="<span>"+(profile.role==="teacher"?"👩‍🏫":"🧑‍🎓")+"</span><b>"+roleLabel(profile.role)+"</b><small>Saqlangan ta’lim profilingiz bilan davom eting</small>";button.addEventListener("click",()=>enterWorkspace(profile.role));root.appendChild(button);});}
-    function enterWorkspace(role){if(role)document.body.dataset.educationRole=role;document.body.classList.add("education-ready");$("educationGate").hidden=true;}
+    function enterWorkspace(role){
+      if(role)document.body.dataset.educationRole=role;
+      const profile=profiles.find(item=>item.role===role)||profiles[0]||null;
+      if(profile){
+        $("workspaceWelcome").textContent="Xush kelibsiz, "+(profile.display_name||"foydalanuvchi");
+        $("workspaceName").textContent=profile.display_name||"Ta’lim foydalanuvchisi";
+        $("workspaceRole").textContent=roleLabel(profile.role);
+        $("workspaceRoleStat").textContent=roleLabel(profile.role);
+        $("workspaceSubjects").textContent=Array.isArray(profile.subjects)&&profile.subjects.length?profile.subjects.join(" · "):"Fan yo‘nalishlari hali kiritilmagan";
+        $("workspaceStatus").textContent=role==="teacher"?"O‘qituvchi profilingiz saqlangan. Ommaviy ustoz sifatida chiqish uchun tasdiqlash holati alohida tekshiriladi.":"O‘quvchi profilingiz saqlangan. Fan va darslarni tanlab ta’lim yo‘lingizni boshlashingiz mumkin.";
+      }
+      document.body.classList.add("education-ready");
+      $("educationGate").hidden=true;
+    }
     async function init(){const auth=window.IDEALAB_AUTH;const configured=auth&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok;if(!configured){show("gateLogin");msg("Akkaunt xizmati hozircha ulanmagan. Tizim tayyor bo‘lmaguncha ta’lim bo‘limi ochilmaydi.");return;}client=auth.getClient();try{const result=await auth.getSession();if(!result.ok){show("gateLogin");msg((result.error&&result.error.message)||"Akkaunt sessiyasini tekshirib bo‘lmadi.");return;}user=result.data&&result.data.session&&result.data.session.user;if(!user){show("gateLogin");return;}await loadProfiles();}catch(error){show("gateLoading");$("gateLoadingText").textContent="Ta’lim profilingizni yuklashda muammo yuz berdi.";const detail=[error&&error.code,error&&error.message].filter(Boolean).join(" — ");$("gateLoadingError").textContent="Xatolik: "+(detail||"Noma’lum xatolik")+". Sahifani qayta yuklab ko‘ring. Muammo davom etsa, shu xabarni yuboring."; $("retryEducation").hidden=false;}}
     $("retryEducation").addEventListener("click",()=>location.reload());
     $("eduAvatar").addEventListener("change",event=>{const file=event.target.files[0];selectedPhoto=file||null;if(file){$("eduAvatarPreview").src=URL.createObjectURL(file);$("eduAvatarPreview").hidden=false;}});
