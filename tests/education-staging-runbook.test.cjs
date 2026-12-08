@@ -8,7 +8,7 @@ const doc = fs.readFileSync(path.join(root, "docs/education-staging-setup-and-pr
 const sql = fs.readFileSync(path.join(root, "supabase/verification/education-moderator-role-preflight.sql"), "utf8");
 
 test("staging runbook separates staging from production and prohibits sharing secrets", () => {
-  assert.match(doc, /separate Supabase project/i);
+  assert.match(doc, /dedicated staging project/i);
   assert.match(doc, /hfxkiudvlmibpffrppzc/);
   assert.match(doc, /Do not import production users/i);
   assert.match(doc, /Do not paste service-role keys/i);
