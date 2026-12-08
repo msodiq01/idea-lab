@@ -301,8 +301,8 @@
   const count=root.querySelector("#format-count");
   const definitions={
     individual:{title:"Individual dars",note:"Individual dars bitta o‘quvchi uchun mo‘ljallangan.",durations:[30,45,60,90],delivery:["online","offline","hybrid"],capacity:null},
-    group:{title:"Guruhli dars",note:"Guruhda kamida 2 va ko‘pi bilan 30 o‘quvchi qatnashishi mumkin.",durations:[45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:2,max:30,initial:5}},
-    open:{title:"Ochiq dars",note:"Ochiq dars uchun 5–100 qatnashchi sig‘imini belgilang.",durations:[30,45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:5,max:100,initial:20}}
+    group:{title:"Guruhli dars",note:"Guruhdagi qatnashchilar soni belgilangan xavfsiz chegaralar ichida sozlanadi.",durations:[45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:2,max:30,initial:5}},
+    open:{title:"Ochiq dars",note:"Ochiq dars uchun qatnashchilar sig‘imini alohida belgilang.",durations:[30,45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:5,max:100,initial:20}}
   };
   const labels={online:"Onlayn",offline:"Oflayn",hybrid:"Onlayn va oflayn"};
   const selected=new Map();
