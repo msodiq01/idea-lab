@@ -92,6 +92,8 @@
     if (track.kind === "audio") {
       const audio = track.attach();
       audio.className = "ic-audio";
+      audio.dataset.icParticipantSid = participant.sid || "";
+      audio.dataset.icTrackSid = track.sid || publication?.trackSid || "";
       $("icVideos").append(audio);
       return;
     }
@@ -111,6 +113,13 @@
   function removeParticipant(participant) {
     document.querySelectorAll("[data-ic-tile]").forEach((tile) => {
       if (tile.dataset.icTile.startsWith(participant.sid + "-")) tile.remove();
+    });
+    document.querySelectorAll("[data-ic-participant-sid]").forEach((element) => {
+      if (element.dataset.icParticipantSid === participant.sid) {
+        element.pause?.();
+        element.srcObject = null;
+        element.remove();
+      }
     });
     refreshParticipants();
   }
