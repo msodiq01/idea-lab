@@ -71,8 +71,15 @@ create trigger education_intro_video_teacher_name
 before insert on idea_app.education_intro_videos
 for each row execute function idea_app.set_education_intro_video_teacher_name();
 
+-- Keep the helper outside PostgREST's exposed idea_app schema. The schema must
+-- remain absent from Supabase API "Exposed schemas"; the function returns only
+-- a boolean and is callable by RLS, not as idea_app RPC.
+create schema if not exists idea_private;
+revoke all on schema idea_private from public;
+grant usage on schema idea_private to anon, authenticated;
+
 -- SECURITY DEFINER is limited to this boolean check. It returns no profile data.
-create or replace function idea_app.is_verified_education_teacher(p_user_id uuid)
+create or replace function idea_private.is_verified_education_teacher(p_user_id uuid)
 returns boolean
 language sql
 stable
@@ -89,8 +96,8 @@ as $$
 $$;
 
 revoke all on function idea_app.set_education_intro_video_teacher_name() from public, anon, authenticated;
-revoke all on function idea_app.is_verified_education_teacher(uuid) from public;
-grant execute on function idea_app.is_verified_education_teacher(uuid) to anon, authenticated;
+revoke all on function idea_private.is_verified_education_teacher(uuid) from public;
+grant execute on function idea_private.is_verified_education_teacher(uuid) to anon, authenticated;
 
 alter table idea_app.education_intro_videos enable row level security;
 
@@ -101,7 +108,7 @@ create policy education_intro_videos_public_published
   for select to anon, authenticated
   using (
     status = 'published'
-    and idea_app.is_verified_education_teacher(teacher_id)
+    and idea_private.is_verified_education_teacher(teacher_id)
   );
 
 drop policy if exists education_intro_videos_owner_select
@@ -152,7 +159,7 @@ drop policy if exists education_intro_videos_owner_delete
 create policy education_intro_videos_owner_delete
   on idea_app.education_intro_videos
   for delete to authenticated
-  using (teacher_id = (select auth.uid()));
+  using (teacher_id = (select auth.uid()) and status = 'pending');
 
 revoke all on table idea_app.education_intro_videos from public, anon, authenticated;
 grant usage on schema idea_app to anon, authenticated;
@@ -166,7 +173,9 @@ grant update (title, description, subject, youtube_video_id, updated_at)
   on idea_app.education_intro_videos to authenticated;
 grant delete on idea_app.education_intro_videos to authenticated;
 
+comment on schema idea_private is
+  'Internal RLS helper schema. Do not add to Supabase PostgREST exposed schemas.';
 comment on table idea_app.education_intro_videos is
-  'Public teacher introduction videos. Only published videos of verified teachers are visible publicly; teacher submissions start pending.';
+  'Public teacher introduction videos. Only published videos of verified teachers are visible publicly; teacher submissions start pending. Teachers may delete only pending submissions.';
 
 commit;
