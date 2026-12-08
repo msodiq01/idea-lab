@@ -21,6 +21,11 @@ test("homepage workflow has six ordered stages", () => {
   assert.equal((html.match(/class="workflow-step"/g) || []).length, 6);
 });
 
+test("education has exactly one dedicated homepage entry point", () => {
+  assert.equal((html.match(/class="education-entry-button"/g) || []).length, 1);
+  assert.match(html, /href="education\.html"/);
+});
+
 test("related destinations are grouped within their relevant workflow stage", () => {
   for (const destination of [
     'href="projects.html"', 'href="teams.html"', 'href="specialists.html"',

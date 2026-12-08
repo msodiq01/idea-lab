@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IDEA LAB Ta’lim va ilm-fan — ustoz topish, bilim ulashish va rivojlanish uchun yagona raqamli makon.">
+  <title>Ta’lim va ilm-fan | IDEA LAB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#080b16;--panel:#111629;--panel2:#171d35;--line:rgba(255,255,255,.09);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--violet:#6f45df;--cyan:#65d8e8;--green:#69dfb0;--radius:20px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 85% 0%,rgba(112,69,223,.18),transparent 30%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1160px,92%);margin:auto}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(8,11,22,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:900;letter-spacing:.7px;font-size:20px}.brand span{color:var(--purple)}.navright{display:flex;align-items:center;gap:18px}.navright a{font-size:13px;color:var(--muted)}.back{border:1px solid var(--line);padding:9px 13px;border-radius:10px;color:var(--text)!important}
+    .hero{padding:68px 0 42px}.eyebrow{color:#c2aaff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:34px;align-items:center}.hero h1{font-size:clamp(36px,5.4vw,62px);line-height:1.06;letter-spacing:-2.7px;margin:15px 0}.gradient{background:linear-gradient(100deg,#c4a9ff,#6ed9eb);color:transparent;background-clip:text}.lead{max-width:670px;color:var(--muted);font-size:16px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.primary{background:linear-gradient(115deg,var(--violet),var(--purple));color:white;box-shadow:0 10px 30px rgba(111,69,223,.25)}.secondary{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text)}.hero-art{min-height:275px;border:1px solid rgba(165,126,255,.25);border-radius:26px;background:radial-gradient(circle at 50% 40%,rgba(150,103,255,.3),transparent 56%),linear-gradient(145deg,#171b34,#0d1224);display:grid;place-items:center;position:relative;overflow:hidden}.orbit{width:190px;height:190px;border:1px solid rgba(196,169,255,.45);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 60px rgba(150,103,255,.15)}.orbit:before,.orbit:after{content:"";position:absolute;width:245px;height:100px;border:1px solid rgba(101,216,232,.22);border-radius:50%;transform:rotate(32deg)}.orbit:after{transform:rotate(-32deg)}.core{width:104px;height:104px;border-radius:28px;background:linear-gradient(140deg,#986bff,#5834bd);display:grid;place-items:center;font-size:38px;box-shadow:0 0 55px rgba(150,103,255,.42)}.float{position:absolute;padding:9px 12px;border:1px solid var(--line);background:#171d35;border-radius:12px;font-size:12px;color:#e8e1ff}.f1{top:22px;left:18px}.f2{right:18px;top:55px}.f3{bottom:25px;left:30px}.f4{right:25px;bottom:22px}
+    .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px auto 54px}.quick a{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:15px;transition:.2s}.quick a:hover,.card:hover{border-color:rgba(150,103,255,.55);transform:translateY(-2px)}.quick b{display:block;font-size:14px}.quick small{color:var(--muted);font-size:11px}
+    section{padding:34px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:20px}.section-head h2{font-size:clamp(24px,3vw,34px);letter-spacing:-1px;margin:5px 0}.section-head p{color:var(--muted);font-size:13px;margin:0;max-width:600px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:linear-gradient(145deg,rgba(23,29,53,.96),rgba(15,20,38,.96));border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:.2s}.icon{width:43px;height:43px;border-radius:13px;background:rgba(150,103,255,.15);display:grid;place-items:center;font-size:21px;margin-bottom:14px}.card h3{font-size:16px;margin:0 0 7px}.card p{font-size:12px;color:var(--muted);margin:0 0 14px}.tag{display:inline-flex;padding:5px 9px;border-radius:30px;background:rgba(150,103,255,.13);color:#c8b4ff;font-size:10px;font-weight:700}.textlink{color:#c4a9ff;font-size:12px;font-weight:800}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.role-card{padding:24px;border-radius:22px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:flex-start}.role-card .icon{width:52px;height:52px;font-size:25px}.role-card h3{font-size:20px;margin:0 0 8px}.role-card p{color:var(--muted);font-size:13px;max-width:470px}.role-card .btn{margin-top:auto}
+    .searchbar{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;margin:18px 0}.field{width:100%;border:1px solid var(--line);background:#0d1326;color:var(--text);border-radius:11px;padding:13px 14px;outline:none}.field:focus{border-color:var(--purple)}.teacher{display:flex;gap:14px;align-items:flex-start}.avatar{width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:linear-gradient(140deg,#6d4bd4,#25365d);display:grid;place-items:center;font-weight:900}.teacher h3{margin:1px 0 4px}.teacher p{margin:0 0 10px}.meta{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.meta span{font-size:10px;color:#c5c9d8;background:rgba(255,255,255,.055);padding:5px 8px;border-radius:20px}.card-actions{display:flex;gap:8px;margin-top:14px}.smallbtn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:9px;padding:9px 11px;font-size:11px;font-weight:800}.smallbtn.hot{background:rgba(111,69,223,.23);border-color:rgba(150,103,255,.3)}
+    .course-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.course-mark{width:100%;height:105px;border-radius:13px;background:radial-gradient(circle at 75% 20%,rgba(101,216,232,.3),transparent 35%),linear-gradient(135deg,#28204e,#111a32);display:grid;place-items:center;font-size:32px;margin-bottom:14px}.price{font-weight:900;color:#d5c4ff}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:step}.step{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.step:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(150,103,255,.2);color:#d0bdff;font-weight:900;font-size:12px;margin-bottom:12px}.step b{font-size:13px}.step p{font-size:11px;color:var(--muted);margin:6px 0 0}
+    .notice{border:1px solid rgba(101,216,232,.18);background:rgba(101,216,232,.06);padding:17px;border-radius:15px;color:#c5dbe4;font-size:12px;margin-top:20px}.footer{margin-top:55px;border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:11px}.hidden{display:none!important}.empty{grid-column:1/-1;color:var(--muted);padding:25px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+    dialog{width:min(480px,92vw);border:1px solid rgba(150,103,255,.35);border-radius:20px;background:#12182d;color:var(--text);padding:24px}dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}dialog h3{margin:0 0 8px}dialog p{font-size:13px;color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+    @media(max-width:800px){.hero-grid{grid-template-columns:1fr}.hero-art{min-height:220px}.cards{grid-template-columns:repeat(2,1fr)}.quick{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.nav{min-height:62px}.navright>a:not(.back){display:none}.hero{padding:48px 0 22px}.hero h1{letter-spacing:-1.6px}.lead{font-size:14px}.hero-art{min-height:190px}.orbit{transform:scale(.8)}.quick{margin-bottom:30px}.cards,.split{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:7px}.searchbar{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.card{padding:17px}}
+  
+    body:not(.education-ready) main,body:not(.education-ready) footer{display:none!important}
+    body:not(.education-ready) .navright a:not(.back){display:none!important}
+    .edu-gate{width:min(760px,92%);margin:38px auto 70px;padding:28px;border:1px solid rgba(150,103,255,.3);border-radius:24px;background:linear-gradient(145deg,#171d35,#0e1428);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+    .edu-gate h1{font-size:clamp(25px,4vw,38px);line-height:1.12;margin:10px 0}.edu-gate p{color:var(--muted);font-size:13px}.edu-gate .gate-step{display:none}.edu-gate .gate-step.active{display:block}
+    .gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.gate-role{padding:22px;border:1px solid var(--line);border-radius:17px;background:#0d1326;color:var(--text);text-align:left}.gate-role:hover{border-color:var(--purple)}.gate-role b{display:block;font-size:17px;margin:10px 0 5px}.gate-role span{font-size:28px}
+    .gate-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.gate-field{display:grid;gap:6px}.gate-field.full{grid-column:1/-1}.gate-field label{font-size:11px;color:#d9d3f2;font-weight:700}.gate-field input,.gate-field textarea,.gate-field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1123;color:var(--text);font:12px Inter;min-width:0}.gate-field textarea{min-height:88px;resize:vertical}.gate-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}.gate-message{min-height:22px;margin-top:14px;color:#cbb9ff;font-size:12px}.gate-avatar{width:76px;height:76px;border-radius:20px;object-fit:cover;background:#252044;border:1px solid var(--line)}
+    @media(max-width:580px){.edu-gate{padding:20px;margin-top:22px}.gate-grid,.gate-form{grid-template-columns:1fr}.gate-field.full{grid-column:auto}}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">IDEA <span>LAB</span></a>
+      <div class="navright">
+        <a href="#ustozlar">Ustozlar</a>
+        <a href="#kurslar">Kurslar</a>
+        <a href="#qanday">Qanday ishlaydi?</a>
+        <a class="back" href="index.html">← Bosh sahifa</a>
+      </div>
+    </div>
+  </header>
+
+
+  <section class="edu-gate" id="educationGate" aria-live="polite">
+    <div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div>
+    <div id="gateLoading" class="gate-step active"><h1>Ta’lim maydoniga xush kelibsiz</h1><p>Akkauntingiz va ta’lim profilingiz tekshirilmoqda…</p></div>
+    <div id="gateLogin" class="gate-step"><h1>Avval IDEA LAB akkauntingizga kiring</h1><p>Ta’lim va ilm-fan bo‘limiga kirish uchun umumiy IDEA LAB akkaunti kerak. Akkauntingiz bo‘lmasa, shu sahifadan ro‘yxatdan o‘ting.</p><div class="gate-actions"><a class="btn primary" href="auth.html?next=education.html">Kirish / Ro‘yxatdan o‘tish</a></div></div>
+    <div id="gateRole" class="gate-step"><h1>Ta’limdagi rolingizni tanlang</h1><p>Bu tanlov IDEA LAB umumiy akkauntingizdan alohida saqlanadi. Keyinchalik ikkinchi rolni ham qo‘shishingiz mumkin.</p><div class="gate-grid"><button class="gate-role" type="button" data-role="student"><span>🧑‍🎓</span><b>O‘quvchi</b><small>Fan o‘rganish, ustoz topish va darslarda qatnashish</small></button><button class="gate-role" type="button" data-role="teacher"><span>👩‍🏫</span><b>O‘qituvchi</b><small>Bilim ulashish, kurs va darslar tashkil etish</small></button></div></div>
+    <div id="gateProfile" class="gate-step"><h1 id="profileHeading">Ta’lim profilingiz</h1><p id="profileIntro">Profilingizni to‘ldiring. Ma’lumotlar shaxsiy akkauntingizga bog‘lanadi.</p>
+      <form id="educationProfileForm">
+        <div class="gate-form">
+          <div class="gate-field full"><label for="eduAvatar">Shaxsiy rasm (JPG, PNG yoki WebP, 5 MB gacha)</label><input id="eduAvatar" type="file" accept="image/jpeg,image/png,image/webp" required><img id="eduAvatarPreview" class="gate-avatar" alt="Profil rasmi ko‘rinishi" hidden></div>
+          <div class="gate-field"><label for="eduDisplayName">Ism va familiya *</label><input id="eduDisplayName" maxlength="120" required></div>
+          <div class="gate-field"><label for="eduSubjects">Fan yoki yo‘nalishlar *</label><input id="eduSubjects" maxlength="300" placeholder="Masalan: matematika, ingliz tili" required></div>
+          <div class="gate-field full"><label for="eduBio">O‘zingiz haqingizda *</label><textarea id="eduBio" maxlength="1200" required placeholder="Qisqacha ma’lumot…"></textarea></div>
+          <div class="gate-field" id="studentLevelField"><label for="eduLevel">Bilim darajangiz *</label><select id="eduLevel"><option value="">Tanlang</option><option value="beginner">Boshlang‘ich</option><option value="intermediate">O‘rta</option><option value="advanced">Yuqori</option></select></div>
+          <div class="gate-field" id="studentGoalField"><label for="eduGoal">O‘rganish maqsadingiz *</label><input id="eduGoal" maxlength="500" placeholder="Masalan: imtihonga tayyorlanish"></div>
+          <div class="gate-field" id="teacherExperienceField"><label for="eduExperience">Tajriba (yil) *</label><input id="eduExperience" type="number" min="0" max="60" step="1"></div>
+          <div class="gate-field" id="teacherMethodField"><label for="eduMethod">Dars berish usulingiz *</label><input id="eduMethod" maxlength="300" placeholder="Individual, guruh, onlayn…"></div>
+          <div class="gate-field full" id="teacherQualificationField"><label for="eduQualification">Malaka va ta’lim rezyumasi *</label><textarea id="eduQualification" maxlength="1500" placeholder="Ta’lim, sertifikatlar, tajriba va yutuqlar…"></textarea></div>
+          <div class="gate-field"><label for="eduLanguages">Dars/o‘qish tillari</label><input id="eduLanguages" maxlength="150" placeholder="O‘zbek, rus, ingliz"></div>
+          <div class="gate-field"><label for="eduAvailability">Qulay vaqt</label><input id="eduAvailability" maxlength="150" placeholder="Kechki payt, dam olish kunlari"></div>
+          <div class="gate-field full" id="teacherResumeField"><label for="eduResume">Rezyume fayli (PDF, 5 MB gacha, ixtiyoriy)</label><input id="eduResume" type="file" accept="application/pdf"></div>
+        </div>
+        <div class="gate-actions"><button class="btn secondary" type="button" id="backToRole">Orqaga</button><button class="btn primary" id="saveEducationProfile" type="submit">Profilni saqlash va davom etish</button></div>
+      </form>
+    </div>
+    <div id="gateChooseProfile" class="gate-step"><h1>Ta’lim profilingiz tayyor</h1><p>Qaysi rolda davom etishni tanlang yoki ikkinchi rolingizni ham qo‘shing.</p><div class="gate-grid" id="savedRoleChoices"></div><div class="gate-actions"><button class="btn secondary" type="button" id="addSecondRole">Ikkinchi rolni qo‘shish</button></div></div>
+    <div id="gateError" class="gate-message" role="status"></div>
+  </section>
+
+  <main>
+    <div class="wrap hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">IDEA LAB · EDUCATION & SCIENCE</div>
+          <h1>Bilim toping.<br><span class="gradient">Ustoz bilan uchrashing.</span></h1>
+          <p class="lead">O‘zingizga kerakli ustozni toping, jonli yoki video darslarda qatnashing, kurs yarating va bilim tajribangizni boshqalar bilan ulashing. Barcha ta’lim jarayoni bitta raqamli makonda.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#ustozlar">Ustoz topish <span>↗</span></a>
+            <button class="btn secondary" id="openCreate">Dars yoki kurs yaratish ＋</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Raqamli ta’lim tarmog‘i tasviri">
+          <span class="float f1">🎓 O‘quvchi</span><span class="float f2">✦ AI moslashtirish</span>
+          <span class="float f3">📚 Ustoz</span><span class="float f4">◎ Jonli dars</span>
+          <div class="orbit"><div class="core">✧</div></div>
+        </div>
+      </div>
+      <div class="quick">
+        <a href="#ustozlar"><b>🔎 Ustoz topish</b><small>Fan va maqsad bo‘yicha qidiring</small></a>
+        <a href="#kurslar"><b>📚 Kurslarni ko‘rish</b><small>Ochiq va pullik ta’lim</small></a>
+        <a href="#yaratish"><b>＋ Dars tashkil qilish</b><small>Bilimingizni ulashing</small></a>
+        <a href="#ilmfan"><b>🔬 Ilm-fan</b><small>Tadqiqot va olimpiadalar</small></a>
+      </div>
+    </div>
+
+    <section class="wrap" id="rollar">
+      <div class="section-head"><div><div class="eyebrow">BIR PLATFORMADA IKKI TOMON</div><h2>Bugun o‘rganing, ertaga o‘rgating</h2><p>Har bir foydalanuvchi ham o‘quvchi, ham ta’lim yaratuvchisi bo‘lishi mumkin.</p></div></div>
+      <div class="split">
+        <article class="role-card"><div class="icon">🧑‍🎓</div><h3>Men o‘rganmoqchiman</h3><p>Kerakli fan, bilim darajasi, til, dars vaqti va ta’lim shaklini tanlang. IDEA LAB sizga mos ustozlar va kurslarni topishga yordam beradi.</p><a class="btn primary" href="#ustozlar">O‘zimga ustoz topaman</a></article>
+        <article class="role-card"><div class="icon">👩‍🏫</div><h3>Men o‘rgatmoqchiman</h3><p>O‘z bilimingiz asosida kurs, ma’ruza, jonli dars yoki amaliy mashg‘ulot yarating. O‘quvchilar sizni topishi va darsga yozilishi mumkin.</p><button class="btn secondary" id="openCreate2">Ta’lim faoliyatini boshlash</button></article>
+      </div>
+    </section>
+
+    <section class="wrap" id="ustozlar">
+      <div class="section-head"><div><div class="eyebrow">USTOZ VA O‘QUVCHI UCHRASHUVI</div><h2>O‘zingizga mos ustozni toping</h2><p>Fan, til va dars shakli bo‘yicha qidiring. Profil ma’lumotlari va malaka holatini alohida ko‘ring.</p></div></div>
+      <div class="searchbar">
+        <input class="field" id="teacherSearch" type="search" placeholder="Fan yoki mutaxassislikni kiriting…">
+        <select class="field" id="teacherMode"><option value="">Barcha dars shakllari</option><option>Individual</option><option>Guruh</option><option>Jonli onlayn</option></select>
+        <button class="btn primary" id="searchTeachers">Qidirish</button>
+      </div>
+      <div class="cards" id="teacherList">
+        <article class="card teacher" data-search="matematika algebra geometriya uzbek individual guruh">
+          <div class="avatar">MA</div><div><h3>Matematika ustozlari</h3><p>Algebra, geometriya va mantiqiy masalalar</p><span class="tag">Namuna profil</span><div class="meta"><span>O‘zbek tili</span><span>Individual / guruh</span></div><div class="card-actions"><button class="smallbtn hot" data-demo="Ustoz profili">Profilni ko‘rish</button><button class="smallbtn" data-demo="Dars so‘rovi">Dars so‘rash</button></div></div>
+        </article>
+        <article class="card teacher" data-search="programming dasturlash python javascript it online">
+          <div class="avatar">IT</div><div><h3>Dasturlash mutaxassislari</h3><p>Python, JavaScript va web dasturlash</p><span class="tag">Namuna profil</span><div class="meta"><span>O‘zbek / Ingliz</span><span>Jonli onlayn</span></div><div class="card-actions"><button class="smallbtn hot" data-demo="Ustoz profili">Profilni ko‘rish</button><button class="smallbtn" data-demo="Dars so‘rovi">Dars so‘rash</button></div></div>
+        </article>
+        <article class="card teacher" data-search="ingliz tili english grammar speaking language">
+          <div class="avatar">EN</div><div><h3>Ingliz tili ustozlari</h3><p>Grammatika, speaking va akademik ingliz tili</p><span class="tag">Namuna profil</span><div class="meta"><span>Ingliz tili</span><span>Individual / guruh</span></div><div class="card-actions"><button class="smallbtn hot" data-demo="Ustoz profili">Profilni ko‘rish</button><button class="smallbtn" data-demo="Dars so‘rovi">Dars so‘rash</button></div></div>
+        </article>
+      </div>
+      <div class="notice">Hozir ko‘rsatilgan ustoz kartalari interfeys namunalaridir. Haqiqiy ustoz profillari, qidiruv va dars so‘rovlari keyingi bosqichda Supabase hamda foydalanuvchi kabinetiga ulanadi.</div>
+    </section>
+
+    <section class="wrap" id="kurslar">
+      <div class="section-head"><div><div class="eyebrow">BILIMLAR MAYDONI</div><h2>Kurslar va ochiq darslar</h2><p>To‘liq kursga yoziling yoki bitta ma’ruza, seminar va amaliy mashg‘ulotda qatnashing.</p></div></div>
+      <div class="cards">
+        <article class="card"><div class="course-top"><span class="tag">Texnologiya</span><span class="price">Bepul / Pullik</span></div><div class="course-mark">⌘</div><h3>Dasturlash asoslari</h3><p>Algoritmik fikrlashdan dastlabki loyihagacha bo‘lgan o‘quv yo‘li.</p><a class="textlink" href="#yaratish">Kurs haqida →</a></article>
+        <article class="card"><div class="course-top"><span class="tag">Aniq fanlar</span><span class="price">Bepul / Pullik</span></div><div class="course-mark">∑</div><h3>Matematika va mantiq</h3><p>Nazariya, masala yechish, amaliy mashqlar va bilimni tekshirish.</p><a class="textlink" href="#yaratish">Kurs haqida →</a></article>
+        <article class="card"><div class="course-top"><span class="tag">Tillar</span><span class="price">Bepul / Pullik</span></div><div class="course-mark">文</div><h3>Til o‘rganish</h3><p>Darajaga mos mashg‘ulotlar, suhbat va mustaqil topshiriqlar.</p><a class="textlink" href="#yaratish">Kurs haqida →</a></article>
+      </div>
+    </section>
+
+    <section class="wrap" id="yaratish">
+      <div class="section-head"><div><div class="eyebrow">BILIMINGIZNI ULASHING</div><h2>O‘zingiz dars yoki kurs tashkil qiling</h2><p>Mustaqil mutaxassis, talaba, o‘qituvchi yoki ta’lim tashkiloti — har kim ta’lim tashabbusini taklif qilishi mumkin.</p></div></div>
+      <div class="cards">
+        <article class="card"><div class="icon">🎥</div><h3>Video kurs</h3><p>Mavzular ketma-ketligi, video ma’ruzalar, materiallar va topshiriqlar.</p></article>
+        <article class="card"><div class="icon">📡</div><h3>Jonli dars</h3><p>Vaqt belgilang, ishtirokchilarni qabul qiling va onlayn mashg‘ulot o‘tkazing.</p></article>
+        <article class="card"><div class="icon">🧪</div><h3>Amaliy mashg‘ulot</h3><p>Seminar, laboratoriya, loyiha yoki mahorat darsini tashkil qiling.</p></article>
+      </div>
+      <div style="margin-top:16px"><button class="btn primary" id="openCreate3">＋ Yangi ta’lim taklifi yaratish</button></div>
+    </section>
+
+    <section class="wrap" id="qanday">
+      <div class="section-head"><div><div class="eyebrow">SODDA VA TUSHUNARLI JARAYON</div><h2>Ta’lim qanday tashkil etiladi?</h2><p>Ustoz topishdan natijani qayd etishgacha bo‘lgan jarayon bitta platformada boshqariladi.</p></div></div>
+      <div class="steps">
+        <div class="step"><b>Maqsadni belgilang</b><p>Fan, daraja va o‘rganish natijasini tanlang.</p></div>
+        <div class="step"><b>Ustoz yoki kurs toping</b><p>Mos variantlarni ko‘rib, so‘rov yuboring.</p></div>
+        <div class="step"><b>Darsda qatnashing</b><p>Video, jonli sinfxona yoki amaliyotda o‘qing.</p></div>
+        <div class="step"><b>Natijani kuzating</b><p>Topshiriq, test va portfolio orqali rivojlaning.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="ilmfan">
+      <div class="section-head"><div><div class="eyebrow">BILIMDAN KASHFIYOTGA</div><h2>Ilm-fan va tadqiqotlar</h2><p>Ta’lim bilan birga ilmiy izlanish, hamkorlik va fan musobaqalari uchun ham yagona muhit.</p></div></div>
+      <div class="cards">
+        <article class="card"><div class="icon">🏆</div><h3>Fan olimpiadalari</h3><p>Fanlar bo‘yicha bilim bellashuvlari va bosqichli musobaqalar.</p></article>
+        <article class="card"><div class="icon">🔬</div><h3>Ilmiy loyihalar</h3><p>Tadqiqot g‘oyalarini joylashtirish va hamkor izlash.</p></article>
+        <article class="card"><div class="icon">🤝</div><h3>Mentor va jamoalar</h3><p>Ilmiy rahbar, loyiha ishtirokchisi va hamkorlarni topish.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap">IDEA LAB · Ta’lim va ilm-fan <span style="float:right">G‘oyalardan natijalargacha</span></div></footer>
+
+  <dialog id="createDialog">
+    <div class="eyebrow">TA’LIM YARATUVCHISI</div>
+    <h3>Yangi dars yoki kurs taklifi</h3>
+    <p>Bu dastlabki interfeys. Hozircha ma’lumot yuborilmaydi; keyingi bosqichda profil, tekshiruv va saqlash tizimiga ulanadi.</p>
+    <label for="offerType" style="display:block;font-size:12px;margin:15px 0 7px">Nima tashkil qilmoqchisiz?</label>
+    <select class="field" id="offerType"><option>To‘liq kurs</option><option>Ochiq ma’ruza</option><option>Jonli dars</option><option>Amaliy mashg‘ulot</option><option>Seminar / master-klass</option></select>
+    <label for="offerSubject" style="display:block;font-size:12px;margin:13px 0 7px">Fan yoki yo‘nalish</label>
+    <input class="field" id="offerSubject" placeholder="Masalan: Matematika, Python, ingliz tili">
+    <div class="dialog-actions"><button class="btn secondary" id="closeDialog">Yopish</button><button class="btn primary" id="demoSubmit">Davom etish</button></div>
+    <p id="dialogMessage" aria-live="polite"></p>
+  </dialog>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"><\/script>
+  <script src="assets/idea-config.js"><\/script>
+  <script src="assets/idea-auth.js"><\/script>
+  <script>
+  (function(){
+    "use strict";
+    const $=id=>document.getElementById(id);
+    const gateSteps=["gateLoading","gateLogin","gateRole","gateProfile","gateChooseProfile"];
+    let client=null,user=null,profiles=[],activeRole="student",selectedPhoto=null,selectedResume=null;
+    const show=id=>{gateSteps.forEach(key=>$(key).classList.toggle("active",key===id));$("gateError").textContent="";};
+    const msg=value=>$("gateError").textContent=value||"";
+    const roleLabel=role=>role==="teacher"?"O‘qituvchi":"O‘quvchi";
+    const schema=()=>client.schema("idea_app");
+    function setRole(role){activeRole=role;selectedPhoto=null;selectedResume=null;$("profileHeading").textContent=roleLabel(role)+" profilini to‘ldiring";$("profileIntro").textContent=role==="teacher"?"Fanlaringiz, tajribangiz va ta’lim rezyumangizni kiriting. Profil tekshirilmaguncha ustoz sifatida tasdiqlangan deb ko‘rsatilmaydi.":"Qiziqishlaringiz, fanlaringiz, bilim darajangiz va o‘rganish maqsadingizni kiriting.";const teacher=role==="teacher";["teacherExperienceField","teacherMethodField","teacherQualificationField","teacherResumeField"].forEach(id=>$(id).style.display=teacher?"grid":"none");["studentLevelField","studentGoalField"].forEach(id=>$(id).style.display=teacher?"none":"grid");$("eduExperience").required=teacher;$("eduMethod").required=teacher;$("eduQualification").required=teacher;$("eduLevel").required=!teacher;$("eduGoal").required=!teacher;$("eduAvatar").value="";$("eduResume").value="";$("eduAvatarPreview").hidden=true;$("educationProfileForm").reset();show("gateProfile");}
+    async function uploadFile(file,folder,allowed,sizeLimit){if(!file)return null;if(!allowed.includes(file.type)||file.size>sizeLimit)throw new Error("Fayl turi yoki hajmi ruxsat etilgan chegaradan oshdi.");const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"pdf";const path=user.id+"/"+folder+"/"+crypto.randomUUID()+"."+ext;const result=await client.storage.from("idea-user-assets").upload(path,file,{upsert:false,contentType:file.type});if(result.error)throw result.error;return path;}
+    async function loadProfiles(){const result=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(result.error)throw result.error;profiles=result.data||[];if(!profiles.length){show("gateRole");return;}renderRoleChoices();show("gateChooseProfile");}
+    function renderRoleChoices(){const root=$("savedRoleChoices");root.innerHTML="";$("addSecondRole").hidden=profiles.length>=2;profiles.forEach(profile=>{const button=document.createElement("button");button.className="gate-role";button.type="button";button.innerHTML="<span>"+(profile.role==="teacher"?"👩‍🏫":"🧑‍🎓")+"</span><b>"+roleLabel(profile.role)+"</b><small>Saqlangan ta’lim profilingiz bilan davom eting</small>";button.addEventListener("click",()=>enterWorkspace(profile.role));root.appendChild(button);});}
+    function enterWorkspace(role){if(role)document.body.dataset.educationRole=role;document.body.classList.add("education-ready");$("educationGate").hidden=true;}
+    async function init(){const auth=window.IDEALAB_AUTH;const configured=auth&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok;if(!configured){show("gateLogin");msg("Akkaunt xizmati hozircha ulanmagan. Tizim tayyor bo‘lmaguncha ta’lim bo‘limi ochilmaydi.");return;}client=auth.getClient();const result=await auth.getSession();user=result.ok&&result.data&&result.data.session&&result.data.session.user;if(!user){show("gateLogin");return;}try{await loadProfiles();}catch(error){show("gateLoading");msg("Ta’lim profili bazasiga ulanish yoki ruxsatlarda muammo bor. Ma’lumotlaringiz xavfsizligi uchun demo profil ochilmadi. ("+(error.code||error.message||"xatolik")+")");}}
+    $("eduAvatar").addEventListener("change",event=>{const file=event.target.files[0];selectedPhoto=file||null;if(file){$("eduAvatarPreview").src=URL.createObjectURL(file);$("eduAvatarPreview").hidden=false;}});
+    $("eduResume").addEventListener("change",event=>{selectedResume=event.target.files[0]||null;});
+    document.querySelectorAll("[data-role]").forEach(button=>button.addEventListener("click",()=>setRole(button.dataset.role)));
+    $("backToRole").addEventListener("click",()=>show("gateRole"));
+    $("addSecondRole").addEventListener("click",()=>{const existing=profiles.map(item=>item.role);setRole(existing.includes("student")?"teacher":"student");});
+    $("educationProfileForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("saveEducationProfile");button.disabled=true;button.textContent="Saqlanmoqda…";try{
+      const displayName=$("eduDisplayName").value.trim(),subjects=$("eduSubjects").value.split(",").map(x=>x.trim()).filter(Boolean),bio=$("eduBio").value.trim();
+      if(!displayName||!subjects.length||!bio)throw new Error("Ism, fan yo‘nalishi va qisqacha ma’lumot majburiy.");\n      if(!selectedPhoto)throw new Error("Profil rasmini yuklash majburiy.");
+      const avatarPath=await uploadFile(selectedPhoto,"avatars",["image/jpeg","image/png","image/webp"],5*1024*1024);
+      const resumePath=activeRole==="teacher"?await uploadFile(selectedResume,"project-files",["application/pdf"],5*1024*1024):null;
+      const payload={user_id:user.id,role:activeRole,display_name:displayName,subjects,bio,languages:$("eduLanguages").value.trim(),availability:$("eduAvailability").value.trim(),avatar_storage_path:avatarPath,learning_level:activeRole==="student"?$("eduLevel").value:null,learning_goal:activeRole==="student"?$("eduGoal").value.trim():null,experience_years:activeRole==="teacher"?Number($("eduExperience").value):null,teaching_method:activeRole==="teacher"?$("eduMethod").value.trim():null,qualifications:activeRole==="teacher"?$("eduQualification").value.trim():null,resume_storage_path:resumePath};
+      const existing=await schema().from("education_profiles").select("user_id").eq("user_id",user.id).eq("role",activeRole).maybeSingle();if(existing.error)throw existing.error;let result;if(existing.data){const updates={...payload};delete updates.user_id;delete updates.role;updates.updated_at=new Date().toISOString();result=await schema().from("education_profiles").update(updates).eq("user_id",user.id).eq("role",activeRole).select("role").single();}else{result=await schema().from("education_profiles").insert(payload).select("role").single();}if(result.error)throw result.error;
+      const refreshed=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(refreshed.error)throw refreshed.error;profiles=refreshed.data||[];renderRoleChoices();show("gateChooseProfile");
+    }catch(error){msg("Profil saqlanmadi: "+(error.message||"noma’lum xatolik")+". Fayl yuklangan bo‘lsa, keyinroq tozalash mumkin; sahifani yangilab qayta urinib ko‘ring.");}finally{button.disabled=false;button.textContent="Profilni saqlash va davom etish";}});
+    init();
+  })();
+  <\/script>
+
+  <script>
+    const dialog=document.getElementById('createDialog');
+    ['openCreate','openCreate2','openCreate3'].forEach(id=>document.getElementById(id).addEventListener('click',()=>dialog.showModal()));
+    document.getElementById('closeDialog').addEventListener('click',()=>dialog.close());
+    document.getElementById('demoSubmit').addEventListener('click',()=>{
+      const subject=document.getElementById('offerSubject').value.trim();
+      document.getElementById('dialogMessage').textContent=subject?'Taklif turi tanlandi. Haqiqiy yuborish va saqlash keyingi texnik bosqichda ulanadi.':'Avval fan yoki yo‘nalishni kiriting.';
+    });
+    function filterTeachers(){
+      const q=document.getElementById('teacherSearch').value.toLocaleLowerCase('uz');
+      const mode=document.getElementById('teacherMode').value.toLocaleLowerCase('uz');
+      let visible=0;
+      document.querySelectorAll('#teacherList .teacher').forEach(card=>{
+        const okText=card.dataset.search.includes(q);
+        const okMode=!mode||card.dataset.search.includes(mode.toLocaleLowerCase('uz'))||mode==='jonli onlayn'&&card.dataset.search.includes('online');
+        card.classList.toggle('hidden',!(okText&&okMode));if(okText&&okMode)visible++;
+      });
+      const old=document.querySelector('#teacherList .empty');
+      if(old)old.remove();
+      if(!visible){const empty=document.createElement('div');empty.className='empty';empty.textContent='Bu so‘rov bo‘yicha namuna ustoz topilmadi.';document.getElementById('teacherList').appendChild(empty);}
+    }
+    document.getElementById('searchTeachers').addEventListener('click',filterTeachers);
+    document.getElementById('teacherSearch').addEventListener('keydown',e=>{if(e.key==='Enter')filterTeachers()});
+    document.querySelectorAll('[data-demo]').forEach(btn=>btn.addEventListener('click',()=>alert('Bu namuna tugmasi. Haqiqiy ustoz profili va dars so‘rovi keyingi bosqichda ulanadi.')));
+  </script>
+  <script src="assets/idea-shell.js" defer></script>
+</body>
+</html>

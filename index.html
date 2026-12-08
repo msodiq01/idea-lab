@@ -854,6 +854,39 @@
         }
 
     
+        /* SINGLE ENTRY TO THE EDUCATION WORKSPACE */
+        .education-entry {
+            padding: 34px 0;
+            background: linear-gradient(110deg, rgba(111,69,223,.16), rgba(36,213,232,.07));
+            border-top: 1px solid rgba(165,126,255,.14);
+            border-bottom: 1px solid rgba(165,126,255,.14);
+        }
+        .education-entry-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 24px; padding: 26px 30px;
+            border: 1px solid rgba(165,126,255,.22); border-radius: 18px;
+            background: rgba(10,16,34,.72);
+        }
+        .education-entry-copy { max-width: 720px; }
+        .education-entry-kicker {
+            display: block; margin-bottom: 7px; color: #c2aaff;
+            font-size: 10px; font-weight: 800; letter-spacing: 1.6px;
+        }
+        .education-entry h2 { margin: 0 0 7px; color: #f5f6ff; font-size: clamp(21px, 3vw, 29px); }
+        .education-entry p { margin: 0; color: #a5abc2; font-size: 13px; }
+        .education-entry-button {
+            flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+            padding: 13px 18px; border-radius: 11px;
+            background: linear-gradient(115deg, #6f45df, #9667ff);
+            color: #fff; font-size: 13px; font-weight: 800;
+            box-shadow: 0 10px 28px rgba(111,69,223,.22);
+        }
+        .education-entry-button:hover { transform: translateY(-2px); }
+        @media (max-width: 700px) {
+            .education-entry-inner { align-items: flex-start; flex-direction: column; padding: 22px; }
+            .education-entry-button { width: 100%; }
+        }
+
         /* HOMEPAGE — one clear end-to-end workflow */
         .workflow-section {
             background: linear-gradient(180deg, #0b192b 0%, #07111f 100%);
@@ -1078,6 +1111,18 @@
       <span class="job-proof"><b>03</b> Moslik tavsiyalari</span><span class="job-proof"><b>04</b> Ariza holati</span>
     </div>
     <a class="job-directory-link" href="career.html#career-section">Barcha vakansiyalarni ko‘rish <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- ONE ENTRY POINT: all education features live in education.html -->
+<section class="education-entry" aria-labelledby="education-entry-title">
+  <div class="container education-entry-inner">
+    <div class="education-entry-copy">
+      <span class="education-entry-kicker">BILIM · TAJRIBA · ILMIY IZLANISH</span>
+      <h2 id="education-entry-title">Ta’lim va ilm-fan — yangi imkoniyatlar markazi</h2>
+      <p>Ustoz toping, bilim ulashing, kurslarda qatnashing va ilmiy g‘oyalaringizni rivojlantiring.</p>
+    </div>
+    <a class="education-entry-button" href="education.html">Ta’lim va ilm-fan bo‘limiga kirish →</a>
   </div>
 </section>
 

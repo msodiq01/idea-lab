@@ -6,7 +6,7 @@ const path = require("node:path");
 const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 
 test("PWA yangi dizayn bilan birga yangi cache versiyasidan foydalanadi", () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*['"]idea-lab-mobile-v8['"]/);
+  assert.match(sw, /CACHE_NAME\s*=\s*['"]idea-lab-mobile-v9['"]/);
   assert.doesNotMatch(sw, /idea-lab-mobile-v3/);
   assert.match(sw, /idea-access\.js/);
   assert.match(sw, /wallet\.html/);
