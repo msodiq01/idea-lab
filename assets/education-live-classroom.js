@@ -178,7 +178,7 @@
     }
   }
 
-  async function openRoom(sessionId, role) {
+  async function openRoom(sessionId) {
     if (joining) return;
     if (typeof sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(sessionId)) {
       window.alert("Dars identifikatori noto‘g‘ri.");
@@ -186,13 +186,19 @@
     }
     joining = true;
     const attempt = ++joinGeneration;
+    const previousRoom = room;
+    room = null;
+    if (previousRoom) {
+      try { await previousRoom.disconnect(); } catch (_) {}
+      try { previousRoom.removeAllListeners(); } catch (_) {}
+    }
+    if (attempt !== joinGeneration) return;
     ensureDialog();
     activeSessionId = sessionId;
-    activeRole = role === "teacher" ? "teacher" : "student";
+    activeRole = null;
+    clearClassroomMedia();
     $("icTitle").textContent = "Jonli sinfxona";
-    $("icSubtitle").textContent = activeRole === "teacher" ? "O‘qituvchi rejimi" : "O‘quvchi rejimi · faqat tomosha qilish";
-    $("icVideos").replaceChildren();
-    $("icParticipants").replaceChildren();
+    $("icSubtitle").textContent = "Server ruxsati tekshirilmoqda…";
     status("Xavfsiz kirish ruxsati olinmoqda…");
     $("ideaClassroomDialog").showModal();
 
@@ -213,6 +219,14 @@
       if (response.error) throw response.error;
       const data = response.data;
       if (!data?.url || !data?.token) throw new Error(data?.error || "Jonli sinfxona hozircha sozlanmagan.");
+      if (data.role !== "teacher" && data.role !== "student") {
+        throw new Error("Server darsdagi rolingizni tasdiqlamadi.");
+      }
+      // The server response is authoritative; caller-supplied UI role is never trusted.
+      activeRole = data.role;
+      $("icSubtitle").textContent = activeRole === "teacher"
+        ? "O‘qituvchi rejimi"
+        : "O‘quvchi rejimi · faqat tomosha qilish";
       if (!livekit) livekit = await import("https://esm.sh/livekit-client@2.15.6");
       if (attempt !== joinGeneration) return;
       const { Room, RoomEvent, Track } = livekit;
