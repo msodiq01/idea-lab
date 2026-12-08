@@ -225,7 +225,13 @@
       <div id="teacherStudentsList" class="cards"><div class="edu-empty">Yozilish so‘rovlari yuklanmoqda…</div></div>
     </section>
     <section class="wrap edu-workspace-section" id="darslar" data-student-section data-education-page="my-lessons">
-      <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM JARAYONI</div><h2>Mening darslarim</h2><p>Yozilgan individual mashg‘ulotlar va guruh darslaringiz shu yerda ko‘rinadi.</p></div></div>
+      <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM JARAYONI</div><h2>Mening darslarim</h2><p>Yozilgan individual mashg‘ulotlar, guruh darslari va ustoz javoblarini shu yerdan boshqaring.</p></div></div>
+      <div class="open-session-tools student-lesson-tools">
+        <input class="field" id="studentLessonSearch" type="search" placeholder="Dars nomi yoki fan bo‘yicha qidirish…" aria-label="Mening darslarimni qidirish">
+        <select class="field" id="studentLessonStatus" aria-label="Dars holatini tanlash"><option value="">Barcha holatlar</option><option value="pending">Javob kutilmoqda</option><option value="confirmed">Tasdiqlangan</option><option value="rejected">Rad etilgan</option><option value="cancelled">Bekor qilingan</option></select>
+      </div>
+      <p id="studentLessonCount" class="open-session-count" aria-live="polite">Darslaringiz yuklanmoqda…</p>
+      <p id="studentLessonsMessage" class="gate-message" role="status"></p>
       <div id="studentEnrollmentsList" class="cards"><div class="edu-empty">Yozilgan darslaringiz yuklanmoqda…</div></div>
     </section>
     <section class="wrap edu-workspace-section" id="jadval" data-student-section data-education-page="schedule">
