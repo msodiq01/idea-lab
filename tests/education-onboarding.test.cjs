@@ -18,7 +18,7 @@ test("education onboarding separates student and teacher profiles and supports a
   assert.match(page, /data-role="student"/);
   assert.match(page, /data-role="teacher"/);
   assert.match(page, /addSecondRole/);
-  assert.match(page, /onConflict:"user_id,role"/);
+  assert.match(page, /from\("education_profiles"\)\.insert\(payload\)/);\n  assert.match(page, /from\("education_profiles"\)\.update\(updates\)/);
   assert.match(page, /education_profiles/);
 });
 
