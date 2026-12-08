@@ -23,6 +23,15 @@
     dialog{width:min(480px,92vw);border:1px solid rgba(150,103,255,.35);border-radius:20px;background:#12182d;color:var(--text);padding:24px}dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}dialog h3{margin:0 0 8px}dialog p{font-size:13px;color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr}.hero-art{min-height:220px}.cards{grid-template-columns:repeat(2,1fr)}.quick{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:560px){.nav{min-height:62px}.navright>a:not(.back){display:none}.hero{padding:48px 0 22px}.hero h1{letter-spacing:-1.6px}.lead{font-size:14px}.hero-art{min-height:190px}.orbit{transform:scale(.8)}.quick{margin-bottom:30px}.cards,.split{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:7px}.searchbar{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.card{padding:17px}}
+  
+    body:not(.education-ready) main,body:not(.education-ready) footer{display:none!important}
+    body:not(.education-ready) .navright a:not(.back){display:none!important}
+    .edu-gate{width:min(760px,92%);margin:38px auto 70px;padding:28px;border:1px solid rgba(150,103,255,.3);border-radius:24px;background:linear-gradient(145deg,#171d35,#0e1428);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+    .edu-gate h1{font-size:clamp(25px,4vw,38px);line-height:1.12;margin:10px 0}.edu-gate p{color:var(--muted);font-size:13px}.edu-gate .gate-step{display:none}.edu-gate .gate-step.active{display:block}
+    .gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.gate-role{padding:22px;border:1px solid var(--line);border-radius:17px;background:#0d1326;color:var(--text);text-align:left}.gate-role:hover{border-color:var(--purple)}.gate-role b{display:block;font-size:17px;margin:10px 0 5px}.gate-role span{font-size:28px}
+    .gate-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.gate-field{display:grid;gap:6px}.gate-field.full{grid-column:1/-1}.gate-field label{font-size:11px;color:#d9d3f2;font-weight:700}.gate-field input,.gate-field textarea,.gate-field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1123;color:var(--text);font:12px Inter;min-width:0}.gate-field textarea{min-height:88px;resize:vertical}.gate-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}.gate-message{min-height:22px;margin-top:14px;color:#cbb9ff;font-size:12px}.gate-avatar{width:76px;height:76px;border-radius:20px;object-fit:cover;background:#252044;border:1px solid var(--line)}
+    @media(max-width:580px){.edu-gate{padding:20px;margin-top:22px}.gate-grid,.gate-form{grid-template-columns:1fr}.gate-field.full{grid-column:auto}}
+
   </style>
 </head>
 <body>
@@ -37,6 +46,35 @@
       </div>
     </div>
   </header>
+
+
+  <section class="edu-gate" id="educationGate" aria-live="polite">
+    <div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div>
+    <div id="gateLoading" class="gate-step active"><h1>Ta’lim maydoniga xush kelibsiz</h1><p>Akkauntingiz va ta’lim profilingiz tekshirilmoqda…</p></div>
+    <div id="gateLogin" class="gate-step"><h1>Avval IDEA LAB akkauntingizga kiring</h1><p>Ta’lim va ilm-fan bo‘limiga kirish uchun umumiy IDEA LAB akkaunti kerak. Akkauntingiz bo‘lmasa, shu sahifadan ro‘yxatdan o‘ting.</p><div class="gate-actions"><a class="btn primary" href="auth.html?next=education.html">Kirish / Ro‘yxatdan o‘tish</a></div></div>
+    <div id="gateRole" class="gate-step"><h1>Ta’limdagi rolingizni tanlang</h1><p>Bu tanlov IDEA LAB umumiy akkauntingizdan alohida saqlanadi. Keyinchalik ikkinchi rolni ham qo‘shishingiz mumkin.</p><div class="gate-grid"><button class="gate-role" type="button" data-role="student"><span>🧑‍🎓</span><b>O‘quvchi</b><small>Fan o‘rganish, ustoz topish va darslarda qatnashish</small></button><button class="gate-role" type="button" data-role="teacher"><span>👩‍🏫</span><b>O‘qituvchi</b><small>Bilim ulashish, kurs va darslar tashkil etish</small></button></div></div>
+    <div id="gateProfile" class="gate-step"><h1 id="profileHeading">Ta’lim profilingiz</h1><p id="profileIntro">Profilingizni to‘ldiring. Ma’lumotlar shaxsiy akkauntingizga bog‘lanadi.</p>
+      <form id="educationProfileForm">
+        <div class="gate-form">
+          <div class="gate-field full"><label for="eduAvatar">Shaxsiy rasm (JPG, PNG yoki WebP, 5 MB gacha)</label><input id="eduAvatar" type="file" accept="image/jpeg,image/png,image/webp"><img id="eduAvatarPreview" class="gate-avatar" alt="Profil rasmi ko‘rinishi" hidden></div>
+          <div class="gate-field"><label for="eduDisplayName">Ism va familiya *</label><input id="eduDisplayName" maxlength="120" required></div>
+          <div class="gate-field"><label for="eduSubjects">Fan yoki yo‘nalishlar *</label><input id="eduSubjects" maxlength="300" placeholder="Masalan: matematika, ingliz tili" required></div>
+          <div class="gate-field full"><label for="eduBio">O‘zingiz haqingizda *</label><textarea id="eduBio" maxlength="1200" required placeholder="Qisqacha ma’lumot…"></textarea></div>
+          <div class="gate-field" id="studentLevelField"><label for="eduLevel">Bilim darajangiz *</label><select id="eduLevel"><option value="">Tanlang</option><option value="beginner">Boshlang‘ich</option><option value="intermediate">O‘rta</option><option value="advanced">Yuqori</option></select></div>
+          <div class="gate-field" id="studentGoalField"><label for="eduGoal">O‘rganish maqsadingiz *</label><input id="eduGoal" maxlength="500" placeholder="Masalan: imtihonga tayyorlanish"></div>
+          <div class="gate-field" id="teacherExperienceField"><label for="eduExperience">Tajriba (yil) *</label><input id="eduExperience" type="number" min="0" max="60" step="1"></div>
+          <div class="gate-field" id="teacherMethodField"><label for="eduMethod">Dars berish usulingiz *</label><input id="eduMethod" maxlength="300" placeholder="Individual, guruh, onlayn…"></div>
+          <div class="gate-field full" id="teacherQualificationField"><label for="eduQualification">Malaka va ta’lim rezyumasi *</label><textarea id="eduQualification" maxlength="1500" placeholder="Ta’lim, sertifikatlar, tajriba va yutuqlar…"></textarea></div>
+          <div class="gate-field"><label for="eduLanguages">Dars/o‘qish tillari</label><input id="eduLanguages" maxlength="150" placeholder="O‘zbek, rus, ingliz"></div>
+          <div class="gate-field"><label for="eduAvailability">Qulay vaqt</label><input id="eduAvailability" maxlength="150" placeholder="Kechki payt, dam olish kunlari"></div>
+          <div class="gate-field full" id="teacherResumeField"><label for="eduResume">Rezyume fayli (PDF, 5 MB gacha, ixtiyoriy)</label><input id="eduResume" type="file" accept="application/pdf"></div>
+        </div>
+        <div class="gate-actions"><button class="btn secondary" type="button" id="backToRole">Orqaga</button><button class="btn primary" id="saveEducationProfile" type="submit">Profilni saqlash va davom etish</button></div>
+      </form>
+    </div>
+    <div id="gateChooseProfile" class="gate-step"><h1>Ta’lim profilingiz tayyor</h1><p>Qaysi rolda davom etishni tanlang yoki ikkinchi rolingizni ham qo‘shing.</p><div class="gate-grid" id="savedRoleChoices"></div><div class="gate-actions"><button class="btn secondary" type="button" id="addSecondRole">Ikkinchi rolni qo‘shish</button></div></div>
+    <div id="gateError" class="gate-message" role="status"></div>
+  </section>
 
   <main>
     <div class="wrap hero">
@@ -145,6 +183,44 @@
     <div class="dialog-actions"><button class="btn secondary" id="closeDialog">Yopish</button><button class="btn primary" id="demoSubmit">Davom etish</button></div>
     <p id="dialogMessage" aria-live="polite"></p>
   </dialog>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"><\/script>
+  <script src="assets/idea-config.js"><\/script>
+  <script src="assets/idea-auth.js"><\/script>
+  <script>
+  (function(){
+    "use strict";
+    const $=id=>document.getElementById(id);
+    const gateSteps=["gateLoading","gateLogin","gateRole","gateProfile","gateChooseProfile"];
+    let client=null,user=null,profiles=[],activeRole="student",selectedPhoto=null,selectedResume=null;
+    const show=id=>{gateSteps.forEach(key=>$(key).classList.toggle("active",key===id));$("gateError").textContent="";};
+    const msg=value=>$("gateError").textContent=value||"";
+    const roleLabel=role=>role==="teacher"?"O‘qituvchi":"O‘quvchi";
+    const schema=()=>client.schema("idea_app");
+    function setRole(role){activeRole=role;$("profileHeading").textContent=roleLabel(role)+" profilini to‘ldiring";$("profileIntro").textContent=role==="teacher"?"Fanlaringiz, tajribangiz va ta’lim rezyumangizni kiriting. Profil tekshirilmaguncha ustoz sifatida tasdiqlangan deb ko‘rsatilmaydi.":"Qiziqishlaringiz, fanlaringiz, bilim darajangiz va o‘rganish maqsadingizni kiriting.";const teacher=role==="teacher";["teacherExperienceField","teacherMethodField","teacherQualificationField","teacherResumeField"].forEach(id=>$(id).style.display=teacher?"grid":"none");["studentLevelField","studentGoalField"].forEach(id=>$(id).style.display=teacher?"none":"grid");$("eduExperience").required=teacher;$("eduMethod").required=teacher;$("eduQualification").required=teacher;$("eduLevel").required=!teacher;$("eduGoal").required=!teacher;$("eduAvatar").value="";$("eduResume").value="";$("eduAvatarPreview").hidden=true;$("educationProfileForm").reset();show("gateProfile");}
+    async function uploadFile(file,folder,allowed,sizeLimit){if(!file)return null;if(!allowed.includes(file.type)||file.size>sizeLimit)throw new Error("Fayl turi yoki hajmi ruxsat etilgan chegaradan oshdi.");const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"pdf";const path=user.id+"/"+folder+"/"+crypto.randomUUID()+"."+ext;const result=await client.storage.from("idea-user-assets").upload(path,file,{upsert:false,contentType:file.type});if(result.error)throw result.error;return path;}
+    async function loadProfiles(){const result=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(result.error)throw result.error;profiles=result.data||[];if(!profiles.length){show("gateRole");return;}if(profiles.length===1){enterWorkspace();return;}renderRoleChoices();show("gateChooseProfile");}
+    function renderRoleChoices(){const root=$("savedRoleChoices");root.innerHTML="";profiles.forEach(profile=>{const button=document.createElement("button");button.className="gate-role";button.type="button";button.innerHTML="<span>"+(profile.role==="teacher"?"👩‍🏫":"🧑‍🎓")+"</span><b>"+roleLabel(profile.role)+"</b><small>Saqlangan ta’lim profilingiz bilan davom eting</small>";button.addEventListener("click",enterWorkspace);root.appendChild(button);});}
+    function enterWorkspace(){document.body.classList.add("education-ready");$("educationGate").hidden=true;}
+    async function init(){const auth=window.IDEALAB_AUTH;const configured=auth&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok;if(!configured){show("gateLogin");msg("Akkaunt xizmati hozircha ulanmagan. Tizim tayyor bo‘lmaguncha ta’lim bo‘limi ochilmaydi.");return;}client=auth.getClient();const result=await auth.getSession();user=result.ok&&result.data&&result.data.session&&result.data.session.user;if(!user){show("gateLogin");return;}try{await loadProfiles();}catch(error){show("gateLoading");msg("Ta’lim profili bazasiga ulanish yoki ruxsatlarda muammo bor. Ma’lumotlaringiz xavfsizligi uchun demo profil ochilmadi. ("+(error.code||error.message||"xatolik")+")");}}
+    $("eduAvatar").addEventListener("change",event=>{const file=event.target.files[0];selectedPhoto=file||null;if(file){$("eduAvatarPreview").src=URL.createObjectURL(file);$("eduAvatarPreview").hidden=false;}});
+    $("eduResume").addEventListener("change",event=>{selectedResume=event.target.files[0]||null;});
+    document.querySelectorAll("[data-role]").forEach(button=>button.addEventListener("click",()=>setRole(button.dataset.role)));
+    $("backToRole").addEventListener("click",()=>show("gateRole"));
+    $("addSecondRole").addEventListener("click",()=>{const existing=profiles.map(item=>item.role);setRole(existing.includes("student")?"teacher":"student");});
+    $("educationProfileForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("saveEducationProfile");button.disabled=true;button.textContent="Saqlanmoqda…";try{
+      const displayName=$("eduDisplayName").value.trim(),subjects=$("eduSubjects").value.split(",").map(x=>x.trim()).filter(Boolean),bio=$("eduBio").value.trim();
+      if(!displayName||!subjects.length||!bio)throw new Error("Ism, fan yo‘nalishi va qisqacha ma’lumot majburiy.");
+      const avatarPath=await uploadFile(selectedPhoto,"avatars",["image/jpeg","image/png","image/webp"],5*1024*1024);
+      const resumePath=activeRole==="teacher"?await uploadFile(selectedResume,"project-files",["application/pdf"],5*1024*1024):null;
+      const payload={user_id:user.id,role:activeRole,display_name:displayName,subjects,bio,languages:$("eduLanguages").value.trim(),availability:$("eduAvailability").value.trim(),avatar_storage_path:avatarPath,learning_level:activeRole==="student"?$("eduLevel").value:null,learning_goal:activeRole==="student"?$("eduGoal").value.trim():null,experience_years:activeRole==="teacher"?Number($("eduExperience").value):null,teaching_method:activeRole==="teacher"?$("eduMethod").value.trim():null,qualifications:activeRole==="teacher"?$("eduQualification").value.trim():null,resume_storage_path:resumePath};
+      const result=await schema().from("education_profiles").upsert(payload,{onConflict:"user_id,role"}).select("role").single();if(result.error)throw result.error;
+      const refreshed=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(refreshed.error)throw refreshed.error;profiles=refreshed.data||[];enterWorkspace();
+    }catch(error){msg("Profil saqlanmadi: "+(error.message||"noma’lum xatolik")+". Fayl yuklangan bo‘lsa, keyinroq tozalash mumkin; sahifani yangilab qayta urinib ko‘ring.");}finally{button.disabled=false;button.textContent="Profilni saqlash va davom etish";}});
+    init();
+  })();
+  <\/script>
 
   <script>
     const dialog=document.getElementById('createDialog');
