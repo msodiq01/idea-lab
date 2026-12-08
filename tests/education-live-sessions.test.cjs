@@ -129,3 +129,22 @@ test("calendar displays only confirmed enrolled lessons and opens the matching l
   assert.match(script, /Dars kartasini tanlab jonli sinfxonani oching/);
   assert.match(page, /schedule-calendar/);
 });
+
+test("teacher students page searches and filters enrollment records grouped by lesson", () => {
+  for (const id of ["teacherStudentSearch", "teacherStudentStatus", "teacherStudentCount"]) {
+    assert.ok(page.includes('id="' + id + '"'), "missing teacher roster control: " + id);
+  }
+  assert.match(script, /function applyTeacherStudentFilters\(\)/);
+  assert.match(script, /teacherStudentRows\.filter/);
+  assert.match(script, /teacherSessionsById\.get\(row\.session_id\)/);
+  assert.match(script, /teacher-student-group-list/);
+  assert.match(script, /Guruh mashg‘uloti/);
+  assert.match(script, /Javob kutilmoqda/);
+  assert.match(script, /addEventListener\(id === "teacherStudentSearch" \? "input" : "change", applyTeacherStudentFilters\)/);
+});
+
+test("teacher roster only shows accept and reject actions for pending enrollment rows", () => {
+  assert.match(script, /if \(row\.status === "pending"\)/);
+  assert.match(script, /update\(\{ status: nextStatus \}\)\.eq\("id", row\.id\)/);
+  assert.match(script, /nextStatus === "confirmed" \? "O‘quvchi qabul qilindi\." : "So‘rov rad etildi\."/);
+});
