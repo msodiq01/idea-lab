@@ -27,7 +27,7 @@ test("runbook protects private teacher data and moderator authority", () => {
   assert.match(doc, /no SELECT access/i);
   assert.match(doc, /do not have UPDATE permission on `teacher_verification_status`/i);
   assert.match(doc, /not owner IDs or moderation-state columns/i);
-  assert.match(doc, /no parallel role system/i);
+  assert.match(doc, /Do not invent a parallel role table/i);
 });
 test("runbook records successful staging application and remaining acceptance gates", () => {
   assert.match(doc, /all five applied successfully/i);
