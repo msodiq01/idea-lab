@@ -13,22 +13,22 @@ test("teacher profile review is reachable from the cabinet navigation", () => {
   assert.match(html, /id="profile-review-panel"/);
 });
 test("teacher profile fields follow the private profile schema limits", () => {
-  assert.match(html, /name="display_name"[^>]*minlength="2" maxlength="120"[^>]*required/);
+  assert.match(html, /name="display_name"[^>]*minlength="2" maxlength="100"[^>]*required/);
   assert.match(html, /name="experience_years"[^>]*min="0" max="60" step="1"[^>]*required/);
   assert.match(html, /name="teaching_method"[^>]*minlength="2" maxlength="300"[^>]*required/);
-  assert.match(html, /name="bio"[^>]*maxlength="1200"/);
+  assert.match(html, /name="bio"[^>]*maxlength="600"/);
   assert.match(html, /name="qualifications"[^>]*minlength="2" maxlength="1500"[^>]*required/);
 });
 test("review separates public-candidate information from private qualifications", () => {
   assert.match(html, /id="teacher-public-preview"/);
-  assert.match(html, /id="teacher-private-preview"/);
+  assert.match(html, /id="teacher-private-preview"/);\n  assert.match(html, /teaching_languages/);
   assert.match(html, /Malaka va ta’lim ma’lumoti/);
   assert.match(html, /Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi/);
 });
 test("verification submission remains disabled and publication consent is separate", () => {
   assert.match(html, /Tekshiruvga yuborish — server funksiyasi kutilmoqda/);
   assert.match(html, /Tekshiruv holati serverdan olinmagan/);
-  assert.match(html, /alohida rozilik/);
+  assert.match(html, /alohida rozilik/);\n  assert.match(html, /languages.length>8/);\n  assert.match(html, /publicFormats.length===2\?"both"/);\n  assert.match(html, /Ommaviy dars formati/);
 });
 test("profile review stays in page memory and makes no private profile or Supabase writes", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
