@@ -11,6 +11,9 @@
   let availableSessions = [];
   let studentEnrollmentRows = [];
   let studentSessionsById = new Map();
+  let studentConfirmedSessions = [];
+  let scheduleView = "month";
+  let scheduleAnchor = new Date();
 
   const labels = {
     draft: "Qoralama",
@@ -300,6 +303,104 @@
     });
   }
 
+  function dateKey(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  }
+
+  function startOfWeek(date) {
+    const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    result.setDate(result.getDate() - ((result.getDay() + 6) % 7));
+    return result;
+  }
+
+  function renderScheduleCalendar() {
+    const root = $("studentScheduleList");
+    if (!root) return;
+    const weekdayNames = ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"];
+    const formatPeriod = (date, options) => new Intl.DateTimeFormat("uz-UZ", options).format(date);
+    let dates = [];
+    if (scheduleView === "day") {
+      dates = [new Date(scheduleAnchor.getFullYear(), scheduleAnchor.getMonth(), scheduleAnchor.getDate())];
+      $("schedulePeriodLabel").textContent = formatPeriod(scheduleAnchor, { dateStyle: "full" });
+    } else if (scheduleView === "week") {
+      const first = startOfWeek(scheduleAnchor);
+      dates = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(first);
+        date.setDate(first.getDate() + index);
+        return date;
+      });
+      const last = dates[6];
+      $("schedulePeriodLabel").textContent = formatPeriod(first, { day: "numeric", month: "short" }) + " – " + formatPeriod(last, { day: "numeric", month: "long", year: "numeric" });
+    } else {
+      const firstOfMonth = new Date(scheduleAnchor.getFullYear(), scheduleAnchor.getMonth(), 1);
+      const gridStart = startOfWeek(firstOfMonth);
+      dates = Array.from({ length: 42 }, (_, index) => {
+        const date = new Date(gridStart);
+        date.setDate(gridStart.getDate() + index);
+        return date;
+      });
+      $("schedulePeriodLabel").textContent = formatPeriod(scheduleAnchor, { month: "long", year: "numeric" });
+    }
+    const isMonth = scheduleView === "month";
+    root.className = "schedule-calendar" + (scheduleView === "day" ? " is-day" : scheduleView === "week" ? " is-week" : "");
+    root.replaceChildren();
+    if (!studentConfirmedSessions.length) {
+      empty(root, "Hozircha tasdiqlangan darslaringiz yo‘q. Ochiq mashg‘ulotlardan dars tanlang.");
+      const summary = $("scheduleSummary");
+      if (summary) summary.textContent = "Tasdiqlangan mashg‘ulotlar: 0 ta";
+      return;
+    }
+    if (!isMonth) {
+      const heading = node("div", "schedule-weekday", "Dushanba · Seshanba · Chorshanba · Payshanba · Juma · Shanba · Yakshanba");
+      if (scheduleView === "week") root.append(heading);
+    } else {
+      weekdayNames.forEach((name) => root.append(node("div", "schedule-weekday", name)));
+    }
+    const todayKey = dateKey(new Date());
+    dates.forEach((date) => {
+      const key = dateKey(date);
+      const dayEvents = studentConfirmedSessions.filter((row) => dateKey(new Date(row.starts_at)) === key)
+        .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+      const cell = node("div", "schedule-day" + (isMonth && date.getMonth() !== scheduleAnchor.getMonth() ? " is-outside" : "") + (key === todayKey ? " is-today" : ""), "");
+      cell.append(node("div", "schedule-day-number", formatPeriod(date, { day: "numeric", weekday: scheduleView === "day" ? "long" : undefined })));
+      if (!dayEvents.length) {
+        cell.append(node("div", "schedule-empty-day", "Dars yo‘q"));
+      } else {
+        const visibleEvents = isMonth ? dayEvents.slice(0, 2) : dayEvents;
+        visibleEvents.forEach((row) => {
+          const event = node("button", "schedule-event", "");
+          event.type = "button";
+          event.title = row.title + " · " + formatDate(row.starts_at, row.timezone);
+          event.append(
+            node("b", "", row.title),
+            node("span", "", formatPeriod(new Date(row.starts_at), { hour: "2-digit", minute: "2-digit" }) + " · " + (row.session_type === "group" ? "Guruh" : "Individual"))
+          );
+          event.addEventListener("click", () => {
+            if (window.IDEA_EDU_CLASSROOM) window.IDEA_EDU_CLASSROOM.open(row.id, "student");
+            else message("scheduleSummary", "Jonli sinfxona moduli yuklanmadi.", true);
+          });
+          cell.append(event);
+        });
+        if (isMonth && dayEvents.length > 2) cell.append(node("div", "schedule-empty-day", "+" + (dayEvents.length - 2) + " ta yana"));
+      }
+      root.append(cell);
+    });
+    const summary = $("scheduleSummary");
+    if (summary) summary.textContent = "Tasdiqlangan mashg‘ulotlar: " + studentConfirmedSessions.length + " ta · Dars kartasini tanlab jonli sinfxonani oching.";
+    document.querySelectorAll("[data-schedule-view]").forEach((button) => {
+      const active = button.dataset.scheduleView === scheduleView;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function moveSchedulePeriod(direction) {
+    if (scheduleView === "month") scheduleAnchor = new Date(scheduleAnchor.getFullYear(), scheduleAnchor.getMonth() + direction, 1);
+    else if (scheduleView === "week") scheduleAnchor = new Date(scheduleAnchor.getFullYear(), scheduleAnchor.getMonth(), scheduleAnchor.getDate() + direction * 7);
+    else scheduleAnchor = new Date(scheduleAnchor.getFullYear(), scheduleAnchor.getMonth(), scheduleAnchor.getDate() + direction);
+    renderScheduleCalendar();
+  }
+
   async function loadStudent() {
     const openList = $("openSessionsList");
     const enrollments = $("studentEnrollmentsList");
@@ -355,15 +456,8 @@
         nextLesson: upcoming[0] || null,
       },
     }));
-    if (!confirmed.length) empty(schedule, "Tasdiqlangan darslaringiz jadvali hozircha bo‘sh.");
-    else schedule.replaceChildren(...confirmed.map((row) => {
-      const card = node("article", "card", "");
-      card.append(
-        node("h3", "", row.title),
-        node("p", "", row.subject + " · " + formatDate(row.starts_at, row.timezone) + " · " + row.duration_minutes + " daqiqa")
-      );
-      return card;
-    }));
+    studentConfirmedSessions = confirmed;
+    renderScheduleCalendar();
   }
 
   async function init(role) {
@@ -436,6 +530,19 @@
       message(target, error.message || "Mashg‘ulotlar yuklanmadi.", true);
     }
   }
+
+  $("schedulePrev")?.addEventListener("click", () => moveSchedulePeriod(-1));
+  $("scheduleNext")?.addEventListener("click", () => moveSchedulePeriod(1));
+  $("scheduleToday")?.addEventListener("click", () => {
+    scheduleAnchor = new Date();
+    renderScheduleCalendar();
+  });
+  document.querySelectorAll("[data-schedule-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      scheduleView = button.dataset.scheduleView;
+      renderScheduleCalendar();
+    });
+  });
 
   ["studentLessonSearch", "studentLessonStatus"].forEach((id) => {
     const control = $(id);
