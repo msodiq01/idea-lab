@@ -281,6 +281,33 @@ for each row execute function idea_app.guard_education_session_enrollment();
 
 alter table idea_app.education_session_enrollments enable row level security;
 
+-- Let a learner continue reading only the session they enrolled in, even if
+-- the session later moves from published to completed/cancelled. This returns
+-- a boolean only and reveals no enrollment or profile data.
+create or replace function idea_app.is_education_session_enrolled(p_session_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, idea_app
+as $
+  select exists (
+    select 1
+      from idea_app.education_session_enrollments e
+     where e.session_id = p_session_id
+       and e.student_id = (select auth.uid())
+  );
+$;
+
+revoke all on function idea_app.is_education_session_enrolled(uuid) from public;
+grant execute on function idea_app.is_education_session_enrolled(uuid) to anon, authenticated;
+
+drop policy if exists education_sessions_enrolled_student_select on idea_app.education_sessions;
+create policy education_sessions_enrolled_student_select
+  on idea_app.education_sessions
+  for select to authenticated
+  using ((select idea_app.is_education_session_enrolled(id)));
+
 drop policy if exists education_session_enrollments_participant_select
   on idea_app.education_session_enrollments;
 create policy education_session_enrollments_participant_select
