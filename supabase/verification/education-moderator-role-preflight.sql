@@ -50,13 +50,27 @@ where table_schema = 'public'
 order by grantee, privilege_type;
 
 -- 4) Aggregate only: never return account IDs or emails.
-select
-  role,
-  count(*)::bigint as assignment_count
-from public.user_roles
-where role in ('admin', 'moderator')
-group by role
-order by role;
+-- Use dynamic SQL so the script remains runnable when the role table is absent.
+do $preflight$
+declare
+  role_counts text;
+begin
+  if to_regclass('public.user_roles') is null then
+    raise notice 'public.user_roles is absent in this staging database; no role counts can be inspected.';
+  else
+    execute $query$
+      select string_agg(role || '=' || assignment_count::text, ', ' order by role)
+      from (
+        select role, count(*)::bigint as assignment_count
+        from public.user_roles
+        where role in ('admin', 'moderator')
+        group by role
+      ) counts
+    $query$ into role_counts;
+    raise notice 'Aggregate privileged-role assignments: %', coalesce(role_counts, 'no admin/moderator assignments');
+  end if;
+end
+$preflight$;
 
 -- 5) Find routines that mention the role table; review their definitions separately.
 select
