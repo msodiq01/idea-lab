@@ -279,6 +279,15 @@
     const confirmed = mine.filter((row) => row.status === "confirmed")
       .map((row) => byId.get(row.session_id)).filter(Boolean)
       .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+    const upcoming = confirmed.filter((row) => new Date(row.starts_at) > new Date());
+    document.dispatchEvent(new CustomEvent("idea:education-student-summary", {
+      detail: {
+        confirmedCount: confirmed.length,
+        pendingCount: mine.filter((row) => row.status === "pending").length,
+        availableCount: available.length,
+        nextLesson: upcoming[0] || null,
+      },
+    }));
     if (!confirmed.length) empty(schedule, "Tasdiqlangan darslaringiz jadvali hozircha bo‘sh.");
     else schedule.replaceChildren(...confirmed.map((row) => {
       const card = node("article", "card", "");
