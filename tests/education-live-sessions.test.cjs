@@ -88,3 +88,20 @@ test("open lesson filtering renders safe text-only cards and a useful no-results
   assert.match(script, /Bu qidiruv va filtr bo‘yicha mashg‘ulot topilmadi/);
   assert.match(script, /addEventListener\(id === "openSessionSearch" \? "input" : "change", applyOpenSessionFilters\)/);
 });
+
+test("my lessons page filters enrollment history and displays status counts", () => {
+  for (const id of ["studentLessonSearch", "studentLessonStatus", "studentLessonCount", "studentLessonsMessage"]) {
+    assert.ok(page.includes('id="' + id + '"'), "missing learner lesson control: " + id);
+  }
+  assert.match(script, /function applyStudentLessonFilters\(\)/);
+  assert.match(script, /row\.status === status/);
+  assert.match(script, /studentEnrollmentRows = mine/);
+  assert.match(script, /studentSessionsById = byId/);
+});
+
+test("learners can cancel only their pending enrollment requests through the RLS-protected delete", () => {
+  assert.match(script, /if \(row\.status === "pending"\)/);
+  assert.match(script, /from\("education_session_enrollments"\)[\s\S]*?\.delete\(\)\.eq\("id", row\.id\)/);
+  assert.match(script, /Yozilish so‘rovi bekor qilindi/);
+  assert.match(script, /Only the session teacher may review a pending enrollment/);
+});
