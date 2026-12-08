@@ -23,7 +23,7 @@ test("public catalogue uses RLS and only exposes active category and subject met
   assert.match(migration, /alter table idea_app\.education_subjects enable row level security/i);
   assert.match(migration, /for select to anon, authenticated[\s\S]*?using \(is_active = true\)/i);
   assert.match(migration, /is_active = true[\s\S]*?c\.is_active = true/i);
-  assert.match(migration, /grant select \([\s\S]*?icon_key, sort_order, is_active\)[\s\S]*?to anon, authenticated/i);
+  assert.match(migration, /grant select \([\s\S]*?icon_key, sort_order, is_active\s*\)[\s\S]*?to anon, authenticated/i);
   assert.doesNotMatch(migration, /grant (insert|update|delete)[\s\S]*?to (anon|authenticated)/i);
 });
 
