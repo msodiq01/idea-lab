@@ -30,12 +30,21 @@ test("student tokens are subscribe-only and teacher publishing is restricted to 
   assert.doesNotMatch(fn, /roomAdmin:\s*true|roomRecord:\s*true|roomCreate:\s*true/);
 });
 
-test("room tokens are short-lived and do not expose personal identifiers", () => {
-  assert.match(fn, /identity: crypto\.randomUUID\(\)/);
+test("room tokens use a stable session-scoped pseudonymous identity", () => {
+  assert.match(fn, /async function createParticipantIdentity\(sessionId: string, userId: string, secret: string\)/);
+  assert.match(fn, /crypto\.subtle\.importKey\([\s\S]*?name: "HMAC", hash: "SHA-256"/);
+  assert.match(fn, /sessionId \+ ":" \+ userId/);
+  assert.match(fn, /identity: await createParticipantIdentity\(session\.id, user\.id, livekitApiSecret\)/);
+  assert.doesNotMatch(fn, /identity: crypto\.randomUUID\(\)/);
   assert.match(fn, /ttl: "10m"/);
   assert.match(fn, /name: isTeacher \? "O‘qituvchi" : "O‘quvchi"/);
   assert.match(fn, /Cache-Control.*no-store/);
   assert.doesNotMatch(fn, /LIVEKIT_API_SECRET.*education\.html/);
+});
+
+test("production LiveKit endpoint must use secure WSS", () => {
+  assert.match(fn, /livekitSocketUrl\.protocol !== "wss:"/);
+  assert.doesNotMatch(fn, /\/\^wss\?:/);
 });
 
 test("room access is time-bounded and server secrets stay in environment variables", () => {
