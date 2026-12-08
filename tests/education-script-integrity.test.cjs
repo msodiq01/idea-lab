@@ -12,10 +12,15 @@ test("education page keeps HTML script tags balanced", () => {
   assert.equal(openings.length, closings.length, "Har bir script tegi to‘g‘ri yopilishi kerak");
 });
 
-test("public education discovery uses shared navigation without inline application scripts", () => {
+test("public education catalogue loads ordered external scripts and no inline application logic", () => {
   const scripts = [...page.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
-  assert.equal(scripts.length, 1, "Faqat umumiy navigatsiya skripti yuklanishi kerak");
-  assert.equal(scripts[0][1].trim(), "", "Ochiq katalogda auth yoki kabinet inline logikasi bo‘lmasligi kerak");
-  assert.match(page, /assets\/idea-shell\.css/);
-  assert.match(page, /assets\/idea-shell\.js/);
+  assert.equal(scripts.length, 4, "SDK, public config, catalogue client, and shared shell should load");
+  for (const [index, match] of scripts.entries()) {
+    assert.equal(match[1].trim(), "", "External script #" + (index + 1) + " must not contain inline code");
+  }
+  assert.ok(page.indexOf("supabase-js@2.119.0") < page.indexOf("assets/idea-config.js"));
+  assert.ok(page.indexOf("assets/idea-config.js") < page.indexOf("assets/education-catalog.js"));
+  assert.ok(page.indexOf("assets/education-catalog.js") < page.indexOf("assets/idea-shell.js"));
+  assert.match(page, /id="directionGrid"/);
+  assert.match(page, /id="catalogStatus"/);
 });
