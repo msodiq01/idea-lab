@@ -20,6 +20,7 @@
     .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.role-card{padding:24px;border-radius:22px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:flex-start}.role-card .icon{width:52px;height:52px;font-size:25px}.role-card h3{font-size:20px;margin:0 0 8px}.role-card p{color:var(--muted);font-size:13px;max-width:470px}.role-card .btn{margin-top:auto}
     .searchbar{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;margin:18px 0}.field{width:100%;border:1px solid var(--line);background:#0d1326;color:var(--text);border-radius:11px;padding:13px 14px;outline:none}.field:focus{border-color:var(--purple)}.teacher{display:flex;gap:14px;align-items:flex-start}.avatar{width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:linear-gradient(140deg,#6d4bd4,#25365d);display:grid;place-items:center;font-weight:900}.teacher h3{margin:1px 0 4px}.teacher p{margin:0 0 10px}.meta{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.meta span{font-size:10px;color:#c5c9d8;background:rgba(255,255,255,.055);padding:5px 8px;border-radius:20px}.card-actions{display:flex;gap:8px;margin-top:14px}.smallbtn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:9px;padding:9px 11px;font-size:11px;font-weight:800}.smallbtn.hot{background:rgba(111,69,223,.23);border-color:rgba(150,103,255,.3)}
     .course-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.course-mark{width:100%;height:105px;border-radius:13px;background:radial-gradient(circle at 75% 20%,rgba(101,216,232,.3),transparent 35%),linear-gradient(135deg,#28204e,#111a32);display:grid;place-items:center;font-size:32px;margin-bottom:14px}.price{font-weight:900;color:#d5c4ff}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:step}.step{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.step:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(150,103,255,.2);color:#d0bdff;font-weight:900;font-size:12px;margin-bottom:12px}.step b{font-size:13px}.step p{font-size:11px;color:var(--muted);margin:6px 0 0}
+    [hidden]{display:none!important}.video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#050812}.video-card{overflow:hidden}.video-card .video-copy{padding:16px}.video-card h3{margin:0 0 6px}.video-card p{margin:0;color:var(--muted);font-size:12px}.video-card iframe{display:block}
     .notice{border:1px solid rgba(101,216,232,.18);background:rgba(101,216,232,.06);padding:17px;border-radius:15px;color:#c5dbe4;font-size:12px;margin-top:20px}.footer{margin-top:55px;border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:11px}.hidden{display:none!important}.empty{grid-column:1/-1;color:var(--muted);padding:25px;text-align:center;border:1px dashed var(--line);border-radius:14px}
     dialog{width:min(480px,92vw);border:1px solid rgba(150,103,255,.35);border-radius:20px;background:#12182d;color:var(--text);padding:24px}dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}dialog h3{margin:0 0 8px}dialog p{font-size:13px;color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr}.hero-art{min-height:220px}.cards{grid-template-columns:repeat(2,1fr)}.quick{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
@@ -130,6 +131,24 @@
         </article>
       </div>
       <div class="notice">Hozir ko‘rsatilgan ustoz kartalari interfeys namunalaridir. Haqiqiy ustoz profillari, qidiruv va dars so‘rovlari keyingi bosqichda Supabase hamda foydalanuvchi kabinetiga ulanadi.</div>
+    </section>
+
+    <section class="wrap" id="videoDarslar">
+      <div class="section-head"><div><div class="eyebrow">USTOZLARNING TANISHTIRUV DARSLARI</div><h2>Video darslar va tanishtiruvlar</h2><p>Ustozlar YouTube’dagi namunaviy darsini joylaydi. O‘quvchilar videoni IDEA LAB sahifasining o‘zida ko‘radi.</p></div></div>
+      <div class="card" id="teacherVideoPanel" hidden style="margin-bottom:16px">
+        <h3>🎥 Tanishtiruv videosini qo‘shish</h3>
+        <p>Faqat o‘zingizga tegishli yoki joylash huquqiga ega bo‘lgan YouTube videoni yuboring. Video moderator tekshiruvidan keyin e’lon qilinadi.</p>
+        <form id="teacherVideoForm" class="gate-form">
+          <div class="gate-field"><label for="introVideoTitle">Video sarlavhasi *</label><input id="introVideoTitle" maxlength="140" required placeholder="Masalan: Algebra bo‘yicha bepul tanishtiruv"></div>
+          <div class="gate-field"><label for="introVideoSubject">Fan yoki yo‘nalish *</label><input id="introVideoSubject" maxlength="100" required placeholder="Matematika"></div>
+          <div class="gate-field full"><label for="introVideoUrl">YouTube havolasi *</label><input id="introVideoUrl" type="url" maxlength="500" required placeholder="https://www.youtube.com/watch?v=..."></div>
+          <div class="gate-field full"><label for="introVideoDescription">Qisqacha izoh</label><textarea id="introVideoDescription" maxlength="1200" placeholder="Ushbu videoda nimalar tushuntiriladi?"></textarea></div>
+          <div class="gate-field full"><div class="gate-actions" style="justify-content:flex-start;margin-top:0"><button class="btn primary" id="submitIntroVideo" type="submit">Tekshiruvga yuborish</button><span id="introVideoMessage" class="gate-message" role="status"></span></div></div>
+        </form>
+        <div style="margin-top:18px"><h3>Mening yuborgan videolarim</h3><div id="myIntroVideos" class="cards"><div class="empty">Yuklanmoqda…</div></div></div>
+      </div>
+      <div id="introVideoFeed" class="cards"><div class="empty">Tasdiqlangan tanishtiruv videolari yuklanmoqda…</div></div>
+      <p class="notice">Eslatma: tanishtiruv videosi asosiy dars emas. Asosiy mashg‘ulotlar IDEA LAB’ning alohida jonli onlayn sinfxonasida o‘tkaziladi.</p>
     </section>
 
     <section class="wrap" id="kurslar">
@@ -250,6 +269,7 @@
     document.getElementById('teacherSearch').addEventListener('keydown',e=>{if(e.key==='Enter')filterTeachers()});
     document.querySelectorAll('[data-demo]').forEach(btn=>btn.addEventListener('click',()=>alert('Bu namuna tugmasi. Haqiqiy ustoz profili va dars so‘rovi keyingi bosqichda ulanadi.')));
   </script>
+  <script src="assets/education-videos.js" defer></script>
   <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
