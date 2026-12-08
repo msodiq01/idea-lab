@@ -9,21 +9,21 @@ const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261208120000_
 
 test("education discovery is visible before authentication or role selection", () => {
   assert.match(page, /id="educationGate" aria-live="polite" hidden/);
-  assert.match(page, /\\.edu-gate\\[hidden\\]\\{display:none/i);
-  assert.doesNotMatch(page, /body:not\\(\\.education-ready\\) main,body:not\\(\\.education-ready\\) footer/);
-  assert.match(page, /function enterPublicWorkspace\\(\\)/);
+  assert.ok(page.includes(".edu-gate[hidden]{display:none!important}"));
+  assert.ok(!page.includes("body:not(.education-ready) main,body:not(.education-ready) footer"));
+  assert.ok(page.includes("function enterPublicWorkspace()"));
   assert.match(page, /educationRole="guest"/);
   assert.match(page, /idea:education-workspace-ready/);
 });
 
 test("authentication and role-specific profile creation happen only after user intent", () => {
-  assert.match(page, /function requestRole\\(role\\)/);
-  assert.match(page, /education.html\\?intent=/);
-  assert.match(page, /encodeURIComponent\\("education.html\\?intent="\\+role\\)/);
+  assert.ok(page.includes("function requestRole(role)"));
+  assert.ok(page.includes("education.html?intent="));
+  assert.ok(page.includes("encodeURIComponent(\"education.html?intent=\"+role)"));
   assert.match(page, /id="startStudent"/);
   assert.match(page, /id="startTeacher"/);
   assert.match(page, /id="openEducationCabinet"/);
-  assert.match(page, /function openCabinet\\(\\)/);
+  assert.ok(page.includes("function openCabinet()"));
 });
 
 test("education onboarding separates student and teacher profiles and supports adding the second role", () => {
@@ -78,6 +78,6 @@ test("public discovery does not display fake teacher or course records or inert 
 test("guest users cannot open private learner cabinet or messages routes", () => {
   assert.match(page, /id="kabinet" data-student-section/);
   assert.match(page, /id="xabarlar" data-authenticated-section/);
-  assert.match(page, /const role = document.body.dataset.educationRole \\|\\| "guest"/);
+  assert.ok(page.includes("const role = document.body.dataset.educationRole || \"guest\""));
   assert.match(page, /data-authenticated-section/);
 });
