@@ -29,8 +29,8 @@ test("public users can read published sessions but not private enrollments", () 
   const helperStart = migration.indexOf("create or replace function idea_app.is_education_session_enrolled");
   const helperEnd = migration.indexOf("revoke all on function idea_app.is_education_session_enrolled", helperStart);
   const helper = migration.slice(helperStart, helperEnd);
-  assert.ok(helper.includes("as $"));
-  assert.ok(helper.includes("\\n$;"));
+  assert.ok(helper.includes("as $$"));
+  assert.ok(helper.includes("\n$$;"));
   assert.match(migration, /education_sessions_enrolled_student_select/);
   assert.match(migration, /student_id = \(select auth\.uid\(\)\)/);
   assert.match(migration, /s\.teacher_id = \(select auth\.uid\(\)\)/);
@@ -49,7 +49,7 @@ test("enrollment is self-service, seat-limited, and teacher-reviewed", () => {
 test("Tashkent wall-clock input is stored with the declared Asia/Tashkent timezone", () => {
   assert.ok(script.includes('new Date(startValue + ":00+05:00")'));
   assert.ok(script.includes('timezone: "Asia/Tashkent"'));
-});;
+});
 
 test("frontend uses real Supabase records for teacher scheduling and student enrollment", () => {
   for (const table of ["education_sessions", "education_session_enrollments"]) {
