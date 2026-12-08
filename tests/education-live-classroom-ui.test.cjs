@@ -23,6 +23,13 @@ test("classroom obtains a short-lived token from the protected Supabase function
   assert.match(gateway, /session\.status !== "published"/);
 });
 
+test("disconnect removes every remote video tile and cancels pending joins", () => {
+  assert.match(classroom, /tile\.dataset\.icTile\.startsWith\(participant\.sid \+ "-"\)/);
+  assert.match(classroom, /let joinGeneration = 0/);
+  assert.match(classroom, /const attempt = \+\+joinGeneration/);
+  assert.match(classroom, /attempt !== joinGeneration/);
+});
+
 test("only teachers receive media controls; learners remain view-only", () => {
   assert.match(classroom, /activeRole === "teacher"/);
   assert.match(classroom, /icMic.*hidden = false/);
