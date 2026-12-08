@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const classroom = fs.readFileSync(path.join(root, "assets/education-live-classroom.js"), "utf8");
@@ -84,4 +85,9 @@ test("remote participant disconnect removes audio media elements", () => {
   assert.match(classroom, /audio\.dataset\.icParticipantSid = participant\.sid/);
   assert.match(classroom, /element\.dataset\.icParticipantSid === participant\.sid/);
   assert.match(classroom, /element\.srcObject = null/);
+});
+
+test("browser classroom and session scripts parse as valid JavaScript", () => {
+  assert.doesNotThrow(() => new vm.Script(classroom, { filename: "education-live-classroom.js" }));
+  assert.doesNotThrow(() => new vm.Script(sessions, { filename: "education-sessions.js" }));
 });
