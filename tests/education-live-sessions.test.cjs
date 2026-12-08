@@ -58,7 +58,7 @@ test("frontend uses real Supabase records for teacher scheduling and student enr
   assert.match(script, /insert\(payload\)/);
   assert.match(script, /status: "pending_review"/);
   assert.match(script, /insert\(\{ session_id: row\.id \}\)/);
-  assert.match(script, /update\(\{ status \}\)/);
+  assert.match(script, /update\(\{ status: nextStatus \}\)/);
 });
 
 test("education page exposes teacher scheduling and learner discovery panels", () => {
