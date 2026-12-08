@@ -24,3 +24,10 @@ test("staging runbook uses read-only schema checks and clear preflight gates", (
   assert.match(sql, /reports? that fact|is absent in this staging database/i);
   assert.doesNotMatch(sql, /\b(insert|update|delete|alter|drop|create|grant|revoke)\s+/i);
 });
+
+test("disposable PostgreSQL CI exercises moderator preflight with and without the role table", () => {
+  const workflow = fs.readFileSync(path.join(root, ".github/workflows/tests.yml"), "utf8");
+  assert.match(workflow, /Verify moderator preflight with absent and synthetic role table/);
+  assert.match(workflow, /-f supabase\/verification\/education-moderator-role-preflight\.sql/);
+  assert.match(workflow, /CREATE TABLE public\.user_roles/);
+});
