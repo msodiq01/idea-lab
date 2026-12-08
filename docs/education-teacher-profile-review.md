@@ -10,7 +10,10 @@ Provide a private, client-side review of teacher profile information before a fu
 - Teaching method: required, trimmed length 2–300.
 - Qualifications: required, trimmed length 2–1,500; private.
 - At least one subject must be selected in the current subject selector before a review preview can be produced.
-- Languages are limited to 8 in the public preview, matching the public projection schema (the language selector itself can hold up to 10 page-memory choices).\n- Public lesson format maps individual/group choices to individual, group, or both. The open-lesson option is not part of the current public projection and is called out separately.\n- Teaching method is kept in the private review because it is not part of the current public projection allowlist.\n- Subjects are shown as a local preview only; the normalized public subject relation is not yet connected.
+- Languages are limited to 8 in the public preview, matching the public projection schema (the language selector itself can hold up to 10 page-memory choices).
+- Public lesson format maps individual/group choices to individual, group, or both. The open-lesson option is not part of the current public projection and is called out separately.
+- Teaching method is kept in the private review because it is not part of the current public projection allowlist.
+- Subjects are shown as a local preview only; the normalized public subject relation is not yet connected.
 - Optional avatar/resume uploads are not part of this step.
 
 ## Review and privacy
@@ -28,11 +31,12 @@ Provide a private, client-side review of teacher profile information before a fu
 - No private qualification text or file path is exposed to a public API.
 
 ## Acceptance criteria
-1. All form fields follow the current draft schema constraints.
+1. All form fields follow the current draft schema constraints and tighter public projection preview limits.
 2. Invalid values are rejected before preview.
 3. At least one selected subject is required for review.
-4. Preview mirrors the current public projection allowlist and separates private teaching-method/qualification information.\n5. Public preview enforces the tighter name, biography, language-count, and lesson-format limits.
-5. Preview is created using safe text nodes.
-6. Verification and publication are not simulated.
-7. No data is saved or sent to any server.
-8. All teacher-cabinet inline scripts parse and regression tests pass.
+4. Preview mirrors the current public projection allowlist and separates private teaching-method/qualification information.
+5. Public preview enforces the tighter name, biography, language-count, and lesson-format limits.
+6. Preview is created using safe text nodes.
+7. Verification and publication are not simulated.
+8. No data is saved or sent to any server.
+9. All teacher-cabinet inline scripts parse and regression tests pass.
