@@ -18,6 +18,6 @@ test("all inline education scripts pass JavaScript syntax parsing", () => {
   const scripts = [...page.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length >= 2, "Ta’lim sahifasining inline skriptlari topilishi kerak");
   for (const [index, match] of scripts.entries()) {
-    if (match[1].trim()) assert.doesNotThrow(() => new vm.Script(match[1]), \`Inline script #\${index + 1} sintaksisi\`);
+    if (match[1].trim()) assert.doesNotThrow(() => new vm.Script(match[1]), "Inline script #" + (index + 1) + " sintaksisi");
   }
 });
