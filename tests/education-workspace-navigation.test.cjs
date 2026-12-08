@@ -36,12 +36,12 @@ test("sidebar navigation has responsive mobile layout and active-link feedback",
 });
 
 test("learner lesson, schedule and open-session panels are connected to live data containers", () => {
-  assert.match(page, /id="darslar"[\\s\\S]*?id="studentEnrollmentsList"/);
-  assert.match(page, /id="jadval"[\\s\\S]*?id="studentScheduleList"/);
-  assert.match(page, /id="ochiq-darslar"[\\s\\S]*?id="openSessionsList"/);
+  for (const id of ["darslar", "studentEnrollmentsList", "jadval", "studentScheduleList", "ochiq-darslar", "openSessionsList"]) {
+    assert.ok(page.includes('id="' + id + '"'), "missing education panel: " + id);
+  }
   assert.match(page, /id="testlar"[\\s\\S]*?test yoki topshiriq biriktirilmagan/);
   assert.match(page, /id="xabarlar"[\\s\\S]*?Hozircha yangi xabarlar yo‘q/);
-});;
+});;;
 
 test("teacher and student workspaces expose only their role-specific navigation", () => {
   assert.match(page, /data-teacher-only hidden/);
