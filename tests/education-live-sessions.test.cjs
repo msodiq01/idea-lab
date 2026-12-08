@@ -69,3 +69,22 @@ test("education page exposes teacher scheduling and learner discovery panels", (
   assert.match(page, /id="studentEnrollmentsList"/);
   assert.match(page, /assets\/education-sessions\.js/);
 });
+
+test("open lessons page exposes search, type filter, date sorting and result count", () => {
+  for (const id of ["openSessionSearch", "openSessionType", "openSessionSort", "openSessionCount"]) {
+    assert.ok(page.includes('id="' + id + '"'), "missing open lesson control: " + id);
+  }
+  assert.match(page, /Eng yaqin sana/);
+  assert.match(page, /Eng keyingi sana/);
+  assert.match(script, /function applyOpenSessionFilters\(\)/);
+  assert.match(script, /row\.session_type === type/);
+  assert.match(script, /searchable\.includes\(query\)/);
+  assert.match(script, /sort === "latest" \? -difference : difference/);
+  assert.match(script, /availableSessions = available/);
+});
+
+test("open lesson filtering renders safe text-only cards and a useful no-results state", () => {
+  assert.match(script, /rows\.map\(\(row\) => renderSessionCard\(row, "student"\)\)/);
+  assert.match(script, /Bu qidiruv va filtr bo‘yicha mashg‘ulot topilmadi/);
+  assert.match(script, /addEventListener\(id === "openSessionSearch" \? "input" : "change", applyOpenSessionFilters\)/);
+});
