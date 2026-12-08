@@ -25,7 +25,8 @@ test("student tokens are subscribe-only and teacher publishing is restricted to 
   assert.match(fn, /canSubscribe: true/);
   assert.match(fn, /canPublish: isTeacher/);
   assert.match(fn, /canPublishData: isTeacher/);
-  assert.match(fn, /canPublishSources: \["camera", "microphone", "screen_share", "screen_share_audio"\]/);
+  assert.ok(fn.includes("canPublishSources: isTeacher"));
+  assert.ok(fn.includes('["camera", "microphone", "screen_share", "screen_share_audio"] as Parameters'));
   assert.doesNotMatch(fn, /roomAdmin:\s*true|roomRecord:\s*true|roomCreate:\s*true/);
 });
 
