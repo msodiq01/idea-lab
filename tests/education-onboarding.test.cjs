@@ -44,3 +44,13 @@ test("migration does not grant anonymous access or public profile reads", () => 
   assert.doesNotMatch(sql, /to anon/i);
   assert.match(sql, /for select to authenticated[\s\S]*?user_id = \(select auth\.uid\(\)\)/i);
 });
+
+test("saved education profiles can be edited without replacing an existing avatar or teacher resume", () => {
+  assert.match(page, /id="editEducationProfile"/);
+  assert.match(page, /function editSavedProfile\(role\)/);
+  assert.match(page, /editingProfile=true/);
+  assert.match(page, /if\(!selectedPhoto&&!editingProfile\)/);
+  assert.match(page, /existingProfile&&existingProfile\.avatar_storage_path/);
+  assert.match(page, /existingProfile&&existingProfile\.resume_storage_path/);
+  assert.ok(page.includes('$("editEducationProfile").addEventListener'));
+});
