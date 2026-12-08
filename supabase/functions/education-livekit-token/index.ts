@@ -29,6 +29,27 @@ function isUuid(value: unknown): value is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+// Stable, session-scoped pseudonym: repeated token requests for the same user
+// do not create additional simultaneous LiveKit participant identities.
+async function createParticipantIdentity(sessionId: string, userId: string, secret: string) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(sessionId + ":" + userId),
+  );
+  const fingerprint = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+  return "edu-" + fingerprint.slice(0, 32);
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (origin && !allowedOrigins.has(origin)) {
@@ -64,8 +85,15 @@ Deno.serve(async (req: Request) => {
     if (!supabaseUrl || !supabaseAnonKey) {
       return response(req, { error: "Ta’lim akkaunt xizmati serverda sozlanmagan." }, 503);
     }
-    if (!livekitUrl || !/^wss?:\/\//i.test(livekitUrl) || !livekitApiKey || !livekitApiSecret) {
-      return response(req, { error: "Jonli sinfxona xizmati hali sozlanmagan." }, 503);
+    let livekitSocketUrl: URL | null = null;
+    try {
+      livekitSocketUrl = livekitUrl ? new URL(livekitUrl) : null;
+    } catch {
+      livekitSocketUrl = null;
+    }
+    if (!livekitSocketUrl || livekitSocketUrl.protocol !== "wss:" ||
+        !livekitSocketUrl.hostname || !livekitApiKey || !livekitApiSecret) {
+      return response(req, { error: "Jonli sinfxona xizmati xavfsiz WSS manzili bilan sozlanmagan." }, 503);
     }
 
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -130,7 +158,7 @@ Deno.serve(async (req: Request) => {
     const role = isTeacher ? "teacher" : "student";
     const roomName = "idea-education-" + session.id;
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
-      identity: crypto.randomUUID(),
+      identity: await createParticipantIdentity(session.id, user.id, livekitApiSecret),
       name: isTeacher ? "O‘qituvchi" : "O‘quvchi",
       ttl: "10m",
     });
