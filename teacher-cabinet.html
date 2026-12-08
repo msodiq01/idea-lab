@@ -34,6 +34,23 @@
     .subject-choice[aria-pressed="true"]{border-color:rgba(150,103,255,.55);background:rgba(150,103,255,.13);color:#eee5ff}
     .subject-choice:disabled{opacity:.45;cursor:not-allowed}
     .subject-choice:focus-visible,.remove-subject:focus-visible,.language-choice:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .format-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .format-option{display:flex;align-items:flex-start;gap:9px;min-height:105px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:#d8d9e8;text-align:left;cursor:pointer;font:inherit}
+    .format-option[aria-pressed="true"]{border-color:rgba(150,103,255,.6);background:rgba(150,103,255,.13)}
+    .format-option:focus-visible,.format-field select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .format-symbol{font-size:16px;color:#c2aaff;white-space:nowrap;padding-top:1px}
+    .format-option b{display:block;font-size:11px;color:#f2edff}
+    .format-option small{display:block;color:var(--muted);font-size:9px;line-height:1.5;margin-top:5px}
+    .format-check{margin-left:auto;color:#c2aaff;font-size:15px}
+    .format-count{font-size:10px;color:#c2aaff;font-weight:800;margin:12px 0}
+    .format-settings{display:grid;gap:10px}
+    .format-setting{padding:14px;border:1px solid rgba(150,103,255,.22);border-radius:12px;background:rgba(255,255,255,.02)}
+    .format-setting h3{font-size:12px;margin:0 0 10px}
+    .format-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .format-field label{display:block;color:#c9cce0;font-size:10px;font-weight:700;margin-bottom:5px}
+    .format-field select{width:100%;min-height:40px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#0c1121;color:var(--text);font:11px Inter}
+    .format-note{font-size:9px;color:var(--muted);margin:9px 0 0}
+    @media(max-width:760px){.format-options{grid-template-columns:1fr}.format-option{min-height:76px}.format-fields{grid-template-columns:1fr}}
     .language-search-label{display:block;color:#c9cce0;font-size:11px;font-weight:700;margin:10px 0 6px}
     #language-search{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter}
     .language-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -64,6 +81,7 @@
         <button type="button" disabled><span class="ico">◎</span>Mening profilim · keyingi bosqich</button>
         <a href="#subjects-panel" id="subjectsNav"><span class="ico">▦</span>Fanlar</a>
         <a href="#languages-panel" id="languagesNav"><span class="ico">文</span>Tillar</a>
+        <a href="#lesson-formats-panel" id="lessonFormatsNav"><span class="ico">▤</span>Dars formatlari</a>
         <button type="button" disabled><span class="ico">◷</span>Dars jadvali · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">▶</span>Darslar · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
@@ -102,6 +120,18 @@
         <div class="language-list" id="language-list" aria-label="Tillar ro‘yxati"></div>
         <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 10 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
         <p class="subject-hint" id="language-save-note" role="status">Tanlov hozircha serverga yuborilmaydi.</p>
+      </article>
+      <article class="content-card" id="lesson-formats-panel" aria-labelledby="lesson-formats-title">
+        <div class="card-head"><h2 id="lesson-formats-title">Qanday dars o‘taman?</h2><span class="tag">Format tanlash</span></div>
+        <p class="subject-hint">Taklif qiladigan dars formatlaringizni belgilang. Har bir format uchun davomiylik, o‘tkazish usuli va qatnashchilar sonini alohida sozlang.</p>
+        <div class="format-options" id="lesson-format-options" role="group" aria-label="Dars formatini tanlang">
+          <button type="button" class="format-option" data-format="individual" aria-pressed="false"><span class="format-symbol" aria-hidden="true">◉</span><span><b>Individual dars</b><small>Bir o‘quvchi bilan alohida mashg‘ulot</small></span><span class="format-check" aria-hidden="true">＋</span></button>
+          <button type="button" class="format-option" data-format="group" aria-pressed="false"><span class="format-symbol" aria-hidden="true">◉◉</span><span><b>Guruhli dars</b><small>Bir vaqtda bir nechta o‘quvchi</small></span><span class="format-check" aria-hidden="true">＋</span></button>
+          <button type="button" class="format-option" data-format="open" aria-pressed="false"><span class="format-symbol" aria-hidden="true">◎</span><span><b>Ochiq dars</b><small>Ochiq qatnashuvli namoyish yoki mahorat darsi</small></span><span class="format-check" aria-hidden="true">＋</span></button>
+        </div>
+        <p class="format-count" id="format-count" aria-live="polite">0 ta format tanlandi</p>
+        <div id="format-settings" class="format-settings" aria-live="polite"><div class="empty">Boshlash uchun yuqoridan kamida bitta dars formatini tanlang.</div></div>
+        <p class="subject-hint" id="format-save-note" role="status">Sozlamalar hozircha faqat sahifa xotirasida. Profilga saqlash yoqilmagan.</p>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Keyingi qadam</h2><span class="tag">Hozircha yopiq</span></div>
@@ -259,6 +289,75 @@
     count.textContent=selected.size+" / 10 ta til tanlandi";
   }
   if(search&&list&&selectedBox&&count){search.addEventListener("input",render);render();}
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const root=document.getElementById("lesson-formats-panel");
+  if(!root)return;
+  const optionBox=root.querySelector("#lesson-format-options");
+  const settings=root.querySelector("#format-settings");
+  const count=root.querySelector("#format-count");
+  const definitions={
+    individual:{title:"Individual dars",note:"Individual dars bitta o‘quvchi uchun mo‘ljallangan.",durations:[30,45,60,90],delivery:["online","offline","hybrid"],capacity:null},
+    group:{title:"Guruhli dars",note:"Guruhda kamida 2 va ko‘pi bilan 30 o‘quvchi qatnashishi mumkin.",durations:[45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:2,max:30,initial:5}},
+    open:{title:"Ochiq dars",note:"Ochiq dars uchun 5–100 qatnashchi sig‘imini belgilang.",durations:[30,45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:5,max:100,initial:20}}
+  };
+  const labels={online:"Onlayn",offline:"Oflayn",hybrid:"Onlayn va oflayn"};
+  const selected=new Map();
+  const makeSelect=(label,id,values,selectedValue)=>{
+    const wrap=document.createElement("div");wrap.className="format-field";
+    const title=document.createElement("label");title.htmlFor=id;title.textContent=label;
+    const select=document.createElement("select");select.id=id;
+    values.forEach(value=>{
+      const option=document.createElement("option");
+      option.value=String(value);option.textContent=typeof value==="number"?value+" daqiqa":labels[value];
+      select.append(option);
+    });
+    select.value=String(selectedValue);wrap.append(title,select);return {wrap,select};
+  };
+  function render(){
+    count.textContent=selected.size+" ta format tanlandi";
+    settings.replaceChildren();
+    if(!selected.size){const empty=document.createElement("div");empty.className="empty";empty.textContent="Boshlash uchun yuqoridan kamida bitta dars formatini tanlang.";settings.append(empty);return;}
+    selected.forEach((config,key)=>{
+      const def=definitions[key],panel=document.createElement("section");
+      panel.className="format-setting";panel.setAttribute("aria-labelledby","format-title-"+key);
+      const heading=document.createElement("h3");heading.id="format-title-"+key;heading.textContent=def.title;panel.append(heading);
+      const fields=document.createElement("div");fields.className="format-fields";
+      const duration=makeSelect("Dars davomiyligi","duration-"+key,def.durations,config.duration);
+      const delivery=makeSelect("O‘tkazish usuli","delivery-"+key,def.delivery,config.delivery);
+      fields.append(duration.wrap,delivery.wrap);
+      duration.select.addEventListener("change",()=>{config.duration=Number(duration.select.value);});
+      delivery.select.addEventListener("change",()=>{config.delivery=delivery.select.value;});
+      if(def.capacity){
+        const capacity=makeSelect(key==="group"?"Guruhdagi o‘quvchilar soni":"Ochiq dars sig‘imi","capacity-"+key",
+          Array.from({length:def.capacity.max-def.capacity.min+1},(_,i)=>i+def.capacity.min),config.capacity);
+        fields.append(capacity.wrap);
+        capacity.select.addEventListener("change",()=>{config.capacity=Number(capacity.select.value);});
+      }
+      const note=document.createElement("p");note.className="format-note";note.textContent=def.note;
+      panel.append(fields,note);settings.append(panel);
+    });
+  }
+  optionBox.querySelectorAll("[data-format]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const key=button.dataset.format;
+      if(selected.has(key))selected.delete(key);
+      else{
+        const def=definitions[key];
+        selected.set(key,{duration:def.durations[0],delivery:"online",capacity:def.capacity?def.capacity.initial:null});
+      }
+      optionBox.querySelectorAll("[data-format]").forEach(item=>{
+        const active=selected.has(item.dataset.format);
+        item.setAttribute("aria-pressed",String(active));
+        item.querySelector(".format-check").textContent=active?"✓":"＋";
+      });
+      render();
+    });
+  });
+  render();
 })();
 </script>
 <script src="assets/idea-shell.js" defer></script>
