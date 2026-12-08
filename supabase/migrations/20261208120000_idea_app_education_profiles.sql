@@ -26,9 +26,7 @@ create table if not exists idea_app.education_profiles (
   constraint education_profiles_name_length check (char_length(trim(display_name)) between 2 and 120),
   constraint education_profiles_bio_length check (char_length(bio) <= 1200),
   constraint education_profiles_subjects_count check (cardinality(subjects) between 1 and 20),
-  constraint education_profiles_subject_length check (
-    not exists (select 1 from unnest(subjects) as subject where char_length(subject) > 80)
-  ),
+  constraint education_profiles_subject_length check (char_length(array_to_string(subjects, ',')) <= 1600),
   constraint education_profiles_student_fields check (
     role <> 'student' or (
       learning_level in ('beginner','intermediate','advanced')
