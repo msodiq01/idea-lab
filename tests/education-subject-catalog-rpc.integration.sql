@@ -6,8 +6,8 @@ BEGIN
   IF (SELECT count(*) FROM idea_app.education_subject_categories) <> 6 THEN
     RAISE EXCEPTION 'Expected 6 active subject categories';
   END IF;
-  IF (SELECT count(*) FROM idea_app.education_subjects) <> 25 THEN
-    RAISE EXCEPTION 'Expected 30 active subjects';
+  IF (SELECT count(*) FROM idea_app.education_subjects) <> 30 THEN
+    RAISE EXCEPTION 'Expected 30 seeded subjects';
   END IF;
   IF has_table_privilege('anon', 'idea_app.education_subject_categories', 'INSERT')
      OR has_table_privilege('anon', 'idea_app.education_subject_categories', 'UPDATE')
@@ -34,7 +34,7 @@ BEGIN
   IF (SELECT count(id) FROM idea_app.education_subject_categories) <> 6 THEN
     RAISE EXCEPTION 'Anonymous role cannot read all active categories';
   END IF;
-  IF (SELECT count(id) FROM idea_app.education_subjects) <> 25 THEN
+  IF (SELECT count(id) FROM idea_app.education_subjects) <> 30 THEN
     RAISE EXCEPTION 'Anonymous role cannot read all active subjects';
   END IF;
   IF (SELECT count(name_uz) FROM idea_app.education_subject_categories WHERE slug = 'languages') <> 1 THEN

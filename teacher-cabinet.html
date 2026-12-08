@@ -42,7 +42,7 @@
       <nav class="nav">
         <a href="#overview" aria-current="page"><span class="ico">⌂</span>Umumiy ko‘rinish</a>
         <button type="button" disabled><span class="ico">◎</span>Mening profilim · keyingi bosqich</button>
-        <button type="button" disabled><span class="ico">▦</span>Fanlar · keyingi bosqich</button>
+        <a href="#subjects-panel" id="subjectsNav"><span class="ico">▦</span>Fanlar</a>
         <button type="button" disabled><span class="ico">◷</span>Dars jadvali · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">▶</span>Darslar · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
@@ -54,6 +54,22 @@
       <article class="content-card">
         <div class="card-head"><h2>Profil holati</h2><span class="tag">Server holati tekshirilmagan</span></div>
         <div class="status"><div class="status-icon" aria-hidden="true">◌</div><div><h3>Profil holatini aniqlab bo‘lmadi</h3><p>Hozircha shaxsiy profilingizga so‘rov yuborilmaydi. Staging bazasi va ruxsatlar tekshirilgach, haqiqiy holat shu yerda ko‘rsatiladi.</p><span class="state-pill">Ma’lumot mavjud emas</span></div></div>
+      </article>
+
+      <article class="content-card" id="subjects-panel" aria-labelledby="subjects-title">
+        <div class="card-head"><h2 id="subjects-title">O‘qitadigan fanlarim</h2><span class="tag">Katalogdan tanlash</span></div>
+        <p class="subject-hint">O‘zingiz dars bera oladigan fanlarni tanlang. Hozirgi bosqichda tanlov faqat shu sahifa ochiq turgan paytda saqlanadi; profilga yozish hali yoqilmagan.</p>
+        <div id="subject-status" class="empty" role="status" aria-live="polite">Fanlar katalogi yuklanmoqda…</div>
+        <div id="subject-controls" hidden>
+          <div class="subject-tools">
+            <input id="subject-search" type="search" placeholder="Fan nomini qidiring…" aria-label="Fan nomini qidiring">
+            <select id="subject-category" aria-label="Fan kategoriyasini tanlang"><option value="">Barcha kategoriyalar</option></select>
+          </div>
+          <p class="subject-count" id="subject-count">0 / 20 ta fan tanlandi</p>
+          <div class="selected-subjects" id="selected-subjects" aria-label="Tanlangan fanlar"></div>
+          <div class="subject-list" id="subject-list" aria-label="Fanlar ro‘yxati"></div>
+          <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 20 ta fan tanlash mumkin. Tanlov hozircha serverga yuborilmaydi.</p>
+        </div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Keyingi qadam</h2><span class="tag">Hozircha yopiq</span></div>
@@ -78,6 +94,93 @@
   </div>
 </main>
 <footer><div class="wrap footer"><span>IDEA LAB · G‘oyalardan natijalargacha</span><span>Bu ko‘rinish ishlab chiqarish funksiyasi emas.</span></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="assets/idea-config.js"></script>
+<script src="assets/idea-auth.js"></script>
+<script src="assets/idea-data.js"></script>
+<script>
+"use strict";
+(()=>{
+  const byId=id=>document.getElementById(id);
+  const status=byId("subject-status");
+  const controls=byId("subject-controls");
+  const search=byId("subject-search");
+  const category=byId("subject-category");
+  const list=byId("subject-list");
+  const selectedBox=byId("selected-subjects");
+  const count=byId("subject-count");
+  const selected=new Map();
+  let catalog=[];
+  const setStatus=(message)=>{status.hidden=false;status.textContent=message;};
+  const localeLabel=(row,prefix)=>row[prefix+"_name_uz"]||row[prefix+"_name_en"]||row[prefix+"_slug"];
+  function render(){
+    const term=search.value.trim().toLocaleLowerCase("uz");
+    const group=category.value;
+    const filtered=catalog.filter(row=>(!group||row.category_slug===group)&&
+      (localeLabel(row,"subject").toLocaleLowerCase("uz").includes(term)||
+       localeLabel(row,"category").toLocaleLowerCase("uz").includes(term)));
+    list.replaceChildren();
+    if(!filtered.length){
+      const empty=document.createElement("div");
+      empty.className="empty";empty.textContent="Bu qidiruv bo‘yicha fan topilmadi.";
+      list.append(empty);
+    }else{
+      filtered.forEach(row=>{
+        const button=document.createElement("button");
+        button.type="button";button.className="subject-choice";
+        const active=selected.has(row.subject_slug);
+        button.setAttribute("aria-pressed",String(active));
+        button.disabled=!active&&selected.size>=20;
+        const label=document.createElement("span");
+        label.textContent=localeLabel(row,"subject");
+        const marker=document.createElement("span");
+        marker.className="check";marker.textContent=active?"✓":"＋";
+        button.append(label,marker);
+        button.addEventListener("click",()=>{
+          if(selected.has(row.subject_slug))selected.delete(row.subject_slug);
+          else if(selected.size<20)selected.set(row.subject_slug,row);
+          render();
+        });
+        list.append(button);
+      });
+    }
+    selectedBox.replaceChildren();
+    selected.forEach((row,slug)=>{
+      const chip=document.createElement("span");chip.className="selected-chip";
+      const label=document.createElement("span");label.textContent=localeLabel(row,"subject");
+      const remove=document.createElement("button");remove.type="button";
+      remove.className="remove-subject";remove.setAttribute("aria-label",localeLabel(row,"subject")+" fanini olib tashlash");
+      remove.textContent="×";remove.addEventListener("click",()=>{selected.delete(slug);render();});
+      chip.append(label,remove);selectedBox.append(chip);
+    });
+    count.textContent=selected.size+" / 20 ta fan tanlandi";
+  }
+  async function init(){
+    const config=window.IDEALAB_CONFIG;
+    const setup=window.IDEALAB_AUTH&&window.IDEALAB_AUTH.configure(config,window.supabase);
+    if(!setup||!setup.ok||!window.IDEALAB_DATA){
+      setStatus("Katalogga ulanish hozircha mavjud emas. Backend konfiguratsiyasi yoki Supabase SDK yuklanmagan.");
+      return;
+    }
+    const result=await window.IDEALAB_DATA.listEducationSubjectCatalog();
+    if(!result.ok){
+      setStatus("Fanlar katalogini yuklab bo‘lmadi. Migratsiya va API ruxsatlari tekshirilishi kerak. Keyinroq qayta urinib ko‘ring.");
+      return;
+    }
+    catalog=result.data;
+    if(!catalog.length){setStatus("Hozircha faol fanlar katalogi bo‘sh.");return;}
+    const categories=[...new Map(catalog.map(row=>[row.category_slug,{slug:row.category_slug,label:localeLabel(row,"category"),sort:row.category_sort_order}])).values()]
+      .sort((a,b)=>a.sort-b.sort);
+    categories.forEach(item=>{const option=document.createElement("option");option.value=item.slug;option.textContent=item.label;category.append(option);});
+    status.hidden=true;controls.hidden=false;render();
+  }
+  search.addEventListener("input",render);
+  category.addEventListener("change",render);
+  init();
+})();
+</script>
+
 <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
