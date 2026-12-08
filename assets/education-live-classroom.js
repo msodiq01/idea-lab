@@ -8,6 +8,7 @@
   let activeRole = null;
   let livekit = null;
   let joining = false;
+  let joinGeneration = 0;
 
   function ensureDialog() {
     if ($("ideaClassroomDialog")) return;
@@ -108,8 +109,9 @@
   }
 
   function removeParticipant(participant) {
-    const tile = document.querySelector('[data-ic-tile="' + participant.sid + '"]');
-    if (tile) tile.remove();
+    document.querySelectorAll("[data-ic-tile]").forEach((tile) => {
+      if (tile.dataset.icTile.startsWith(participant.sid + "-")) tile.remove();
+    });
     refreshParticipants();
   }
 
@@ -135,6 +137,7 @@
   }
 
   async function closeRoom() {
+    joinGeneration += 1;
     if (room) {
       try { await room.disconnect(); } catch (_) {}
       room = null;
@@ -157,6 +160,7 @@
       return;
     }
     joining = true;
+    const attempt = ++joinGeneration;
     ensureDialog();
     activeSessionId = sessionId;
     activeRole = role === "teacher" ? "teacher" : "student";
@@ -178,6 +182,7 @@
       const response = await client.functions.invoke("education-livekit-token", {
         body: { sessionId: activeSessionId }
       });
+      if (attempt !== joinGeneration) return;
       if (response.error) throw response.error;
       const data = response.data;
       if (!data?.url || !data?.token) throw new Error(data?.error || "Jonli sinfxona hozircha sozlanmagan.");
@@ -209,6 +214,11 @@
       });
       room.on(RoomEvent.Disconnected, () => status("Sinfxonadan uzildingiz."));
       await room.connect(data.url, data.token);
+      if (attempt !== joinGeneration) {
+        await room.disconnect();
+        room = null;
+        return;
+      }
       refreshParticipants();
       if (activeRole === "teacher") {
         $("icMic").hidden = false; $("icCamera").hidden = false; $("icShare").hidden = false;
@@ -217,8 +227,10 @@
         status("Darsga ulandingiz. Siz tomosha qilish rejimidasiz.");
       }
     } catch (error) {
-      status(error?.message || "Sinfxonaga ulanib bo‘lmadi.", true);
-      if (room) { try { await room.disconnect(); } catch (_) {} room = null; }
+      if (attempt === joinGeneration) {
+        status(error?.message || "Sinfxonaga ulanib bo‘lmadi.", true);
+        if (room) { try { await room.disconnect(); } catch (_) {} room = null; }
+      }
     } finally {
       joining = false;
     }
