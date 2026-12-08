@@ -71,8 +71,10 @@ test("public discovery does not display fake teacher or course records or inert 
   assert.doesNotMatch(page, /data-demo=/);
   assert.doesNotMatch(page, /Namuna profil/);
   assert.doesNotMatch(page, /id="createDialog"|id="demoSubmit"/);
+  assert.doesNotMatch(page, /id="teacherSearch"|id="teacherMode"|id="searchTeachers"/);
   assert.match(page, /id="teacherList">Hozircha ommaviy katalogda tasdiqlangan o‘qituvchi profillari mavjud emas/);
   assert.match(page, /id="courseList">Hozircha nashr qilingan kurslar mavjud emas/);
+  assert.ok(page.includes('body:not(.education-ready) main [data-education-page]:not([data-education-page="home"]){display:none!important}'));
 });
 
 test("guest users cannot open private learner cabinet or messages routes", () => {
