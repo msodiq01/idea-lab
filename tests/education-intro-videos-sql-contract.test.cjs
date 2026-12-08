@@ -34,13 +34,16 @@ test("Public reads require published status and currently verified teacher", () 
   assert.match(migration, /teacher_verification_status = 'verified'/i);
 });
 
-test("Teachers can only edit pending submissions and can delete their own videos", () => {
+test("Teachers can only edit and delete pending submissions", () => {
   assert.match(migration, /using\s*\([\s\S]*?teacher_id = \(select auth\.uid\(\)\)[\s\S]*?status = 'pending'/i);
-  assert.match(migration, /for delete to authenticated[\s\S]*?teacher_id = \(select auth\.uid\(\)\)/i);
+  assert.match(migration, /for delete to authenticated[\s\S]*?teacher_id = \(select auth\.uid\(\)\) and status = 'pending'/i);
 });
 
-test("Security-definer helper has a pinned search path and minimal return value", () => {
-  assert.match(migration, /security definer\s+set search_path = pg_catalog, idea_app/i);
-  assert.match(migration, /revoke all on function idea_app\.is_verified_education_teacher\(uuid\) from public/i);
-  assert.match(migration, /grant execute on function idea_app\.is_verified_education_teacher\(uuid\) to anon, authenticated/i);
+test("Verification helper is kept outside the exposed PostgREST schema", () => {
+  assert.match(migration, /create schema if not exists idea_private/i);
+  assert.match(migration, /create or replace function idea_private\.is_verified_education_teacher\(p_user_id uuid\)/i);
+  assert.match(migration, /revoke all on schema idea_private from public/i);
+  assert.match(migration, /revoke all on function idea_private\.is_verified_education_teacher\(uuid\) from public/i);
+  assert.match(migration, /grant execute on function idea_private\.is_verified_education_teacher\(uuid\) to anon, authenticated/i);
+  assert.doesNotMatch(migration, /function idea_app\.is_verified_education_teacher/i);
 });
