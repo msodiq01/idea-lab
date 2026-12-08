@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const page = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
 
-test("education workspace keeps only the brand and home link in the top bar", () => {
+test("education workspace keeps the brand, cabinet entry and home link in the top bar", () => {
   const header = page.match(/<header class="topbar">([\s\S]*?)<\/header>/)?.[1] || "";
   assert.match(header, /class="brand"/);
   assert.match(header, /class="back" href="index\.html"/);
