@@ -33,7 +33,7 @@ test("workspace dashboard is populated from the selected saved education profile
 test("sidebar navigation has responsive mobile layout and active-link feedback", () => {
   assert.match(page, /@media\(max-width:760px\)[\s\S]*?edu-sidebar/);
   assert.ok(page.includes("document.querySelectorAll(\".edu-side-nav a\").forEach"));
-  assert.match(page, /edu-side-nav a'\)\.forEach\(link=>link\.addEventListener\('click'/);
+  assert.match(page, /edu-side-nav a\\.active/);
 });
 
 test("learner lesson, schedule and open-session panels are connected to live data containers", () => {
