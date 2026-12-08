@@ -53,8 +53,11 @@ test("teacher and student workspaces expose only their role-specific navigation"
   assert.match(page, /teacher_verification_status/);
 });
 
-test("teacher dashboard does not invent live lesson or student counts", () => {
+test("teacher dashboard connects real session and enrollment management without exposing contact details", () => {
   assert.match(page, /Faol mashg‘ulotlar · ulanish kutilmoqda/);
   assert.match(page, /O‘quvchilar · ulanish kutilmoqda/);
-  assert.match(page, /keyingi backend bosqichida ulanadi/);
+  assert.match(page, /id="educationSessionForm"/);
+  assert.match(page, /id="teacherSessionsList"/);
+  assert.match(page, /id="teacherStudentsList"/);
+  assert.match(page, /Telefon raqami va boshqa shaxsiy aloqa ma’lumotlari/);
 });
