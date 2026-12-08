@@ -57,7 +57,7 @@
     <div id="gateProfile" class="gate-step"><h1 id="profileHeading">Ta’lim profilingiz</h1><p id="profileIntro">Profilingizni to‘ldiring. Ma’lumotlar shaxsiy akkauntingizga bog‘lanadi.</p>
       <form id="educationProfileForm">
         <div class="gate-form">
-          <div class="gate-field full"><label for="eduAvatar">Shaxsiy rasm (JPG, PNG yoki WebP, 5 MB gacha)</label><input id="eduAvatar" type="file" accept="image/jpeg,image/png,image/webp"><img id="eduAvatarPreview" class="gate-avatar" alt="Profil rasmi ko‘rinishi" hidden></div>
+          <div class="gate-field full"><label for="eduAvatar">Shaxsiy rasm (JPG, PNG yoki WebP, 5 MB gacha)</label><input id="eduAvatar" type="file" accept="image/jpeg,image/png,image/webp" required><img id="eduAvatarPreview" class="gate-avatar" alt="Profil rasmi ko‘rinishi" hidden></div>
           <div class="gate-field"><label for="eduDisplayName">Ism va familiya *</label><input id="eduDisplayName" maxlength="120" required></div>
           <div class="gate-field"><label for="eduSubjects">Fan yoki yo‘nalishlar *</label><input id="eduSubjects" maxlength="300" placeholder="Masalan: matematika, ingliz tili" required></div>
           <div class="gate-field full"><label for="eduBio">O‘zingiz haqingizda *</label><textarea id="eduBio" maxlength="1200" required placeholder="Qisqacha ma’lumot…"></textarea></div>
@@ -212,7 +212,7 @@
     $("addSecondRole").addEventListener("click",()=>{const existing=profiles.map(item=>item.role);setRole(existing.includes("student")?"teacher":"student");});
     $("educationProfileForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("saveEducationProfile");button.disabled=true;button.textContent="Saqlanmoqda…";try{
       const displayName=$("eduDisplayName").value.trim(),subjects=$("eduSubjects").value.split(",").map(x=>x.trim()).filter(Boolean),bio=$("eduBio").value.trim();
-      if(!displayName||!subjects.length||!bio)throw new Error("Ism, fan yo‘nalishi va qisqacha ma’lumot majburiy.");
+      if(!displayName||!subjects.length||!bio)throw new Error("Ism, fan yo‘nalishi va qisqacha ma’lumot majburiy.");\n      if(!selectedPhoto)throw new Error("Profil rasmini yuklash majburiy.");
       const avatarPath=await uploadFile(selectedPhoto,"avatars",["image/jpeg","image/png","image/webp"],5*1024*1024);
       const resumePath=activeRole==="teacher"?await uploadFile(selectedResume,"project-files",["application/pdf"],5*1024*1024):null;
       const payload={user_id:user.id,role:activeRole,display_name:displayName,subjects,bio,languages:$("eduLanguages").value.trim(),availability:$("eduAvailability").value.trim(),avatar_storage_path:avatarPath,learning_level:activeRole==="student"?$("eduLevel").value:null,learning_goal:activeRole==="student"?$("eduGoal").value.trim():null,experience_years:activeRole==="teacher"?Number($("eduExperience").value):null,teaching_method:activeRole==="teacher"?$("eduMethod").value.trim():null,qualifications:activeRole==="teacher"?$("eduQualification").value.trim():null,resume_storage_path:resumePath};
