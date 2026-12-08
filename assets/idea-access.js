@@ -4,7 +4,7 @@
 (()=>{
  "use strict";
  const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
- if(page==="index.html"||page==="auth.html")return;
+ if(page==="index.html"||page==="auth.html"||page==="education.html")return;
  if(window.__IDEALAB_ACCESS_GATE__)return;
  window.__IDEALAB_ACCESS_GATE__=true;
  document.documentElement.style.visibility="hidden";
