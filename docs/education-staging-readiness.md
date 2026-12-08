@@ -58,7 +58,7 @@ Only after Stage C is complete and explicitly reviewed:
 1. Apply the reviewed repository migrations to staging only, in their intended order.
 2. Verify the private profile table has owner-only row access and that browser roles cannot update verification status.
 3. Verify anonymous users cannot read private teacher profiles or qualification/document fields.
-4. Verify the public teacher projection exposes only the explicitly granted public columns and only published profiles meeting all verification, moderator-approval, and teacher-consent requirements.
+4. Verify the public teacher projection exposes only the explicitly granted public columns and only published profiles meeting all verification, moderator approval, and teacher-consent requirements.
 5. Run `supabase/verification/education-moderator-role-preflight.sql` against staging. It reports schema, policies, grants, and aggregate role counts; it must not be modified to print user IDs or emails.
 6. Review the moderator role assignment process with a trusted maintainer. Do not assume a moderator account exists.
 7. Test owner isolation with at least two synthetic teacher accounts.
