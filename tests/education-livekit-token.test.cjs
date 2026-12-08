@@ -54,12 +54,9 @@ test("room access is time-bounded and server secrets stay in environment variabl
   assert.match(fn, /Deno\.env\.get\("LIVEKIT_API_KEY"\)/);
 });
 
-test("invalid lesson durations and non-finite end times cannot open the classroom window", () => {
-  assert.match(fn, /const durationMinutes = Number\(session\.duration_minutes\)/);
-  assert.match(fn, /!Number\.isFinite\(durationMinutes\)/);
-  assert.match(fn, /durationMinutes <= 0/);
-  assert.match(fn, /!Number\.isFinite\(endsAt\)/);
-  assert.match(fn, /now < opensAt \|\| now > closesAt/);
+test("token gateway delegates schedule authorization to the validated session-window helper", () => {
+  assert.match(fn, /isWithinEducationSessionWindow\(session\.starts_at, session\.duration_minutes\)/);
+  assert.match(fn, /education-session-window\.mjs/);
 });
 
 test("session window helper rejects invalid schedules and enforces both time boundaries", async () => {
