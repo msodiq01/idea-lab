@@ -132,8 +132,9 @@
       return;
     }
     const sessionResult = await auth.getSession();
-    if (!sessionResult.ok || !sessionResult.data || !sessionResult.data.session) return;
-    const user = sessionResult.data.session.user;
+    const user = sessionResult.ok && sessionResult.data && sessionResult.data.session
+      ? sessionResult.data.session.user
+      : null;
     const db = schema(client);
 
     const publicResult = await db.from("education_intro_videos")
@@ -146,6 +147,8 @@
     } else {
       renderPublicVideos(publicResult.data || []);
     }
+
+    if (!user) return;
 
     const profileResult = await db.from("education_profiles")
       .select("role,teacher_verification_status")
