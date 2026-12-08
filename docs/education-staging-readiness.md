@@ -45,40 +45,48 @@ For the current Education staging slice, use the narrower dependency chain below
 4. `20261208230000_idea_app_education_teacher_public_projection.sql` — separate, public-safe teacher projection.
 5. `20261208233000_idea_lab_public_education_subject_catalog_rpc.sql` — read-only subject catalogue RPC.
 
-Items 3–5 are currently in open draft PRs, not merged into `main`. They may be used for staging verification only after the exact PR head and successful CI checks are confirmed. Staging verification does not merge those PRs.
+Items 3–5 are currently in open draft PRs, not merged into `main`. They were applied to staging only after the exact PR heads and all CI jobs were verified. Staging application does not merge those PRs.
 
 The test workflow applies this same five-file chain to a disposable PostgreSQL database, beginning with the repository's identity/organization migration rather than manually creating `idea_app`. It then runs the four Education integration SQL suites. A passing CI run is evidence for the disposable test database only; it is not evidence that staging has been migrated.
 
-Before any staging write:
-- Reconfirm the target project reference from the dashboard.
-- Confirm the staging migration history is empty or reconcile it without guessing.
-- Confirm the exact migration file versions and order above.
-- Confirm the current CI run passes all required jobs.
-- Review each migration's DDL, RLS, grants, functions, and rollback implications.
-- Stop if the repository branch, PR head, or target project is ambiguous.
+### Migration-history synchronization warning
 
-Do not run `supabase db push`, `supabase db reset`, `supabase migration repair`, or apply unrelated migrations as a shortcut.
+The Supabase migration-apply operation recorded the five supplied migration names with generated remote versions `20261208173436`, `20261208173441`, `20261208173445`, `20261208173450`, and `20261208173455`. Those generated versions differ from the original timestamp prefixes in the repository filenames.
+
+- The SQL changes are applied and verified in staging.
+- Do not run `supabase db push` or any automated migration deployment against this staging project until the remote history and repository filenames have been reconciled through a reviewed, version-preserving process.
+- Do not manually edit `supabase_migrations.schema_migrations` or guess at `migration repair` commands.
+- Production is not involved in this reconciliation.
 
 ## Stage D — Education-specific staging verification
 
-After the reviewed Education chain is applied to staging only:
+The five-migration Education chain has been applied to staging only. Verified so far:
 
-1. Verify `idea_app.education_profiles` has owner-only row access.
-2. Verify browser roles cannot write `teacher_verification_status`.
-3. Verify anonymous users cannot read private teacher profiles, qualifications, resume paths, or avatar storage paths.
-4. Verify the public teacher projection exposes only its explicit public column allowlist.
-5. Verify only published, verified, moderator-approved, consented teacher profiles are visible.
-6. Verify subject links are visible only for published profiles and active subjects/categories.
-7. Run `supabase/verification/education-moderator-role-preflight.sql` only after confirming `public.user_roles` exists. The current staging project does not have this table, so the moderator preflight is presently blocked; do not execute its aggregate query until the table is confirmed.
-8. Test owner isolation with at least two synthetic teacher accounts.
-9. Test invalid fields, status tampering, consent withdrawal, duplicate submissions, and unauthorized reads/writes.
-10. Inspect Storage policies separately before enabling any upload flow.
+1. The five migrations are present in the staging migration history.
+2. The Education private profile table has RLS enabled with owner-scoped policies; anonymous users have no SELECT access.
+3. Authenticated users do not have UPDATE permission on `teacher_verification_status`.
+4. Public subject category and subject label columns are readable by anonymous users; their write permissions are not granted.
+5. The public teacher projection exposes `display_name` to anonymous users but not owner IDs or moderation-state columns.
+6. The subject catalogue RPC is `SECURITY INVOKER`, has a pinned empty search path, and is executable by anonymous users.
+7. The catalogue contains 6 active categories and 30 active subjects.
+8. No private teacher profiles or public teacher profiles have been created; the staging database contains no test user data.
+9. The moderator role table `public.user_roles` is absent. The moderator preflight is blocked; do not execute its aggregate query until the expected table is confirmed.
+
+Still required before enabling profile submission or publication:
+
+- Test owner isolation with at least two synthetic teacher accounts.
+- Test invalid fields, status tampering, consent withdrawal, duplicate submissions, and unauthorized reads/writes.
+- Inspect Storage policies separately before enabling any upload flow.
+- Confirm the existing moderator authority and role-management path; do not create a parallel role system.
+
+The Supabase issue scan returned informational findings only: four private foundation tables have RLS enabled with no policies (deny-by-default and no browser table grants), and one unused foreign-key index was reported on the organization foundation. These are not evidence of public data exposure; review them before expanding the foundation schema.
 
 ## Stage E — gates before enabling workflow
 
 Do not implement or enable a trusted teacher submission/moderation Edge Function until all of the following are true:
 
 - The Education migration chain is applied and verified in staging.
+- Migration-history synchronization is resolved before any CLI-based migration deployment.
 - Moderator authority and the existing role-management path are confirmed; no substitute role system is created.
 - Owner isolation, protected verification status, public projection, consent, withdrawal, and Storage tests pass.
 - The user explicitly authorizes the next staging-only implementation step.
@@ -87,12 +95,13 @@ Production deployment and production database changes require separate explicit 
 
 ## Current status
 
-- Staging project: created and confirmed; migration history is empty.
-- Staging schemas: no application tables exist in `public`, `idea_app`, or `idea_private`.
-- Staging writes: none performed yet.
-- Education dependency plan: narrowed to the five-file chain in Stage C.
-- Education CI: updated to test the repository identity/organization prerequisite plus the four Education migrations in a disposable PostgreSQL database; verify the latest run before staging writes.
-- Moderator role table: `public.user_roles` is absent from the staging project and its creation migration is absent from the tracked migration directory.
+- Staging project: created, confirmed, and healthy.
+- Staging Education migrations: all five applied successfully.
+- Staging application tables: created with no teacher/user data.
+- Subject catalogue: 6 categories and 30 subjects seeded.
+- RLS/grants: initial metadata checks passed; two-user owner-isolation tests remain pending.
+- Migration history: remote versions were generated by the apply tool and differ from repository timestamp prefixes; CLI `db push` is blocked until reconciliation.
+- Moderator role table: `public.user_roles` is absent from staging and its creation migration is absent from the tracked migration directory.
+- Storage uploads, teacher submission, moderator decisions, merges, and deployment: not enabled or performed.
 - Production database: not accessed or modified.
 - Teacher profile editor: local page-memory preview only.
-- Teacher verification submission: intentionally disabled.
