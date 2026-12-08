@@ -29,7 +29,8 @@ create table if not exists idea_app.education_profiles (
   constraint education_profiles_subject_length check (char_length(array_to_string(subjects, ',')) <= 1600),
   constraint education_profiles_student_fields check (
     role <> 'student' or (
-      learning_level in ('beginner','intermediate','advanced')
+      learning_level is not null
+      and learning_level in ('beginner','intermediate','advanced')
       and char_length(trim(coalesce(learning_goal,''))) between 2 and 500
       and experience_years is null
       and teaching_method is null
@@ -39,7 +40,8 @@ create table if not exists idea_app.education_profiles (
   ),
   constraint education_profiles_teacher_fields check (
     role <> 'teacher' or (
-      experience_years between 0 and 60
+      experience_years is not null
+      and experience_years between 0 and 60
       and char_length(trim(coalesce(teaching_method,''))) between 2 and 300
       and char_length(trim(coalesce(qualifications,''))) between 2 and 1500
       and learning_level is null
