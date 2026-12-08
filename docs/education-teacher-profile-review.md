@@ -40,3 +40,38 @@ Provide a private, client-side review of teacher profile information before a fu
 7. Verification and publication are not simulated.
 8. No data is saved or sent to any server.
 9. All teacher-cabinet inline scripts parse and regression tests pass.
+
+
+## Future trusted verification workflow — implementation gate
+
+The following is a contract for a later server implementation, not a currently available endpoint.
+
+### Teacher submission
+- Require a valid Supabase access token and resolve the caller with the Auth server's user lookup. Never trust a user_id supplied in the request body.
+- Accept only the allowlisted teacher profile fields. Reject client-supplied verification status, moderation fields, consent fields, publication state, and owner identifiers.
+- Validate every field again on the server using the reviewed database constraints.
+- The trusted server operation alone may move the teacher profile from unverified to pending.
+- Return only a minimal status receipt; never return qualifications, private file paths, or internal moderation data.
+- Make retries safe and prevent duplicate pending submissions for the same teacher profile.
+- Do not persist the current page-memory lesson-format selections or weekly time slots into the existing teaching_method/availability text columns. A separate schema review and migration are required first.
+
+### Moderator decision
+- Keep moderator review separate from teacher submission.
+- Reuse the existing public.user_roles authority only after the staging preflight confirms its schema, RLS, assignment path, and trusted role-management process.
+- Never let a browser-supplied role, boolean, or status update grant moderator powers.
+- Record an auditable decision and moderator-authored correction/rejection reason through a trusted server operation.
+- Do not assume that any account currently has moderator privileges.
+
+### Publication and consent
+- Verification, moderator approval, and teacher consent remain three separate conditions.
+- Before consent, show the exact public fields and obtain an affirmative, reversible consent action.
+- Do not publish qualifications, resume paths, private avatar paths, or other internal fields.
+- Withdrawal must remove the public projection from public reads. The current projection schema may need an additional audit/snapshot design before this is implemented.
+
+### Required staging gates
+1. A dedicated staging Supabase project exists and its project reference is confirmed.
+2. The existing education migrations are reviewed and applied to staging only.
+3. The moderator-role preflight from PR #258 is run and reviewed without exposing account identifiers.
+4. Authenticated owner-isolation, status-column protection, duplicate-submit, and rate-limit tests pass.
+5. Public projection and consent/withdrawal integration tests pass.
+6. Only then may a trusted Edge Function and browser integration be implemented.
