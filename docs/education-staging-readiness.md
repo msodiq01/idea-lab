@@ -26,7 +26,7 @@ This runbook prepares a separate Supabase staging project for Education profile 
 2. Use test-only email addresses and a staging-specific mail provider/configuration. Do not send real user notifications from staging.
 3. If email confirmation is enabled, test only with controlled test inboxes.
 4. Inspect existing Storage buckets and policies before creating any bucket. Use synthetic files only.
-5. Do not enable public access for teacher resumes, qualifications, identity evidence, or private profile documents.
+5. Do not enable public access for teacher resumes, qualifications/document fields, identity evidence, or private profile documents.
 6. Keep private files in private buckets and use short-lived, owner-authorized access only after a separate policy review.
 
 ## Stage C — repository and migration inventory (read-only first)
