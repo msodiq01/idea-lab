@@ -109,12 +109,12 @@
       <a href="#ustoz-kabinet" data-teacher-only hidden><span class="side-icon">✦</span>Ustoz kabineti</a>
       <a href="#ustoz-darslar" data-teacher-only hidden><span class="side-icon">▣</span>Mening mashg‘ulotlarim</a>
       <a href="#ustoz-oquvchilar" data-teacher-only hidden><span class="side-icon">♙</span>O‘quvchilarim</a>
-      <a href="#darslar"><span class="side-icon">◷</span>Mening darslarim</a>
-      <a href="#jadval"><span class="side-icon">▦</span>Darslar jadvali</a>
+      <a href="#darslar" data-student-only><span class="side-icon">◷</span>Mening darslarim</a>
+      <a href="#jadval" data-student-only><span class="side-icon">▦</span>Darslar jadvali</a>
       <a href="#ustozlar"><span class="side-icon">♙</span>O‘qituvchilar</a>
       <a href="#videoDarslar"><span class="side-icon">▶</span>Video darslar</a>
       <a href="#kurslar"><span class="side-icon">▤</span>Kurslar</a>
-      <a href="#testlar"><span class="side-icon">✓</span>Testlar</a>
+      <a href="#testlar" data-student-only><span class="side-icon">✓</span>Testlar</a>
       <a href="#xabarlar"><span class="side-icon">✉</span>Xabarlar</a>
       <a href="#ilmfan"><span class="side-icon">⚛</span>Ilm-fan</a>
     </nav>
@@ -334,6 +334,7 @@
         const teacher=role==="teacher";
         $("teacherWorkspace").hidden=!teacher;
         document.querySelectorAll("[data-teacher-only]").forEach(link=>link.hidden=!teacher);
+        document.querySelectorAll("[data-student-only]").forEach(link=>link.hidden=teacher);
         document.querySelectorAll("[data-teacher-section]").forEach(section=>section.hidden=!teacher);
         if(teacher){
           const status=profile.teacher_verification_status||"unverified";
