@@ -10,10 +10,10 @@ const html = fs.readFileSync(pagePath, "utf8");
 
 test("all inline JavaScript blocks in the Education page parse successfully", () => {
   const blocks = [];
-  const pattern = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+  const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
   let match;
   while ((match = pattern.exec(html)) !== null) {
-    if (/\\bsrc\\s*=/.test(match[1])) continue;
+    if (/\bsrc\s*=/.test(match[1])) continue;
     const source = match[2].trim();
     if (source) blocks.push(source);
   }
