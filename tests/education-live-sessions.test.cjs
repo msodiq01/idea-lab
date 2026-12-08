@@ -25,6 +25,8 @@ test("only a teacher profile can create sessions and verification is required to
 test("public users can read published sessions but not private enrollments", () => {
   assert.match(migration, /education_sessions_public_published[\s\S]*status = 'published'/);
   assert.match(migration, /education_session_enrollments_participant_select/);
+  assert.match(migration, /is_education_session_enrolled/);
+  assert.match(migration, /education_sessions_enrolled_student_select/);
   assert.match(migration, /student_id = \(select auth\.uid\(\)\)/);
   assert.match(migration, /s\.teacher_id = \(select auth\.uid\(\)\)/);
   assert.match(migration, /grant select \([\s\S]*\) on idea_app\.education_sessions to anon, authenticated/);
@@ -37,6 +39,11 @@ test("enrollment is self-service, seat-limited, and teacher-reviewed", () => {
   assert.match(migration, /v_occupied >= v_capacity/);
   assert.match(migration, /education_session_enrollments_teacher_review/);
   assert.match(migration, /new\.status not in \('confirmed', 'rejected'\)/);
+});
+
+test("Tashkent wall-clock input is stored with the declared Asia/Tashkent timezone", () => {
+  assert.match(script, /new Date\(startValue \+ ":00\\+05:00"\)/);
+  assert.match(script, /timezone: "Asia\/Tashkent"/);
 });
 
 test("frontend uses real Supabase records for teacher scheduling and student enrollment", () => {
