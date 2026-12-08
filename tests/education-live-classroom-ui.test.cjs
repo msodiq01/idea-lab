@@ -1,0 +1,49 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const classroom = fs.readFileSync(path.join(root, "assets/education-live-classroom.js"), "utf8");
+const sessions = fs.readFileSync(path.join(root, "assets/education-sessions.js"), "utf8");
+const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
+const gateway = fs.readFileSync(path.join(root, "supabase/functions/education-livekit-token/index.ts"), "utf8");
+
+test("education page loads the live classroom module after session management", () => {
+  assert.match(page, /assets\/education-sessions\.js/);
+  assert.match(page, /assets\/education-live-classroom\.js/);
+  assert.ok(page.indexOf("assets/education-live-classroom.js") > page.indexOf("assets/education-sessions.js"));
+});
+
+test("classroom obtains a short-lived token from the protected Supabase function", () => {
+  assert.match(classroom, /functions\.invoke\("education-livekit-token"/);
+  assert.match(classroom, /body: \{ sessionId: activeSessionId \}/);
+  assert.match(gateway, /ttl: "10m"/);
+  assert.match(gateway, /session\.status !== "published"/);
+});
+
+test("only teachers receive media controls; learners remain view-only", () => {
+  assert.match(classroom, /activeRole === "teacher"/);
+  assert.match(classroom, /icMic.*hidden = false/);
+  assert.match(classroom, /icCamera.*hidden = false/);
+  assert.match(classroom, /icShare.*hidden = false/);
+  assert.match(classroom, /faqat tomosha qilish/);
+  assert.match(gateway, /canPublish: isTeacher/);
+  assert.match(gateway, /canPublishData: isTeacher/);
+});
+
+test("classroom supports remote tracks, participant updates, and clean disconnect", () => {
+  for (const event of ["TrackSubscribed", "TrackUnsubscribed", "ParticipantConnected", "ParticipantDisconnected"]) {
+    assert.ok(classroom.includes("RoomEvent." + event), "missing " + event);
+  }
+  assert.match(classroom, /room\.disconnect\(\)/);
+  assert.match(classroom, /setScreenShareEnabled/);
+});
+
+test("only published teacher lessons and confirmed learner enrollments expose classroom entry", () => {
+  assert.match(sessions, /mode === "teacher" && row\.status === "published"/);
+  assert.match(sessions, /row\.status === "confirmed" && session\?\.status === "published"/);
+  assert.match(sessions, /IDEA_EDU_CLASSROOM\.open\(row\.id, "teacher"\)/);
+  assert.match(sessions, /IDEA_EDU_CLASSROOM\.open\(session\.id, "student"\)/);
+});
