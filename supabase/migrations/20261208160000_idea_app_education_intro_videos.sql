@@ -132,9 +132,13 @@ drop policy if exists education_intro_videos_owner_update
 create policy education_intro_videos_owner_update
   on idea_app.education_intro_videos
   for update to authenticated
-  using (teacher_id = (select auth.uid()))
+  using (
+    teacher_id = (select auth.uid())
+    and status = 'pending'
+  )
   with check (
     teacher_id = (select auth.uid())
+    and status = 'pending'
     and exists (
       select 1
         from idea_app.education_profiles p
