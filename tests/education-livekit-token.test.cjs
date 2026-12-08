@@ -9,7 +9,7 @@ const config = fs.readFileSync(path.join(__dirname, "..", "supabase/config.toml"
 
 test("live classroom token endpoint requires gateway JWT verification and validates the user session", () => {
   assert.match(config, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt = true/);
-  assert.match(fn, /supabase\.auth\.getUser\(\)/);
+  assert.match(fn, /supabase\.auth\.getUser\(accessToken\)/);
   assert.match(fn, /Authorization: authorization/);
   assert.match(fn, /isUuid\(sessionId\)/);
 });
