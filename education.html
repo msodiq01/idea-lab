@@ -55,7 +55,7 @@
     .edu-workspace-section{scroll-margin-top:95px}
     .teacher-workspace{margin-bottom:20px}
     .teacher-workspace .section-head{margin-bottom:8px}
-    body[data-education-role="teacher"] #darslar,body[data-education-role="teacher"] #jadval,body[data-education-role="teacher"] #testlar{display:none}
+    body[data-education-role="teacher"] #darslar,body[data-education-role="teacher"] #jadval,body[data-education-role="teacher"] #ochiq-darslar,body[data-education-role="teacher"] #testlar{display:none}
     body[data-education-role="student"] [data-teacher-section]{display:none}
     @media(max-width:800px){.edu-dashboard{grid-template-columns:1fr}}
     @media(max-width:560px){.edu-stat-grid{grid-template-columns:1fr 1fr}.edu-panel{padding:16px}}
@@ -109,6 +109,7 @@
       <a href="#ustoz-kabinet" data-teacher-only hidden><span class="side-icon">✦</span>Ustoz kabineti</a>
       <a href="#ustoz-darslar" data-teacher-only hidden><span class="side-icon">▣</span>Mening mashg‘ulotlarim</a>
       <a href="#ustoz-oquvchilar" data-teacher-only hidden><span class="side-icon">♙</span>O‘quvchilarim</a>
+      <a href="#ochiq-darslar" data-student-only><span class="side-icon">◎</span>Ochiq mashg‘ulotlar</a>
       <a href="#darslar" data-student-only><span class="side-icon">◷</span>Mening darslarim</a>
       <a href="#jadval" data-student-only><span class="side-icon">▦</span>Darslar jadvali</a>
       <a href="#ustozlar"><span class="side-icon">♙</span>O‘qituvchilar</a>
@@ -181,19 +182,42 @@
 
     <section class="wrap edu-workspace-section" id="ustoz-darslar" data-teacher-section hidden>
       <div class="section-head"><div><div class="eyebrow">O‘QITUVCHI ISH JARAYONI</div><h2>Mening mashg‘ulotlarim</h2><p>Individual darslar va guruh mashg‘ulotlarini shu yerdan boshqarasiz.</p></div></div>
-      <div class="edu-empty">Hozircha rejalashtirilgan mashg‘ulotlar mavjud emas. Dars yaratish va vaqt belgilash moduli ma’lumotlar bazasiga ulangach, mashg‘ulotlaringiz shu yerda ko‘rinadi.<div class="edu-shortcuts" style="justify-content:center"><a href="#yaratish">Yangi dars taklif qilish →</a><a href="#jadval">Jadvalni ko‘rish →</a></div></div>
+      <div class="edu-panel" style="margin-bottom:16px">
+        <h3>Yangi mashg‘ulot rejalashtirish</h3>
+        <p id="sessionTeacherVerification">O‘qituvchi profilingiz tekshirilmoqda…</p>
+        <form id="educationSessionForm" class="gate-form">
+          <div class="gate-field"><label for="sessionTitle">Dars nomi *</label><input id="sessionTitle" maxlength="140" required placeholder="Masalan: Algebra — tenglamalar"></div>
+          <div class="gate-field"><label for="sessionSubject">Fan *</label><input id="sessionSubject" maxlength="100" required placeholder="Matematika"></div>
+          <div class="gate-field"><label for="sessionType">Mashg‘ulot turi *</label><select id="sessionType"><option value="individual">Individual dars</option><option value="group">Guruh mashg‘uloti</option></select></div>
+          <div class="gate-field"><label for="sessionStartsAt">Sana va vaqt *</label><input id="sessionStartsAt" type="datetime-local" required></div>
+          <div class="gate-field"><label for="sessionDuration">Davomiyligi *</label><select id="sessionDuration"><option value="30">30 daqiqa</option><option value="45">45 daqiqa</option><option value="60" selected>60 daqiqa</option><option value="90">90 daqiqa</option><option value="120">120 daqiqa</option></select></div>
+          <div class="gate-field"><label for="sessionCapacity">Guruh sig‘imi</label><select id="sessionCapacity" disabled><option value="1">1 nafar</option><option value="5">5 nafar</option><option value="8" selected>8 nafar</option><option value="12">12 nafar</option><option value="20">20 nafar</option><option value="30">30 nafar</option></select></div>
+          <div class="gate-field full"><label for="sessionDescription">Dars haqida qisqacha ma’lumot</label><textarea id="sessionDescription" maxlength="1500" placeholder="Mavzular va kutiladigan natija…"></textarea></div>
+          <div class="gate-field full"><button class="btn primary" id="createEducationSession" type="submit">Mashg‘ulot qoralamasini saqlash</button><p id="teacherSessionsMessage" class="gate-message" role="status"></p></div>
+        </form>
+      </div>
+      <h3>Rejalashtirilgan mashg‘ulotlar</h3>
+      <div id="teacherSessionsList" class="cards"><div class="edu-empty">Mashg‘ulotlar yuklanmoqda…</div></div>
     </section>
     <section class="wrap edu-workspace-section" id="ustoz-oquvchilar" data-teacher-section hidden>
       <div class="section-head"><div><div class="eyebrow">USTOZ VA O‘QUVCHI HAMKORLIGI</div><h2>O‘quvchilarim</h2><p>Guruhlar, darsga yozilgan o‘quvchilar va ularning o‘quv jarayoni.</p></div></div>
-      <div class="edu-empty">Hozircha sizga biriktirilgan o‘quvchilar yo‘q. O‘quvchini darsga qabul qilish, guruh tarkibi va davomat funksiyalari keyingi backend bosqichida ulanadi. Shaxsiy ma’lumotlar faqat tegishli ruxsatga ega ustozga ko‘rsatiladi.</div>
+      <p class="notice">O‘quvchilar faqat o‘zlari yozilgan mashg‘ulot bo‘yicha ko‘rinadi. Telefon raqami va boshqa shaxsiy aloqa ma’lumotlari bu ro‘yxatda ochilmaydi.</p>
+      <p id="teacherStudentsMessage" class="gate-message" role="status"></p>
+      <div id="teacherStudentsList" class="cards"><div class="edu-empty">Yozilish so‘rovlari yuklanmoqda…</div></div>
     </section>
     <section class="wrap edu-workspace-section" id="darslar">
       <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM JARAYONI</div><h2>Mening darslarim</h2><p>Yozilgan individual mashg‘ulotlar va guruh darslaringiz shu yerda ko‘rinadi.</p></div></div>
-      <div class="edu-empty">Hozircha siz yozilgan darslar yo‘q. O‘qituvchi tanlang yoki kurslarni ko‘rib chiqing. Darsga yozilish va tasdiqlash funksiyasi keyingi ulash bosqichida ishga tushadi.<div class="edu-shortcuts" style="justify-content:center"><a href="#ustozlar">O‘qituvchi topish →</a><a href="#kurslar">Kurslarni ko‘rish →</a></div></div>
+      <div id="studentEnrollmentsList" class="cards"><div class="edu-empty">Yozilgan darslaringiz yuklanmoqda…</div></div>
     </section>
     <section class="wrap edu-workspace-section" id="jadval">
       <div class="section-head"><div><div class="eyebrow">VAQTNI REJALASHTIRING</div><h2>Darslar jadvali</h2><p>Individual va guruh mashg‘ulotlari uchun rejalashtirilgan vaqtlar.</p></div></div>
-      <div class="edu-empty">Jadval hozircha bo‘sh. Darsga yozilish va o‘qituvchi jadvali ma’lumotlari ulangach, mashg‘ulotlaringiz shu yerda avtomatik ko‘rinadi.</div>
+      <div id="studentScheduleList" class="cards"><div class="edu-empty">Tasdiqlangan darslaringiz yuklanmoqda…</div></div>
+    </section>
+    <section class="wrap edu-workspace-section" id="ochiq-darslar" data-student-section>
+      <div class="section-head"><div><div class="eyebrow">USTOZLAR E’LON QILGAN MASHG‘ULOTLAR</div><h2>Ochiq mashg‘ulotlar</h2><p>Individual yoki guruh darsini tanlang. Yozilish so‘rovi ustoz tomonidan ko‘rib chiqiladi.</p></div></div>
+      <p id="openSessionsMessage" class="gate-message" role="status"></p>
+      <div id="openSessionsList" class="cards"><div class="edu-empty">Ochiq mashg‘ulotlar yuklanmoqda…</div></div>
+      <p class="notice">Jonli video sinfxona alohida xavfsiz ulanish bosqichida ulanadi. Hozir bu modul dars jadvali va yozilish so‘rovlarini boshqaradi.</p>
     </section>
     <section class="wrap edu-workspace-section" id="testlar">
       <div class="section-head"><div><div class="eyebrow">BILIMNI BAHOLASH</div><h2>Testlar va topshiriqlar</h2><p>Fanlar bo‘yicha bilimni tekshirish va bajarilgan ishlarni kuzatish.</p></div></div>
@@ -319,7 +343,7 @@
     const schema=()=>client.schema("idea_app");
     function setRole(role){activeRole=role;selectedPhoto=null;selectedResume=null;$("profileHeading").textContent=roleLabel(role)+" profilini to‘ldiring";$("profileIntro").textContent=role==="teacher"?"Fanlaringiz, tajribangiz va ta’lim rezyumangizni kiriting. Profil tekshirilmaguncha ustoz sifatida tasdiqlangan deb ko‘rsatilmaydi.":"Qiziqishlaringiz, fanlaringiz, bilim darajangiz va o‘rganish maqsadingizni kiriting.";const teacher=role==="teacher";["teacherExperienceField","teacherMethodField","teacherQualificationField","teacherResumeField"].forEach(id=>$(id).style.display=teacher?"grid":"none");["studentLevelField","studentGoalField"].forEach(id=>$(id).style.display=teacher?"none":"grid");$("eduExperience").required=teacher;$("eduMethod").required=teacher;$("eduQualification").required=teacher;$("eduLevel").required=!teacher;$("eduGoal").required=!teacher;$("eduAvatar").value="";$("eduResume").value="";$("eduAvatarPreview").hidden=true;$("educationProfileForm").reset();show("gateProfile");}
     async function uploadFile(file,folder,allowed,sizeLimit){if(!file)return null;if(!allowed.includes(file.type)||file.size>sizeLimit)throw new Error("Fayl turi yoki hajmi ruxsat etilgan chegaradan oshdi.");const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"pdf";const path=user.id+"/"+folder+"/"+crypto.randomUUID()+"."+ext;const result=await client.storage.from("idea-user-assets").upload(path,file,{upsert:false,contentType:file.type});if(result.error)throw result.error;return path;}
-    async function loadProfiles(){const result=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(result.error)throw result.error;profiles=result.data||[];if(!profiles.length){show("gateRole");return;}renderRoleChoices();show("gateChooseProfile");}
+    async function loadProfiles(){const result=await schema().from("education_profiles").select("*").eq("user_id",user.id);if(result.error)throw result.error;profiles=result.data||[];if(!profiles.length){if(user.app_metadata&&user.app_metadata.education_moderator===true){$("workspaceWelcome").textContent="Ta’lim moderatori paneli";$("workspaceName").textContent="Ta’lim moderatori";$("workspaceRole").textContent="Moderator";$("workspaceRoleStat").textContent="Moderator";$("workspaceSubjects").textContent="Darslarni tekshirish";$("workspaceStatus").textContent="O‘qituvchilar yuborgan darslarni tekshiring va qaror chiqaring.";enterWorkspace(null);return;}show("gateRole");return;}renderRoleChoices();show("gateChooseProfile");}
     function renderRoleChoices(){const root=$("savedRoleChoices");root.innerHTML="";$("addSecondRole").hidden=profiles.length>=2;profiles.forEach(profile=>{const button=document.createElement("button");button.className="gate-role";button.type="button";button.innerHTML="<span>"+(profile.role==="teacher"?"👩‍🏫":"🧑‍🎓")+"</span><b>"+roleLabel(profile.role)+"</b><small>Saqlangan ta’lim profilingiz bilan davom eting</small>";button.addEventListener("click",()=>enterWorkspace(profile.role));root.appendChild(button);});}
     function enterWorkspace(role){
       if(role)document.body.dataset.educationRole=role;
@@ -343,6 +367,7 @@
       }
       document.body.classList.add("education-ready");
       $("educationGate").hidden=true;
+      document.dispatchEvent(new CustomEvent("idea:education-workspace-ready",{detail:{role}}));
     }
     async function init(){const auth=window.IDEALAB_AUTH;const configured=auth&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok;if(!configured){show("gateLogin");msg("Akkaunt xizmati hozircha ulanmagan. Tizim tayyor bo‘lmaguncha ta’lim bo‘limi ochilmaydi.");return;}client=auth.getClient();try{const result=await auth.getSession();if(!result.ok){show("gateLogin");msg((result.error&&result.error.message)||"Akkaunt sessiyasini tekshirib bo‘lmadi.");return;}user=result.data&&result.data.session&&result.data.session.user;if(!user){show("gateLogin");return;}await loadProfiles();}catch(error){show("gateLoading");$("gateLoadingText").textContent="Ta’lim profilingizni yuklashda muammo yuz berdi.";const detail=[error&&error.code,error&&error.message].filter(Boolean).join(" — ");$("gateLoadingError").textContent="Xatolik: "+(detail||"Noma’lum xatolik")+". Sahifani qayta yuklab ko‘ring. Muammo davom etsa, shu xabarni yuboring."; $("retryEducation").hidden=false;}}
     $("retryEducation").addEventListener("click",()=>location.reload());
@@ -394,6 +419,7 @@
     }));
   </script>
   <script src="assets/education-videos.js" defer></script>
+  <script src="assets/education-sessions.js" defer></script>
   <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
