@@ -42,9 +42,9 @@ test("enrollment is self-service, seat-limited, and teacher-reviewed", () => {
 });
 
 test("Tashkent wall-clock input is stored with the declared Asia/Tashkent timezone", () => {
-  assert.match(script, /new Date\(startValue \+ ":00\\+05:00"\)/);
-  assert.match(script, /timezone: "Asia\/Tashkent"/);
-});
+  assert.ok(script.includes('new Date(startValue + ":00+05:00")'));
+  assert.ok(script.includes('timezone: "Asia/Tashkent"'));
+});;
 
 test("frontend uses real Supabase records for teacher scheduling and student enrollment", () => {
   for (const table of ["education_sessions", "education_session_enrollments"]) {
