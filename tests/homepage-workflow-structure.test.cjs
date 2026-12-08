@@ -15,10 +15,15 @@ test("homepage presents one primary workflow instead of duplicate module grids",
 });
 
 test("homepage workflow has six ordered stages", () => {
-  for (const stage of ["01", "02", "03", "04", "05", "06", "07"]) {
+  for (const stage of ["01", "02", "03", "04", "05", "06"]) {
     assert.match(html, new RegExp('<span class="workflow-number">' + stage + '</span>'));
   }
-  assert.equal((html.match(/class="workflow-step"/g) || []).length, 7);
+  assert.equal((html.match(/class="workflow-step"/g) || []).length, 6);
+});
+
+test("education has exactly one dedicated homepage entry point", () => {
+  assert.equal((html.match(/class="education-entry-button"/g) || []).length, 1);
+  assert.match(html, /href="education\.html"/);
 });
 
 test("related destinations are grouped within their relevant workflow stage", () => {
