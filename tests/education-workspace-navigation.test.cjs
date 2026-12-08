@@ -15,7 +15,7 @@ test("education workspace keeps only the brand and home link in the top bar", ()
 
 test("education sidebar exposes the main learner workspace destinations", () => {
   const sidebar = page.match(/<aside class="edu-sidebar"[\s\S]*?<\/aside>/)?.[0] || "";
-  for (const id of ["top", "kabinet", "darslar", "jadval", "ustozlar", "videoDarslar", "kurslar", "testlar", "xabarlar", "ilmfan"]) {
+  for (const id of ["top", "kabinet", "ochiq-darslar", "darslar", "jadval", "ustozlar", "videoDarslar", "kurslar", "testlar", "xabarlar", "ilmfan"]) {
     assert.match(sidebar, new RegExp('href="#' + id + '"'));
     assert.match(page, new RegExp('id="' + id + '"'));
   }
@@ -35,12 +35,13 @@ test("sidebar navigation has responsive mobile layout and active-link feedback",
   assert.match(page, /edu-side-nav a'\)\.forEach\(link=>link\.addEventListener\('click'/);
 });
 
-test("future-connected learner sections clearly distinguish empty states from live data", () => {
-  assert.match(page, /id="darslar"[\s\S]*?Hozircha siz yozilgan darslar yo‘q/);
-  assert.match(page, /id="jadval"[\s\S]*?Jadval hozircha bo‘sh/);
-  assert.match(page, /id="testlar"[\s\S]*?test yoki topshiriq biriktirilmagan/);
-  assert.match(page, /id="xabarlar"[\s\S]*?Hozircha yangi xabarlar yo‘q/);
-});
+test("learner lesson, schedule and open-session panels are connected to live data containers", () => {
+  assert.match(page, /id="darslar"[\\s\\S]*?id="studentEnrollmentsList"/);
+  assert.match(page, /id="jadval"[\\s\\S]*?id="studentScheduleList"/);
+  assert.match(page, /id="ochiq-darslar"[\\s\\S]*?id="openSessionsList"/);
+  assert.match(page, /id="testlar"[\\s\\S]*?test yoki topshiriq biriktirilmagan/);
+  assert.match(page, /id="xabarlar"[\\s\\S]*?Hozircha yangi xabarlar yo‘q/);
+});;
 
 test("teacher and student workspaces expose only their role-specific navigation", () => {
   assert.match(page, /data-teacher-only hidden/);
