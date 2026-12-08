@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 import { AccessToken } from "npm:livekit-server-sdk@2.20.1";
+import { isWithinEducationSessionWindow } from "../_shared/education-session-window.mjs";
 
 const allowedOrigins = new Set([
   "https://ideallab.uz",
@@ -146,16 +147,8 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const startsAt = new Date(session.starts_at).getTime();
-    const durationMinutes = Number(session.duration_minutes);
-    const endsAt = startsAt + durationMinutes * 60_000;
-    const now = Date.now();
-    const opensAt = startsAt - 15 * 60_000;
-    const closesAt = endsAt + 15 * 60_000;
     // Reject malformed schedules instead of accidentally treating NaN as an open window.
-    if (!Number.isFinite(startsAt) || !Number.isFinite(durationMinutes) ||
-        durationMinutes <= 0 || !Number.isFinite(endsAt) ||
-        now < opensAt || now > closesAt) {
+    if (!isWithinEducationSessionWindow(session.starts_at, session.duration_minutes)) {
       return response(req, { error: "Darsxona dars boshlanishidan 15 daqiqa oldin ochiladi va yakunidan 15 daqiqa keyin yopiladi." }, 403);
     }
 
