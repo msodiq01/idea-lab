@@ -368,7 +368,7 @@ test("education subject catalogue uses the fixed public read-only RPC", async ()
   assert.equal(result.ok, true);
   assert.equal(result.data[0].subject_slug, "english-language");
   assert.deepEqual(calls.filter(call => call.method === "rpc").map(call => call.name), ["idea_lab_list_education_subject_catalog"]);
-  assert.deepEqual(calls.find(call => call.method === "rpc").args, {});
+  assert.equal(Object.keys(calls.find(call => call.method === "rpc").args).length, 0);
 });
 
 test("education subject catalogue rejects malformed RPC rows", async () => {
