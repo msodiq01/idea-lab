@@ -22,6 +22,26 @@
     .status{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid rgba(101,216,232,.2);background:rgba(101,216,232,.055);border-radius:13px}.status-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(101,216,232,.12);font-size:18px}.status h3{font-size:13px;margin:0 0 4px}.status p{font-size:11px;color:var(--muted);margin:0}.state-pill{display:inline-block;margin-top:9px;padding:4px 8px;border-radius:30px;background:rgba(255,198,109,.09);color:#e9d2a2;font-size:9px;font-weight:800}
     .next{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px;border:1px solid rgba(150,103,255,.22);background:linear-gradient(110deg,rgba(111,69,223,.13),rgba(101,216,232,.035));border-radius:13px}.next b{display:block;font-size:12px}.next span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.next button{min-height:39px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#22243c;color:#8f94a9;font:700 10px Inter;white-space:nowrap}
     .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);min-height:112px}.tile .ico{font-size:19px}.tile b{display:block;font-size:11px;margin:7px 0 3px}.tile span{font-size:9px;color:var(--muted)}.empty{padding:20px;border:1px dashed rgba(255,255,255,.14);border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
+    .profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .profile-field{min-width:0}
+    .profile-field-wide{grid-column:1/-1}
+    .profile-field label{display:block;color:#d9dced;font-size:11px;font-weight:700;margin-bottom:6px}
+    .profile-field input,.profile-field textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px/1.5 Inter;resize:vertical}
+    .profile-field input:focus-visible,.profile-field textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .profile-field small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+    .profile-actions{display:flex;justify-content:flex-end;margin-top:12px}
+    .profile-primary,.profile-secondary{min-height:42px;padding:10px 15px;border:1px solid rgba(150,103,255,.45);border-radius:10px;background:linear-gradient(120deg,#7048cf,#50339b);color:white;font:700 11px Inter;cursor:pointer}
+    .profile-secondary{margin-top:12px;background:#20243a;border-color:var(--line);color:#a4a9bd;cursor:not-allowed}
+    .profile-preview{margin-top:20px;padding:16px;border:1px solid rgba(101,216,232,.22);border-radius:13px;background:rgba(101,216,232,.035)}
+    .profile-preview h3{font-size:14px;margin:0}.preview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .preview-columns>div{padding:13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}
+    .preview-columns h4{font-size:11px;margin:0 0 9px;color:#dcd5ff}
+    .profile-preview-list{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+    .profile-preview-list dt{font-size:9px;color:var(--muted)}
+    .profile-preview-list dd{margin:2px 0 0;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .privacy-note{margin-top:12px;padding:12px;border:1px solid rgba(255,198,109,.2);border-radius:10px;background:rgba(255,198,109,.045)}
+    .privacy-note b{font-size:10px;color:#f1d49c}.privacy-note p{margin:4px 0 0;font-size:10px;color:var(--muted)}
+    @media(max-width:760px){.profile-form-grid,.preview-columns{grid-template-columns:1fr}.profile-field-wide{grid-column:auto}.profile-actions .profile-primary,.profile-secondary{width:100%}}
     .subject-hint{color:var(--muted);font-size:11px;margin:0 0 12px}
     .subject-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.55fr);gap:9px}
     .subject-tools input,.subject-tools select{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter}
@@ -95,7 +115,7 @@
       <div class="side-label">ISH MAYDONI</div>
       <nav class="nav">
         <a href="#overview" aria-current="page"><span class="ico">⌂</span>Umumiy ko‘rinish</a>
-        <button type="button" disabled><span class="ico">◎</span>Mening profilim · keyingi bosqich</button>
+        <a href="#profile-review-panel" id="profileReviewNav"><span class="ico">◎</span>Mening profilim</a>
         <a href="#subjects-panel" id="subjectsNav"><span class="ico">▦</span>Fanlar</a>
         <a href="#languages-panel" id="languagesNav"><span class="ico">文</span>Tillar</a>
         <a href="#lesson-formats-panel" id="lessonFormatsNav"><span class="ico">▤</span>Dars formatlari</a>
@@ -110,6 +130,33 @@
       <article class="content-card">
         <div class="card-head"><h2>Profil holati</h2><span class="tag">Server holati tekshirilmagan</span></div>
         <div class="status"><div class="status-icon" aria-hidden="true">◌</div><div><h3>Profil holatini aniqlab bo‘lmadi</h3><p>Hozircha shaxsiy profilingizga so‘rov yuborilmaydi. Staging bazasi va ruxsatlar tekshirilgach, haqiqiy holat shu yerda ko‘rsatiladi.</p><span class="state-pill">Ma’lumot mavjud emas</span></div></div>
+      </article>
+
+      <article class="content-card" id="profile-review-panel" aria-labelledby="profile-review-title">
+        <div class="card-head"><h2 id="profile-review-title">O‘qituvchi profilim</h2><span class="tag">Profil ma’lumotlari</span></div>
+        <p class="subject-hint">Asosiy ma’lumotlaringizni kiriting. Keyin yakuniy ko‘rib chiqishda qaysi ma’lumotlar ommaviy profil uchun nomzod, qaysilari esa maxfiy ekanini ajratib ko‘rasiz.</p>
+        <form id="teacher-profile-review-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field profile-field-wide"><label for="teacher-display-name">Ism va familiya *</label><input id="teacher-display-name" name="display_name" type="text" minlength="2" maxlength="120" autocomplete="name" required placeholder="Ism Familiya"><small>2–120 belgi.</small></div>
+            <div class="profile-field"><label for="teacher-experience">Tajriba (yil) *</label><input id="teacher-experience" name="experience_years" type="number" min="0" max="60" step="1" required value="0"><small>0–60 yil.</small></div>
+            <div class="profile-field"><label for="teacher-method">O‘qitish uslubim *</label><input id="teacher-method" name="teaching_method" type="text" minlength="2" maxlength="300" required placeholder="Masalan, amaliy mashqlar va muhokama"><small>2–300 belgi.</small></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-bio">Qisqacha tanishtiruv</label><textarea id="teacher-bio" name="bio" maxlength="1200" rows="4" placeholder="O‘quvchilarga qanday yordam berishingiz haqida..."></textarea><small>Majburiy emas, 1 200 belgigacha.</small></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-qualifications">Malaka va ta’lim haqida ma’lumot *</label><textarea id="teacher-qualifications" name="qualifications" minlength="2" maxlength="1500" rows="4" required placeholder="Ta’limingiz, malakangiz va tegishli tajribangiz..."></textarea><small>2–1 500 belgi. Bu ma’lumot maxfiy ko‘rib chiqish uchun mo‘ljallangan.</small></div>
+          </div>
+          <p id="profile-form-status" class="subject-hint" role="status" aria-live="polite">Ma’lumotlar faqat ushbu sahifa xotirasida. Hozircha serverga saqlanmaydi.</p>
+          <div class="profile-actions"><button type="submit" class="profile-primary">Ma’lumotlarni ko‘rib chiqish</button></div>
+        </form>
+        <section id="teacher-profile-preview" class="profile-preview" hidden aria-labelledby="teacher-preview-title">
+          <div class="card-head"><h3 id="teacher-preview-title">Yakuniy ko‘rib chiqish</h3><span class="tag">Mahalliy ko‘rinish</span></div>
+          <p class="subject-hint">Bu tasdiqlangan yoki e’lon qilingan profil emas. Quyidagi ma’lumotlar faqat sizga ko‘rinadigan tekshiruv nusxasi.</p>
+          <div class="preview-columns">
+            <div><h4>Ommaviy profil uchun nomzod</h4><dl id="teacher-public-preview" class="profile-preview-list"></dl></div>
+            <div><h4>Maxfiy ma’lumotlar</h4><dl id="teacher-private-preview" class="profile-preview-list"></dl></div>
+          </div>
+          <div class="privacy-note"><b>Maxfiylik kafolati</b><p>Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi. Ommaviy profil uchun alohida rozilik, tekshiruv va moderator tasdig‘i talab qilinadi.</p></div>
+          <p class="subject-hint" id="teacher-verification-note" role="status">Tekshiruv holati serverdan olinmagan. Tekshiruvga yuborish funksiyasi hali ulanmagan.</p>
+          <button type="button" class="profile-secondary" disabled aria-disabled="true">Tekshiruvga yuborish — server funksiyasi kutilmoqda</button>
+        </section>
       </article>
 
       <article class="content-card" id="subjects-panel" aria-labelledby="subjects-title">
@@ -465,6 +512,71 @@
     summary.textContent=slotsCount?daysCount+" kun · "+slotsCount+" ta to‘g‘ri vaqt oralig‘i belgilandi":"Hozircha tasdiqlangan bo‘sh vaqt belgilanmagan";
   }
   render();
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const form=document.getElementById("teacher-profile-review-form");
+  const preview=document.getElementById("teacher-profile-preview");
+  const publicBox=document.getElementById("teacher-public-preview");
+  const privateBox=document.getElementById("teacher-private-preview");
+  const status=document.getElementById("profile-form-status");
+  if(!form||!preview||!publicBox||!privateBox||!status)return;
+  const fields={
+    name:form.elements.display_name,
+    bio:form.elements.bio,
+    experience:form.elements.experience_years,
+    method:form.elements.teaching_method,
+    qualifications:form.elements.qualifications
+  };
+  const clean=value=>String(value||"").trim();
+  function addPair(target,label,value){
+    const dt=document.createElement("dt");dt.textContent=label;
+    const dd=document.createElement("dd");dd.textContent=value||"Kiritilmagan";
+    target.append(dt,dd);
+  }
+  function selectedLabels(id){
+    const box=document.getElementById(id);
+    if(!box)return [];
+    return Array.from(box.children).map(node=>node.textContent.replace(/[×✕＋]/g,"").trim()).filter(Boolean);
+  }
+  function showValidation(message,field){
+    status.textContent=message;
+    if(field){field.focus();field.setAttribute("aria-invalid","true");}
+  }
+  Object.values(fields).forEach(field=>field.addEventListener("input",()=>field.removeAttribute("aria-invalid")));
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const name=clean(fields.name.value),bio=clean(fields.bio.value);
+    const experience=fields.experience.value;
+    const method=clean(fields.method.value),qualifications=clean(fields.qualifications.value);
+    if(name.length<2||name.length>120)return showValidation("Ism va familiya 2–120 belgi bo‘lishi kerak.",fields.name);
+    if(experience===""||!Number.isInteger(Number(experience))||Number(experience)<0||Number(experience)>60)
+      return showValidation("Tajriba 0–60 oralig‘idagi butun son bo‘lishi kerak.",fields.experience);
+    if(method.length<2||method.length>300)return showValidation("O‘qitish uslubi 2–300 belgi bo‘lishi kerak.",fields.method);
+    if(bio.length>1200)return showValidation("Tanishtiruv 1 200 belgidan oshmasligi kerak.",fields.bio);
+    if(qualifications.length<2||qualifications.length>1500)
+      return showValidation("Malaka va ta’lim ma’lumoti 2–1 500 belgi bo‘lishi kerak.",fields.qualifications);
+    const subjects=selectedLabels("selected-subjects");
+    if(!subjects.length){status.textContent="Avval kamida bitta fan tanlang. Fanlar bo‘limiga qayting.";document.getElementById("subjectsNav")?.focus();return;}
+    const languages=selectedLabels("selected-languages");
+    const formats=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]"))
+      .map(button=>button.querySelector("b")?.textContent||button.dataset.format);
+    publicBox.replaceChildren();privateBox.replaceChildren();
+    addPair(publicBox,"Ism va familiya",name);
+    addPair(publicBox,"Tanishtiruv",bio);
+    addPair(publicBox,"O‘qitiladigan fanlar",subjects.join(", "));
+    addPair(publicBox,"Muloqot tillari",languages.join(", "));
+    addPair(publicBox,"Tajriba",Number(experience)+" yil");
+    addPair(publicBox,"O‘qitish uslubi",method);
+    addPair(publicBox,"Tanlangan dars formatlari",formats.join(", "));
+    addPair(privateBox,"Malaka va ta’lim ma’lumoti",qualifications);
+    addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
+    preview.hidden=false;
+    status.textContent="Ko‘rib chiqish nusxasi tayyorlandi. Ma’lumotlar serverga yuborilmadi va saqlanmadi.";
+    preview.scrollIntoView({behavior:"smooth",block:"start"});
+  });
 })();
 </script>
 <script src="assets/idea-shell.js" defer></script>
