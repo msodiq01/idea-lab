@@ -76,10 +76,15 @@ create policy education_teacher_public_profiles_read_published
     and published_at is not null
   );
 
+-- Keep the RLS helper in a non-API schema so PostgREST does not expose it as an RPC.
+create schema if not exists idea_private;
+revoke all on schema idea_private from public;
+grant usage on schema idea_private to anon, authenticated;
+
 -- SECURITY DEFINER is used only as an RLS predicate so the child policy
 -- can validate its parent without granting browser roles access to private
 -- publication/verification columns on the parent table.
-create or replace function idea_app.education_teacher_public_subject_is_visible(
+create or replace function idea_private.education_teacher_public_subject_is_visible(
   p_public_profile_id uuid,
   p_subject_id uuid
 )
@@ -109,9 +114,9 @@ as $function$
   );
 $function$;
 
-revoke all on function idea_app.education_teacher_public_subject_is_visible(uuid, uuid)
+revoke all on function idea_private.education_teacher_public_subject_is_visible(uuid, uuid)
   from public, anon, authenticated;
-grant execute on function idea_app.education_teacher_public_subject_is_visible(uuid, uuid)
+grant execute on function idea_private.education_teacher_public_subject_is_visible(uuid, uuid)
   to anon, authenticated;
 
 drop policy if exists education_teacher_public_subjects_read_published
@@ -120,7 +125,7 @@ create policy education_teacher_public_subjects_read_published
   on idea_app.education_teacher_public_subjects
   for select to anon, authenticated
   using (
-    idea_app.education_teacher_public_subject_is_visible(public_profile_id, subject_id)
+    idea_private.education_teacher_public_subject_is_visible(public_profile_id, subject_id)
   );
 
 revoke all on table idea_app.education_teacher_public_profiles from public, anon, authenticated;
