@@ -61,3 +61,18 @@ test("invalid lesson durations and non-finite end times cannot open the classroo
   assert.match(fn, /!Number\.isFinite\(endsAt\)/);
   assert.match(fn, /now < opensAt \|\| now > closesAt/);
 });
+
+test("session window helper rejects invalid schedules and enforces both time boundaries", async () => {
+  const { isWithinEducationSessionWindow } = await import("../supabase/functions/_shared/education-session-window.mjs");
+  const start = Date.parse("2026-12-08T10:00:00.000Z");
+  const duration = 60;
+  assert.equal(isWithinEducationSessionWindow("not-a-date", duration, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, null, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, 0, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, -1, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, "invalid", start), false);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start - 15 * 60_000), true);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start - 15 * 60_000 - 1), false);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start + 75 * 60_000), true);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start + 75 * 60_000 + 1), false);
+});
