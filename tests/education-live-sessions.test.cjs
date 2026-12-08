@@ -31,6 +31,8 @@ test("Only trusted app-metadata moderators can publish or reject sessions", () =
   assert.match(migration, /new\.title is distinct from old\.title[\s\S]*new\.max_students is distinct from old\.max_students/);
   assert.doesNotMatch(migration, /user_metadata[\s\S]{0,100}education_moderator/i);
   assert.match(script, /user\.app_metadata\?\.education_moderator === true/);
+  assert.match(script, /if \(user\.app_metadata\?\.education_moderator === true\) return null/);
+  assert.match(script, /if \(!profile\) return/);
   assert.match(script, /educationModeratorQueue/);
   assert.match(script, /update\(\{ status \}\)/);
 });
