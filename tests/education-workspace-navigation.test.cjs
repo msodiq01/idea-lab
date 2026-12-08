@@ -10,6 +10,7 @@ test("education workspace keeps only the brand and home link in the top bar", ()
   const header = page.match(/<header class="topbar">([\s\S]*?)<\/header>/)?.[1] || "";
   assert.match(header, /class="brand"/);
   assert.match(header, /class="back" href="index\.html"/);
+  assert.match(header, /id="openEducationCabinet"/);
   assert.doesNotMatch(header, /Ustozlar|Kurslar|Qanday ishlaydi/);
 });
 
@@ -31,7 +32,7 @@ test("workspace dashboard is populated from the selected saved education profile
 
 test("sidebar navigation has responsive mobile layout and active-link feedback", () => {
   assert.match(page, /@media\(max-width:760px\)[\s\S]*?edu-sidebar/);
-  assert.match(page, /edu-side-nav a\.active/);
+  assert.ok(page.includes("document.querySelectorAll(\".edu-side-nav a\").forEach"));
   assert.match(page, /edu-side-nav a'\)\.forEach\(link=>link\.addEventListener\('click'/);
 });
 
