@@ -271,9 +271,91 @@
     }));
   }
 
+  async function loadModeratorQueue() {
+    if (!user || user.app_metadata?.education_moderator !== true) return;
+    const main = document.querySelector("main");
+    if (!main) return;
+
+    let panel = document.getElementById("educationModeratorQueue");
+    if (!panel) {
+      panel = node("section", "wrap edu-workspace-section", "");
+      panel.id = "educationModeratorQueue";
+      const heading = node("div", "section-head", "");
+      const title = node("div", "", "");
+      title.append(
+        node("div", "eyebrow", "TA’LIM MODERATSIYASI"),
+        node("h2", "", "Darslar tekshiruvi"),
+        node("p", "", "O‘qituvchilar yuborgan mashg‘ulotlarni tekshiring. Faqat tasdiqlash yoki rad etish mumkin.")
+      );
+      heading.append(title);
+      const status = node("p", "gate-message", "");
+      status.id = "educationModeratorMessage";
+      const list = node("div", "cards", "");
+      list.id = "educationModeratorList";
+      panel.append(heading, status, list);
+      main.prepend(panel);
+    }
+
+    const list = $("educationModeratorList");
+    const result = await db(client).from("education_sessions")
+      .select("id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status")
+      .eq("status", "pending_review")
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (result.error) throw result.error;
+    const rows = result.data || [];
+    if (!rows.length) {
+      empty(list, "Tekshiruv kutayotgan mashg‘ulotlar yo‘q.");
+      return;
+    }
+
+    list.replaceChildren();
+    rows.forEach((row) => {
+      const card = node("article", "card", "");
+      card.append(
+        node("span", "tag", row.session_type === "individual" ? "Individual dars" : "Guruh mashg‘uloti"),
+        node("h3", "", row.title),
+        node("p", "", (row.teacher_display_name || "O‘qituvchi") + " · " + row.subject),
+        node("p", "", formatDate(row.starts_at, row.timezone) + " · " + row.duration_minutes + " daqiqa · " +
+          (row.session_type === "individual" ? "1 o‘quvchi" : row.max_students + " o‘quvchi")),
+        node("p", "", row.description || "Qo‘shimcha tavsif berilmagan.")
+      );
+      const actions = node("div", "card-actions", "");
+      for (const [status, caption] of [["published", "Tasdiqlash"], ["rejected", "Rad etish"]]) {
+        const button = node("button", "smallbtn" + (status === "published" ? " hot" : ""), caption);
+        button.type = "button";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            const update = await db(client).from("education_sessions")
+              .update({ status })
+              .eq("id", row.id)
+              .eq("status", "pending_review")
+              .select("id")
+              .single();
+            if (update.error) throw update.error;
+            message("educationModeratorMessage", status === "published"
+              ? "Mashg‘ulot tasdiqlandi va ommaga chiqarildi."
+              : "Mashg‘ulot rad etildi.");
+            await loadModeratorQueue();
+          } catch (error) {
+            message("educationModeratorMessage", error.message || "Moderatsiya amalga oshmadi.", true);
+            button.disabled = false;
+          }
+        });
+        actions.append(button);
+      }
+      card.append(actions);
+      list.append(card);
+    });
+  }
+
   async function init(role) {
     try {
       const profile = await getContext(role);
+      if (user.app_metadata?.education_moderator === true) {
+        await loadModeratorQueue();
+      }
       if (role === "teacher") {
         const form = $("educationSessionForm");
         const verification = $("sessionTeacherVerification");
