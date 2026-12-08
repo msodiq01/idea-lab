@@ -10,7 +10,7 @@ Teacher sample/introduction videos are hosted by the teacher on YouTube and embe
 - The form accepts YouTube watch, youtu.be, and Shorts links; the browser validates the host and extracts only the 11-character video ID.
 - The public feed reads only rows marked `published`; database RLS additionally requires the teacher profile to be currently `verified`.
 - Videos are embedded using YouTube's privacy-enhanced `youtube-nocookie.com` host, with lazy loading and a YouTube fallback link.
-- Teachers can see their own submissions and remove pending submissions.
+- Teachers can see their own submissions and remove pending submissions. The database delete policy also limits deletion to pending rows.
 - If the database migration is not yet installed, the page shows a helpful unavailable message instead of breaking the Education page.
 
 ## Data and privacy
@@ -19,6 +19,8 @@ Teacher sample/introduction videos are hosted by the teacher on YouTube and embe
 - The table is separate from `education_profiles`; no resume, avatar path, learning goals, or other private profile fields are exposed in the public video feed.
 - Every new submission starts as `pending`. Client users cannot set or change publication status or teacher display-name snapshot.
 - Public reads require both `published` status and a currently `verified` teacher profile.
+- The verification helper lives in the internal `idea_private` schema, not the exposed `idea_app` PostgREST schema. Keep `idea_private` out of Supabase API "Exposed schemas"; RLS can still invoke the helper without exposing it as a public RPC.
+- Teachers may delete only their own `pending` submissions; published/rejected/archived records are retained for moderation history.
 - The public row contains a display-name snapshot and video metadata only.
 - Moderation state changes must be performed through a trusted server-side/admin process.
 
