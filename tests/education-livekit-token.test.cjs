@@ -48,10 +48,9 @@ test("production LiveKit endpoint must use secure WSS", () => {
 });
 
 test("room access is time-bounded and server secrets stay in environment variables", () => {
-  assert.match(fn, /startsAt - 15 \* 60_000/);
-  assert.match(fn, /endsAt \+ 15 \* 60_000/);
-  assert.match(fn, /Deno\.env\.get\("LIVEKIT_API_SECRET"\)/);
-  assert.match(fn, /Deno\.env\.get\("LIVEKIT_API_KEY"\)/);
+  assert.match(fn, /isWithinEducationSessionWindow\\(session\\.starts_at, session\\.duration_minutes\\)/);
+  assert.match(fn, /Deno\\.env\\.get\\("LIVEKIT_API_SECRET"\\)/);
+  assert.match(fn, /Deno\\.env\\.get\\("LIVEKIT_API_KEY"\\)/);
 });
 
 test("token gateway delegates schedule authorization to the validated session-window helper", () => {
