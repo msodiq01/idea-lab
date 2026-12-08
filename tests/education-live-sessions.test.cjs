@@ -26,7 +26,7 @@ test("Only trusted app-metadata moderators can publish or reject sessions", () =
   assert.match(migration, /education_sessions_moderator_queue/);
   assert.match(migration, /education_sessions_moderator_review/);
   assert.match(migration, /auth\.jwt\(\)\s*->\s*'app_metadata'[\s\S]*education_moderator/);
-  assert.match(migration, /old\.status <> 'pending_review'[\s\S]*new\.status not in \('published', 'rejected'\)/);
+  assert.match(migration, /old\.status = 'pending_review'[\s\S]*new\.status not in \('published', 'rejected'\)/);
   assert.match(migration, /Moderators may change moderation status only/);
   assert.match(migration, /new\.title is distinct from old\.title[\s\S]*new\.max_students is distinct from old\.max_students/);
   assert.doesNotMatch(migration, /user_metadata[\s\S]{0,100}education_moderator/i);
