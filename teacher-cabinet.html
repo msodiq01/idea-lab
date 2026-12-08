@@ -415,9 +415,8 @@
   }
   function render(){
     root.replaceChildren();
-    let total=0,activeDays=0;
     days.forEach(([key,label])=>{
-      const slots=schedule.get(key);if(slots.length)activeDays++;total+=slots.length;
+      const slots=schedule.get(key);
       const card=document.createElement("section");card.className="availability-day";
       const head=document.createElement("div");head.className="availability-day-head";
       const title=document.createElement("h3");title.textContent=label;
@@ -457,11 +456,13 @@
       });
       card.append(slotList);root.append(card);
     });
-    updateSummary(activeDays,total);
+    updateSummary();
   }
-  function updateSummary(daysCount,slotsCount){
-    if(daysCount===undefined){daysCount=days.filter(([key])=>schedule.get(key).length>0).length;slotsCount=days.reduce((sum,[key])=>sum+schedule.get(key).length,0);}
-    summary.textContent=slotsCount?daysCount+" kun · "+slotsCount+" ta vaqt oralig‘i belgilandi":"Hozircha bo‘sh vaqt belgilanmagan";
+  function updateSummary(){
+    const validByDay=days.map(([key])=>schedule.get(key).filter(slot=>validate(key,slot).ok));
+    const daysCount=validByDay.filter(slots=>slots.length>0).length;
+    const slotsCount=validByDay.reduce((sum,slots)=>sum+slots.length,0);
+    summary.textContent=slotsCount?daysCount+" kun · "+slotsCount+" ta to‘g‘ri vaqt oralig‘i belgilandi":"Hozircha tasdiqlangan bo‘sh vaqt belgilanmagan";
   }
   render();
 })();
