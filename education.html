@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#090b16">
   <title>Ta’lim va ilm-fan | IDEA LAB</title>
   <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -24,26 +25,12 @@
     .bottom-cta{padding:28px;border:1px solid rgba(150,103,255,.28);border-radius:22px;background:radial-gradient(circle at 100% 0%,rgba(150,103,255,.16),transparent 45%),linear-gradient(135deg,#171b34,#101629);display:flex;align-items:center;justify-content:space-between;gap:20px}.bottom-cta h2{font-size:23px;margin:0 0 6px}.bottom-cta p{font-size:12px;color:var(--muted);margin:0}.footer{margin-top:55px;border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:11px}.footer-inner{display:flex;justify-content:space-between;gap:12px}
     @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.hero-art{min-height:260px}.direction-grid,.science-grid{grid-template-columns:repeat(2,1fr)}.format-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:600px){.nav{min-height:62px}.navlinks{display:none}.nav-actions .btn-secondary{display:none}.hero{padding:48px 0 20px}.hero h1{letter-spacing:-1.8px}.lead{font-size:13px}.hero-art{min-height:205px}.orbit{transform:scale(.8)}section{padding:28px 0}.direction-grid,.path-grid,.science-grid{grid-template-columns:1fr}.format-grid{grid-template-columns:1fr 1fr}.section-head{display:block}.section-head p{margin-top:7px}.catalog-state{padding:18px}.bottom-cta{display:block}.bottom-cta .btn{margin-top:17px}.footer-inner{display:block}.footer-inner span{display:block;margin-top:7px}}
+    body[data-module="education"] #il-global .il-quick-action{display:none}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="wrap nav">
-      <a class="brand" href="index.html" aria-label="IDEA LAB bosh sahifasi">IDEA <span>LAB</span></a>
-      <nav class="navlinks" aria-label="Ta’lim bo‘limi">
-        <a href="#yonalishlar">Yo‘nalishlar</a>
-        <a href="#imkoniyatlar">Ta’lim shakllari</a>
-        <a href="#ilmfan">Ilm-fan</a>
-      </nav>
-      <div class="nav-actions">
-        <a class="btn btn-secondary" href="index.html">Bosh sahifa</a>
-        <a class="btn btn-primary" href="auth.html?next=education.html">Kirish</a>
-      </div>
-    </div>
-  </header>
-
-  <main>
+<body data-module="education">
+  <main id="il-main-content">
     <section class="wrap hero" id="top">
       <div class="hero-grid">
         <div>
@@ -112,5 +99,6 @@
   </main>
 
   <footer class="footer"><div class="wrap footer-inner"><span>IDEA LAB · Ta’lim va ilm-fan</span><span>G‘oyalardan natijalargacha</span></div></footer>
+  <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
