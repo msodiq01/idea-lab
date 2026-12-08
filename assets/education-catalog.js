@@ -1,0 +1,117 @@
+/* IDEA LAB Education — public subject catalogue.
+ * Reads curated category/subject metadata only. No user session or profile fields.
+ */
+(() => {
+  "use strict";
+
+  const root = document.getElementById("directionGrid");
+  const status = document.getElementById("catalogStatus");
+  if (!root || !status) return;
+
+  const icons = Object.freeze({
+    calculator: "∑",
+    languages: "文",
+    code: "⌘",
+    scale: "⚖",
+    palette: "✎",
+    briefcase: "⚙"
+  });
+
+  const locale = ["uz", "ru", "en"].includes(document.documentElement.lang)
+    ? document.documentElement.lang
+    : "uz";
+
+  const localized = (row, field) =>
+    row[field + "_" + locale] || row[field + "_uz"] || row[field + "_en"] || "";
+
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+
+  function render(categories, subjects) {
+    const byCategory = new Map();
+    subjects.forEach((subject) => {
+      const list = byCategory.get(subject.category_id) || [];
+      list.push(subject);
+      byCategory.set(subject.category_id, list);
+    });
+
+    const cards = categories.map((category) => {
+      const card = make("article", "direction");
+      card.append(
+        make("div", "direction-icon", icons[category.icon_key] || "•"),
+        make("h3", "", localized(category, "name")),
+        make("p", "", localized(category, "description"))
+      );
+
+      const chips = make("div", "subject-chips");
+      const items = byCategory.get(category.id) || [];
+      if (!items.length) {
+        chips.append(make("span", "subject-chip muted", "Fanlar ro‘yxati tayyorlanmoqda"));
+      } else {
+        items.forEach((subject) => {
+          chips.append(make("span", "subject-chip", localized(subject, "name")));
+        });
+      }
+      card.append(chips);
+      return card;
+    });
+
+    root.replaceChildren(...cards);
+  }
+
+  async function init() {
+    const config = window.IDEALAB_CONFIG;
+    const sdk = window.supabase;
+    if (!config || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== "function") {
+      status.textContent = "Katalog bazasi hozircha ulanmagan. Boshlang‘ich yo‘nalishlar ko‘rsatilmoqda.";
+      return;
+    }
+
+    try {
+      const client = sdk.createClient(config.url, config.anonKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        }
+      });
+      const db = client.schema("idea_app");
+      const [categoryResult, subjectResult] = await Promise.all([
+        db.from("education_subject_categories")
+          .select("id,slug,name_uz,name_ru,name_en,description_uz,description_ru,description_en,icon_key,sort_order")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true })
+          .limit(12),
+        db.from("education_subjects")
+          .select("id,category_id,slug,name_uz,name_ru,name_en,description_uz,description_ru,description_en,sort_order")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true })
+          .limit(100)
+      ]);
+
+      if (categoryResult.error || subjectResult.error) {
+        status.textContent = "Katalogning bazadagi versiyasi hali ulanmagan. Boshlang‘ich yo‘nalishlar ko‘rsatilmoqda.";
+        return;
+      }
+
+      const categories = categoryResult.data || [];
+      const subjects = subjectResult.data || [];
+      if (!categories.length) {
+        root.replaceChildren(make("div", "catalog-empty", "Hozircha faol fan yo‘nalishlari mavjud emas."));
+        status.textContent = "Katalog bazadan tekshirildi.";
+        return;
+      }
+
+      render(categories, subjects);
+      status.textContent = "Yo‘nalishlar va fanlar katalogi bazadan yuklandi.";
+    } catch (_) {
+      status.textContent = "Katalogni yuklash vaqtincha imkonsiz. Boshlang‘ich yo‘nalishlar ko‘rsatilmoqda.";
+    }
+  }
+
+  init();
+})();
