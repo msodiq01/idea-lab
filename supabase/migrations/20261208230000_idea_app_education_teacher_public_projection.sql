@@ -76,30 +76,51 @@ create policy education_teacher_public_profiles_read_published
     and published_at is not null
   );
 
+-- SECURITY DEFINER is used only as an RLS predicate so the child policy
+-- can validate its parent without granting browser roles access to private
+-- publication/verification columns on the parent table.
+create or replace function idea_app.education_teacher_public_subject_is_visible(
+  p_public_profile_id uuid,
+  p_subject_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, idea_app
+as $
+  select exists (
+    select 1
+      from idea_app.education_teacher_public_profiles p
+     where p.public_id = p_public_profile_id
+       and p.publication_state = 'published'
+       and p.teacher_verified = true
+       and p.moderator_approved_at is not null
+       and p.teacher_consent_at is not null
+       and p.published_at is not null
+  )
+  and exists (
+    select 1
+      from idea_app.education_subjects s
+      join idea_app.education_subject_categories c on c.id = s.category_id
+     where s.id = p_subject_id
+       and s.is_active = true
+       and c.is_active = true
+  );
+$;
+
+revoke all on function idea_app.education_teacher_public_subject_is_visible(uuid, uuid)
+  from public, anon, authenticated;
+grant execute on function idea_app.education_teacher_public_subject_is_visible(uuid, uuid)
+  to anon, authenticated;
+
 drop policy if exists education_teacher_public_subjects_read_published
   on idea_app.education_teacher_public_subjects;
 create policy education_teacher_public_subjects_read_published
   on idea_app.education_teacher_public_subjects
   for select to anon, authenticated
   using (
-    exists (
-      select 1
-        from idea_app.education_teacher_public_profiles p
-       where p.public_id = public_profile_id
-         and p.publication_state = 'published'
-         and p.teacher_verified = true
-         and p.moderator_approved_at is not null
-         and p.teacher_consent_at is not null
-         and p.published_at is not null
-    )
-    and exists (
-      select 1
-        from idea_app.education_subjects s
-        join idea_app.education_subject_categories c on c.id = s.category_id
-       where s.id = subject_id
-         and s.is_active = true
-         and c.is_active = true
-    )
+    idea_app.education_teacher_public_subject_is_visible(public_profile_id, subject_id)
   );
 
 revoke all on table idea_app.education_teacher_public_profiles from public, anon, authenticated;
