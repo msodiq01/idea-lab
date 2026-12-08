@@ -22,7 +22,7 @@ The moderator role is read only from the trusted Supabase Auth `app_metadata` cl
 
 Do not use `user_metadata` for authorization; users can edit their own user metadata.
 
-Assign this claim only through a trusted server-side administrative process using the Supabase Auth Admin API or an appropriately restricted administrative workflow. Never put a service-role key in browser code, a public repository, or a user-visible page. After changing app_metadata, the moderator must refresh their sign-in session so the new JWT contains the claim.
+Assign this claim only through a trusted server-side administrative process using the Supabase Auth Admin API or an appropriately restricted administrative workflow. Never put a service-role key in browser code, a public repository, or a user-visible page. A moderator does not need to create a learner or teacher profile to open the moderation queue. After changing app_metadata, the moderator must refresh their sign-in session so the new JWT contains the claim.
 
 ## Security controls
 
