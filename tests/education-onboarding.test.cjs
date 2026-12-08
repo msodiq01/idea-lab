@@ -15,7 +15,7 @@ test("education landing page is publicly viewable without forcing a learner or t
   assert.match(page, /assets\/idea-shell\.css/);
   assert.match(page, /assets\/idea-shell\.js/);
   assert.doesNotMatch(page, /IDEALAB_AUTH|idea-auth\.js|auth\.getSession\(\)/);
-  assert.match(access, /page===\"education\.html\"\)return/);
+  assert.match(access, /page==="education\.html"\)return/);
   assert.doesNotMatch(page, /body:not\(\.education-ready\).*display:none/i);
 });
 
