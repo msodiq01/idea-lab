@@ -93,6 +93,16 @@ begin
     if old.status <> 'pending_review' or new.status not in ('published', 'rejected') then
       raise exception 'Moderators may publish or reject sessions awaiting review only';
     end if;
+    if new.title is distinct from old.title
+       or new.subject is distinct from old.subject
+       or new.description is distinct from old.description
+       or new.session_type is distinct from old.session_type
+       or new.starts_at is distinct from old.starts_at
+       or new.duration_minutes is distinct from old.duration_minutes
+       or new.timezone is distinct from old.timezone
+       or new.max_students is distinct from old.max_students then
+      raise exception 'Moderators may change moderation status only';
+    end if;
     if new.status = 'published' and new.starts_at <= now() then
       raise exception 'A past session cannot be published';
     end if;
