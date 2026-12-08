@@ -41,3 +41,35 @@ jobs:
           deno-version: v2.x
       - name: Type-check IDEA LAB Edge Functions
         run: deno check supabase/functions/idea-ai/index.ts supabase/functions/idea-career-ai/index.ts supabase/functions/idea-vacancy-paid/index.ts supabase/functions/idea-coin-test-credit/index.ts supabase/functions/idea-coin-topup-intent/index.ts
+
+  education-catalog-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: idea_lab_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d idea_lab_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply education taxonomy migration to disposable database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE SCHEMA idea_app;"
+          psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208200000_idea_app_education_subject_catalog.sql
+      - name: Verify public RLS and read-only grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-subject-catalog.integration.sql
