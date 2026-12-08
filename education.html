@@ -115,13 +115,15 @@
       <a href="#ustozlar"><span class="side-icon">♙</span>O‘qituvchilar</a>
       <a href="#videoDarslar"><span class="side-icon">▶</span>Video darslar</a>
       <a href="#kurslar"><span class="side-icon">▤</span>Kurslar</a>
+      <a href="#yaratish" data-teacher-only hidden><span class="side-icon">＋</span>Dars / kurs yaratish</a>
       <a href="#testlar" data-student-only><span class="side-icon">✓</span>Testlar</a>
       <a href="#xabarlar"><span class="side-icon">✉</span>Xabarlar</a>
       <a href="#ilmfan"><span class="side-icon">⚛</span>Ilm-fan</a>
+      <a href="#qanday"><span class="side-icon">ⓘ</span>Qanday ishlaydi?</a>
     </nav>
   </aside>
   <main id="top">
-    <section class="wrap edu-workspace-section" id="kabinet">
+    <section class="wrap edu-workspace-section" id="kabinet" data-education-page="cabinet">
       <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM MAYDONI</div><h2 id="workspaceWelcome">Mening kabinetim</h2><p>Ta’lim profilingiz, darslaringiz va keyingi qadamlaringiz shu yerda jamlanadi.</p></div></div>
       <div class="edu-dashboard">
         <article class="edu-panel">
@@ -140,7 +142,9 @@
           </div>
         </article>
       </div>
-      <section class="edu-panel teacher-workspace" id="teacherWorkspace" hidden style="margin-top:14px">
+      
+    </section>
+    <section class="wrap edu-workspace-section" id="ustoz-kabinet" data-teacher-section hidden data-education-page="teacher-dashboard"><div class="edu-panel teacher-workspace" id="teacherWorkspace" style="margin-top:14px">
         <div class="section-head"><div><div class="eyebrow">USTOZLAR UCHUN ISH MAYDONI</div><h2>O‘qituvchi boshqaruv paneli</h2><p>Darslaringizni rejalashtirish, o‘quvchilar bilan ishlash va ta’lim materiallarini boshqarish uchun yagona markaz.</p></div></div>
         <div class="edu-stat-grid">
           <div class="edu-stat"><b id="teacherVerification">Tekshirilmoqda</b><small>Ustoz profili holati</small></div>
@@ -153,9 +157,9 @@
           <a href="#videoDarslar">Tanishtiruv videosi →</a>
           <a href="#yaratish">Dars yoki kurs taklif qilish →</a>
         </div>
-      </section>
-    </section>
-    <div class="wrap hero">
+      </div></section>
+
+    <div class="wrap hero" data-education-page="home">
       <div class="hero-grid">
         <div>
           <div class="eyebrow">IDEA LAB · EDUCATION & SCIENCE</div>
@@ -180,7 +184,7 @@
       </div>
     </div>
 
-    <section class="wrap edu-workspace-section" id="ustoz-darslar" data-teacher-section hidden>
+    <section class="wrap edu-workspace-section" id="ustoz-darslar" data-teacher-section hidden data-education-page="teacher-sessions">
       <div class="section-head"><div><div class="eyebrow">O‘QITUVCHI ISH JARAYONI</div><h2>Mening mashg‘ulotlarim</h2><p>Individual darslar va guruh mashg‘ulotlarini shu yerdan boshqarasiz.</p></div></div>
       <div class="edu-panel" style="margin-bottom:16px">
         <h3>Yangi mashg‘ulot rejalashtirish</h3>
@@ -199,35 +203,35 @@
       <h3>Rejalashtirilgan mashg‘ulotlar</h3>
       <div id="teacherSessionsList" class="cards"><div class="edu-empty">Mashg‘ulotlar yuklanmoqda…</div></div>
     </section>
-    <section class="wrap edu-workspace-section" id="ustoz-oquvchilar" data-teacher-section hidden>
+    <section class="wrap edu-workspace-section" id="ustoz-oquvchilar" data-teacher-section hidden data-education-page="teacher-students">
       <div class="section-head"><div><div class="eyebrow">USTOZ VA O‘QUVCHI HAMKORLIGI</div><h2>O‘quvchilarim</h2><p>Guruhlar, darsga yozilgan o‘quvchilar va ularning o‘quv jarayoni.</p></div></div>
       <p class="notice">O‘quvchilar faqat o‘zlari yozilgan mashg‘ulot bo‘yicha ko‘rinadi. Telefon raqami va boshqa shaxsiy aloqa ma’lumotlari bu ro‘yxatda ochilmaydi.</p>
       <p id="teacherStudentsMessage" class="gate-message" role="status"></p>
       <div id="teacherStudentsList" class="cards"><div class="edu-empty">Yozilish so‘rovlari yuklanmoqda…</div></div>
     </section>
-    <section class="wrap edu-workspace-section" id="darslar">
+    <section class="wrap edu-workspace-section" id="darslar" data-student-section data-education-page="my-lessons">
       <div class="section-head"><div><div class="eyebrow">SHAXSIY TA’LIM JARAYONI</div><h2>Mening darslarim</h2><p>Yozilgan individual mashg‘ulotlar va guruh darslaringiz shu yerda ko‘rinadi.</p></div></div>
       <div id="studentEnrollmentsList" class="cards"><div class="edu-empty">Yozilgan darslaringiz yuklanmoqda…</div></div>
     </section>
-    <section class="wrap edu-workspace-section" id="jadval">
+    <section class="wrap edu-workspace-section" id="jadval" data-student-section data-education-page="schedule">
       <div class="section-head"><div><div class="eyebrow">VAQTNI REJALASHTIRING</div><h2>Darslar jadvali</h2><p>Individual va guruh mashg‘ulotlari uchun rejalashtirilgan vaqtlar.</p></div></div>
       <div id="studentScheduleList" class="cards"><div class="edu-empty">Tasdiqlangan darslaringiz yuklanmoqda…</div></div>
     </section>
-    <section class="wrap edu-workspace-section" id="ochiq-darslar" data-student-section>
+    <section class="wrap edu-workspace-section" id="ochiq-darslar" data-student-section data-education-page="open-lessons">
       <div class="section-head"><div><div class="eyebrow">USTOZLAR E’LON QILGAN MASHG‘ULOTLAR</div><h2>Ochiq mashg‘ulotlar</h2><p>Individual yoki guruh darsini tanlang. Yozilish so‘rovi ustoz tomonidan ko‘rib chiqiladi.</p></div></div>
       <p id="openSessionsMessage" class="gate-message" role="status"></p>
       <div id="openSessionsList" class="cards"><div class="edu-empty">Ochiq mashg‘ulotlar yuklanmoqda…</div></div>
       <p class="notice">Jonli video sinfxona alohida xavfsiz ulanish bosqichida ulanadi. Hozir bu modul dars jadvali va yozilish so‘rovlarini boshqaradi.</p>
     </section>
-    <section class="wrap edu-workspace-section" id="testlar">
+    <section class="wrap edu-workspace-section" id="testlar" data-student-section data-education-page="tests">
       <div class="section-head"><div><div class="eyebrow">BILIMNI BAHOLASH</div><h2>Testlar va topshiriqlar</h2><p>Fanlar bo‘yicha bilimni tekshirish va bajarilgan ishlarni kuzatish.</p></div></div>
       <div class="edu-empty">Siz uchun hozircha test yoki topshiriq biriktirilmagan. O‘qituvchi test yaratish va natijalarni saqlash moduli ishga tushgach, bu bo‘limdan foydalanishingiz mumkin.</div>
     </section>
-    <section class="wrap edu-workspace-section" id="xabarlar">
+    <section class="wrap edu-workspace-section" id="xabarlar" data-education-page="messages">
       <div class="section-head"><div><div class="eyebrow">TA’LIM ALOQASI</div><h2>Xabarlar va bildirishnomalar</h2><p>Darslar, jadval o‘zgarishlari va ta’limga oid muhim xabarlar.</p></div></div>
       <div class="edu-empty">Hozircha yangi xabarlar yo‘q. Xabar almashish moduli xavfsiz ruxsatlar va moderatsiya bilan alohida ulanadi.</div>
     </section>
-    <section class="wrap" id="rollar">
+    <section class="wrap" id="rollar" data-education-page="home">
       <div class="section-head"><div><div class="eyebrow">BIR PLATFORMADA IKKI TOMON</div><h2>Bugun o‘rganing, ertaga o‘rgating</h2><p>Har bir foydalanuvchi ham o‘quvchi, ham ta’lim yaratuvchisi bo‘lishi mumkin.</p></div></div>
       <div class="split">
         <article class="role-card"><div class="icon">🧑‍🎓</div><h3>Men o‘rganmoqchiman</h3><p>Kerakli fan, bilim darajasi, til, dars vaqti va ta’lim shaklini tanlang. IDEA LAB sizga mos ustozlar va kurslarni topishga yordam beradi.</p><a class="btn primary" href="#ustozlar">O‘zimga ustoz topaman</a></article>
@@ -235,7 +239,7 @@
       </div>
     </section>
 
-    <section class="wrap" id="ustozlar">
+    <section class="wrap" id="ustozlar" data-education-page="teachers">
       <div class="section-head"><div><div class="eyebrow">USTOZ VA O‘QUVCHI UCHRASHUVI</div><h2>O‘zingizga mos ustozni toping</h2><p>Fan, til va dars shakli bo‘yicha qidiring. Profil ma’lumotlari va malaka holatini alohida ko‘ring.</p></div></div>
       <div class="searchbar">
         <input class="field" id="teacherSearch" type="search" placeholder="Fan yoki mutaxassislikni kiriting…">
@@ -256,7 +260,7 @@
       <div class="notice">Hozir ko‘rsatilgan ustoz kartalari interfeys namunalaridir. Haqiqiy ustoz profillari, qidiruv va dars so‘rovlari keyingi bosqichda Supabase hamda foydalanuvchi kabinetiga ulanadi.</div>
     </section>
 
-    <section class="wrap" id="videoDarslar">
+    <section class="wrap" id="videoDarslar" data-education-page="videos">
       <div class="section-head"><div><div class="eyebrow">USTOZLARNING TANISHTIRUV DARSLARI</div><h2>Video darslar va tanishtiruvlar</h2><p>Ustozlar YouTube’dagi namunaviy darsini joylaydi. O‘quvchilar videoni IDEA LAB sahifasining o‘zida ko‘radi.</p></div></div>
       <div class="card" id="teacherVideoPanel" hidden style="margin-bottom:16px">
         <h3>🎥 Tanishtiruv videosini qo‘shish</h3>
@@ -274,7 +278,7 @@
       <p class="notice">Eslatma: tanishtiruv videosi asosiy dars emas. Asosiy mashg‘ulotlar IDEA LAB’ning alohida jonli onlayn sinfxonasida o‘tkaziladi.</p>
     </section>
 
-    <section class="wrap" id="kurslar">
+    <section class="wrap" id="kurslar" data-education-page="courses">
       <div class="section-head"><div><div class="eyebrow">BILIMLAR MAYDONI</div><h2>Kurslar va ochiq darslar</h2><p>To‘liq kursga yoziling yoki bitta ma’ruza, seminar va amaliy mashg‘ulotda qatnashing.</p></div></div>
       <div class="cards">
         <article class="card"><div class="course-top"><span class="tag">Texnologiya</span><span class="price">Bepul / Pullik</span></div><div class="course-mark">⌘</div><h3>Dasturlash asoslari</h3><p>Algoritmik fikrlashdan dastlabki loyihagacha bo‘lgan o‘quv yo‘li.</p><a class="textlink" href="#yaratish">Kurs haqida →</a></article>
@@ -283,7 +287,7 @@
       </div>
     </section>
 
-    <section class="wrap" id="yaratish">
+    <section class="wrap" id="yaratish" data-education-page="create">
       <div class="section-head"><div><div class="eyebrow">BILIMINGIZNI ULASHING</div><h2>O‘zingiz dars yoki kurs tashkil qiling</h2><p>Mustaqil mutaxassis, talaba, o‘qituvchi yoki ta’lim tashkiloti — har kim ta’lim tashabbusini taklif qilishi mumkin.</p></div></div>
       <div class="cards">
         <article class="card"><div class="icon">🎥</div><h3>Video kurs</h3><p>Mavzular ketma-ketligi, video ma’ruzalar, materiallar va topshiriqlar.</p></article>
@@ -293,7 +297,7 @@
       <div style="margin-top:16px"><button class="btn primary" id="openCreate3">＋ Yangi ta’lim taklifi yaratish</button></div>
     </section>
 
-    <section class="wrap" id="qanday">
+    <section class="wrap" id="qanday" data-education-page="how-it-works">
       <div class="section-head"><div><div class="eyebrow">SODDA VA TUSHUNARLI JARAYON</div><h2>Ta’lim qanday tashkil etiladi?</h2><p>Ustoz topishdan natijani qayd etishgacha bo‘lgan jarayon bitta platformada boshqariladi.</p></div></div>
       <div class="steps">
         <div class="step"><b>Maqsadni belgilang</b><p>Fan, daraja va o‘rganish natijasini tanlang.</p></div>
@@ -303,7 +307,7 @@
       </div>
     </section>
 
-    <section class="wrap" id="ilmfan">
+    <section class="wrap" id="ilmfan" data-education-page="science">
       <div class="section-head"><div><div class="eyebrow">BILIMDAN KASHFIYOTGA</div><h2>Ilm-fan va tadqiqotlar</h2><p>Ta’lim bilan birga ilmiy izlanish, hamkorlik va fan musobaqalari uchun ham yagona muhit.</p></div></div>
       <div class="cards">
         <article class="card"><div class="icon">🏆</div><h3>Fan olimpiadalari</h3><p>Fanlar bo‘yicha bilim bellashuvlari va bosqichli musobaqalar.</p></article>
@@ -418,6 +422,54 @@
       document.querySelectorAll('.edu-side-nav a').forEach(item=>item.classList.toggle('active',item===link));
     }));
   </script>
+
+  <script>
+  (function () {
+    "use strict";
+    const main = document.getElementById("top");
+    if (!main) return;
+    const pages = Array.from(main.children).filter(node => node.hasAttribute("data-education-page"));
+    const navLinks = Array.from(document.querySelectorAll(".edu-side-nav a"));
+    const pageForTarget = id => {
+      if (id === "top" || !id) return "home";
+      const target = document.getElementById(id);
+      const pageNode = target && (target.matches("[data-education-page]") ? target : target.closest("[data-education-page]"));
+      return pageNode ? pageNode.dataset.educationPage : null;
+    };
+    function showPage(page, targetId, scroll) {
+      const role = document.body.dataset.educationRole || "student";
+      const allowed = pages.some(node => node.dataset.educationPage === page &&
+        (!node.hasAttribute("data-teacher-section") || role === "teacher") &&
+        (!node.hasAttribute("data-student-section") || role === "student"));
+      if (!allowed) page = "home";
+      pages.forEach(node => {
+        const roleAllowed = (!node.hasAttribute("data-teacher-section") || role === "teacher") &&
+          (!node.hasAttribute("data-student-section") || role === "student");
+        node.hidden = node.dataset.educationPage !== page || !roleAllowed;
+      });
+      document.body.dataset.educationPage = page;
+      navLinks.forEach(link => link.classList.toggle("active", pageForTarget((link.getAttribute("href") || "").slice(1)) === page));
+      if (scroll !== false) window.scrollTo(0, 0);
+      if (targetId && targetId !== "top" && location.hash !== "#" + targetId) history.replaceState(null, "", "#" + targetId);
+    }
+    document.addEventListener("click", event => {
+      const link = event.target.closest && event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const id = decodeURIComponent((link.getAttribute("href") || "").slice(1));
+      const page = pageForTarget(id);
+      if (!page) return;
+      event.preventDefault();
+      if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+      showPage(page, id, true);
+    });
+    window.addEventListener("popstate", () => showPage(pageForTarget(location.hash.slice(1)) || "home", location.hash.slice(1), true));
+    window.addEventListener("hashchange", () => showPage(pageForTarget(location.hash.slice(1)) || "home", location.hash.slice(1), true));
+    document.addEventListener("idea:education-workspace-ready", () => {
+      showPage(pageForTarget(location.hash.slice(1)) || "home", location.hash.slice(1), false);
+    });
+  })();
+  </script>
+
   <script src="assets/education-videos.js" defer></script>
   <script src="assets/education-sessions.js" defer></script>
   <script src="assets/education-live-classroom.js" defer></script>
