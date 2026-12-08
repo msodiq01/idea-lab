@@ -5,7 +5,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");\nconst spec = fs.readFileSync(path.join(root, "docs/education-teacher-profile-review.md"), "utf8");
+const html = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
+const spec = fs.readFileSync(path.join(root, "docs/education-teacher-profile-review.md"), "utf8");
 
 test("teacher profile review is reachable from the cabinet navigation", () => {
   assert.match(html, /id="profileReviewNav"/);
