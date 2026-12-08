@@ -103,5 +103,5 @@ test("learners can cancel only their pending enrollment requests through the RLS
   assert.match(script, /if \(row\.status === "pending"\)/);
   assert.match(script, /from\("education_session_enrollments"\)[\s\S]*?\.delete\(\)\.eq\("id", row\.id\)/);
   assert.match(script, /Yozilish so‘rovi bekor qilindi/);
-  assert.match(script, /Only the session teacher may review a pending enrollment/);
+  assert.match(migration, /Only the session teacher may review a pending enrollment/);
 });
