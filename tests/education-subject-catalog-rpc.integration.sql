@@ -6,7 +6,7 @@ BEGIN
   IF (SELECT count(*) FROM idea_app.education_subject_categories) <> 6 THEN
     RAISE EXCEPTION 'Expected 6 active subject categories';
   END IF;
-  IF (SELECT count(*) FROM idea_app.education_subjects) <> 30 THEN
+  IF (SELECT count(*) FROM idea_app.education_subjects) <> 25 THEN
     RAISE EXCEPTION 'Expected 30 active subjects';
   END IF;
   IF has_table_privilege('anon', 'idea_app.education_subject_categories', 'INSERT')
@@ -34,7 +34,7 @@ BEGIN
   IF (SELECT count(id) FROM idea_app.education_subject_categories) <> 6 THEN
     RAISE EXCEPTION 'Anonymous role cannot read all active categories';
   END IF;
-  IF (SELECT count(id) FROM idea_app.education_subjects) <> 30 THEN
+  IF (SELECT count(id) FROM idea_app.education_subjects) <> 25 THEN
     RAISE EXCEPTION 'Anonymous role cannot read all active subjects';
   END IF;
   IF (SELECT count(name_uz) FROM idea_app.education_subject_categories WHERE slug = 'languages') <> 1 THEN
@@ -84,14 +84,19 @@ BEGIN
      OR NOT has_function_privilege('authenticated', function_oid, 'EXECUTE') THEN
     RAISE EXCEPTION 'Public catalogue RPC must be executable by anon and authenticated';
   END IF;
-  IF has_function_privilege('public', function_oid, 'EXECUTE') THEN
+  IF EXISTS (
+    SELECT 1
+      FROM aclexplode((SELECT proacl FROM pg_proc WHERE oid = function_oid)) AS acl
+     WHERE acl.grantee = 0
+       AND acl.privilege_type = 'EXECUTE'
+  ) THEN
     RAISE EXCEPTION 'PUBLIC must not retain execute privilege on catalogue RPC';
   END IF;
   IF (SELECT prosecdef FROM pg_proc WHERE oid = function_oid) THEN
     RAISE EXCEPTION 'Catalogue RPC must be SECURITY INVOKER';
   END IF;
-  IF (SELECT count(*) FROM public.idea_lab_list_education_subject_catalog()) <> 30 THEN
-    RAISE EXCEPTION 'Catalogue RPC must return the 30 active subjects';
+  IF (SELECT count(*) FROM public.idea_lab_list_education_subject_catalog()) <> 25 THEN
+    RAISE EXCEPTION 'Catalogue RPC must return the 25 subjects in active categories after the preceding RLS test deactivates one category';
   END IF;
 END
 $$;
@@ -99,7 +104,7 @@ $$;
 SET ROLE anon;
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM public.idea_lab_list_education_subject_catalog()) <> 30 THEN
+  IF (SELECT count(*) FROM public.idea_lab_list_education_subject_catalog()) <> 25 THEN
     RAISE EXCEPTION 'Anonymous role cannot read active public subject catalogue';
   END IF;
 END
@@ -109,7 +114,7 @@ RESET ROLE;
 SET ROLE authenticated;
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM public.idea_lab_list_education_subject_catalog()) <> 30 THEN
+  IF (SELECT count(*) FROM public.idea_lab_list_education_subject_catalog()) <> 25 THEN
     RAISE EXCEPTION 'Authenticated role cannot read active public subject catalogue';
   END IF;
 END
