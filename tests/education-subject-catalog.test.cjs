@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261208200000_idea_app_education_subject_catalog.sql"), "utf8");
@@ -32,6 +33,7 @@ test("taxonomy is localized and seeded with six categories and thirty subjects",
   }
   for (const slug of ["exact-sciences", "languages", "it-technology", "social-humanities", "creative-design", "professional-skills"]) {
     assert.ok(migration.includes("'" + slug + "'"), "Missing category " + slug);
+    assert.ok(page.includes('data-slug="' + slug + '"'), "Missing fallback category " + slug);
   }
   const subjectSeed = migration.slice(migration.indexOf("insert into idea_app.education_subjects"));
   assert.equal((subjectSeed.match(/\('(?:exact-sciences|languages|it-technology|social-humanities|creative-design|professional-skills)'/g) || []).length, 30);
@@ -47,6 +49,7 @@ test("public page loads the anonymous catalogue client without forcing authentic
 });
 
 test("catalogue renderer uses safe text nodes and does not read private profile data", () => {
+  assert.doesNotThrow(() => new vm.Script(client), "Catalogue JavaScript syntax must be valid");
   assert.match(client, /document\.createElement/);
   assert.match(client, /textContent/);
   assert.doesNotMatch(client, /innerHTML|education_profiles|auth\.getSession|localStorage/);
