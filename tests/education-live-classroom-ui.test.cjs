@@ -32,12 +32,20 @@ test("disconnect removes every remote video tile and cancels pending joins", () 
 
 test("only teachers receive media controls; learners remain view-only", () => {
   assert.match(classroom, /activeRole === "teacher"/);
+  assert.match(classroom, /activeRole = data\.role/);
+  assert.match(classroom, /data\.role !== "teacher" && data\.role !== "student"/);
+  assert.doesNotMatch(classroom, /activeRole = role === "teacher"/);
   assert.match(classroom, /icMic.*hidden = false/);
   assert.match(classroom, /icCamera.*hidden = false/);
   assert.match(classroom, /icShare.*hidden = false/);
   assert.match(classroom, /faqat tomosha qilish/);
   assert.match(gateway, /canPublish: isTeacher/);
   assert.match(gateway, /canPublishData: isTeacher/);
+});
+
+test("switching sessions disconnects the previous room before creating another", () => {
+  assert.match(classroom, /const previousRoom = room;[\s\S]*room = null;[\s\S]*await previousRoom\.disconnect\(\)/);
+  assert.match(classroom, /if \(attempt !== joinGeneration\) return;[\s\S]*ensureDialog\(\)/);
 });
 
 test("classroom supports remote tracks, participant updates, and clean disconnect", () => {
