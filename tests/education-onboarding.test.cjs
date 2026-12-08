@@ -6,12 +6,16 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
 const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261208120000_idea_app_education_profiles.sql"), "utf8");
+const access = fs.readFileSync(path.join(root, "assets/idea-access.js"), "utf8");
 
 test("education landing page is publicly viewable without forcing a learner or teacher cabinet", () => {
   assert.match(page, /Bilim olami/);
   assert.match(page, /Ko‘rish uchun ro‘yxatdan o‘tish shart emas/);
   assert.doesNotMatch(page, /educationGate|gateLogin|gateRole|gateProfile|auth\.getSession\(\)/);
-  assert.doesNotMatch(page, /IDEALAB_AUTH|idea-auth\.js|idea-shell\.js|idea-access\.js/);
+  assert.match(page, /assets\/idea-shell\.css/);
+  assert.match(page, /assets\/idea-shell\.js/);
+  assert.doesNotMatch(page, /IDEALAB_AUTH|idea-auth\.js|auth\.getSession\(\)/);
+  assert.match(access, /page===\"education\.html\"\)return/);
   assert.doesNotMatch(page, /body:not\(\.education-ready\).*display:none/i);
 });
 
