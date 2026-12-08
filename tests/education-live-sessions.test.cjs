@@ -93,4 +93,6 @@ test("education page exposes teacher scheduling and learner discovery panels", (
   assert.match(page, /id="openSessionsList"/);
   assert.match(page, /id="studentEnrollmentsList"/);
   assert.match(page, /assets\/education-sessions\.js/);
+  assert.match(page, /user\.app_metadata\.education_moderator===true/);
+  assert.match(page, /Ta’lim moderatori paneli/);
 });
