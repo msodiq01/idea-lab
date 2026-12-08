@@ -134,16 +134,17 @@ Deno.serve(async (req: Request) => {
       name: isTeacher ? "O‘qituvchi" : "O‘quvchi",
       ttl: "10m",
     });
-    token.addGrant({
+    const grant: Parameters<AccessToken["addGrant"]>[0] = {
       roomJoin: true,
       room: roomName,
       canSubscribe: true,
       canPublish: isTeacher,
       canPublishData: isTeacher,
-      ...(isTeacher ? {
-        canPublishSources: ["camera", "microphone", "screen_share", "screen_share_audio"],
-      } : {}),
-    });
+      canPublishSources: isTeacher
+        ? ["camera", "microphone", "screen_share", "screen_share_audio"] as Parameters<AccessToken["addGrant"]>[0]["canPublishSources"]
+        : undefined,
+    };
+    token.addGrant(grant);
     const jwt = await token.toJwt();
 
     return response(req, {
