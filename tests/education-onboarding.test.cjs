@@ -35,6 +35,8 @@ test("public catalogue does not fabricate teacher profiles, courses, or activity
   assert.match(page, /soxta ustoz profillari, kurslar yoki o‘quvchilar soni ko‘rsatilmaydi/);
   assert.doesNotMatch(page, /Namuna profil|Matematika ustozlari|Dasturlash mutaxassislari|Ingliz tili ustozlari/);
   assert.doesNotMatch(page, /demoSubmit|data-demo|localStorage/);
+  assert.equal((page.match(/class="direction"/g) || []).length, 6);
+  assert.doesNotMatch(page, /<a class="direction"/, "Unconnected subject cards must not pretend to navigate to a live catalogue");
 });
 
 test("education profile table keeps own-row RLS and non-editable teacher verification", () => {
