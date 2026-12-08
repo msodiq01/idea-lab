@@ -72,7 +72,8 @@ Deno.serve(async (req: Request) => {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const accessToken = authorization.slice("Bearer ".length);
+    const { data: authData, error: authError } = await supabase.auth.getUser(accessToken);
     if (authError || !authData.user) {
       return response(req, { error: "Akkaunt sessiyasi yaroqsiz. Qayta kiring." }, 401);
     }
