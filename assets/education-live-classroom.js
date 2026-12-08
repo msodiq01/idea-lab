@@ -136,21 +136,37 @@
     }
   }
 
+  function resetControls() {
+    ["icMic", "icCamera", "icShare"].forEach((id) => {
+      const button = $(id);
+      if (!button) return;
+      button.hidden = true;
+      button.disabled = false;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = id === "icMic" ? "Mikrofon" : id === "icCamera" ? "Kamera" : "Ekranni ulashish";
+    });
+  }
+
+  function clearClassroomMedia() {
+    if ($("icVideos")) $("icVideos").replaceChildren();
+    if ($("icParticipants")) $("icParticipants").replaceChildren();
+    resetControls();
+  }
+
   async function closeRoom() {
     joinGeneration += 1;
-    if (room) {
-      try { await room.disconnect(); } catch (_) {}
-      room = null;
+    joining = false;
+    const closingRoom = room;
+    room = null;
+    if (closingRoom) {
+      try { await closingRoom.disconnect(); } catch (_) {}
+      try { closingRoom.removeAllListeners(); } catch (_) {}
     }
     activeSessionId = null;
     activeRole = null;
     if ($("ideaClassroomDialog")?.open) $("ideaClassroomDialog").close();
-    if ($("icVideos")) $("icVideos").replaceChildren();
-    if ($("icParticipants")) $("icParticipants").replaceChildren();
-    ["icMic", "icCamera", "icShare"].forEach((id) => {
-      const button = $(id);
-      if (button) { button.hidden = true; button.setAttribute("aria-pressed", "false"); }
-    });
+    clearClassroomMedia();
+    status("");
   }
 
   async function openRoom(sessionId, role) {
@@ -171,6 +187,7 @@
     status("Xavfsiz kirish ruxsati olinmoqda…");
     $("ideaClassroomDialog").showModal();
 
+    let attemptRoom = null;
     try {
       const auth = window.IDEALAB_AUTH;
       const client = auth && auth.getClient();
@@ -188,35 +205,54 @@
       if (!data?.url || !data?.token) throw new Error(data?.error || "Jonli sinfxona hozircha sozlanmagan.");
       if (!livekit) livekit = await import("https://esm.sh/livekit-client@2.15.6");
       const { Room, RoomEvent, Track } = livekit;
-      room = new Room({ adaptiveStream: true, dynacast: true, stopLocalTrackOnUnpublish: true });
-      room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant, publication));
-      room.on(RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
+      attemptRoom = new Room({ adaptiveStream: true, dynacast: true, stopLocalTrackOnUnpublish: true });
+      room = attemptRoom;
+      attemptRoom.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+        if (room === attemptRoom && attempt === joinGeneration) attachTrack(track, participant, publication);
+      });
+      attemptRoom.on(RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
         track.detach().forEach((element) => element.remove());
-        if (track.kind === "video") {
+        if (room === attemptRoom && track.kind === "video") {
           const key = (participant.isLocal ? "local" : participant.sid) + "-" + (track.sid || publication?.trackSid || "video");
           const tile = document.querySelector('[data-ic-tile="' + key + '"]');
           if (tile) tile.remove();
         }
       });
-      room.on(RoomEvent.ParticipantConnected, refreshParticipants);
-      room.on(RoomEvent.ParticipantDisconnected, removeParticipant);
-      room.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
+      attemptRoom.on(RoomEvent.ParticipantConnected, () => { if (room === attemptRoom) refreshParticipants(); });
+      attemptRoom.on(RoomEvent.ParticipantDisconnected, (participant) => { if (room === attemptRoom) removeParticipant(participant); });
+      attemptRoom.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
         const track = publication.track;
-        if (track) attachTrack(track, participant, publication);
+        if (track && room === attemptRoom) attachTrack(track, participant, publication);
       });
-      room.on(RoomEvent.LocalTrackUnpublished, (publication, participant) => {
+      attemptRoom.on(RoomEvent.LocalTrackUnpublished, (publication, participant) => {
         if (publication.track) publication.track.detach().forEach((element) => element.remove());
-        if (participant?.isLocal && publication.kind === Track.Kind.Video) {
+        if (room === attemptRoom && participant?.isLocal && publication.kind === Track.Kind.Video) {
           const key = "local-" + (publication.trackSid || "video");
           const tile = document.querySelector('[data-ic-tile="' + key + '"]');
           if (tile) tile.remove();
         }
       });
-      room.on(RoomEvent.Disconnected, () => status("Sinfxonadan uzildingiz."));
-      await room.connect(data.url, data.token);
-      if (attempt !== joinGeneration) {
-        await room.disconnect();
+      attemptRoom.on(RoomEvent.Reconnecting, () => {
+        if (room === attemptRoom && attempt === joinGeneration) status("Internet aloqasi tiklanmoqda…");
+      });
+      attemptRoom.on(RoomEvent.Reconnected, () => {
+        if (room === attemptRoom && attempt === joinGeneration) {
+          refreshParticipants();
+          status("Aloqa tiklandi. Dars davom etmoqda.");
+        }
+      });
+      attemptRoom.on(RoomEvent.Disconnected, () => {
+        if (room !== attemptRoom || attempt !== joinGeneration) return;
         room = null;
+        clearClassroomMedia();
+        status("Sinfxonadan uzildingiz. Qayta kirish uchun darsni qayta oching.", true);
+        try { attemptRoom.removeAllListeners(); } catch (_) {}
+      });
+      await attemptRoom.connect(data.url, data.token);
+      if (attempt !== joinGeneration || room !== attemptRoom) {
+        try { await attemptRoom.disconnect(); } catch (_) {}
+        try { attemptRoom.removeAllListeners(); } catch (_) {}
+        if (room === attemptRoom) room = null;
         return;
       }
       refreshParticipants();
@@ -229,10 +265,15 @@
     } catch (error) {
       if (attempt === joinGeneration) {
         status(error?.message || "Sinfxonaga ulanib bo‘lmadi.", true);
-        if (room) { try { await room.disconnect(); } catch (_) {} room = null; }
+        if (attemptRoom) {
+          if (room === attemptRoom) room = null;
+          try { await attemptRoom.disconnect(); } catch (_) {}
+          try { attemptRoom.removeAllListeners(); } catch (_) {}
+        }
+        clearClassroomMedia();
       }
     } finally {
-      joining = false;
+      if (attempt === joinGeneration) joining = false;
     }
   }
 
