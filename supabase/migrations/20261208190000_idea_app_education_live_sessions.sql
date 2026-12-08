@@ -87,6 +87,19 @@ begin
     raise exception 'Session ownership and teacher identity cannot be changed';
   end if;
 
+  -- Moderators are assigned only through trusted auth.users.app_metadata.
+  -- user_metadata is intentionally not consulted because users can edit it.
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'education_moderator', 'false') = 'true' then
+    if old.status <> 'pending_review' or new.status not in ('published', 'rejected') then
+      raise exception 'Moderators may publish or reject sessions awaiting review only';
+    end if;
+    if new.status = 'published' and new.starts_at <= now() then
+      raise exception 'A past session cannot be published';
+    end if;
+    new.updated_at := now();
+    return new;
+  end if;
+
   if new.starts_at <= now() then
     raise exception 'A lesson must be scheduled for a future time';
   end if;
@@ -126,6 +139,28 @@ create policy education_sessions_public_published
   on idea_app.education_sessions
   for select to anon, authenticated
   using (status = 'published');
+
+drop policy if exists education_sessions_moderator_queue on idea_app.education_sessions;
+create policy education_sessions_moderator_queue
+  on idea_app.education_sessions
+  for select to authenticated
+  using (
+    status = 'pending_review'
+    and coalesce(auth.jwt() -> 'app_metadata' ->> 'education_moderator', 'false') = 'true'
+  );
+
+drop policy if exists education_sessions_moderator_review on idea_app.education_sessions;
+create policy education_sessions_moderator_review
+  on idea_app.education_sessions
+  for update to authenticated
+  using (
+    status = 'pending_review'
+    and coalesce(auth.jwt() -> 'app_metadata' ->> 'education_moderator', 'false') = 'true'
+  )
+  with check (
+    status in ('published', 'rejected')
+    and coalesce(auth.jwt() -> 'app_metadata' ->> 'education_moderator', 'false') = 'true'
+  );
 
 drop policy if exists education_sessions_teacher_select on idea_app.education_sessions;
 create policy education_sessions_teacher_select
@@ -392,6 +427,9 @@ grant update (
   duration_minutes, timezone, max_students, status
 ) on idea_app.education_sessions to authenticated;
 grant delete on idea_app.education_sessions to authenticated;
+-- Status updates are granted at column level; RLS + the trigger restrict
+-- them to verified teachers submitting drafts and trusted moderators reviewing.
+
 
 grant select (
   id, session_id, student_id, student_display_name, note, status, created_at, updated_at
@@ -403,7 +441,7 @@ grant update (status)
 grant delete on idea_app.education_session_enrollments to authenticated;
 
 comment on table idea_app.education_sessions is
-  'Individual and group education sessions. Teacher submissions begin as drafts and require verified teacher status plus moderation before public listing.';
+  'Individual and group education sessions. Verified teachers submit drafts for review; only trusted education moderators may publish or reject pending sessions. Moderator claim: auth.users.app_metadata.education_moderator=true.';
 comment on table idea_app.education_session_enrollments is
   'Private enrollment requests. Only the student and the session owner can read each enrollment; no contact details are stored or exposed.';
 
