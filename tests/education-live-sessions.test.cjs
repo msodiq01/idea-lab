@@ -1,0 +1,59 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const migration = fs.readFileSync(path.join(__dirname, "..", "supabase/migrations/20261208190000_idea_app_education_live_sessions.sql"), "utf8");
+const script = fs.readFileSync(path.join(__dirname, "..", "assets/education-sessions.js"), "utf8");
+const page = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
+
+test("education sessions support individual and group formats with bounded capacity", () => {
+  assert.match(migration, /session_type in \('individual', 'group'\)/);
+  assert.match(migration, /education_sessions_individual_capacity/);
+  assert.match(migration, /max_students between 1 and 30/);
+  assert.match(migration, /duration_minutes between 20 and 240/);
+});
+
+test("only a teacher profile can create sessions and verification is required to submit", () => {
+  assert.match(migration, /education_profiles p[\s\S]*p\.role = 'teacher'/);
+  assert.match(migration, /v_verification is distinct from 'verified'/);
+  assert.match(migration, /new\.status := 'draft'/);
+  assert.match(migration, /new\.status <> 'pending_review'/);
+});
+
+test("public users can read published sessions but not private enrollments", () => {
+  assert.match(migration, /education_sessions_public_published[\s\S]*status = 'published'/);
+  assert.match(migration, /education_session_enrollments_participant_select/);
+  assert.match(migration, /student_id = \(select auth\.uid\(\)\)/);
+  assert.match(migration, /s\.teacher_id = \(select auth\.uid\(\)\)/);
+  assert.match(migration, /grant select \([\s\S]*\) on idea_app\.education_sessions to anon, authenticated/);
+  assert.doesNotMatch(migration, /grant select[\s\S]*education_session_enrollments to anon/);
+});
+
+test("enrollment is self-service, seat-limited, and teacher-reviewed", () => {
+  assert.match(migration, /new\.student_id <> \(select auth\.uid\(\)\)/);
+  assert.match(migration, /for update/);
+  assert.match(migration, /v_occupied >= v_capacity/);
+  assert.match(migration, /education_session_enrollments_teacher_review/);
+  assert.match(migration, /new\.status not in \('confirmed', 'rejected'\)/);
+});
+
+test("frontend uses real Supabase records for teacher scheduling and student enrollment", () => {
+  for (const table of ["education_sessions", "education_session_enrollments"]) {
+    assert.match(script, new RegExp('from\\("' + table + '"\\)'));
+  }
+  assert.match(script, /insert\(payload\)/);
+  assert.match(script, /status: "pending_review"/);
+  assert.match(script, /insert\(\{ session_id: row\.id \}\)/);
+  assert.match(script, /update\(\{ status \}\)/);
+});
+
+test("education page exposes teacher scheduling and learner discovery panels", () => {
+  assert.match(page, /id="educationSessionForm"/);
+  assert.match(page, /id="teacherSessionsList"/);
+  assert.match(page, /id="teacherStudentsList"/);
+  assert.match(page, /id="openSessionsList"/);
+  assert.match(page, /id="studentEnrollmentsList"/);
+  assert.match(page, /assets\/education-sessions\.js/);
+});
