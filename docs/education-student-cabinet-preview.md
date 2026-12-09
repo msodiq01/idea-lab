@@ -24,5 +24,5 @@ Status: preview-only UI implementation on the student profile contract branch.
 ## Authenticated cabinet entry
 - The Education landing page sends personal cabinet access to `auth.html?next=education-role.html`.
 - `education-role.html` checks the current Supabase Auth session before showing the student/teacher choices. A signed-out visitor is sent through the existing safe same-origin Auth return path.
-- The student cabinet independently checks for an active Auth session before loading the public subject catalogue. A failed session lookup shows an error state rather than assuming the visitor is signed out.
+- Both student and teacher cabinets independently check for an active Auth session before loading the public subject catalogue. A failed session lookup shows an error state rather than assuming the visitor is signed out.
 - Role selection is navigation only. It does not create a profile row or persist a role; direct profile persistence remains a separate reviewed stage.
