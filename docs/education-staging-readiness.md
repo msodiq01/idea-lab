@@ -51,6 +51,28 @@ The test workflow applies this same five-file chain to a disposable PostgreSQL d
 
 ### Migration-history synchronization warning
 
+### Migration-history reconciliation plan (read-only preparation)
+
+The current mismatch has two separate parts, so changing five filenames in the repository's shared migration directory would not by itself make the full repository safe to push:
+
+1. Supabase records the five staging migrations under generated versions 20261208173436, 20261208173441, 20261208173445, 20261208173450, and 20261208173455.
+2. The repository's shared supabase/migrations/ directory contains 65 migration files, while the new staging project began with no migration history. Only the five Education-slice migrations have been applied there. Therefore, after aligning those five timestamps, the other repository migrations would still appear pending to a normal repository-wide supabase db push; several are unrelated and some depend on the legacy public schema.
+
+Supabase CLI documentation confirms that supabase migration list compares migration timestamps, not the descriptive filename suffix. It also confirms that migration repair changes the remote tracking table only; it does not execute the SQL. These facts do not justify repairing the history until the complete local/remote scope is isolated and verified.
+
+**Proposed safe sequence — not yet executed:**
+
+1. Keep the existing 65-file application migration directory unchanged.
+2. Prepare a separate, temporary Education-only CLI workspace containing exact copies of the five already-applied SQL files, with only their filename timestamp prefixes changed to the five versions currently recorded remotely. Preserve SQL bytes and ordering; do not edit the remote history table.
+3. Verify the temporary workspace has exactly those five migration files and no other SQL migrations. Confirm its linked project reference is staging (qyvoukgucxazdqxndptg), never production.
+4. Run supabase migration list from that isolated workspace and confirm all five versions appear on both sides with no missing local or remote entries.
+5. Run supabase db push --dry-run from the same isolated workspace and inspect the complete output. It must show no pending migrations. A dry run is a preview only; do not follow it with a real push without a separate review and authorization.
+6. Separately validate that the five SQL file contents match the versions applied to staging, using Git blob/content comparisons and the recorded migration names. If any file differs, stop and investigate rather than treating the timestamp match as proof of SQL equivalence.
+7. Only after the above checks should a future deployment workflow be designed. The normal shared repository migration directory must remain blocked from pushing to this partially provisioned staging project until its unrelated migration dependencies are resolved.
+
+**Current safety boundary:** this is a plan only. No filenames were renamed, no migration repair was run, no CLI link was created, no dry-run was executed, and no remote migration history was changed. The first implementation step still requires review of the temporary-workspace mechanics and confirmation that it cannot read or target production credentials.
+
+
 The Supabase migration-apply operation recorded the five supplied migration names with generated remote versions `20261208173436`, `20261208173441`, `20261208173445`, `20261208173450`, and `20261208173455`. Those generated versions differ from the original timestamp prefixes in the repository filenames.
 
 - The SQL changes are applied and verified in staging.
