@@ -37,7 +37,7 @@ begin
     raise exception 'New user should not have a student profile yet';
   end if;
   profile := public.idea_lab_save_my_education_student_profile(
-    'Student One', array['mathematics','english-language'], 'beginner',
+    'Student One', array['mathematics','physics'], 'beginner',
     'Learn mathematics and English', 'A short bio', 'Uzbek, English', 'Weekday evenings'
   );
   if profile->>'display_name' <> 'Student One' then raise exception 'Student profile save did not return saved display name'; end if;
