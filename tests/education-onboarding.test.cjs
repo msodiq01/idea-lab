@@ -26,7 +26,7 @@ test("public education navigation exposes discovery sections before authenticati
   assert.match(page, /href="#yonalishlar"/);
   assert.match(page, /href="#imkoniyatlar"/);
   assert.match(page, /href="#ilmfan"/);
-  assert.match(page, /auth\.html\?next=education\.html/);
+  assert.match(page, /auth\\.html\\?next=education-role\\.html/);
 });
 
 test("public catalogue does not fabricate teacher profiles, courses, or activity metrics", () => {
