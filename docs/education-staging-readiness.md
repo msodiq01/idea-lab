@@ -65,6 +65,18 @@ Supabase CLI documentation confirms that supabase migration list compares migrat
 1. Keep the existing 65-file application migration directory unchanged.
 2. Prepare a separate, temporary Education-only CLI workspace containing exact copies of the five already-applied SQL files, with only their filename timestamp prefixes changed to the five versions currently recorded remotely. Preserve SQL bytes and ordering; do not edit the remote history table.
 3. Verify the temporary workspace has exactly those five migration files and no other SQL migrations. Confirm its linked project reference is staging (qyvoukgucxazdqxndptg), never production.
+
+4. With Supabase CLI v3, prefer an explicit remote target instead of relying on a previously linked project. The read-only comparison command is:
+
+   `supabase migration list --remote=qyvoukgucxazdqxndptg`
+
+5. The non-mutating preview command is:
+
+   `supabase db push --dry-run --remote=qyvoukgucxazdqxndptg`
+
+   Supabase documents `--dry-run` as printing the proposed migrations without applying them. The explicit project ref makes the target visible in the command itself. Do not add `--yes`, and do not run the same command without `--dry-run` during this verification stage.
+
+6. If the installed CLI is older and does not support `--remote=<ref>`, stop and check its version-specific help rather than silently switching to an implicit linked target.
 4. Run supabase migration list from that isolated workspace and confirm all five versions appear on both sides with no missing local or remote entries.
 5. Run supabase db push --dry-run from the same isolated workspace and inspect the complete output. It must show no pending migrations. A dry run is a preview only; do not follow it with a real push without a separate review and authorization.
 6. Separately validate that the five SQL file contents match the versions applied to staging, using Git blob/content comparisons and the recorded migration names. If any file differs, stop and investigate rather than treating the timestamp match as proof of SQL equivalence.
