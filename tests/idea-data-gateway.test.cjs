@@ -386,3 +386,39 @@ test("education subject catalogue does not issue a request in offline mode", asy
   assert.equal(result.error.code, "BACKEND_NOT_CONFIGURED");
   assert.equal(calls.length, 0);
 });
+
+test("student profile read uses only the fixed own-profile RPC", async () => {
+  const profile = {
+    display_name: "Student One", subjects: ["mathematics"], bio: "", languages: "",
+    availability: "", learning_level: "beginner", learning_goal: "Learn mathematics"
+  };
+  const { api, calls } = load({ rpcData: profile });
+  const result = await api.getEducationStudentProfile();
+  assert.equal(result.ok, true);
+  assert.equal(result.data.display_name, "Student One");
+  assert.deepEqual(calls.map(call => call.name), ["idea_lab_get_my_education_student_profile"]);
+});
+
+test("student profile save validates fields before calling the fixed RPC", async () => {
+  const profile = {
+    display_name: "Student One", subjects: ["mathematics"], bio: "", languages: "",
+    availability: "", learning_level: "beginner", learning_goal: "Learn mathematics"
+  };
+  const { api, calls } = load({ rpcData: profile });
+  const invalid = await api.saveEducationStudentProfile({
+    displayName: "Student One", subjects: ["mathematics", "mathematics"],
+    learningLevel: "beginner", learningGoal: "Learn"
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(calls.length, 0);
+  const saved = await api.saveEducationStudentProfile({
+    displayName: "Student One", subjects: ["mathematics"],
+    learningLevel: "beginner", learningGoal: "Learn mathematics"
+  });
+  assert.equal(saved.ok, true);
+  const call = calls.find(item => item.method === "rpc");
+  assert.equal(call.name, "idea_lab_save_my_education_student_profile");
+  assert.deepEqual(call.args.p_subjects, ["mathematics"]);
+  assert.equal(Object.hasOwn(call.args, "p_user_id"), false);
+  assert.equal(Object.hasOwn(call.args, "p_role"), false);
+});
