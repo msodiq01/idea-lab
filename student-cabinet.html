@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="IDEA LAB o‘quvchi kabineti — profilni ko‘rib chiqish interfeysi.">
+  <title>O‘quvchi kabineti | IDEA LAB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090b16;--panel:#111629;--line:rgba(255,255,255,.09);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--cyan:#65d8e8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,rgba(112,69,223,.18),transparent 30%),var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+    header{position:sticky;top:0;z-index:5;background:rgba(8,11,22,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:19px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--purple)}.back{color:var(--muted);font-size:12px;font-weight:700}
+    main{padding:28px 0 65px}.notice{padding:13px 16px;border:1px solid rgba(255,198,109,.28);background:rgba(255,198,109,.07);border-radius:13px;color:#e9d2a2;font-size:12px;margin-bottom:20px}.notice strong{color:#fff}
+    .welcome{padding:26px;border:1px solid rgba(150,103,255,.24);border-radius:22px;background:radial-gradient(circle at 90% 5%,rgba(150,103,255,.17),transparent 38%),linear-gradient(145deg,#171b34,#0e1325);display:flex;justify-content:space-between;align-items:center;gap:20px}.eyebrow{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#c2aaff;font-weight:800}.welcome h1{font-size:clamp(27px,4vw,39px);line-height:1.12;letter-spacing:-1.4px;margin:8px 0}.welcome p{color:var(--muted);font-size:13px;max-width:680px;margin:0}.mark{width:70px;height:70px;flex:none;border-radius:20px;background:linear-gradient(140deg,#986bff,#5834bd);display:grid;place-items:center;font-size:29px}
+    .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:17px;margin-top:18px}.side,.panel{border:1px solid var(--line);border-radius:17px;background:rgba(17,22,41,.92)}.side{padding:14px;height:max-content}.side-label{padding:4px 9px 10px;color:#818aa5;font-size:9px;font-weight:800;letter-spacing:1.3px}.nav{display:grid;gap:5px}.nav a,.nav button{display:flex;align-items:center;gap:9px;min-height:41px;padding:9px 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:#c9cce0;font:600 11px Inter;text-align:left}.nav a[aria-current=page]{background:rgba(150,103,255,.13);border-color:rgba(150,103,255,.24);color:#e3d7ff}.nav button:disabled{opacity:.42}.ico{width:19px;text-align:center}
+    .content{display:grid;gap:14px;min-width:0}.panel{padding:19px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.head h2{font-size:16px;margin:0}.tag{padding:5px 9px;border-radius:30px;background:rgba(255,255,255,.06);color:#aeb4ca;font-size:9px;font-weight:700}.muted{color:var(--muted);font-size:11px}.status{padding:13px;border:1px solid rgba(101,216,232,.2);background:rgba(101,216,232,.05);border-radius:12px;color:#d9f8fb;font-size:11px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.wide{grid-column:1/-1}.field label{display:block;color:#d9dced;font-size:11px;font-weight:700;margin-bottom:6px}.field input,.field textarea,.field select,.tools input,.tools select{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px/1.5 Inter}.field textarea{resize:vertical}.field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible,.tools input:focus-visible,.tools select:focus-visible,.choice:focus-visible,.remove:focus-visible,.primary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.field small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+    .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.55fr);gap:9px}.count{font-size:10px;color:#c2aaff;font-weight:800;margin:12px 0 8px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 7px 5px 10px;border:1px solid rgba(150,103,255,.3);border-radius:30px;background:rgba(150,103,255,.1);color:#e8dcff;font-size:10px}.remove{width:20px;height:20px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:14px;cursor:pointer}.subject-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.choice{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:#d8d9e8;font:600 11px Inter;text-align:left;cursor:pointer}.choice[aria-pressed=true]{border-color:rgba(150,103,255,.55);background:rgba(150,103,255,.13);color:#eee5ff}.choice:disabled{opacity:.45;cursor:not-allowed}.empty{padding:17px;border:1px dashed rgba(255,255,255,.14);border-radius:11px;color:var(--muted);font-size:11px;text-align:center}
+    .actions{display:flex;justify-content:flex-end;margin-top:14px}.primary{min-height:42px;padding:10px 16px;border:1px solid rgba(150,103,255,.45);border-radius:10px;background:linear-gradient(120deg,#7048cf,#50339b);color:#fff;font:700 11px Inter;cursor:pointer}.preview{margin-top:16px;padding:15px;border:1px solid rgba(101,216,232,.22);border-radius:13px;background:rgba(101,216,232,.035)}.preview h3{font-size:14px;margin:0}.preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.preview-grid>div{padding:12px;border:1px solid var(--line);border-radius:10px}.preview-grid h4{font-size:10px;margin:0 0 8px;color:#dcd5ff}.preview dl{margin:0}.preview dt{font-size:9px;color:var(--muted);margin-top:7px}.preview dd{margin:2px 0 0;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.footnote{padding:11px;border:1px solid rgba(255,198,109,.2);border-radius:10px;background:rgba(255,198,109,.045);color:var(--muted);font-size:10px;margin-top:12px}
+    footer{padding:18px 0;border-top:1px solid var(--line);color:#7f879f;font-size:10px}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.side{padding:10px}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{grid-column:1/-1}.mark{display:none}.form-grid,.preview-grid{grid-template-columns:1fr}.wide{grid-column:auto}.tools{grid-template-columns:1fr}.subject-list{grid-template-columns:1fr}.actions .primary{width:100%}.panel{padding:15px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
+<main class="wrap">
+  <div class="notice" role="status"><strong>Ko‘rib chiqish rejimi.</strong> Bu kabinetning dastlabki interfeysi. Profil ma’lumotlari serverga yuborilmaydi va saqlanmaydi. Haqiqiy shaxsiy kabinet uchun kirish va ruxsatlar alohida ulanadi.</div>
+  <section class="welcome" aria-labelledby="page-title"><div><div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div><h1 id="page-title">O‘quvchi kabineti</h1><p>O‘rganish yo‘nalishlaringiz, maqsadlaringiz va ta’lim rejangizni bir joyda ko‘rib chiqing.</p></div><div class="mark" aria-hidden="true">✦</div></section>
+  <div class="layout">
+    <aside class="side" aria-label="O‘quvchi kabineti navigatsiyasi"><div class="side-label">O‘QUVCHI MAYDONI</div><nav class="nav">
+      <a href="#overview" aria-current="page"><span class="ico">⌂</span>Umumiy ko‘rinish</a>
+      <a href="#student-profile" id="studentProfileNav"><span class="ico">◎</span>Mening profilim</a>
+      <a href="#student-subjects" id="studentSubjectsNav"><span class="ico">▦</span>Fanlarim</a>
+      <a href="#learning-goal" id="studentGoalNav"><span class="ico">✧</span>O‘qish maqsadim</a>
+      <button type="button" disabled><span class="ico">▶</span>Darslar · keyingi bosqich</button>
+      <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
+      <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
+    </nav></aside>
+    <section class="content" id="overview" aria-label="O‘quvchi kabineti umumiy ko‘rinishi">
+      <article class="panel"><div class="head"><h2>Profil holati</h2><span class="tag">Ko‘rib chiqish</span></div><div class="status" id="profile-state" role="status" aria-live="polite">Bu sahifada shaxsiy profil so‘rovi bajarilmaydi. Kiritilgan ma’lumotlar faqat joriy sahifa xotirasida turadi.</div></article>
+      <article class="panel" id="student-profile" aria-labelledby="profile-title">
+        <div class="head"><h2 id="profile-title">O‘quvchi profilim</h2><span class="tag">Dastlabki ma’lumotlar</span></div>
+        <p class="muted">Quyidagi ma’lumotlar o‘quvchi profilining mavjud ma’lumotlar bazasi shartlariga mos. Majburiy maydonlarni to‘ldiring.</p>
+        <form id="student-profile-form" novalidate>
+          <div class="form-grid">
+            <div class="field wide"><label for="student-display-name">Ism va familiya *</label><input id="student-display-name" name="display_name" type="text" minlength="2" maxlength="120" autocomplete="name" required placeholder="Ism Familiya"><small>2–120 belgi.</small></div>
+            <div class="field"><label for="student-learning-level">Ta’lim darajasi *</label><select id="student-learning-level" name="learning_level" required><option value="">Darajani tanlang</option><option value="beginner">Boshlang‘ich</option><option value="intermediate">O‘rta</option><option value="advanced">Yuqori</option></select></div>
+            <div class="field"><label for="student-languages">Biladigan tillar</label><input id="student-languages" name="languages" type="text" placeholder="Masalan: o‘zbek, rus, ingliz"></div>
+            <div class="field wide" id="learning-goal"><label for="student-learning-goal">O‘qish maqsadim *</label><textarea id="student-learning-goal" name="learning_goal" minlength="2" maxlength="500" rows="4" required placeholder="Nimani o‘rganmoqchisiz va bu bilim sizga nima uchun kerak?"></textarea><small>2–500 belgi.</small></div>
+            <div class="field wide"><label for="student-bio">O‘zim haqimda</label><textarea id="student-bio" name="bio" maxlength="1200" rows="3" placeholder="Qiziqishlaringiz va o‘rganish tajribangiz haqida..."></textarea><small>Majburiy emas, 1 200 belgigacha.</small></div>
+            <div class="field wide"><label for="student-availability">Dars vaqti haqida</label><textarea id="student-availability" name="availability" rows="2" placeholder="Masalan: ish kunlari kechki payt"></textarea><small>Erkin matn. Bu band hozircha bron qilingan jadval emas.</small></div>
+          </div>
+          <div class="head" style="margin-top:22px" id="student-subjects"><h2>O‘rganmoqchi bo‘lgan fanlarim *</h2><span class="tag">1–20 ta</span></div>
+          <p class="muted">Fanlarni mavjud katalogdan tanlang. Bir xil fan ikki marta qo‘shilmaydi.</p>
+          <div id="subject-status" class="empty" role="status" aria-live="polite">Fanlar katalogi yuklanmoqda…</div>
+          <div id="subject-controls" hidden>
+            <div class="tools"><input id="subject-search" type="search" placeholder="Fan nomini qidiring…" aria-label="Fan nomini qidiring"><select id="subject-category" aria-label="Fan kategoriyasini tanlang"><option value="">Barcha kategoriyalar</option></select></div>
+            <p class="count" id="subject-count">0 / 20 ta fan tanlandi</p>
+            <div class="chips" id="selected-subjects" aria-label="Tanlangan fanlar"></div>
+            <div class="subject-list" id="subject-list" aria-label="Fanlar ro‘yxati"></div>
+          </div>
+          <p class="muted" id="form-status" role="status" aria-live="polite">Ma’lumotlar faqat ushbu sahifa xotirasida. Serverga saqlash yoqilmagan.</p>
+          <div class="actions"><button class="primary" type="submit">Profilni ko‘rib chiqish</button></div>
+        </form>
+        <section class="preview" id="student-preview" hidden aria-labelledby="preview-title">
+          <div class="head"><h3 id="preview-title">Profil ma’lumotlarini tekshirish</h3><span class="tag">Faqat mahalliy ko‘rinish</span></div>
+          <p class="muted">Bu tasdiqlangan yoki saqlangan profil emas. Ma’lumotlar faqat ushbu sahifada ko‘rsatiladi.</p>
+          <div class="preview-grid"><div><h4>O‘quvchi profili</h4><dl id="student-preview-main"></dl></div><div><h4>O‘rganish yo‘nalishlari</h4><dl id="student-preview-learning"></dl></div></div>
+          <p class="footnote">Ma’lumotlar serverga yuborilmadi va saqlanmadi. Sahifani yangilasangiz, kiritilgan ma’lumotlar yo‘qoladi.</p>
+        </section>
+      </article>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap footer"><span>IDEA LAB · G‘oyalardan natijalargacha</span><span>O‘quvchi kabineti · ko‘rib chiqish rejimi</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="assets/idea-config.js"></script>
+<script src="assets/idea-auth.js"></script>
+<script src="assets/idea-data.js"></script>
+<script>
+"use strict";
+(()=>{
+  const byId=id=>document.getElementById(id);
+  const status=byId("subject-status"),controls=byId("subject-controls");
+  const search=byId("subject-search"),category=byId("subject-category");
+  const list=byId("subject-list"),selectedBox=byId("selected-subjects");
+  const count=byId("subject-count"),selected=new Map();
+  let catalog=[];
+  const setStatus=message=>{status.hidden=false;status.textContent=message;};
+  const label=(row,prefix)=>row[prefix+"_name_uz"]||row[prefix+"_name_en"]||row[prefix+"_slug"];
+  function render(){
+    const term=search.value.trim().toLocaleLowerCase("uz"),group=category.value;
+    const filtered=catalog.filter(row=>(!group||row.category_slug===group)&&
+      (label(row,"subject").toLocaleLowerCase("uz").includes(term)||label(row,"category").toLocaleLowerCase("uz").includes(term)));
+    list.replaceChildren();
+    if(!filtered.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Bu qidiruv bo‘yicha fan topilmadi.";list.append(empty);}
+    filtered.forEach(row=>{
+      const active=selected.has(row.subject_slug),button=document.createElement("button");
+      button.type="button";button.className="choice";button.setAttribute("aria-pressed",String(active));button.disabled=!active&&selected.size>=20;
+      const name=document.createElement("span"),mark=document.createElement("span");
+      name.textContent=label(row,"subject");mark.textContent=active?"✓":"＋";button.append(name,mark);
+      button.addEventListener("click",()=>{if(selected.has(row.subject_slug))selected.delete(row.subject_slug);else if(selected.size<20)selected.set(row.subject_slug,row);render();});
+      list.append(button);
+    });
+    selectedBox.replaceChildren();
+    selected.forEach((row,slug)=>{
+      const chip=document.createElement("span"),name=document.createElement("span"),remove=document.createElement("button");
+      chip.className="chip";name.textContent=label(row,"subject");remove.type="button";remove.className="remove";
+      remove.setAttribute("aria-label",label(row,"subject")+" fanini olib tashlash");remove.textContent="×";
+      remove.addEventListener("click",()=>{selected.delete(slug);render();});chip.append(name,remove);selectedBox.append(chip);
+    });
+    count.textContent=selected.size+" / 20 ta fan tanlandi";
+  }
+  async function init(){
+    const config=window.IDEALAB_CONFIG;
+    const setup=window.IDEALAB_AUTH&&window.IDEALAB_AUTH.configure(config,window.supabase);
+    if(!setup||!setup.ok||!window.IDEALAB_DATA){setStatus("Fanlar katalogi hozircha ulanmagan. Backend konfiguratsiyasi tekshirilishi kerak.");return;}
+    try{
+      const result=await window.IDEALAB_DATA.listEducationSubjectCatalog();
+      if(!result.ok){setStatus("Fanlar katalogini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.");return;}
+      catalog=result.data;
+      if(!catalog.length){setStatus("Hozircha faol fanlar katalogi mavjud emas.");return;}
+      const categories=[...new Map(catalog.map(row=>[row.category_slug,{slug:row.category_slug,name:label(row,"category")}])).values()];
+      categories.forEach(item=>{const option=document.createElement("option");option.value=item.slug;option.textContent=item.name;category.append(option);});
+      status.hidden=true;controls.hidden=false;render();
+    }catch(_){setStatus("Fanlar katalogi bilan bog‘lanib bo‘lmadi.");}
+  }
+  byId("student-profile-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    const form=event.currentTarget,formStatus=byId("form-status");
+    if(!form.checkValidity()){form.reportValidity();formStatus.textContent="Majburiy maydonlarni va belgilar chegarasini tekshiring.";return;}
+    if(selected.size<1||selected.size>20){formStatus.textContent="Kamida 1 ta va ko‘pi bilan 20 ta fan tanlang.";byId("student-subjects").scrollIntoView({behavior:"smooth",block:"center"});return;}
+    const values={
+      display_name:byId("student-display-name").value.trim(),
+      learning_level:byId("student-learning-level").value,
+      learning_goal:byId("student-learning-goal").value.trim(),
+      bio:byId("student-bio").value.trim(),
+      languages:byId("student-languages").value.trim(),
+      availability:byId("student-availability").value.trim(),
+      subjects:[...selected.keys()]
+    };
+    const main=byId("student-preview-main"),learning=byId("student-preview-learning");
+    const add=(target,title,value)=>{const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=title;dd.textContent=value||"Ko‘rsatilmagan";target.append(dt,dd);};
+    main.replaceChildren();learning.replaceChildren();
+    add(main,"Ism va familiya",values.display_name);add(main,"Ta’lim darajasi",({beginner:"Boshlang‘ich",intermediate:"O‘rta",advanced:"Yuqori"})[values.learning_level]);
+    add(main,"Biladigan tillar",values.languages);add(main,"O‘zim haqimda",values.bio);add(main,"Dars vaqti haqida",values.availability);
+    add(learning,"Fanlar",values.subjects.map(slug=>{const row=selected.get(slug);return row?label(row,"subject"):slug;}).join(", "));
+    add(learning,"O‘qish maqsadim",values.learning_goal);
+    byId("student-preview").hidden=false;formStatus.textContent="Ko‘rib chiqish tayyor. Ma’lumotlar serverga yuborilmadi va saqlanmadi.";
+    byId("student-preview").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  search.addEventListener("input",render);category.addEventListener("change",render);
+  init();
+})();
+</script>
+</body>
+</html>
