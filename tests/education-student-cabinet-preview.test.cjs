@@ -32,17 +32,17 @@ test("subject selection is unique and bounded to one through twenty", () => {
   assert.match(html, /Kamida 1 ta va ko‘pi bilan 20 ta fan tanlang/);
   assert.match(html, /listEducationSubjectCatalog\(\)/);
 });
-test("profile form remains preview-only and cannot write private data", () => {
+test("student profile form persists only through the fixed authenticated RPC adapter", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const profileScript = scripts.find(source => source.includes("student-profile-form"));
   assert.ok(profileScript);
-  assert.match(profileScript, /event\.preventDefault\(\)/);
+  assert.match(profileScript, /IDEALAB_DATA\.saveEducationStudentProfile\(values\)/);
+  assert.match(profileScript, /IDEALAB_DATA\.getEducationStudentProfile\(\)/);
   assert.doesNotMatch(profileScript, /education_profiles|\.insert\(|\.update\(|\.upsert\(|fetch\(/);
-  assert.match(html, /serverga yuborilmaydi va saqlanmaydi/i);
-  assert.match(profileScript, /Ma’lumotlar serverga yuborilmadi va saqlanmadi/);
-  assert.doesNotMatch(profileScript, /innerHTML/);
+  assert.match(html, /Profilingiz faqat tizimga kirgan akkauntingiz bilan bog‘lanadi/);
+  assert.match(profileScript, /O‘quvchi profilingiz muvaffaqiyatli saqlandi/);
 });
-test("preview renders user-entered content as text nodes only", () => {
+test("student profile view renders user-entered content as safe text nodes", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const profileScript = scripts.find(source => source.includes("student-profile-form"));
   assert.ok(profileScript);
@@ -50,6 +50,7 @@ test("preview renders user-entered content as text nodes only", () => {
   assert.match(profileScript, /document\.createElement\("dd"\)/);
   assert.match(profileScript, /\.textContent=/);
   assert.match(profileScript, /replaceChildren\(\)/);
+  assert.doesNotMatch(profileScript, /innerHTML/);
 });
 test("student cabinet has labels, live status, keyboard focus and mobile layout", () => {
   assert.match(html, /<label for="student-display-name">/);
