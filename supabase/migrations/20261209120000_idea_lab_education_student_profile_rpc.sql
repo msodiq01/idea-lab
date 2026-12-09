@@ -70,7 +70,7 @@ begin
   if cardinality(p_subjects) <> (select count(distinct s) from unnest(p_subjects) as selected(s)) then
     raise exception using errcode = '22023', message = 'Duplicate student subjects are not allowed';
   end if;
-  if p_learning_level is null or p_learning_level not in ('beginner', 'intermediate', 'advanced') then
+  if p_learning_level is null or p_learning_level is null or p_learning_level not in ('beginner', 'intermediate', 'advanced') then
     raise exception using errcode = '22023', message = 'Invalid student learning level';
   end if;
   if p_learning_goal is null or char_length(trim(p_learning_goal)) not between 2 and 500 then
