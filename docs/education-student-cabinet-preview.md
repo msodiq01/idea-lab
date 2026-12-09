@@ -3,11 +3,12 @@
 Status: authenticated student-profile implementation on the student profile contract branch.
 
 ## Included
-- Dedicated responsive student cabinet page with overview, profile form, subject picker, and local profile preview.
+- Dedicated responsive student cabinet page with overview, authenticated profile form, subject picker, and saved-profile summary.
 - Student-only fields: `display_name`, `subjects`, `learning_level`, `learning_goal`, `bio`, `languages`, and free-text `availability`.
-- Subject catalogue is read through the existing public `IDEALAB_DATA.listEducationSubjectCatalog()` gateway. The form itself does not call Auth, query private profile rows, or write data.
+- The page checks the Supabase Auth session before loading the public subject catalogue or private profile RPC. Signed-out users are redirected through the existing Auth return path.
 - Subject selection is unique and limited to 1–20 catalogue entries.
-- Preview output is rendered with DOM text nodes, not HTML string insertion.
+- Saved profile output is rendered with DOM text nodes, not HTML string insertion.
+- Profile reads and writes use the fixed `IDEALAB_DATA` RPC adapter; failed reads disable saving, and failed writes never show a success state.
 - Mobile layout, visible keyboard focus, labels, and live status regions are included.
 
 ## Explicit limitations
@@ -26,9 +27,10 @@ Status: authenticated student-profile implementation on the student profile cont
 ## Verification still required
 - The additive RPC migration is now applied to the dedicated staging project. Read-only checks confirm the expected function grants and RLS; no profile rows were created.
 - Still required: test with two real Auth test users to prove create, reload, update, and cross-user isolation through the actual Auth/Data API path. Production remains untouched.
-- Run the repository Node test suite and browser/mobile checks in CI or a local checkout.
+- CI now runs Auth-order and save-failure regression checks. The latest CI run passed all Node tests, Edge Function checks, and PostgreSQL integration tests.
+- Real Auth-user API testing and desktop/mobile browser review are still required.
 - Review the page in desktop and mobile browsers, including keyboard-only use.
-- Implement Auth/session handling and profile persistence only in a separate reviewed stage after staging RLS/API tests.
+- Do not proceed to teacher profile persistence until the student profile is verified with two real staging Auth users.
 
 ## Authenticated cabinet entry
 - The Education landing page sends personal cabinet access to `auth.html?next=education-role.html`.
