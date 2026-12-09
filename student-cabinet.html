@@ -122,6 +122,13 @@
     const setup=window.IDEALAB_AUTH&&window.IDEALAB_AUTH.configure(config,window.supabase);
     if(!setup||!setup.ok||!window.IDEALAB_DATA){setStatus("Fanlar katalogi hozircha ulanmagan. Backend konfiguratsiyasi tekshirilishi kerak.");return;}
     try{
+      const sessionResult=await window.IDEALAB_AUTH.getSession();
+      if(!sessionResult.ok){setStatus("Akkaunt holatini tekshirib bo‘lmadi. Internet aloqasini tekshirib, sahifani yangilang.");return;}
+      const session=sessionResult.data&&sessionResult.data.session;
+      if(!session||!session.user||!session.user.id){
+        location.replace("auth.html?next="+encodeURIComponent("student-cabinet.html"));
+        return;
+      }
       const result=await window.IDEALAB_DATA.listEducationSubjectCatalog();
       if(!result.ok){setStatus("Fanlar katalogini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.");return;}
       catalog=result.data;
