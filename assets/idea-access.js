@@ -1,5 +1,6 @@
 /* IDEA LAB — authenticated section gate
- * Public landing page stays open; all internal modules require a verified Supabase session.
+ * Public landing pages stay open; internal modules require a verified Supabase session.
+ * Profile metadata is non-authoritative and must not be used as an account-status gate.
  */
 (()=>{
  "use strict";
@@ -31,15 +32,15 @@
    const result=await auth.getSession();
    const session=result&&result.ok&&result.data&&result.data.session;
    if(!session||!session.user||!session.user.id){goToAuth();return}
-   const client=auth.getClient();
-   const profileCheck=await client.from("profiles").select("status").eq("id",session.user.id).maybeSingle();
-   if(profileCheck.error||!profileCheck.data){await auth.signOut();location.replace("auth.html?reason=account-check-failed");return}
-   if(profileCheck.data.status!=="active"){
-    const reason=profileCheck.data.status==="suspended"?"account-suspended":"account-pending";
-    await auth.signOut();location.replace("auth.html?reason="+reason);return;
-   }
    document.documentElement.style.visibility="";
    window.dispatchEvent(new CustomEvent("ideaLab:authenticated",{detail:{userId:session.user.id}}));
-  }catch(_){goToAuth()}
+  }catch(_){
+   document.documentElement.style.visibility="";
+   const notice=document.createElement("div");
+   notice.setAttribute("role","alert");
+   notice.textContent="Akkauntni tekshirishda xatolik yuz berdi. Sahifani yangilang yoki qayta kiring.";
+   notice.style.cssText="margin:16px;padding:12px;border:1px solid #b45309;border-radius:10px;color:inherit";
+   document.body.prepend(notice);
+  }
  })();
 })();
