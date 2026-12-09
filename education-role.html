@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="IDEA LAB Ta’lim va ilm-fan uchun shaxsiy kabinet turini tanlash.">
+  <title>Kabinet turini tanlang | IDEA LAB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090b16;--line:rgba(255,255,255,.09);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--cyan:#65d8e8}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0%,rgba(112,69,223,.18),transparent 32%),var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(980px,calc(100% - 36px));margin:auto}
+    header{border-bottom:1px solid var(--line);background:rgba(8,11,22,.9)}.top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:19px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--purple)}.back{color:var(--muted);font-size:12px;font-weight:700}
+    main{padding:55px 0 70px}.intro{text-align:center;max-width:700px;margin:0 auto 28px}.eyebrow{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#c2aaff;font-weight:800}.intro h1{font-size:clamp(28px,5vw,43px);line-height:1.12;letter-spacing:-1.5px;margin:10px 0}.intro p{color:var(--muted);font-size:13px;margin:0}.state{max-width:680px;margin:0 auto 18px;padding:12px 15px;border:1px solid rgba(101,216,232,.2);border-radius:12px;background:rgba(101,216,232,.05);color:#d9f8fb;font-size:11px;text-align:center}.state.error{border-color:rgba(255,198,109,.25);background:rgba(255,198,109,.06);color:#e9d2a2}
+    .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin:auto}.choice{display:flex;flex-direction:column;min-height:260px;padding:23px;border:1px solid rgba(150,103,255,.24);border-radius:20px;background:radial-gradient(circle at 90% 0%,rgba(150,103,255,.14),transparent 42%),#111629;transition:border-color .15s,transform .15s}.choice:hover{border-color:rgba(150,103,255,.65);transform:translateY(-2px)}.symbol{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:rgba(150,103,255,.15);color:#e6d9ff;font-size:24px}.choice h2{font-size:20px;margin:17px 0 7px}.choice p{font-size:11px;color:var(--muted);margin:0 0 20px}.open{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:10px;background:linear-gradient(115deg,#7048cf,#50339b);font-size:11px;font-weight:800}.choice.teacher{border-color:rgba(101,216,232,.2)}.choice.teacher .symbol{background:rgba(101,216,232,.1);color:#c9f6fa}.choice.teacher .open{background:linear-gradient(115deg,#237d91,#21627b)}
+    .foot{max-width:760px;margin:20px auto 0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:10px}.hidden{display:none!important}
+    @media(max-width:650px){main{padding:35px 0 55px}.choices{grid-template-columns:1fr}.choice{min-height:220px}.top{height:62px}.back{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}}
+  </style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
+<main class="wrap">
+  <section class="intro"><div class="eyebrow">IDEA LAB · SHAXSIY TA’LIM MAYDONI</div><h1>Kabinet turini tanlang</h1><p>Shaxsiy ta’lim kabinetiga o‘tish uchun avval akkauntingiz tekshiriladi. Keyin o‘quvchi yoki o‘qituvchi yo‘nalishini tanlang.</p></section>
+  <div class="state" id="session-state" role="status" aria-live="polite">Akkaunt sessiyasi tekshirilmoqda…</div>
+  <section class="choices hidden" id="role-choices" aria-label="Ta’lim kabineti turlari">
+    <a class="choice" href="student-cabinet.html" id="student-choice"><span class="symbol" aria-hidden="true">◎</span><h2>O‘quvchi</h2><p>O‘rganmoqchi bo‘lgan fanlaringiz, bilim darajangiz va ta’lim maqsadlaringizni belgilang.</p><span class="open">O‘quvchi kabineti <span aria-hidden="true">→</span></span></a>
+    <a class="choice teacher" href="teacher-cabinet.html" id="teacher-choice"><span class="symbol" aria-hidden="true">✦</span><h2>O‘qituvchi</h2><p>Ta’lim beradigan fanlaringiz, tajribangiz va dars o‘tish uslubingizni tanishtiring.</p><span class="open">O‘qituvchi kabineti <span aria-hidden="true">→</span></span></a>
+  </section>
+  <p class="foot" id="role-note">Bu tanlov hozircha faqat tegishli kabinet sahifasini ochadi. Profil yaratish, rolni bazaga yozish yoki ma’lumotlarni saqlash ushbu sahifada bajarilmaydi.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
+<script src="assets/idea-config.js"></script>
+<script src="assets/idea-auth.js"></script>
+<script>
+"use strict";
+(async()=>{
+  const state=document.getElementById("session-state");
+  const choices=document.getElementById("role-choices");
+  const config=window.IDEALAB_CONFIG;
+  const setup=window.IDEALAB_AUTH&&window.IDEALAB_AUTH.configure(config,window.supabase);
+  if(!setup||!setup.ok){
+    state.classList.add("error");
+    state.textContent="Akkaunt xizmati hozircha ulanmagan. Avval IDEA LAB akkauntini sozlash yoki kirish sahifasiga qaytish kerak.";
+    return;
+  }
+  const result=await window.IDEALAB_AUTH.getSession();
+  const session=result.ok&&result.data?result.data.session:null;
+  if(!session||!session.user||!session.user.id){
+    const next="education-role.html";
+    location.replace("auth.html?next="+encodeURIComponent(next));
+    return;
+  }
+  state.textContent="Akkaunt sessiyasi tasdiqlandi. O‘zingizga mos ta’lim yo‘nalishini tanlang.";
+  choices.classList.remove("hidden");
+})().catch(()=>{
+  const state=document.getElementById("session-state");
+  state.classList.add("error");
+  state.textContent="Akkaunt holatini tekshirishda xatolik yuz berdi. Sahifani yangilab qayta urinib ko‘ring.";
+});
+</script>
+<script src="assets/idea-shell.js"></script>
+</body>
+</html>
