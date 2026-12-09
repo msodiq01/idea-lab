@@ -10,10 +10,10 @@
  window.__IDEALAB_ACCESS_GATE__=true;
  document.documentElement.style.visibility="hidden";
  const load=(src)=>new Promise((resolve,reject)=>{
-  const existing=[...document.scripts].find(s=>s.src&&new URL(s.src,location.href).pathname===new URL(src,location.href).pathname);
-  if(existing){if(existing.dataset.loaded==="1")return resolve();existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});return}
-  const script=document.createElement("script");script.src=src;script.async=false;
-  script.onload=()=>{script.dataset.loaded="1";resolve()};script.onerror=reject;document.head.appendChild(script);
+  const script=document.createElement("script");
+  script.src=src;script.async=false;
+  script.onload=resolve;script.onerror=reject;
+  document.head.appendChild(script);
  });
  const goToAuth=()=>{
   const next=location.pathname+location.search+location.hash;
