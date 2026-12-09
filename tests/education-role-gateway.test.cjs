@@ -7,6 +7,7 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const role = fs.readFileSync(path.join(root, "education-role.html"), "utf8");
 const student = fs.readFileSync(path.join(root, "student-cabinet.html"), "utf8");
+const teacher = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
 const education = fs.readFileSync(path.join(root, "education.html"), "utf8");
 
 test("Education personal entry routes through authentication and role choice", () => {
@@ -50,4 +51,14 @@ test("new role page inline scripts parse", () => {
   scripts.forEach((source, index) => assert.doesNotThrow(
     () => new vm.Script(source, { filename: "education-role.html#inline-" + index })
   ));
+});
+
+test("teacher cabinet also requires an active Auth session before loading the catalogue", () => {
+  const start = teacher.indexOf("async function init()");
+  const end = teacher.indexOf("search.addEventListener", start);
+  const init = teacher.slice(start, end);
+  assert.match(init, /await window\.IDEALAB_AUTH\.getSession\(\)/);
+  assert.match(init, /if\(!session\|\|!session\.user\|\|!session\.user\.id\)/);
+  assert.ok(init.indexOf("getSession()") < init.indexOf("listEducationSubjectCatalog()"));
+  assert.match(init, /auth\.html\?next=/);
 });
