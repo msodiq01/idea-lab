@@ -132,6 +132,59 @@
         return { ok: true, data: result.data, error: null };
       });
     },
+    getEducationStudentProfile() {
+      return runPublicCommand("idea_lab_get_my_education_student_profile", {}).then(result => {
+        if (!result.ok) return result;
+        const profile = result.data;
+        if (profile === null) return { ok: true, data: null, error: null };
+        if (!profile || !requiredText(profile.display_name, 2, 120) ||
+            !Array.isArray(profile.subjects) || profile.subjects.length < 1 ||
+            profile.subjects.length > 20 ||
+            profile.subjects.some(slug => typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) ||
+            !["beginner", "intermediate", "advanced"].includes(profile.learning_level) ||
+            !requiredText(profile.learning_goal, 2, 500) ||
+            typeof profile.bio !== "string" || profile.bio.length > 1200 ||
+            typeof profile.languages !== "string" || profile.languages.length > 240 ||
+            typeof profile.availability !== "string" || profile.availability.length > 500) {
+          return fail("INVALID_EDUCATION_STUDENT_PROFILE", "O‘quvchi profili serverdan kutilgan formatda kelmadi.");
+        }
+        return { ok: true, data: profile, error: null };
+      });
+    },
+    saveEducationStudentProfile(input = {}) {
+      const subjects = input.subjects;
+      if (!requiredText(input.displayName, 2, 120) ||
+          !Array.isArray(subjects) || subjects.length < 1 || subjects.length > 20 ||
+          subjects.some(slug => typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) ||
+          new Set(subjects).size !== subjects.length ||
+          !["beginner", "intermediate", "advanced"].includes(input.learningLevel) ||
+          !requiredText(input.learningGoal, 2, 500) ||
+          typeof (input.bio || "") !== "string" || (input.bio || "").length > 1200 ||
+          typeof (input.languages || "") !== "string" || (input.languages || "").length > 240 ||
+          typeof (input.availability || "") !== "string" || (input.availability || "").length > 500) {
+        return Promise.resolve(fail("INVALID_EDUCATION_STUDENT_PROFILE", "O‘quvchi profilidagi majburiy maydonlar yoki fan tanlovi noto‘g‘ri."));
+      }
+      return runPublicCommand("idea_lab_save_my_education_student_profile", {
+        p_display_name: input.displayName.trim(),
+        p_subjects: subjects,
+        p_learning_level: input.learningLevel,
+        p_learning_goal: input.learningGoal.trim(),
+        p_bio: (input.bio || "").trim(),
+        p_languages: (input.languages || "").trim(),
+        p_availability: (input.availability || "").trim()
+      }).then(result => {
+        if (!result.ok) return result;
+        const profile = result.data;
+        if (!profile || !requiredText(profile.display_name, 2, 120) ||
+            !Array.isArray(profile.subjects) || profile.subjects.length < 1 ||
+            profile.subjects.length > 20 ||
+            !["beginner", "intermediate", "advanced"].includes(profile.learning_level) ||
+            !requiredText(profile.learning_goal, 2, 500)) {
+          return fail("INVALID_EDUCATION_STUDENT_PROFILE", "Saqlangan o‘quvchi profili tekshiruvdan o‘tmadi.");
+        }
+        return { ok: true, data: profile, error: null };
+      });
+    },
     listPublicProjects(options = {}) {
       return queryView(VIEWS.projects, query => query
         .order("published_at", { ascending: false })
