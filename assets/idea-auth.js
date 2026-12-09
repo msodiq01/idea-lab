@@ -17,6 +17,8 @@
 
   let client = null;
   let status = OFFLINE;
+  let configuredUrl = null;
+  let configuredAnonKey = null;
 
   function resultError(code, message) {
     return { ok: false, error: { code, message } };
@@ -46,14 +48,21 @@
       status = OFFLINE;
       return { ok: false, status, error: { code: "SUPABASE_SDK_MISSING", message: "Supabase brauzer SDK yuklanmagan." } };
     }
+    if (client && status.configured && configuredUrl === config.url && configuredAnonKey === config.anonKey) {
+      return { ok: true, status };
+    }
     try {
       client = provider.createClient(config.url, config.anonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
+      configuredUrl = config.url;
+      configuredAnonKey = config.anonKey;
       status = Object.freeze({ mode: "supabase", configured: true, authenticated: false, reason: null });
       return { ok: true, status };
     } catch (_) {
       client = null;
+      configuredUrl = null;
+      configuredAnonKey = null;
       status = OFFLINE;
       return resultError("SUPABASE_INIT_FAILED", "Supabase mijozini ishga tushirib bo'lmadi.");
     }
