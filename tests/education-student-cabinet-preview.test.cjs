@@ -1,0 +1,68 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const root = path.resolve(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "student-cabinet.html"), "utf8");
+
+test("student cabinet is reachable through its own navigation and form", () => {
+  assert.match(html, /id="studentProfileNav"/);
+  assert.match(html, /href="#student-profile"/);
+  assert.match(html, /id="student-profile-form"/);
+  assert.match(html, /O‘quvchi kabineti/);
+});
+test("student form uses only fields in the existing student profile contract", () => {
+  for (const field of ["display_name", "learning_level", "learning_goal", "bio", "languages", "availability"]) {
+    assert.match(html, new RegExp('name="' + field + '"'));
+  }
+  assert.match(html, /name="display_name"[^>]*minlength="2" maxlength="120"[^>]*required/);
+  assert.match(html, /name="learning_level"[^>]*required/);
+  assert.match(html, /name="learning_goal"[^>]*minlength="2" maxlength="500"[^>]*required/);
+  assert.match(html, /name="bio"[^>]*maxlength="1200"/);
+  for (const forbidden of ["experience_years", "teaching_method", "qualifications", "resume_storage_path", "teacher_verification_status", "user_id"]) {
+    assert.doesNotMatch(html, new RegExp(forbidden));
+  }
+});
+test("subject selection is unique and bounded to one through twenty", () => {
+  assert.match(html, /selected\.has\(row\.subject_slug\)/);
+  assert.match(html, /selected\.size<20/);
+  assert.match(html, /selected\.size<1\|\|selected\.size>20/);
+  assert.match(html, /Kamida 1 ta va ko‘pi bilan 20 ta fan tanlang/);
+  assert.match(html, /listEducationSubjectCatalog\(\)/);
+});
+test("profile form remains preview-only and cannot write private data", () => {
+  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
+  const profileScript = scripts.find(source => source.includes("student-profile-form"));
+  assert.ok(profileScript);
+  assert.match(profileScript, /event\.preventDefault\(\)/);
+  assert.doesNotMatch(profileScript, /education_profiles|\.insert\(|\.update\(|\.upsert\(|fetch\(/);
+  assert.match(html, /serverga yuborilmaydi va saqlanmaydi/i);
+  assert.match(profileScript, /Ma’lumotlar serverga yuborilmadi va saqlanmadi/);
+  assert.doesNotMatch(profileScript, /innerHTML/);
+});
+test("preview renders user-entered content as text nodes only", () => {
+  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
+  const profileScript = scripts.find(source => source.includes("student-profile-form"));
+  assert.ok(profileScript);
+  assert.match(profileScript, /document\.createElement\("dt"\)/);
+  assert.match(profileScript, /document\.createElement\("dd"\)/);
+  assert.match(profileScript, /\.textContent=/);
+  assert.match(profileScript, /replaceChildren\(\)/);
+});
+test("student cabinet has labels, live status, keyboard focus and mobile layout", () => {
+  assert.match(html, /<label for="student-display-name">/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /:focus-visible/);
+  assert.match(html, /@media\(max-width:760px\)/);
+  assert.match(html, /prefers-reduced-motion:reduce/);
+});
+test("all inline scripts parse successfully", () => {
+  const scripts = html.split("<script").slice(1)
+    .map(chunk => chunk.split("</script>")[0].replace(/^[^>]*>/, "").trim()).filter(Boolean);
+  assert.ok(scripts.length > 0);
+  scripts.forEach((source, index) => assert.doesNotThrow(
+    () => new vm.Script(source, { filename: "student-cabinet.html#inline-" + index })
+  ));
+});
