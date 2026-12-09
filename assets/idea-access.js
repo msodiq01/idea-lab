@@ -27,7 +27,8 @@
    if(!window.IDEALAB_CONFIG)await load("assets/idea-config.js");
    if(!window.IDEALAB_AUTH)await load("assets/idea-auth.js");
    const auth=window.IDEALAB_AUTH;
-   const configured=Boolean(auth&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok);
+   const alreadyConfigured=Boolean(auth&&auth.getStatus&&auth.getStatus().configured);
+   const configured=alreadyConfigured||Boolean(auth&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok);
    if(!configured){goToAuth();return}
    const result=await auth.getSession();
    const session=result&&result.ok&&result.data&&result.data.session;
