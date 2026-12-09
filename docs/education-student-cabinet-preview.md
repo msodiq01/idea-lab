@@ -20,3 +20,9 @@ Status: preview-only UI implementation on the student profile contract branch.
 - Run the repository Node test suite and browser/mobile checks in CI or a local checkout.
 - Review the page in desktop and mobile browsers, including keyboard-only use.
 - Implement Auth/session handling and profile persistence only in a separate reviewed stage after staging RLS/API tests.
+
+## Authenticated cabinet entry
+- The Education landing page sends personal cabinet access to `auth.html?next=education-role.html`.
+- `education-role.html` checks the current Supabase Auth session before showing the student/teacher choices. A signed-out visitor is sent through the existing safe same-origin Auth return path.
+- The student cabinet independently checks for an active Auth session before loading the public subject catalogue. A failed session lookup shows an error state rather than assuming the visitor is signed out.
+- Role selection is navigation only. It does not create a profile row or persist a role; direct profile persistence remains a separate reviewed stage.
