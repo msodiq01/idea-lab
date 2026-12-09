@@ -1,6 +1,6 @@
 # IDEA LAB Education — Student Cabinet Preview
 
-Status: preview-only UI implementation on the student profile contract branch.
+Status: authenticated student-profile implementation on the student profile contract branch.
 
 ## Included
 - Dedicated responsive student cabinet page with overview, profile form, subject picker, and local profile preview.
@@ -11,12 +11,20 @@ Status: preview-only UI implementation on the student profile contract branch.
 - Mobile layout, visible keyboard focus, labels, and live status regions are included.
 
 ## Explicit limitations
-- The profile form is not persisted. Refreshing the page clears entered values.
-- This page does not authenticate the visitor or read/write `education_profiles`.
+- The profile form loads and saves only the authenticated caller's student row through fixed public RPCs. The page does not accept or send a user ID or role.
+- The browser never accesses `idea_app.education_profiles` directly. RPCs use SECURITY INVOKER and the existing RLS/column grants.
 - No avatar upload, student-teacher matching, lessons, enrollment, messages, notifications, tests, or live sessions are enabled here.
 - The catalogue read is public metadata only; if the public catalogue gateway is unavailable, the page displays an error state and does not invent subjects.
 
+## Profile RPC contract
+- `idea_lab_get_my_education_student_profile()` returns only an allowlisted JSON object for `auth.uid()` and the fixed `student` role.
+- `idea_lab_save_my_education_student_profile(...)` derives both owner and role server-side; the browser cannot submit either value.
+- Both RPCs are SECURITY INVOKER. Anonymous execution is revoked; authenticated execution is granted.
+- Save validates 1–20 unique active catalogue subjects, student level, required text lengths, and optional text limits. Teacher-only and verification fields are never accepted or returned.
+- Integration tests cover first save, update, reload/read, another-user isolation, invalid/inactive/duplicate subjects, and RPC grants.
+
 ## Verification still required
+- Apply the additive RPC migration to the dedicated staging project only after the branch checks pass, then test with two real Auth test users. Production remains untouched.
 - Run the repository Node test suite and browser/mobile checks in CI or a local checkout.
 - Review the page in desktop and mobile browsers, including keyboard-only use.
 - Implement Auth/session handling and profile persistence only in a separate reviewed stage after staging RLS/API tests.
