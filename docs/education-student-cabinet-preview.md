@@ -24,7 +24,8 @@ Status: authenticated student-profile implementation on the student profile cont
 - Integration tests cover first save, update, reload/read, another-user isolation, invalid/inactive/duplicate subjects, and RPC grants.
 
 ## Verification still required
-- Apply the additive RPC migration to the dedicated staging project only after the branch checks pass, then test with two real Auth test users. Production remains untouched.
+- The additive RPC migration is now applied to the dedicated staging project. Read-only checks confirm the expected function grants and RLS; no profile rows were created.
+- Still required: test with two real Auth test users to prove create, reload, update, and cross-user isolation through the actual Auth/Data API path. Production remains untouched.
 - Run the repository Node test suite and browser/mobile checks in CI or a local checkout.
 - Review the page in desktop and mobile browsers, including keyboard-only use.
 - Implement Auth/session handling and profile persistence only in a separate reviewed stage after staging RLS/API tests.
