@@ -139,3 +139,18 @@ Production deployment and production database changes require separate explicit 
 - Storage uploads, teacher submission, moderator decisions, merges, and deployment: not enabled or performed.
 - Production database: not accessed or modified.
 - Teacher profile editor: local page-memory preview only.
+
+## Stage D1 — detailed read-only schema and privilege audit
+
+A further metadata-only audit was run against the staging project after Stage D. No rows were inserted or updated.
+
+- All 9 tables in the `idea_app` schema have row-level security enabled.
+- The private `education_profiles` table has owner-scoped SELECT, INSERT, and UPDATE policies for authenticated users. Column grants allow profile fields to be managed, while `teacher_verification_status` is SELECT-only and `role` is not user-updatable.
+- The profile primary key is `(user_id, role)`, allowing a user to hold separate student and teacher profile rows.
+- The public subject tables expose only their approved read columns to anon/authenticated roles; inactive rows are filtered by RLS.
+- Public teacher projection tables have SELECT-only column grants for the public allowlist. No browser-role INSERT or UPDATE grants were found.
+- The public teacher subject policy calls `idea_private.education_teacher_public_subject_is_visible(uuid, uuid)`. This helper is SECURITY DEFINER with a pinned `pg_catalog, idea_app` search path and returns only a boolean visibility decision. The `idea_private` schema has USAGE granted to browser roles so the policy can invoke the helper; keep this schema limited to reviewed helper functions and audit any future additions.
+- The staging counts remain 0 private Education profiles, 0 public teacher profiles, 0 public teacher-subject links, 6 active categories, and 30 active subjects.
+- The public catalogue RPC remains SECURITY INVOKER with an empty pinned search path and is executable by anon/authenticated roles.
+
+The audit confirms the intended column-level access boundary at the metadata level. It does not replace authenticated two-user API tests, nor does it prove the exact SQL bytes previously applied by the migration tool. Do not treat this audit as authorization to enable profile submission, publication, Storage uploads, or moderation.
