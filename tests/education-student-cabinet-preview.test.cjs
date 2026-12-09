@@ -67,3 +67,26 @@ test("all inline scripts parse successfully", () => {
     () => new vm.Script(source, { filename: "student-cabinet.html#inline-" + index })
   ));
 });
+
+test("student cabinet checks Auth before loading private profile data", () => {
+  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
+  const profileScript = scripts.find(source => source.includes("student-profile-form"));
+  assert.ok(profileScript);
+  const authCheck = profileScript.indexOf("IDEALAB_AUTH.getSession()");
+  const catalogueRead = profileScript.indexOf("listEducationSubjectCatalog()");
+  const profileRead = profileScript.indexOf("getEducationStudentProfile()");
+  assert.ok(authCheck >= 0 && catalogueRead > authCheck && profileRead > catalogueRead);
+  assert.match(profileScript, /location\.replace\("auth\.html\?next="/);
+  assert.match(profileScript, /if\(!sessionResult\.ok\)/);
+  assert.match(profileScript, /submit\.disabled=true/);
+});
+
+test("student cabinet never reports success when profile save fails", () => {
+  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
+  const profileScript = scripts.find(source => source.includes("student-profile-form"));
+  assert.ok(profileScript);
+  const failed = profileScript.indexOf("if(!result.ok)");
+  const success = profileScript.indexOf("O‘quvchi profilingiz muvaffaqiyatli saqlandi");
+  assert.ok(failed >= 0 && success > failed);
+  assert.match(profileScript.slice(failed, success), /Profil saqlanmadi/);
+});
