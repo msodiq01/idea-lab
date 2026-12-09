@@ -82,7 +82,7 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  const message=document.getElementById("authMessage");
  const params=new URLSearchParams(location.search);
  const requestedNext=params.get("next")||"";
- const educationReferrer=(()=>{try{const ref=new URL(document.referrer);return ref.origin===location.origin&&(/\\/education(?:-role)?\\.html$/.test(ref.pathname))}catch(_){return false}})();
+ const educationReferrer=(()=>{try{const ref=new URL(document.referrer);return ref.origin===location.origin&&(/\/education(?:-role)?\.html$/.test(ref.pathname))}catch(_){return false}})();
  function safeNext(){if(requestedNext&&!requestedNext.startsWith("//")){try{const target=new URL(requestedNext,location.origin);if(target.origin===location.origin&&!target.pathname.endsWith("/auth.html")&&!target.pathname.endsWith("/index.html"))return target.pathname+target.search+target.hash}catch(_){}}return educationReferrer?"/education-role.html":""}
  const nextPath=safeNext();
  function continueToRequestedPage(session){if(session&&session.user&&session.user.id&&nextPath){location.replace(nextPath);return true}return false}
