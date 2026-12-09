@@ -69,16 +69,15 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
-<script src="assets/idea-config.js?v=20261209-auth-2"></script>
-<script src="assets/idea-core.js?v=20261209-auth-2"></script>
-<script src="assets/idea-auth.js?v=20261209-auth-2"></script>
-<script src="assets/idea-profile-bridge.js?v=20261209-auth-2"></script>
+<script src="assets/idea-config.js"></script>
+<script src="assets/idea-core.js"></script>
+<script src="assets/idea-auth.js"></script>
+<script src="assets/idea-profile-bridge.js"></script>
 <script>
 (function(){
  "use strict";
  const auth=window.IDEALAB_AUTH;
  const status=document.getElementById("backendStatus");
- if(!auth||!window.IDEALAB||!window.IDEALAB_PROFILE_BRIDGE){status.textContent="Kirish modullari to‘liq yuklanmadi. Sahifani yangilang yoki birozdan keyin qayta oching.";status.style.borderColor="rgba(255,113,133,.35)";status.style.background="rgba(255,113,133,.08)";status.style.color="#ff9aa9";document.getElementById("authMessage").textContent="Akkaunt shakli xavfsizlik uchun vaqtincha bloklandi: zarur JavaScript moduli yuklanmadi.";return;}
  const forms={login:document.getElementById("loginForm"),signup:document.getElementById("signupForm"),phone:document.getElementById("phoneForm"),reset:document.getElementById("resetForm")};
  const message=document.getElementById("authMessage");
  const params=new URLSearchParams(location.search);
