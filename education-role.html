@@ -49,7 +49,12 @@
     return;
   }
   const result=await window.IDEALAB_AUTH.getSession();
-  const session=result.ok&&result.data?result.data.session:null;
+  if(!result.ok){
+    state.classList.add("error");
+    state.textContent="Akkaunt holatini tekshirib bo‘lmadi. Internet aloqasini tekshirib, sahifani yangilang.";
+    return;
+  }
+  const session=result.data&&result.data.session;
   if(!session||!session.user||!session.user.id){
     const next="education-role.html";
     location.replace("auth.html?next="+encodeURIComponent(next));
