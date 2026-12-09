@@ -75,8 +75,24 @@
         if (code === "invalid_credentials") {
           return resultError("INVALID_CREDENTIALS", "Email yoki parol noto‘g‘ri. Email yozilishini tekshiring.");
         }
+        const message = String(authError.message || "").toLowerCase();
         if (code === "email_not_confirmed") {
           return resultError("EMAIL_NOT_CONFIRMED", "Avval emailingizga yuborilgan tasdiqlash havolasini oching.");
+        }
+        if (code === "email_address_invalid" || code === "invalid_email" || message.includes("email address") && (message.includes("invalid") || message.includes("not valid"))) {
+          return resultError("INVALID_EMAIL", "Email manzili Supabase Auth tomonidan qabul qilinmadi. Manzil yozilishini tekshiring; vaqtinchalik yoki noto‘g‘ri domen bo‘lishi mumkin.");
+        }
+        if (code === "email_exists" || code === "user_already_exists" || message.includes("already registered")) {
+          return resultError("EMAIL_ALREADY_REGISTERED", "Bu email bilan akkaunt avval yaratilgan. Ro‘yxatdan o‘tish o‘rniga «Kirish» yoki «Parolni unutdingizmi?» bo‘limidan foydalaning.");
+        }
+        if (code === "weak_password" || message.includes("password") && (message.includes("weak") || message.includes("characters"))) {
+          return resultError("WEAK_PASSWORD", "Parol talabga javob bermaydi. Kamida 8 belgidan iborat yangi parol kiriting.");
+        }
+        if (code === "validation_failed") {
+          return resultError("AUTH_VALIDATION_FAILED", "Supabase Auth kiritilgan ma’lumotlarni qabul qilmadi. Email va parol maydonlarini tekshiring.");
+        }
+        if (message.includes("smtp") || message.includes("email provider") || message.includes("sending email")) {
+          return resultError("EMAIL_DELIVERY_CONFIG", "Email yuborish xizmati sozlamasida muammo bor. Auth email provayderi va SMTP sozlamalarini tekshirish kerak.");
         }
         return resultError("AUTH_REQUEST_FAILED", "Kirish yoki ro‘yxatdan o‘tish so‘rovi bajarilmadi. Kiritilgan ma’lumotlarni tekshiring.");
       }
