@@ -306,7 +306,7 @@ test("job post RPC exposes one complete validated signature", () => {
   assert.match(jobPostRpcMigration, /p_description is null or char_length\(btrim\(p_description\)\) not between 40 and 3000/);
   assert.match(jobPostRpcMigration, /p_contact_name text/);
   assert.match(jobPostRpcMigration, /p_contact_phone text/);
-  assert.ok(page.includes("idea-data.js?v=20261202-employer-edit-1"));
+  assert.ok(page.includes("idea-data.js?v=20261205-employer-confirmation-1"));
 });
 
 
@@ -489,7 +489,7 @@ test("resume guidance identifies the next incomplete field and offers a direct f
   assert.match(server, /const guidance=\[/);
   assert.match(server, /const nextIndex=checks\.findIndex\(done=>!done\)/);
   assert.match(server, /scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/);
-  assert.match(server, /Rezyumening asosiy qismlari to‘liq/);
+  assert.match(server, /Rezyumening 7 ta asosiy bo‘limi to‘liq/);
   assert.match(read("assets/idea-career-studio.css"), /\.resume-next-step/);
 });
 
@@ -504,14 +504,17 @@ test("resume editing clearly warns about unsaved changes and resets after loadin
 });
 
 
-test("resume readiness counts only essential fields and accepts zero years of experience", () => {
-  assert.match(server, /const guidance=\[\s*\{id:"resumeFullName"/);
-  assert.match(server, /\{id:"resumeRoles"/);
-  assert.match(server, /\{id:"resumeYears"/);
-  assert.match(server, /Number\.isInteger\(Number\(\$\("resumeYears"\)\?\.value\)\).*<=50/);
-  assert.match(server, /const latestChecks=\[Boolean\(clean\(\$\("resumeFullName"/);
+test("resume readiness measures seven profile sections and accepts zero years of experience", () => {
+  assert.match(server, /function getResumeProgressChecks\(\)/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeCity"\)\?\.value\)\)/);
+  assert.match(server, /splitTags\(\$\("resumeSkills"\)\?\.value\|\|""/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeEducation"\)\?\.value\)\)/);
+  assert.match(server, /Number\.isInteger\(years\)&&years>=0&&years<=50/);
+  assert.match(server, /const checks=getResumeProgressChecks\(\)/);
+  assert.match(server, /getResumeProgressChecks\(\)\.findIndex/);
   const progressBlock=server.slice(server.indexOf("function updateSeekerCabinet"),server.indexOf("let seekerApplicationCount"));
-  assert.doesNotMatch(progressBlock, /resumeCity|resumeSkills|resumeEducation/);
+  assert.match(progressBlock, /completed\+" \/ 7 ta asosiy bo‘lim to‘ldirilgan/);
+  assert.match(progressBlock, /resumeEmploymentTypes/);
 });
 
 test("resume labels clearly mark optional fields and explain zero-experience entry", () => {
@@ -585,7 +588,7 @@ test("vacancy placement CTA opens employer workspace before scrolling to the for
 test("employer workspace buttons have an early inline fallback and refresh the Career script cache", () => {
   assert.ok(page.includes("window.IDEALAB_CAREER_OPEN_EMPLOYER=function(targetId)"));
   assert.ok(!page.includes('onclick="return window.IDEALAB_CAREER_OPEN_EMPLOYER'));
-  assert.ok(page.includes("idea-careers-server.js?v=20261204-structured-address-1"));
+  assert.ok(page.includes("idea-careers-server.js?v=20261205-match-trust-1"));
 });
 
 test("vacancy posting panel has clear steps and responsive employer form styling", () => {
@@ -614,7 +617,7 @@ test("Career first-time experience uses concise role choices and progressive fil
   for (const id of ["jobSearch","jobLocationFilter","jobSalaryFilter","jobSort","jobFilter"]) {
     assert.ok(page.includes('id="'+id+'"'), "filter control must remain available: "+id);
   }
-  assert.ok(page.includes("assets/idea-career-studio.css?v=20261203-resume-clarity-1"));
+  assert.ok(page.includes("assets/idea-career-studio.css?v=20261205-match-skill-check-1"));
   const css = read("assets/idea-career-studio.css");
   assert.match(css, /career-mode-actions/);
   assert.match(css, /hero-actions[.]career-mode-actions/);
@@ -642,4 +645,56 @@ test("career employer map picker stores optional validated workplace coordinates
   assert.match(paidFunction, /p_longitude: vacancy\.longitude/);
   assert.match(migration, /job_posts_coordinates_pair_check/);
   assert.match(migration, /security invoker/i);
+});
+
+
+test("IDEA MATCH separates skills listed in the resume from vacancy requirements not yet listed", () => {
+  assert.match(server, /const requiredSkills=\(Array\.isArray\(job\.required_skills\)\?job\.required_skills:\[\]\)/);
+  assert.match(server, /const candidateSkills=new Set\(\(profile\.skill_tags\|\|\[\]\)\.map\(normalizeMatchText\)/);
+  assert.match(server, /Rezyumeda ko‘rsatilgan/);
+  assert.match(server, /Rezyumeda ko‘rsatilmagan/);
+  assert.match(server, /Hozircha aniq mos ko‘nikma topilmadi/);
+  assert.match(read("assets/idea-career-studio.css"), /\.career-match-skill-check/);
+  assert.match(read("assets/idea-career-studio.css"), /@media\(max-width:560px\)/);
+});
+
+
+test("resume readiness meter measures the seven sections shown in the Career form", () => {
+  assert.match(server, /function getResumeProgressChecks\(\)/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeCity"\)\?\.value\)\)/);
+  assert.match(server, /splitTags\(\$\("resumeSkills"\)\?\.value\|\|"",30\)\.length>0/);
+  assert.match(server, /Boolean\(clean\(\$\("resumeEducation"\)\?\.value\)\)/);
+  assert.match(server, /const checks=getResumeProgressChecks\(\)/);
+  assert.match(server, /completed\+" \/ 7 ta asosiy bo‘lim to‘ldirilgan/);
+  assert.match(server, /getResumeProgressChecks\(\)\.findIndex/);
+  assert.match(page, /id="resumeProgressHint">0 \/ 7 ta asosiy bo‘lim to‘ldirilgan/);
+});
+
+test("platform matching falls back to the complete public vacancy catalogue", () => {
+  assert.match(server, /function scorePlatformVacancy\(job,profile\)/);
+  assert.match(server, /const matchedById=new Map\(\)/);
+  assert.match(server, /\(Array\.isArray\(jobs\)\?jobs:\[\]\)\.forEach/);
+  assert.match(server, /if\(match\.score<25\)return/);
+  assert.match(server, /Server moslik xizmati vaqtincha javob bermadi/);
+  assert.match(server, /Barcha e’lonlarni pastdagi katalogdan ko‘rishingiz mumkin/);
+  const start=server.indexOf("function normalizeMatchText");
+  const end=server.indexOf("function renderExternalMatches",start);
+  const sandbox={clean:value=>String(value??"").trim()};
+  vm.runInNewContext(server.slice(start,end)+";globalThis.scorePlatformVacancy=scorePlatformVacancy;",sandbox);
+  const profile={desired_roles:["administrator"],skill_tags:["excel","rus tili"],experience_years:0,city:"Samarqand",employment_types:["part_time"]};
+  const role=sandbox.scorePlatformVacancy({title:"Administrator",description:"Excel bilan ishlash",required_skills:["Excel"],experience_years_min:0,region_label:"Samarqand viloyati",employment_type:"part_time"},profile);
+  assert.ok(role.score>=25);
+  assert.ok(role.reasons.some(reason=>reason.includes("Kasbiy yo‘nalish")));
+  const unrelated=sandbox.scorePlatformVacancy({title:"Payvandchi",description:"Metall bilan ishlash",required_skills:["Payvandlash"],experience_years_min:3,region_label:"Buxoro",employment_type:"full_time"},profile);
+  assert.equal(unrelated.score,0);
+});
+
+test("public vacancy visibility does not hide genuine listings because a description or skill says test", () => {
+  const start=server.indexOf("function isTestVacancy");
+  const end=server.indexOf("function buildExternalVacancyFallback",start);
+  const sandbox={clean:value=>String(value??"").trim()};
+  vm.runInNewContext(server.slice(start,end)+";globalThis.isTestVacancy=isTestVacancy;",sandbox);
+  assert.equal(sandbox.isTestVacancy({title:"QA mutaxassisi",company_name:"Real kompaniya",description:"Test jarayonlarini boshqaradi",required_skills:["test"]}),false);
+  assert.equal(sandbox.isTestVacancy({title:"Test",company_name:"",description:""}),true);
+  assert.equal(sandbox.isTestVacancy({title:"Pizza maker",company_name:"Restoran",description:"Tajriba shart emas"}),false);
 });

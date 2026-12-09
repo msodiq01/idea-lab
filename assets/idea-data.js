@@ -486,6 +486,16 @@
       if (!isUuid(jobPostId) || typeof approve !== "boolean") return Promise.resolve(fail("INVALID_JOB_REVIEW", "Vakansiya tekshiruvi ma’lumoti noto‘g‘ri."));
       return runPublicCommand("idea_lab_review_job_post", { p_job_post_id: jobPostId, p_approve: approve });
     },
+    setJobEmployerConfirmation(jobPostId, confirmed, note = "") {
+      if (!isUuid(jobPostId) || typeof confirmed !== "boolean" || typeof note !== "string" || note.length > 500 || (confirmed && note.trim().length < 5)) {
+        return Promise.resolve(fail("INVALID_EMPLOYER_CONFIRMATION", "Ish beruvchi tasdig‘i uchun tekshiruv izohini kiriting."));
+      }
+      return runPublicCommand("idea_lab_set_job_employer_confirmation", {
+        p_job_post_id: jobPostId,
+        p_confirmed: confirmed,
+        p_note: note.trim()
+      });
+    },
     listMyJobPosts() {
       return runPublicCommand("idea_lab_list_my_job_posts", {});
     },

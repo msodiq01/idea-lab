@@ -31,9 +31,10 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 @media(max-width:680px){.topbar-inner{align-items:flex-start;flex-direction:column}.navlinks{width:100%}.wrap{margin-top:18px}.hero{padding:24px}.form-grid,.cards,.searchrow{grid-template-columns:1fr}.section-head h2{font-size:20px}}
 </style>
 <link rel="stylesheet" href="assets/idea-visual-system.css">
-<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261203-resume-clarity-1">
+<link rel="stylesheet" href="assets/idea-career-studio.css?v=20261205-match-skill-check-1">
 <link rel="stylesheet" href="assets/idea-vacancies-v2.css?v=20261202-vacancy-hub-v1">
 <link rel="stylesheet" href="assets/idea-vacancy-reader.css?v=20261204-reader-2">
+<link rel="stylesheet" href="assets/idea-vacancy-trust.css?v=20261205-trust-2">
 <link rel="stylesheet" href="assets/idea-job-map.css?v=20261204-picker-1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 </head>
@@ -104,13 +105,13 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <p class="notice" id="careerNotice">Ish shartlarini ariza yuborishdan oldin tekshiring.</p>
 <div class="panel" id="employerOrgPanel">
 <h3>Tashkilot profili</h3>
-<p style="color:var(--career-muted);font-size:13px;line-height:1.6">Tashkilotingizni ro‘yxatdan o‘tkazing.</p>
+<p style="color:var(--career-muted);font-size:13px;line-height:1.6">Tashkilot profilingiz yaratilgach avtomatik faollashadi. Joylagan vakansiyangiz esa alohida moderator tekshiruvidan o‘tadi.</p>
 <form id="employerOrgForm"><div class="form-grid">
 <div class="field"><label for="employerOrgName">Tashkilot nomi *</label><input id="employerOrgName" required maxlength="120" placeholder="Kompaniya yoki tashkilot nomi"></div>
 <div class="field"><label for="employerOrgLocation">Manzil (shahar / hudud) *</label><input id="employerOrgLocation" required maxlength="120" placeholder="Shahar, tuman"></div>
 <div class="field"><label for="employerOrgWebsite">Rasmiy sayt (ixtiyoriy)</label><input id="employerOrgWebsite" type="url" maxlength="500" placeholder="https://example.uz"></div>
 <div class="field full"><label for="employerOrgDescription">Tashkilot haqida *</label><textarea id="employerOrgDescription" required minlength="10" maxlength="2400" placeholder="Faoliyat yo‘nalishi va tashkilot haqida qisqacha ma’lumot"></textarea></div>
-</div><div class="hero-actions"><button class="btn green" type="submit">Tekshiruvga yuborish</button></div></form>
+</div><div class="hero-actions"><button class="btn green" type="submit">Tashkilotni yaratish</button></div></form>
 <div id="employerOrgStatus" class="cards" style="margin-top:14px"></div>
 </div>
 <div class="panel il-job-post-panel" id="jobFormPanel">
@@ -237,9 +238,9 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
 <script src="assets/idea-config.js"></script>
 <script src="assets/idea-auth.js"></script>
-<script src="assets/idea-data.js?v=20261202-employer-edit-1"></script>
+<script src="assets/idea-data.js?v=20261205-employer-confirmation-1"></script>
 <script>window.showForm=function(id){const el=document.getElementById(id);if(el)el.hidden=!el.hidden;};</script>
-<script src="assets/idea-external-vacancies.js?v=20261204-vacancy-reader-4"></script>
+<script src="assets/idea-external-vacancies.js?v=20261205-contact-consent-1"></script>
 <script>
 (function(){
  const main=document.querySelector("main.wrap");
@@ -303,7 +304,8 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
  else if(location.hash==="#employerOrgPanel"&&initialMode==="employer")window.IDEALAB_CAREER_OPEN_EMPLOYER("employerOrgPanel");
 })();
 </script>
-<script src="assets/idea-careers-server.js?v=20261204-structured-address-1"></script>
+<script src="assets/idea-careers-server.js?v=20261205-match-trust-1"></script>
+<script src="assets/idea-vacancy-trust.js?v=20261205-trust-1"></script>
 <script src="assets/idea-location-picker.js?v=20261204-1" defer></script>
 <script>
 /* Safe fallback: keep source-backed external vacancies visible if the server
