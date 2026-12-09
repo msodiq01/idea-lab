@@ -51,10 +51,10 @@
           <div class="form-grid">
             <div class="field wide"><label for="student-display-name">Ism va familiya *</label><input id="student-display-name" name="display_name" type="text" minlength="2" maxlength="120" autocomplete="name" required placeholder="Ism Familiya"><small>2–120 belgi.</small></div>
             <div class="field"><label for="student-learning-level">Ta’lim darajasi *</label><select id="student-learning-level" name="learning_level" required><option value="">Darajani tanlang</option><option value="beginner">Boshlang‘ich</option><option value="intermediate">O‘rta</option><option value="advanced">Yuqori</option></select></div>
-            <div class="field"><label for="student-languages">Biladigan tillar</label><input id="student-languages" name="languages" type="text" placeholder="Masalan: o‘zbek, rus, ingliz"></div>
+            <div class="field"><label for="student-languages">Biladigan tillar</label><input id="student-languages" name="languages" type="text" maxlength="240" placeholder="Masalan: o‘zbek, rus, ingliz"></div>
             <div class="field wide" id="learning-goal"><label for="student-learning-goal">O‘qish maqsadim *</label><textarea id="student-learning-goal" name="learning_goal" minlength="2" maxlength="500" rows="4" required placeholder="Nimani o‘rganmoqchisiz va bu bilim sizga nima uchun kerak?"></textarea><small>2–500 belgi.</small></div>
             <div class="field wide"><label for="student-bio">O‘zim haqimda</label><textarea id="student-bio" name="bio" maxlength="1200" rows="3" placeholder="Qiziqishlaringiz va o‘rganish tajribangiz haqida..."></textarea><small>Majburiy emas, 1 200 belgigacha.</small></div>
-            <div class="field wide"><label for="student-availability">Dars vaqti haqida</label><textarea id="student-availability" name="availability" rows="2" placeholder="Masalan: ish kunlari kechki payt"></textarea><small>Erkin matn. Bu band hozircha bron qilingan jadval emas.</small></div>
+            <div class="field wide"><label for="student-availability">Dars vaqti haqida</label><textarea id="student-availability" name="availability" maxlength="500" rows="2" placeholder="Masalan: ish kunlari kechki payt"></textarea><small>Erkin matn, 500 belgigacha. Bu band hozircha bron qilingan jadval emas.</small></div>
           </div>
           <div class="head" style="margin-top:22px" id="student-subjects"><h2>O‘rganmoqchi bo‘lgan fanlarim *</h2><span class="tag">1–20 ta</span></div>
           <p class="muted">Fanlarni mavjud katalogdan tanlang. Bir xil fan ikki marta qo‘shilmaydi.</p>
@@ -196,7 +196,7 @@
       }
     }catch(_){setStatus("Ta’lim ma’lumotlari bilan bog‘lanib bo‘lmadi.");}
   }
-  form.addEventListener("input",markDirty);
+  form.addEventListener("input",()=>{byId("profile-state").textContent="O‘zgarishlar saqlanmagan.";markDirty();});
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     if(saving)return;
