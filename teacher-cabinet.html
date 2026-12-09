@@ -298,6 +298,16 @@
       setStatus("Katalogga ulanish hozircha mavjud emas. Backend konfiguratsiyasi yoki Supabase SDK yuklanmagan.");
       return;
     }
+    const sessionResult=await window.IDEALAB_AUTH.getSession();
+    if(!sessionResult.ok){
+      setStatus("Akkaunt holatini tekshirib bo‘lmadi. Internet aloqasini tekshirib, sahifani yangilang.");
+      return;
+    }
+    const session=sessionResult.data&&sessionResult.data.session;
+    if(!session||!session.user||!session.user.id){
+      location.replace("auth.html?next="+encodeURIComponent("teacher-cabinet.html"));
+      return;
+    }
     const result=await window.IDEALAB_DATA.listEducationSubjectCatalog();
     if(!result.ok){
       setStatus("Fanlar katalogini yuklab bo‘lmadi. Migratsiya va API ruxsatlari tekshirilishi kerak. Keyinroq qayta urinib ko‘ring.");
