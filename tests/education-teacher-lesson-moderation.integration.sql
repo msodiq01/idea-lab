@@ -71,7 +71,7 @@ end $$;
 
 select set_config('request.jwt.claim.sub','91000000-0000-4000-8000-000000000009',true);
 do $$
-declare queue_count integer; lesson_id uuid;
+declare queue_count integer; lesson_id uuid; public_lessons jsonb;
 begin
  if not public.idea_lab_is_education_moderator() then raise exception 'Moderator role was not detected'; end if;
  select count(*) into queue_count from public.idea_lab_list_pending_education_teacher_lessons();
@@ -92,6 +92,13 @@ begin
  end if;
  if not exists(select 1 from idea_app.education_teacher_lessons where title='Geometriya asoslari' and status='published' and published_at is not null) then
   raise exception 'Approved lesson was not published';
+ end if;
+ public_lessons:=public.idea_lab_list_published_education_lessons(null,24);
+ if jsonb_array_length(public_lessons)<>1 or public_lessons->0->>'title'<>'Geometriya asoslari' then
+  raise exception 'Public catalogue did not return only the approved lesson';
+ end if;
+ if public_lessons->0 ? 'teacher_user_id' or public_lessons->0 ? 'moderation_note' then
+  raise exception 'Public catalogue exposed private lesson workflow fields';
  end if;
 end $$;
 
@@ -122,5 +129,18 @@ begin
   raise exception 'Non-moderator received moderation queue data';
  end if;
 end $$;
+reset role;
+set local role anon;
+do $
+declare public_lessons jsonb;
+begin
+ public_lessons:=public.idea_lab_list_published_education_lessons(null,24);
+ if jsonb_array_length(public_lessons)<>1 or public_lessons->0->>'title'<>'Geometriya asoslari' then
+  raise exception 'Anonymous public catalogue access failed';
+ end if;
+ if has_table_privilege('anon','idea_app.education_teacher_lessons','SELECT') then
+  raise exception 'Anonymous role has unrestricted table SELECT';
+ end if;
+end $;
 reset role;
 rollback;
