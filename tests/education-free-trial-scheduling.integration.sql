@@ -47,7 +47,7 @@ declare
  get_slots oid := 'public.idea_lab_get_my_education_free_trial_slots()'::regprocedure;
  cancel_slot oid := 'public.idea_lab_cancel_my_education_free_trial_slot(uuid)'::regprocedure;
  book_slot oid := 'public.idea_lab_book_education_free_trial(uuid)'::regprocedure;
- cancel_booking oid := 'public.idea_lab_cancel_my_education_free_trial_booking(uuid)'::regprocedure;
+ cancel_booking oid := 'public.idea_lab_cancel_my_education_free_trial_booking(uuid)'::regprocedure;\n my_bookings oid := 'public.idea_lab_get_my_education_free_trial_bookings()'::regprocedure;
 begin
  if not (select relrowsecurity from pg_class where oid='idea_app.education_free_trial_slots'::regclass)
    or not (select relrowsecurity from pg_class where oid='idea_app.education_free_trial_bookings'::regclass) then
@@ -58,21 +58,21 @@ begin
    or has_table_privilege('authenticated','idea_app.education_free_trial_bookings','INSERT') then
    raise exception 'Trial tables must not be directly exposed through Data API grants';
  end if;
- if exists (select 1 from pg_proc where oid in (public_list,create_slot,get_slots,cancel_slot,book_slot,cancel_booking) and prosecdef) then
+ if exists (select 1 from pg_proc where oid in (public_list,create_slot,get_slots,cancel_slot,book_slot,cancel_booking,my_bookings) and prosecdef) then
    raise exception 'Public PostgREST wrappers must remain SECURITY INVOKER';
  end if;
  if has_function_privilege('anon',create_slot,'EXECUTE')
    or has_function_privilege('anon',get_slots,'EXECUTE')
    or has_function_privilege('anon',cancel_slot,'EXECUTE')
    or has_function_privilege('anon',book_slot,'EXECUTE')
-   or has_function_privilege('anon',cancel_booking,'EXECUTE') then
+   or has_function_privilege('anon',cancel_booking,'EXECUTE')\n   or has_function_privilege('anon',my_bookings,'EXECUTE') then
    raise exception 'Anonymous role must not execute private trial booking actions';
  end if;
  if not has_function_privilege('anon',public_list,'EXECUTE')
-   or not has_function_privilege('authenticated',book_slot,'EXECUTE') then
+   or not has_function_privilege('authenticated',book_slot,'EXECUTE')\n   or not has_function_privilege('authenticated',my_bookings,'EXECUTE') then
    raise exception 'Expected trial public listing or authenticated booking grants are missing';
  end if;
- if not (select prosecdef from pg_proc where oid='idea_private.book_education_free_trial(uuid)'::regprocedure)
+ if not (select prosecdef from pg_proc where oid='idea_private.get_my_education_free_trial_bookings()'::regprocedure)\n   or not (select prosecdef from pg_proc where oid='idea_private.book_education_free_trial(uuid)'::regprocedure)
    or not (select prosecdef from pg_proc where oid='idea_private.create_my_education_free_trial_slot(timestamptz,integer,text)'::regprocedure) then
    raise exception 'Internal scheduling transaction functions must be SECURITY DEFINER';
  end if;
@@ -168,6 +168,16 @@ begin
  if booked->>'status'<>'booked' or booked->>'teacher_name'<>'Verified Trial Teacher' then
    raise exception 'Student free trial booking failed';
  end if;
+ my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
+ if jsonb_array_length(my_bookings)<>1
+   or my_bookings->0->>'teacher_name'<>'Verified Trial Teacher'
+   or my_bookings->0->>'status'<>'booked' then
+   raise exception 'Learner booking history did not return their own booked trial';
+ end if;
+ if my_bookings->0 ? 'teacher_user_id' or my_bookings->0 ? 'learner_user_id'
+   or my_bookings->0 ? 'email' or my_bookings->0 ? 'phone' then
+   raise exception 'Private identity or contact fields leaked into learner booking history';
+ end if;
  if jsonb_array_length(public.idea_lab_list_public_education_free_trial_slots(
    'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
  ))<>1 then
@@ -179,6 +189,10 @@ begin
  exception when sqlstate '23505' then null; end;
  -- The booking id is retained only in the private booking table, not in the public listing.
  perform public.idea_lab_cancel_my_education_free_trial_booking((booked->>'booking_id')::uuid);
+ my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
+ if my_bookings->0->>'status'<>'cancelled' then
+   raise exception 'Learner booking history did not retain cancellation state';
+ end if;
  if jsonb_array_length(public.idea_lab_list_public_education_free_trial_slots(
    'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
  ))<>2 then
@@ -202,11 +216,21 @@ begin
  chosen:=(slots->0->>'slot_id')::uuid;
  booked:=public.idea_lab_book_education_free_trial(chosen);
  if booked->>'status'<>'booked' then raise exception 'Second learner could not book reopened slot'; end if;
+ my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
+ if jsonb_array_length(my_bookings)<>1 or my_bookings->0->>'status'<>'booked' then
+   raise exception 'Second learner booking history returned an incorrect result';
+ end if;
  perform set_config('test.free_trial_booking_id',booked->>'booking_id',true);
 end $$;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
-do $$
+do $
+declare my_bookings jsonb;
 begin
+  my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
+  if jsonb_array_length(my_bookings)<>1 or my_bookings->0->>'status'<>'cancelled'
+     or my_bookings->0->>'booking_id'=current_setting('test.free_trial_booking_id') then
+    raise exception 'Learner booking history exposed another learner booking';
+  end if;
   begin
     perform public.idea_lab_cancel_my_education_free_trial_booking(
       current_setting('test.free_trial_booking_id')::uuid
