@@ -36,6 +36,8 @@ test("foundation includes global timezone and localization contracts", () => {
 });
 
 const directoryPage = fs.readFileSync(path.join(__dirname, "..", "education-teachers.html"), "utf8");
+const teacherProfilePage = fs.readFileSync(path.join(__dirname, "..", "education-teacher.html"), "utf8");
+const teacherProfileScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-profile.js"), "utf8");
 const directoryScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-directory.js"), "utf8");
 const directoryMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210190000_idea_lab_education_public_teacher_directory.sql"), "utf8");
 const educationLanding = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
@@ -46,6 +48,7 @@ test("public teacher directory is discoverable and uses the narrow published-onl
   assert.match(directoryPage, /education-teacher-directory\.js/);
   assert.match(directoryScript, /idea_lab_list_public_education_teachers/);
   assert.match(directoryScript, /p_limit: PAGE_SIZE/);
+  assert.match(directoryScript, /education-teacher\.html\?id=/);
   assert.match(directoryMigration, /security definer/i);
   assert.match(directoryMigration, /set search_path = ''/i);
   assert.match(directoryMigration, /l\.status = 'published'/);
@@ -75,4 +78,17 @@ test("teacher directory database fixture covers verified publication and private
   assert.match(integration, /No Published Lesson Teacher/);
   assert.match(integration, /Private owner\/contact data leaked/);
   assert.match(integration, /pagination metadata is inconsistent/);
+});
+
+test("public teacher detail page uses only the safe profile RPC", () => {
+  assert.match(teacherProfilePage, /education-teacher-profile\.js/);
+  assert.match(teacherProfilePage, /teacherProfile/);
+  assert.match(teacherProfileScript, /idea_lab_get_public_education_teacher/);
+  assert.match(teacherProfileScript, /p_teacher_public_id: teacherId/);
+  assert.match(teacherProfileScript, /Tekshiruvdan o‘tgan profil/);
+  assert.match(directoryMigration, /idea_lab_get_public_education_teacher/);
+  assert.match(directoryMigration, /p.teacher_verified = true/);
+  assert.match(directoryMigration, /p.teacher_consent_at is not null/);
+  assert.match(directoryMigration, /l.status = 'published'/);
+  assert.doesNotMatch(teacherProfileScript, /service_role|access_token|refresh_token/i);
 });
