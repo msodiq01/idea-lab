@@ -459,6 +459,55 @@ begin
 end;
 $function$;
 
+create or replace function idea_private.get_my_education_free_trial_bookings()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path=''
+as $function$
+declare
+  v_learner_id uuid:=auth.uid();
+  v_result jsonb;
+begin
+  if v_learner_id is null then
+    raise exception using errcode='28000',message='Authentication required';
+  end if;
+  if not exists (
+    select 1 from idea_app.education_profiles p
+    where p.user_id=v_learner_id and p.role='student'
+  ) then
+    raise exception using errcode='42501',message='Student profile required';
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'booking_id',b.id,
+    'teacher_name',coalesce(p.display_name,'O‘qituvchi'),
+    'starts_at',s.starts_at,
+    'ends_at',s.ends_at,
+    'timezone',s.timezone,
+    'duration_minutes',extract(epoch from (s.ends_at-s.starts_at))/60,
+    'status',b.status,
+    'created_at',b.created_at
+  ) order by s.starts_at desc),'[]'::jsonb)
+  into v_result
+  from idea_app.education_free_trial_bookings b
+  join idea_app.education_free_trial_slots s on s.id=b.slot_id
+  left join idea_app.education_teacher_public_profiles p
+    on p.user_id=b.teacher_user_id
+    and p.publication_state='published'
+    and p.teacher_verified=true
+    and p.moderator_approved_at is not null
+    and p.teacher_consent_at is not null
+    and p.published_at is not null
+  where b.learner_user_id=v_learner_id
+    and s.starts_at>=now()-interval '30 days'
+    and s.starts_at<=now()+interval '180 days';
+
+  return v_result;
+end;
+$function$;
+
 -- Internal functions are callable only through the narrow public wrappers below.
 revoke all on function idea_private.list_public_education_free_trial_slots(uuid,timestamptz,timestamptz,integer)
   from public,anon,authenticated;
@@ -554,6 +603,16 @@ security invoker
 set search_path=''
 as $function$
   select idea_private.cancel_my_education_free_trial_booking($1);
+$function$;
+
+create or replace function public.idea_lab_get_my_education_free_trial_bookings()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path=''
+as $function$
+  select idea_private.get_my_education_free_trial_bookings();
 $function$;
 
 revoke all on function public.idea_lab_list_public_education_free_trial_slots(uuid,timestamptz,timestamptz,integer)
