@@ -20,7 +20,7 @@
   }
 
   async function loadQueue() {
-    if (!client || busy) return;
+    if (!client) return;
     status.textContent = "O‘qituvchi profillari tekshiruv navbati yuklanmoqda…";
     let result;
     try {
