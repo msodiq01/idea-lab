@@ -80,7 +80,7 @@ test("public lesson catalogue is invoker-secured and exposes only published safe
   assert.match(lessonCatalogueMigration, /status='published' and published_at is not null/i);
   assert.match(lessonCatalogueMigration, /for select to anon, authenticated[\s\S]*?using \(status='published' and published_at is not null\)/i);
   assert.match(lessonCatalogueMigration, /security invoker/i);
-  assert.match(lessonCatalogueMigration, /grant select \([\s\S]*?published_at\)[\s\S]*?on idea_app\.education_teacher_lessons to anon, authenticated/i);
+  assert.match(lessonCatalogueMigration, /grant select \([\s\S]*?published_at\s*\)[\s\S]*?on idea_app\.education_teacher_lessons to anon, authenticated/i);
   assert.match(lessonCatalogueMigration, /revoke all on function public\.idea_lab_list_published_education_lessons[\s\S]*?grant execute[\s\S]*?to anon,authenticated/i);
   assert.doesNotMatch(lessonCatalogueMigration, /teacher_user_id|moderation_note|reviewed_by/i);
 });
