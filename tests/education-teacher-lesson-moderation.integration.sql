@@ -131,7 +131,7 @@ begin
 end $$;
 reset role;
 set local role anon;
-do $
+do $$
 declare public_lessons jsonb;
 begin
  public_lessons:=public.idea_lab_list_published_education_lessons(null,24);
@@ -141,6 +141,6 @@ begin
  if has_table_privilege('anon','idea_app.education_teacher_lessons','SELECT') then
   raise exception 'Anonymous role has unrestricted table SELECT';
  end if;
-end $;
+end $$;
 reset role;
 rollback;
