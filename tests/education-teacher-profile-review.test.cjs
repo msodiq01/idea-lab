@@ -38,12 +38,12 @@ test("teacher profile is loaded and saved through the authenticated data gateway
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const reviewScript = scripts.find(source => source.includes("teacher-profile-review-form"));
   assert.ok(reviewScript);
-  assert.match(reviewScript, /IDEALAB_DATA\\.getEducationTeacherProfile/);
-  assert.match(reviewScript, /IDEALAB_DATA\\.saveEducationTeacherProfile/);
-  assert.match(reviewScript, /await window\\.IDEALAB_DATA\\.saveEducationTeacherProfile/);
+  assert.ok(reviewScript.includes("IDEALAB_DATA.getEducationTeacherProfile"));
+  assert.ok(reviewScript.includes("IDEALAB_DATA.saveEducationTeacherProfile"));
+  assert.ok(reviewScript.includes("await window.IDEALAB_DATA.saveEducationTeacherProfile"));
   assert.match(reviewScript, /IDEALAB_TEACHER_SELECT_SUBJECTS/);
   assert.match(reviewScript, /IDEALAB_TEACHER_SELECT_LANGUAGES/);
-  assert.match(reviewScript, /saveButton\\.disabled=true/);
+  assert.ok(reviewScript.includes("saveButton.disabled=true"));
   assert.match(html, /Profil ma’lumotlari serverdan tekshirilmoqda/);
 });
 
@@ -80,7 +80,7 @@ test("structured lesson settings are not written into incompatible legacy text c
 });
 
 test("teacher subject and language selectors expose stable IDs for profile persistence", () => {
-  assert.match(html, /dataset\\.subjectSlug=slug/);
-  assert.match(html, /dataset\\.languageCode=code/);
+  assert.ok(html.includes("dataset.subjectSlug=slug"));
+  assert.ok(html.includes("dataset.languageCode=code"));
   assert.match(html, /idea:teacher-catalog-ready/);
 });
