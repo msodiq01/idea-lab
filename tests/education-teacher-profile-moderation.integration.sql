@@ -103,7 +103,7 @@ select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000002'
 do $$
 declare item record; v_id uuid;
 begin
- select * into item from public.idea_lab_list_pending_education_teacher_profiles() limit 1;
+ select * into item from public.idea_lab_list_pending_education_teacher_profiles() where display_name='Moderation Test Teacher' limit 1;
  v_id:=item.public_id;
  if v_id is null then raise exception 'Resubmitted profile is missing from moderator queue'; end if;
  if not public.idea_lab_review_education_teacher_profile(v_id,true,'') then
