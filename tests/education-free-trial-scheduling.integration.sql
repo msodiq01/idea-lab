@@ -47,7 +47,8 @@ declare
  get_slots oid := 'public.idea_lab_get_my_education_free_trial_slots()'::regprocedure;
  cancel_slot oid := 'public.idea_lab_cancel_my_education_free_trial_slot(uuid)'::regprocedure;
  book_slot oid := 'public.idea_lab_book_education_free_trial(uuid)'::regprocedure;
- cancel_booking oid := 'public.idea_lab_cancel_my_education_free_trial_booking(uuid)'::regprocedure;\n my_bookings oid := 'public.idea_lab_get_my_education_free_trial_bookings()'::regprocedure;
+ cancel_booking oid := 'public.idea_lab_cancel_my_education_free_trial_booking(uuid)'::regprocedure;
+ my_bookings oid := 'public.idea_lab_get_my_education_free_trial_bookings()'::regprocedure;
 begin
  if not (select relrowsecurity from pg_class where oid='idea_app.education_free_trial_slots'::regclass)
    or not (select relrowsecurity from pg_class where oid='idea_app.education_free_trial_bookings'::regclass) then
@@ -65,14 +66,17 @@ begin
    or has_function_privilege('anon',get_slots,'EXECUTE')
    or has_function_privilege('anon',cancel_slot,'EXECUTE')
    or has_function_privilege('anon',book_slot,'EXECUTE')
-   or has_function_privilege('anon',cancel_booking,'EXECUTE')\n   or has_function_privilege('anon',my_bookings,'EXECUTE') then
+   or has_function_privilege('anon',cancel_booking,'EXECUTE')
+   or has_function_privilege('anon',my_bookings,'EXECUTE') then
    raise exception 'Anonymous role must not execute private trial booking actions';
  end if;
  if not has_function_privilege('anon',public_list,'EXECUTE')
-   or not has_function_privilege('authenticated',book_slot,'EXECUTE')\n   or not has_function_privilege('authenticated',my_bookings,'EXECUTE') then
+   or not has_function_privilege('authenticated',book_slot,'EXECUTE')
+   or not has_function_privilege('authenticated',my_bookings,'EXECUTE') then
    raise exception 'Expected trial public listing or authenticated booking grants are missing';
  end if;
- if not (select prosecdef from pg_proc where oid='idea_private.get_my_education_free_trial_bookings()'::regprocedure)\n   or not (select prosecdef from pg_proc where oid='idea_private.book_education_free_trial(uuid)'::regprocedure)
+ if not (select prosecdef from pg_proc where oid='idea_private.get_my_education_free_trial_bookings()'::regprocedure)
+   or not (select prosecdef from pg_proc where oid='idea_private.book_education_free_trial(uuid)'::regprocedure)
    or not (select prosecdef from pg_proc where oid='idea_private.create_my_education_free_trial_slot(timestamptz,integer,text)'::regprocedure) then
    raise exception 'Internal scheduling transaction functions must be SECURITY DEFINER';
  end if;
