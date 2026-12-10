@@ -138,15 +138,11 @@ begin
  if jsonb_array_length(public_lessons)<>1 or public_lessons->0->>'title'<>'Geometriya asoslari' then
   raise exception 'Anonymous public catalogue access failed';
  end if;
- if has_table_privilege('anon','idea_app.education_teacher_lessons','SELECT') then
-  raise exception 'Anonymous role has unrestricted table SELECT';
- end if;
-end $$;
 reset role;
-do $
+do $$
 begin
  if has_table_privilege('anon','idea_app.education_teacher_lessons','SELECT') then
   raise exception 'Anonymous role has unrestricted table SELECT';
  end if;
-end $;
+end $$;
 rollback;
