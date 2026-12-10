@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="IDEA LAB Education — o‘qituvchining ochiq profili va tasdiqlangan darslari.">
+  <title>O‘qituvchi profili | IDEA LAB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090b16;--panel:#111629;--line:rgba(255,255,255,.09);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--violet:#6f45df;--cyan:#65d8e8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 88% 0%,rgba(112,69,223,.18),transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(1050px,92%);margin-inline:auto}
+    .top{border-bottom:1px solid var(--line);background:rgba(8,11,22,.88);backdrop-filter:blur(15px)}.top-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-size:19px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--purple)}.back{font-size:12px;color:#c7b2ff;font-weight:750}
+    .status{font-size:11px;color:var(--muted);padding:22px 0 8px;min-height:50px}.profile{padding:12px 0 30px}.profile-card{display:grid;grid-template-columns:112px 1fr;gap:22px;align-items:center;padding:25px;border:1px solid rgba(150,103,255,.25);border-radius:22px;background:radial-gradient(circle at 100% 0%,rgba(150,103,255,.15),transparent 40%),linear-gradient(140deg,#171b34,#101629)}.avatar{width:112px;height:112px;border-radius:28px;background:linear-gradient(140deg,#986bff,#5834bd);display:grid;place-items:center;font-size:38px;font-weight:900;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#c4a9ff;font-weight:850}.profile h1{font-size:clamp(25px,4vw,39px);line-height:1.12;letter-spacing:-1.4px;margin:7px 0}.verified{display:inline-flex;padding:4px 9px;border-radius:30px;background:rgba(101,216,232,.09);color:#8fe1eb;font-size:9px;font-weight:850}.profile-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pill{font-size:10px;padding:6px 9px;border-radius:20px;background:rgba(255,255,255,.06);color:#d9dced}
+    .section{padding:18px 0 25px}.section-head{margin-bottom:14px}.section-head h2{font-size:20px;margin:4px 0}.section-head p{font-size:11px;color:var(--muted);margin:0}.bio{padding:20px;border:1px solid var(--line);border-radius:17px;background:rgba(17,22,41,.88);font-size:13px;color:#d6d9e8;white-space:pre-wrap;overflow-wrap:anywhere}.details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:13px}.detail{padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025)}.detail b{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}.detail span{font-size:12px;font-weight:750;overflow-wrap:anywhere}
+    .lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lesson{padding:19px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(23,29,53,.96),rgba(15,20,38,.96));min-width:0}.lesson h3{font-size:15px;margin:0 0 7px}.lesson p{font-size:11px;color:#c1c7d9;margin:0 0 11px;overflow-wrap:anywhere}.lesson-meta{display:flex;gap:6px;flex-wrap:wrap}.lesson-meta span{font-size:9px;padding:4px 7px;border-radius:20px;background:rgba(255,255,255,.06);color:#d7d9e5}.empty{padding:28px 18px;border:1px dashed rgba(150,103,255,.35);border-radius:16px;text-align:center;color:var(--muted);font-size:12px;grid-column:1/-1}.notice{margin:8px 0 38px;padding:14px 16px;border-left:3px solid var(--purple);border-radius:8px;background:rgba(150,103,255,.06);color:var(--muted);font-size:10px}.footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:10px}
+    @media(max-width:650px){.profile-card{grid-template-columns:1fr;gap:14px;padding:19px}.avatar{width:82px;height:82px;border-radius:22px;font-size:28px}.details{grid-template-columns:1fr 1fr}.lessons{grid-template-columns:1fr}.top-inner{min-height:62px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body data-module="education">
+  <header class="top"><div class="wrap top-inner"><a class="brand" href="education.html">IDEA <span>LAB</span></a><a class="back" href="education-teachers.html">← O‘qituvchilar katalogi</a></div></header>
+  <main class="wrap" id="il-main-content">
+    <p class="status" id="profileStatus" role="status" aria-live="polite">O‘qituvchi profili yuklanmoqda…</p>
+    <section class="profile" id="teacherProfile" hidden>
+      <div class="profile-card">
+        <div class="avatar" id="teacherAvatar">U</div>
+        <div><div class="eyebrow">IDEA LAB · OCHIQ O‘QITUVCHI PROFILI</div><h1 id="teacherName">O‘qituvchi</h1><span class="verified">Tekshiruvdan o‘tgan profil</span><div class="profile-meta" id="teacherSubjects"></div></div>
+      </div>
+      <div class="section">
+        <div class="section-head"><h2>Ustoz haqida</h2><p>O‘qituvchining ommaviy profilida ko‘rsatishga rozilik bergan ma’lumotlari.</p></div>
+        <div class="bio" id="teacherBio"></div>
+        <div class="details" id="teacherDetails"></div>
+      </div>
+    </section>
+    <section class="section" id="lessonSection" hidden>
+      <div class="section-head"><h2>Nashrga tasdiqlangan darslar</h2><p>Faqat moderator tasdiqlagan ochiq darslar ko‘rsatiladi.</p></div>
+      <div class="lessons" id="teacherLessons"></div>
+    </section>
+    <p class="notice" id="nextStepNotice" hidden>Darsga yozilish, bepul jonli sinov darsini band qilish va tanishuv videosini ko‘rish imkoniyatlari keyingi bosqichda ulanadi. Hozircha bu sahifa faqat tasdiqlangan ochiq profil va darslarni ko‘rsatadi.</p>
+  </main>
+  <footer class="footer"><div class="wrap">IDEA LAB · Ta’lim va ilm-fan · G‘oyalardan natijalargacha</div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
+  <script src="assets/idea-config.js" defer></script>
+  <script src="assets/education-teacher-profile.js" defer></script>
+  <script src="assets/idea-shell.js" defer></script>
+</body>
+</html>
