@@ -210,7 +210,7 @@
       </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
         <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Shaxsiy qoralamalar</span></div>
-        <p class="subject-hint">Dars ma’lumotlarini kiriting va qoralama sifatida saqlang. Hozircha bu darslar ommaga chiqmaydi va o‘quvchilar yozila olmaydi.</p>
+        <p class="subject-hint">Darsni qoralama sifatida saqlang, keyin moderator tekshiruviga yuboring. Faqat tasdiqlangan darslar keyingi ommaviy katalog bosqichiga o‘tadi.</p>
         <form id="teacher-lesson-form" novalidate>
           <input type="hidden" id="teacher-lesson-id">
           <div class="profile-form-grid">
@@ -229,9 +229,15 @@
         </form>
         <div id="teacher-lesson-list" class="content" aria-live="polite"><div class="empty">Darslar yuklanmoqda…</div></div>
       </article>
+      <article class="content-card" id="teacher-moderation-panel" hidden aria-labelledby="teacher-moderation-title">
+        <div class="card-head"><h2 id="teacher-moderation-title">Darslar tekshiruvi</h2><span class="tag">Moderatorlar uchun</span></div>
+        <p class="subject-hint">Faqat vakolatli moderatorlar yuborilgan darslarni ko‘radi. Tasdiqlash darsni keyingi ommaviy katalog bosqichiga tayyorlaydi.</p>
+        <p class="subject-hint" id="teacher-moderation-status" role="status" aria-live="polite">Tekshiruv navbati yuklanmoqda…</p>
+        <div id="teacher-moderation-list" class="content" aria-live="polite"><div class="empty">Tekshiruv navbati yuklanmoqda…</div></div>
+      </article>
       <article class="content-card">
         <div class="card-head"><h2>Keyingi qadam</h2><span class="tag">Hozircha yopiq</span></div>
-        <div class="next"><div><b>Darslarni yaratish va boshqarish</b><span>Profil, dars formatlari va haftalik jadval tayyor. Keyingi bosqichda dars e’lonlari, yozilishlar va o‘quvchilar bilan ishlash jarayoni ulanadi.</span></div><button type="button" disabled>Keyingi bosqich</button></div>
+        <div class="next"><div><b>Darslarni yaratish va boshqarish</b><span>Keyingi bosqichda moderator tasdiqlagan darslarni o‘quvchi katalogida ko‘rsatish va darsga yozilish jarayoni ulanadi.</span></div><button type="button" disabled>Keyingi bosqich</button></div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Kabinet bo‘limlari</h2><span class="tag">Rejalashtirilgan tuzilma</span></div>
@@ -648,17 +654,25 @@
   }
   format.addEventListener("change",()=>renderDurations());
   renderDurations();
+  const moderationPanel=byId("teacher-moderation-panel");
+  const moderationStatus=byId("teacher-moderation-status");
+  const moderationList=byId("teacher-moderation-list");
+  const editableStatuses=new Set(["draft","needs_changes"]);
+  const statusLabels={draft:"Qoralama",submitted:"Tekshiruvda",needs_changes:"Tahrir talab qilinadi",published:"Tasdiqlangan",archived:"Arxivlangan"};
   function card(lesson){
     const panel=document.createElement("article");panel.className="content-card";
     const head=document.createElement("div");head.className="card-head";
     const title=document.createElement("h2");title.textContent=lesson.title;
-    const tag=document.createElement("span");tag.className="tag";tag.textContent=lesson.status==="archived"?"Arxivlangan":"Qoralama";
+    const tag=document.createElement("span");tag.className="tag";tag.textContent=statusLabels[lesson.status]||"Holati noma’lum";
     head.append(title,tag);
     const info=document.createElement("p");info.className="subject-hint";
     info.textContent=[lesson.subject_slug,lesson.format,lesson.delivery,lesson.duration_minutes+" daqiqa",lesson.capacity===null?"Individual":lesson.capacity+" kishi"].join(" · ");
     const summary=document.createElement("p");summary.textContent=lesson.summary;
     panel.append(head,info,summary);
-    if(lesson.status==="draft"){
+    if(lesson.status==="needs_changes"&&lesson.moderation_note){
+      const note=document.createElement("p");note.className="notice";note.textContent="Moderator izohi: "+lesson.moderation_note;panel.append(note);
+    }
+    if(editableStatuses.has(lesson.status)){
       const actions=document.createElement("div");actions.className="profile-actions";
       const edit=document.createElement("button");edit.type="button";edit.className="profile-primary";edit.textContent="Tahrirlash";
       edit.addEventListener("click",()=>{
@@ -672,8 +686,16 @@
         byId("teacher-lesson-delivery").value=lesson.delivery;
         if(lesson.capacity!==null)capacity.value=String(lesson.capacity);
         byId("teacher-lesson-save").textContent="O‘zgarishlarni saqlash";
-        status.textContent="Qoralama tahrirlash uchun ochildi.";
+        status.textContent="Dars tahrirlash uchun ochildi.";
         form.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="Tekshiruvga yuborish";
+      submit.addEventListener("click",async()=>{
+        submit.disabled=true;status.textContent="Dars moderator tekshiruviga yuborilmoqda…";
+        const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
+        submit.disabled=false;
+        if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
+        status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
       });
       const archive=document.createElement("button");archive.type="button";archive.className="profile-primary";archive.textContent="Arxivlash";
       archive.addEventListener("click",async()=>{
@@ -683,8 +705,41 @@
         if(!result.ok){status.textContent=result.error?.message||"Dars arxivlanmadi.";return;}
         status.textContent="Dars arxivlandi.";await loadLessons();
       });
-      actions.append(edit,archive);panel.append(actions);
+      actions.append(edit,submit,archive);panel.append(actions);
+    }else if(lesson.status==="submitted"){
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tekshiruvida. Tekshiruv tugaguncha uni tahrirlab bo‘lmaydi.";panel.append(note);
+    }else if(lesson.status==="published"){
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Moderator tasdiqladi. O‘quvchilar katalogida ko‘rsatish keyingi bosqichda ulanadi.";panel.append(note);
     }
+    return panel;
+  }
+  function moderationCard(lesson){
+    const panel=document.createElement("article");panel.className="content-card";
+    const title=document.createElement("h3");title.textContent=lesson.title;
+    const meta=document.createElement("p");meta.className="subject-hint";
+    meta.textContent=[lesson.subject_slug,lesson.lesson_format,lesson.delivery,lesson.duration_minutes+" daqiqa",lesson.capacity===null?"Individual":lesson.capacity+" kishi","O‘qituvchi ID: "+lesson.teacher_user_id].join(" · ");
+    const summary=document.createElement("p");summary.textContent=lesson.summary;
+    const description=document.createElement("p");description.textContent=lesson.description;
+    const noteWrap=document.createElement("div");noteWrap.className="profile-field";
+    const label=document.createElement("label");label.textContent="Qayta ishlash izohi (rad etishda majburiy)";
+    const note=document.createElement("textarea");note.rows=3;note.minLength=5;note.maxLength=1000;note.placeholder="Nimalarni to‘g‘rilash kerak?";
+    noteWrap.append(label,note);
+    const actions=document.createElement("div");actions.className="profile-actions";
+    const approve=document.createElement("button");approve.type="button";approve.className="profile-primary";approve.textContent="Tasdiqlash";
+    const revise=document.createElement("button");revise.type="button";revise.className="profile-primary";revise.textContent="Tuzatishga qaytarish";
+    const decide=async(approved)=>{
+      if(!approved&&note.value.trim().length<5){moderationStatus.textContent="Qaytarish izohi kamida 5 belgidan iborat bo‘lishi kerak.";note.focus();return;}
+      approve.disabled=true;revise.disabled=true;moderationStatus.textContent="Moderator qarori saqlanmoqda…";
+      const result=await window.IDEALAB_DATA.reviewEducationTeacherLesson({lessonId:lesson.lesson_id,approve:approved,note:note.value});
+      approve.disabled=false;revise.disabled=false;
+      if(!result.ok){moderationStatus.textContent=result.error?.message||"Moderator qarori saqlanmadi.";return;}
+      moderationStatus.textContent=approved?"Dars tasdiqlandi.":"Dars o‘qituvchiga tuzatish uchun qaytarildi.";
+      await loadModeratorQueue();
+    };
+    approve.addEventListener("click",()=>decide(true));
+    revise.addEventListener("click",()=>decide(false));
+    actions.append(approve,revise);
+    panel.append(title,meta,summary,description,noteWrap,actions);
     return panel;
   }
   let subjectsReady=false;
@@ -706,14 +761,26 @@
     const result=await window.IDEALAB_DATA.getEducationTeacherLessons();
     if(!result.ok){list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=result.error?.message||"Darslarni yuklab bo‘lmadi.";list.append(empty);return;}
     list.replaceChildren();
-    if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha dars qoralamalari yo‘q. Birinchi darsingizni yarating.";list.append(empty);return;}
+    if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha darslar yo‘q. Birinchi darsingizni yarating.";list.append(empty);return;}
     result.data.forEach(lesson=>list.append(card(lesson)));
+  }
+  async function loadModeratorQueue(){
+    if(!moderationPanel||!moderationStatus||!moderationList)return;
+    const access=await window.IDEALAB_DATA.isEducationModerator();
+    if(!access.ok||access.data!==true){moderationPanel.hidden=true;return;}
+    moderationPanel.hidden=false;
+    const result=await window.IDEALAB_DATA.listPendingEducationTeacherLessons();
+    if(!result.ok){moderationStatus.textContent=result.error?.message||"Tekshiruv navbatini yuklab bo‘lmadi.";return;}
+    moderationList.replaceChildren();
+    if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha tekshiruvga yuborilgan dars yo‘q.";moderationList.append(empty);}
+    else result.data.forEach(lesson=>moderationList.append(moderationCard(lesson)));
+    moderationStatus.textContent=result.data.length+" ta dars moderator tekshiruvida.";
   }
   async function loadLessonsAndSubjects(){
     if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
     subjectsReady=await loadSubjects();
-    await loadLessons();
-    if(subjectsReady)status.textContent="Darslaringiz serverdan yuklandi. Yangi dars qoralamasini yaratishingiz mumkin.";
+    await Promise.all([loadLessons(),loadModeratorQueue()]);
+    if(subjectsReady)status.textContent="Darslaringiz serverdan yuklandi. Qoralama yaratish yoki tekshiruvga yuborish mumkin.";
   }
   form.addEventListener("submit",async event=>{
     event.preventDefault();
