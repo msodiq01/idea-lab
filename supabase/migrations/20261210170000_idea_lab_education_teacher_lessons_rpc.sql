@@ -5,6 +5,7 @@ begin;
 create table if not exists idea_app.education_teacher_lessons (
   id uuid primary key default gen_random_uuid(),
   teacher_user_id uuid not null,
+  teacher_role text not null default 'teacher' check (teacher_role='teacher'),
   title text not null,
   subject_slug text not null,
   summary text not null,
@@ -18,7 +19,7 @@ create table if not exists idea_app.education_teacher_lessons (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint education_teacher_lessons_teacher_fk
-    foreign key (teacher_user_id) references idea_app.education_profiles(user_id) on delete cascade,
+    foreign key (teacher_user_id, teacher_role) references idea_app.education_profiles(user_id, role) on delete cascade,
   constraint education_teacher_lessons_title check (char_length(trim(title)) between 5 and 120),
   constraint education_teacher_lessons_summary check (char_length(trim(summary)) between 10 and 240),
   constraint education_teacher_lessons_description check (char_length(trim(description)) between 30 and 4000),
@@ -69,7 +70,7 @@ create policy education_teacher_lessons_owner_update
 revoke all on table idea_app.education_teacher_lessons from public, anon, authenticated;
 grant usage on schema idea_app to authenticated;
 grant select on idea_app.education_teacher_lessons to authenticated;
-grant insert (teacher_user_id,title,subject_slug,summary,description,level,lesson_format,delivery,duration_minutes,capacity,status)
+grant insert (teacher_user_id,teacher_role,title,subject_slug,summary,description,level,lesson_format,delivery,duration_minutes,capacity,status)
   on idea_app.education_teacher_lessons to authenticated;
 grant update (title,subject_slug,summary,description,level,lesson_format,delivery,duration_minutes,capacity,status,updated_at)
   on idea_app.education_teacher_lessons to authenticated;
