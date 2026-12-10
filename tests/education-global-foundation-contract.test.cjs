@@ -85,7 +85,7 @@ test("public teacher detail page uses only the safe profile RPC", () => {
   assert.match(teacherProfilePage, /teacherProfile/);
   assert.match(teacherProfileScript, /idea_lab_get_public_education_teacher/);
   assert.match(teacherProfileScript, /p_teacher_public_id: teacherId/);
-  assert.match(teacherProfileScript, /Tekshiruvdan o‘tgan profil/);
+  assert.match(teacherProfilePage, /Tekshiruvdan o‘tgan profil/);
   assert.match(directoryMigration, /idea_lab_get_public_education_teacher/);
   assert.match(directoryMigration, /p.teacher_verified = true/);
   assert.match(directoryMigration, /p.teacher_consent_at is not null/);
