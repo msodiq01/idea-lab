@@ -196,10 +196,10 @@
         <p class="subject-hint">Muloqot qila oladigan tillaringizni belgilang. Tanlov asosiy profilni saqlash tugmasi bilan serverga yoziladi.</p>
         <label class="language-search-label" for="language-search">Tilni qidiring</label>
         <input id="language-search" type="search" placeholder="Masalan, ingliz tili…" autocomplete="off">
-        <p class="subject-count" id="language-count" aria-live="polite">0 / 10 ta til tanlandi</p>
+        <p class="subject-count" id="language-count" aria-live="polite">0 / 8 ta til tanlandi</p>
         <div class="selected-subjects" id="selected-languages" aria-label="Tanlangan tillar"></div>
         <div class="language-list" id="language-list" aria-label="Tillar ro‘yxati"></div>
-        <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 10 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
+        <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 8 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
         <p class="subject-hint" id="language-save-note" role="status">Til tanlovi asosiy profil bilan birga serverga saqlanadi.</p>
       </article>
       <article class="content-card" id="lesson-formats-panel" aria-labelledby="lesson-formats-title">
@@ -447,13 +447,13 @@
     }else filtered.forEach(([code,label])=>{
       const button=document.createElement("button");button.type="button";
       button.className="language-choice";button.setAttribute("aria-pressed",String(selected.has(code)));
-      button.disabled=!selected.has(code)&&selected.size>=10;
+      button.disabled=!selected.has(code)&&selected.size>=8;
       const name=document.createElement("span");name.textContent=label;
       const mark=document.createElement("span");mark.setAttribute("aria-hidden","true");
       mark.textContent=selected.has(code)?"✓":"＋";button.append(name,mark);
       button.addEventListener("click",()=>{
         if(selected.has(code))selected.delete(code);
-        else if(selected.size<10)selected.set(code,label);
+        else if(selected.size<8)selected.set(code,label);
         render();
       });
       list.append(button);
@@ -470,7 +470,7 @@
     count.textContent=selected.size+" / 10 ta til tanlandi";
     window.IDEALAB_TEACHER_SELECT_LANGUAGES=codes=>{
       selected.clear();
-      (Array.isArray(codes)?codes:[]).forEach(code=>{const item=options.find(option=>option[0]===code);if(item&&selected.size<10)selected.set(code,item[1]);});
+      (Array.isArray(codes)?codes:[]).forEach(code=>{const item=options.find(option=>option[0]===code);if(item&&selected.size<8)selected.set(code,item[1]);});
       render();
     };
   }
