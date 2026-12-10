@@ -39,7 +39,18 @@
   function renderTeacher(teacher) {
     const card = node("article", "teacher");
     const top = node("div", "teacher-top");
-    top.append(node("div", "avatar", initials(teacher.display_name)));
+    const avatar = node("div", "avatar", initials(teacher.display_name));
+    const avatarUrl = String(teacher.avatar_public_url || "");
+    if (avatarUrl.startsWith("https://")) {
+      const image = document.createElement("img");
+      image.src = avatarUrl;
+      image.alt = "";
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      avatar.replaceChildren(image);
+    }
+    top.append(avatar);
     const identity = node("div");
     identity.append(
       node("h3", "", teacher.display_name || "O‘qituvchi"),
@@ -59,14 +70,13 @@
     if (subjects.length > 7) chips.append(node("span", "chip", "+" + (subjects.length - 7)));
     card.append(chips);
 
-    if (teacher.bio) card.append(node("p", "", teacher.bio));
-    if (teacher.teaching_method) {
-      const method = node("p", "");
-      method.append(node("strong", "", "Yondashuv: "), document.createTextNode(teacher.teaching_method));
-      card.append(method);
-    }
+    if (teacher.biography) card.append(node("p", "", teacher.biography));
 
-    const languages = String(teacher.languages || "").trim();
+    const formatLabels = { individual: "Individual", group: "Guruh", both: "Individual va guruh" };
+    const format = formatLabels[teacher.lesson_format] || "Dars formati ko‘rsatilmagan";
+    card.append(node("p", "meta", "Dars formati: " + format));
+
+    const languages = Array.isArray(teacher.teaching_languages) ? teacher.teaching_languages.join(", ") : "";
     if (languages) card.append(node("p", "meta", "Tillar: " + languages));
 
     const foot = node("div", "teacher-foot");
