@@ -38,7 +38,8 @@ test("teacher language selector provides search, remove, and accessible selectio
 });
 
 test("teacher language selector does not write to Supabase or profile tables", () => {
-  const languageScript = html.split("<script>").slice(-1)[0].split("</script>")[0];
+  const languageScript = html.split("<script>").slice(1).map(part => part.split("</script>")[0]).find(source => source.includes("const options=["));
+  assert.ok(languageScript);
   assert.doesNotMatch(languageScript, /IDEALAB_DATA|IDEALAB_AUTH|education_profiles|\.insert\(|\.update\(|\.upsert\(/);
   assert.match(html, /Tanlov hozircha serverga yuborilmaydi/);
 });
