@@ -521,6 +521,8 @@ revoke all on function idea_private.book_education_free_trial(uuid)
   from public,anon,authenticated;
 revoke all on function idea_private.cancel_my_education_free_trial_booking(uuid)
   from public,anon,authenticated;
+revoke all on function idea_private.get_my_education_free_trial_bookings()
+  from public,anon,authenticated;
 
 grant usage on schema idea_private to anon,authenticated;
 grant execute on function idea_private.list_public_education_free_trial_slots(uuid,timestamptz,timestamptz,integer)
@@ -534,6 +536,8 @@ grant execute on function idea_private.cancel_my_education_free_trial_slot(uuid)
 grant execute on function idea_private.book_education_free_trial(uuid)
   to authenticated;
 grant execute on function idea_private.cancel_my_education_free_trial_booking(uuid)
+  to authenticated;
+grant execute on function idea_private.get_my_education_free_trial_bookings()
   to authenticated;
 
 create or replace function public.idea_lab_list_public_education_free_trial_slots(
@@ -627,6 +631,8 @@ revoke all on function public.idea_lab_book_education_free_trial(uuid)
   from public,anon,authenticated;
 revoke all on function public.idea_lab_cancel_my_education_free_trial_booking(uuid)
   from public,anon,authenticated;
+revoke all on function public.idea_lab_get_my_education_free_trial_bookings()
+  from public,anon,authenticated;
 
 grant execute on function public.idea_lab_list_public_education_free_trial_slots(uuid,timestamptz,timestamptz,integer)
   to anon,authenticated;
@@ -639,6 +645,8 @@ grant execute on function public.idea_lab_cancel_my_education_free_trial_slot(uu
 grant execute on function public.idea_lab_book_education_free_trial(uuid)
   to authenticated;
 grant execute on function public.idea_lab_cancel_my_education_free_trial_booking(uuid)
+  to authenticated;
+grant execute on function public.idea_lab_get_my_education_free_trial_bookings()
   to authenticated;
 
 comment on table idea_app.education_free_trial_slots is
