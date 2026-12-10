@@ -143,8 +143,8 @@
             <div class="profile-field profile-field-wide"><label for="teacher-bio">Qisqacha tanishtiruv</label><textarea id="teacher-bio" name="bio" maxlength="600" rows="4" placeholder="O‘quvchilarga qanday yordam berishingiz haqida..."></textarea><small>Majburiy emas, 600 belgigacha (ommaviy profil chegarasi).</small></div>
             <div class="profile-field profile-field-wide"><label for="teacher-qualifications">Malaka va ta’lim haqida ma’lumot *</label><textarea id="teacher-qualifications" name="qualifications" minlength="2" maxlength="1500" rows="4" required placeholder="Ta’limingiz, malakangiz va tegishli tajribangiz..."></textarea><small>2–1 500 belgi. Bu ma’lumot maxfiy ko‘rib chiqish uchun mo‘ljallangan.</small></div>
           </div>
-          <p id="profile-form-status" class="subject-hint" role="status" aria-live="polite">Ma’lumotlar faqat ushbu sahifa xotirasida. Hozircha serverga saqlanmaydi.</p>
-          <div class="profile-actions"><button type="submit" class="profile-primary">Ma’lumotlarni ko‘rib chiqish</button></div>
+          <p id="profile-form-status" class="subject-hint" role="status" aria-live="polite">Profil ma’lumotlari serverdan tekshirilmoqda…</p>
+          <div class="profile-actions"><button type="submit" class="profile-primary">Saqlash va ko‘rib chiqish</button></div>
         </form>
         <section id="teacher-profile-preview" class="profile-preview" hidden aria-labelledby="teacher-preview-title">
           <div class="card-head"><h3 id="teacher-preview-title">Yakuniy ko‘rib chiqish</h3><span class="tag">Mahalliy ko‘rinish</span></div>
@@ -287,7 +287,7 @@
       const remove=document.createElement("button");remove.type="button";
       remove.className="remove-subject";remove.setAttribute("aria-label",localeLabel(row,"subject")+" fanini olib tashlash");
       remove.textContent="×";remove.addEventListener("click",()=>{selected.delete(slug);render();});
-      chip.append(label,remove);selectedBox.append(chip);
+      chip.dataset.subjectSlug=slug;chip.append(label,remove);selectedBox.append(chip);
     });
     count.textContent=selected.size+" / 20 ta fan tanlandi";
   }
@@ -319,6 +319,13 @@
       .sort((a,b)=>a.sort-b.sort);
     categories.forEach(item=>{const option=document.createElement("option");option.value=item.slug;option.textContent=item.label;category.append(option);});
     status.hidden=true;controls.hidden=false;render();
+    window.IDEALAB_TEACHER_CATALOG_READY=true;
+    window.IDEALAB_TEACHER_SELECT_SUBJECTS=slugs=>{
+      selected.clear();
+      (Array.isArray(slugs)?slugs:[]).forEach(slug=>{const row=catalog.find(item=>item.subject_slug===slug);if(row&&selected.size<20)selected.set(slug,row);});
+      render();
+    };
+    window.dispatchEvent(new Event("idea:teacher-catalog-ready"));
   }
   search.addEventListener("input",render);
   category.addEventListener("change",render);
@@ -367,9 +374,14 @@
       const remove=document.createElement("button");remove.type="button";remove.className="remove-subject";
       remove.textContent="×";remove.setAttribute("aria-label",label+" ni olib tashlash");
       remove.addEventListener("click",()=>{selected.delete(code);render();});
-      chip.append(name,remove);selectedBox.append(chip);
+      chip.dataset.languageCode=code;chip.append(name,remove);selectedBox.append(chip);
     });
     count.textContent=selected.size+" / 10 ta til tanlandi";
+    window.IDEALAB_TEACHER_SELECT_LANGUAGES=codes=>{
+      selected.clear();
+      (Array.isArray(codes)?codes:[]).forEach(code=>{const item=options.find(option=>option[0]===code);if(item&&selected.size<10)selected.set(code,item[1]);});
+      render();
+    };
   }
   if(search&&list&&selectedBox&&count){search.addEventListener("input",render);render();}
 })();
@@ -534,63 +546,87 @@
   const status=document.getElementById("profile-form-status");
   if(!form||!preview||!publicBox||!privateBox||!status)return;
   const fields={
-    name:form.elements.display_name,
-    bio:form.elements.bio,
-    experience:form.elements.experience_years,
-    method:form.elements.teaching_method,
-    qualifications:form.elements.qualifications
+    name:form.elements.display_name,bio:form.elements.bio,experience:form.elements.experience_years,
+    method:form.elements.teaching_method,qualifications:form.elements.qualifications
   };
   const clean=value=>String(value||"").trim();
   function addPair(target,label,value){
     const dt=document.createElement("dt");dt.textContent=label;
-    const dd=document.createElement("dd");dd.textContent=value||"Kiritilmagan";
-    target.append(dt,dd);
+    const dd=document.createElement("dd");dd.textContent=value||"Kiritilmagan";target.append(dt,dd);
+  }
+  function selectedValues(id,attribute){
+    const box=document.getElementById(id);
+    return box?Array.from(box.children).map(node=>node.dataset[attribute]).filter(Boolean):[];
   }
   function selectedLabels(id){
     const box=document.getElementById(id);
-    if(!box)return [];
-    return Array.from(box.children).map(node=>node.textContent.replace(/[×✕＋]/g,"").trim()).filter(Boolean);
+    return box?Array.from(box.children).map(node=>node.textContent.replace(/[×✕＋]/g,"").trim()).filter(Boolean):[];
   }
   function showValidation(message,field){
     status.textContent=message;
     if(field){field.focus();field.setAttribute("aria-invalid","true");}
   }
+  async function loadProfile(){
+    if(!window.IDEALAB_DATA||typeof window.IDEALAB_DATA.getEducationTeacherProfile!=="function"){
+      status.textContent="Profil server xizmatiga ulanmagan. Sahifani yangilang yoki keyinroq urinib ko‘ring.";return;
+    }
+    const result=await window.IDEALAB_DATA.getEducationTeacherProfile();
+    if(!result.ok){status.textContent=result.error?.message||"Profilni serverdan yuklab bo‘lmadi.";return;}
+    const profile=result.data;
+    if(!profile){status.textContent="Hozircha saqlangan profil yo‘q. Ma’lumotlarni kiriting va saqlang.";return;}
+    fields.name.value=profile.display_name||"";fields.bio.value=profile.bio||"";
+    fields.experience.value=String(profile.experience_years??0);
+    fields.method.value=profile.teaching_method||"";fields.qualifications.value=profile.qualifications||"";
+    if(!window.IDEALAB_TEACHER_CATALOG_READY){
+      await new Promise(resolve=>window.addEventListener("idea:teacher-catalog-ready",resolve,{once:true}));
+    }
+    window.IDEALAB_TEACHER_SELECT_SUBJECTS?.(profile.subjects||[]);
+    const languages=(profile.languages||"").split(",").map(x=>x.trim()).filter(Boolean);
+    window.IDEALAB_TEACHER_SELECT_LANGUAGES?.(languages);
+    status.textContent="Saqlangan profil serverdan yuklandi. O‘zgartirib qayta saqlashingiz mumkin.";
+  }
   Object.values(fields).forEach(field=>field.addEventListener("input",()=>field.removeAttribute("aria-invalid")));
-  form.addEventListener("submit",event=>{
+  form.addEventListener("submit",async event=>{
     event.preventDefault();
-    const name=clean(fields.name.value),bio=clean(fields.bio.value);
-    const experience=fields.experience.value;
+    const name=clean(fields.name.value),bio=clean(fields.bio.value),experience=fields.experience.value;
     const method=clean(fields.method.value),qualifications=clean(fields.qualifications.value);
-    if(name.length<2||name.length>100)return showValidation("Ommaviy profil uchun ism va familiya 2–100 belgi bo‘lishi kerak.",fields.name);
+    if(name.length<2||name.length>100)return showValidation("Ism va familiya 2–100 belgi bo‘lishi kerak.",fields.name);
     if(experience===""||!Number.isInteger(Number(experience))||Number(experience)<0||Number(experience)>60)
       return showValidation("Tajriba 0–60 oralig‘idagi butun son bo‘lishi kerak.",fields.experience);
     if(method.length<2||method.length>300)return showValidation("O‘qitish uslubi 2–300 belgi bo‘lishi kerak.",fields.method);
-    if(bio.length>600)return showValidation("Ommaviy profil uchun tanishtiruv 600 belgidan oshmasligi kerak.",fields.bio);
-    if(qualifications.length<2||qualifications.length>1500)
-      return showValidation("Malaka va ta’lim ma’lumoti 2–1 500 belgi bo‘lishi kerak.",fields.qualifications);
-    const subjects=selectedLabels("selected-subjects");
+    if(bio.length>600)return showValidation("Tanishtiruv 600 belgidan oshmasligi kerak.",fields.bio);
+    if(qualifications.length<2||qualifications.length>1500)return showValidation("Malaka va ta’lim ma’lumoti 2–1 500 belgi bo‘lishi kerak.",fields.qualifications);
+    const subjects=selectedValues("selected-subjects","subjectSlug");
     if(!subjects.length){status.textContent="Avval kamida bitta fan tanlang. Fanlar bo‘limiga qayting.";document.getElementById("subjectsNav")?.focus();return;}
-    const languages=selectedLabels("selected-languages");
-    if(languages.length>8){status.textContent="Ommaviy profil hozircha ko‘pi bilan 8 ta tilni qabul qiladi. Tillar bo‘limida tanlovni 8 tagacha kamaytiring.";document.getElementById("languagesNav")?.focus();return;}
+    const languages=selectedValues("selected-languages","languageCode");
+    if(languages.length>8){status.textContent="Ko‘pi bilan 8 ta til tanlang.";document.getElementById("languagesNav")?.focus();return;}
     const formatKeys=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]")).map(button=>button.dataset.format);
     const publicFormats=formatKeys.filter(key=>key==="individual"||key==="group");
-    if(!publicFormats.length){status.textContent="Ommaviy profil uchun individual yoki guruhli dars formatidan kamida bittasini tanlang.";document.getElementById("lessonFormatsNav")?.focus();return;}
+    if(!publicFormats.length){status.textContent="Ko‘rib chiqish uchun individual yoki guruhli dars formatidan kamida bittasini tanlang.";document.getElementById("lessonFormatsNav")?.focus();return;}
+    const saveButton=form.querySelector('button[type="submit"]');saveButton.disabled=true;
+    status.textContent="Profil serverga xavfsiz saqlanmoqda…";
+    const saved=await window.IDEALAB_DATA.saveEducationTeacherProfile({
+      displayName:name,subjects,experienceYears:Number(experience),teachingMethod:method,
+      qualifications,bio,languages:languages.join(", ")
+    });
+    saveButton.disabled=false;
+    if(!saved.ok){status.textContent=saved.error?.message||"Profil saqlanmadi. Kiritilgan ma’lumotlarni tekshiring.";return;}
     const publicLessonFormat=publicFormats.length===2?"both":publicFormats[0];
     publicBox.replaceChildren();privateBox.replaceChildren();
-    addPair(publicBox,"Ism va familiya",name);
-    addPair(publicBox,"Tanishtiruv",bio);
-    addPair(publicBox,"O‘qitiladigan fanlar (ko‘rib chiqish nusxasi)",subjects.join(", "));
-    addPair(publicBox,"Muloqot tillari",languages.join(", "));
+    addPair(publicBox,"Ism va familiya",name);addPair(publicBox,"Tanishtiruv",bio);
+    addPair(publicBox,"O‘qitiladigan fanlar",selectedLabels("selected-subjects").join(", "));
+    addPair(publicBox,"Muloqot tillari",selectedLabels("selected-languages").join(", "));
     addPair(publicBox,"Tajriba",Number(experience)+" yil");
     addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
-    addPair(privateBox,"O‘qitish uslubi (hozircha maxfiy)",method);
-    addPair(privateBox,"Malaka va ta’lim ma’lumoti",qualifications);
+    addPair(privateBox,"O‘qitish uslubi (maxfiy)",method);
+    addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications);
     addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
     addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
     preview.hidden=false;
-    status.textContent="Ko‘rib chiqish nusxasi tayyorlandi. Ma’lumotlar serverga yuborilmadi va saqlanmadi.";
+    status.textContent="Profil serverga saqlandi. Bu moderator tasdig‘i yoki ommaviy e’lon emas.";
     preview.scrollIntoView({behavior:"smooth",block:"start"});
   });
+  loadProfile();
 })();
 </script>
 <script src="assets/idea-shell.js" defer></script>
