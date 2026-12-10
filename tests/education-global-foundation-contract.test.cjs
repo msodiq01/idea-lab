@@ -34,3 +34,36 @@ test("foundation includes global timezone and localization contracts", () => {
   assert.match(architecture, /Store locale \(BCP 47\)/i);
   assert.match(architecture, /Use UTC timestamps/i);
 });
+
+const directoryPage = fs.readFileSync(path.join(__dirname, "..", "education-teachers.html"), "utf8");
+const directoryScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-directory.js"), "utf8");
+const directoryMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210190000_idea_lab_education_public_teacher_directory.sql"), "utf8");
+const educationLanding = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
+
+test("public teacher directory is discoverable and uses the narrow published-only RPC", () => {
+  assert.match(educationLanding, /education-teachers\.html/);
+  assert.match(directoryPage, /teacherFilters/);
+  assert.match(directoryPage, /education-teacher-directory\.js/);
+  assert.match(directoryScript, /idea_lab_list_public_education_teachers/);
+  assert.match(directoryScript, /p_limit: PAGE_SIZE/);
+  assert.match(directoryMigration, /security definer/i);
+  assert.match(directoryMigration, /set search_path = ''/i);
+  assert.match(directoryMigration, /l\.status = 'published'/);
+  assert.match(directoryMigration, /l\.published_at is not null/);
+});
+
+test("public teacher directory does not expose private identity or fake trust signals", () => {
+  assert.doesNotMatch(directoryMigration, /email|phone|user_id.*jsonb_build_object/i);
+  assert.doesNotMatch(directoryScript, /service_role|access_token|refresh_token/i);
+  assert.match(directoryPage, /shaxsini yoki diplomlarini alohida tekshirgan degani emas/);
+  assert.match(directoryPage, /Reyting va sharhlar faqat tasdiqlangan darslarda qatnashish/);
+  assert.match(directoryMigration, /excludes user IDs, contact details, private evidence and moderation metadata/i);
+});
+
+test("directory bounds input and paginates without fabricating teachers", () => {
+  assert.match(directoryMigration, /p_limit < 1 or p_limit > 48/);
+  assert.match(directoryMigration, /p_offset < 0 or p_offset > 10000/);
+  assert.match(directoryMigration, /char_length\(v_search\) > 80/);
+  assert.match(directoryScript, /Bu qidiruv bo‘yicha hozircha ochiq katalogga kiritilgan o‘qituvchi topilmadi/);
+  assert.match(directoryScript, /teachers\.forEach/);
+});
