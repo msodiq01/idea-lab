@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const cabinet = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
+const dataAdapter = fs.readFileSync(path.join(__dirname, "..", "assets", "idea-data.js"), "utf8");
 const profileMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210125641_idea_lab_education_teacher_profile_rpc.sql"), "utf8");
 const publicProjection = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261208230000_idea_app_education_teacher_public_projection.sql"), "utf8");
 
@@ -18,7 +19,7 @@ test("teacher language picker matches the eight-language public profile contract
 
 test("teacher profile form saves through the authenticated server RPC before showing the local review preview", () => {
   assert.match(cabinet, /saveEducationTeacherProfile\(/);
-  assert.match(cabinet, /idea_lab_save_my_education_teacher_profile/);
+  assert.match(dataAdapter, /idea_lab_save_my_education_teacher_profile/);
   assert.match(profileMigration, /auth\.uid\(\)/);
   assert.match(profileMigration, /teaching_method/);
   assert.match(profileMigration, /qualifications/);
