@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Check career and shared data adapter JavaScript syntax
-        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js && node --check assets/education-teacher-directory.js && node --check assets/education-teacher-profile.js
+        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js && node --check assets/education-teacher-directory.js && node --check assets/education-teacher-profile.js && node --check assets/education-teacher-free-trials.js
       - name: Run regression tests
         run: node --test tests/*.test.cjs
 
