@@ -1,7 +1,7 @@
--- IDEA LAB Education: public teacher directory projection.
--- Public visibility is limited to teachers with at least one moderator-published lesson.
--- SECURITY DEFINER is intentionally narrow: fixed search_path, bounded inputs,
--- explicit projection, no private contact or moderation fields.
+-- IDEA LAB Education: public teacher directory over the existing verified public projection.
+-- A teacher is visible only after identity verification, moderator approval,
+-- explicit public-profile consent, publication, and at least one published lesson.
+-- SECURITY DEFINER is narrow, read-only and returns an explicit public allowlist.
 begin;
 
 create or replace function public.idea_lab_list_public_education_teachers(
@@ -39,69 +39,129 @@ begin
 
   with eligible as (
     select
-      p.user_id,
+      p.public_id,
       p.display_name,
-      p.subjects,
-      p.bio,
-      p.languages,
+      p.biography,
+      p.avatar_public_url,
+      p.teaching_languages,
+      p.lesson_format,
       p.experience_years,
-      p.teaching_method,
-      count(l.id)::integer as published_lesson_count,
+      array_agg(distinct s.name_uz order by s.name_uz)
+        filter (where s.id is not null) as subjects,
+      count(distinct l.id)::integer as published_lesson_count,
       max(l.published_at) as latest_published_at
-    from idea_app.education_profiles p
+    from idea_app.education_teacher_public_profiles p
     join idea_app.education_teacher_lessons l
       on l.teacher_user_id = p.user_id
      and l.status = 'published'
      and l.published_at is not null
-    where p.role = 'teacher'
-      and (p_subject_slug is null or p_subject_slug = any(p.subjects))
+    left join idea_app.education_teacher_public_subjects ps
+      on ps.public_profile_id = p.public_id
+    left join idea_app.education_subjects s
+      on s.id = ps.subject_id and s.is_active = true
+    where p.publication_state = 'published'
+      and p.teacher_verified = true
+      and p.moderator_approved_at is not null
+      and p.teacher_consent_at is not null
+      and p.published_at is not null
+      and (p_subject_slug is null or exists (
+        select 1
+        from idea_app.education_teacher_public_subjects fps
+        join idea_app.education_subjects fs on fs.id = fps.subject_id
+        join idea_app.education_subject_categories fc on fc.id = fs.category_id
+        where fps.public_profile_id = p.public_id
+          and fs.slug = p_subject_slug
+          and fs.is_active = true
+          and fc.is_active = true
+      ))
       and (
         v_search is null
-        or p.display_name ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
-        or coalesce(p.bio, '') ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
-        or array_to_string(p.subjects, ' ') ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
-        or coalesce(p.languages, '') ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
+        or position(lower(v_search) in lower(p.display_name)) > 0
+        or position(lower(v_search) in lower(coalesce(p.biography, ''))) > 0
+        or position(lower(v_search) in lower(array_to_string(p.teaching_languages, ' '))) > 0
+        or exists (
+          select 1
+          from idea_app.education_teacher_public_subjects sps
+          join idea_app.education_subjects ss on ss.id = sps.subject_id
+          where sps.public_profile_id = p.public_id
+            and ss.is_active = true
+            and (
+              position(lower(v_search) in lower(ss.name_uz)) > 0
+              or position(lower(v_search) in lower(ss.slug)) > 0
+            )
+        )
       )
-    group by p.user_id, p.display_name, p.subjects, p.bio, p.languages,
-      p.experience_years, p.teaching_method
+    group by p.public_id, p.user_id, p.display_name, p.biography,
+      p.avatar_public_url, p.teaching_languages, p.lesson_format, p.experience_years
   )
   select count(*)::integer into v_total from eligible;
 
   with eligible as (
     select
-      p.user_id,
+      p.public_id,
       p.display_name,
-      p.subjects,
-      p.bio,
-      p.languages,
+      p.biography,
+      p.avatar_public_url,
+      p.teaching_languages,
+      p.lesson_format,
       p.experience_years,
-      p.teaching_method,
-      count(l.id)::integer as published_lesson_count,
+      array_agg(distinct s.name_uz order by s.name_uz)
+        filter (where s.id is not null) as subjects,
+      count(distinct l.id)::integer as published_lesson_count,
       max(l.published_at) as latest_published_at
-    from idea_app.education_profiles p
+    from idea_app.education_teacher_public_profiles p
     join idea_app.education_teacher_lessons l
       on l.teacher_user_id = p.user_id
      and l.status = 'published'
      and l.published_at is not null
-    where p.role = 'teacher'
-      and (p_subject_slug is null or p_subject_slug = any(p.subjects))
+    left join idea_app.education_teacher_public_subjects ps
+      on ps.public_profile_id = p.public_id
+    left join idea_app.education_subjects s
+      on s.id = ps.subject_id and s.is_active = true
+    where p.publication_state = 'published'
+      and p.teacher_verified = true
+      and p.moderator_approved_at is not null
+      and p.teacher_consent_at is not null
+      and p.published_at is not null
+      and (p_subject_slug is null or exists (
+        select 1
+        from idea_app.education_teacher_public_subjects fps
+        join idea_app.education_subjects fs on fs.id = fps.subject_id
+        join idea_app.education_subject_categories fc on fc.id = fs.category_id
+        where fps.public_profile_id = p.public_id
+          and fs.slug = p_subject_slug
+          and fs.is_active = true
+          and fc.is_active = true
+      ))
       and (
         v_search is null
-        or p.display_name ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
-        or coalesce(p.bio, '') ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
-        or array_to_string(p.subjects, ' ') ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
-        or coalesce(p.languages, '') ilike '%' || replace(replace(replace(v_search, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' escape E'\\'
+        or position(lower(v_search) in lower(p.display_name)) > 0
+        or position(lower(v_search) in lower(coalesce(p.biography, ''))) > 0
+        or position(lower(v_search) in lower(array_to_string(p.teaching_languages, ' '))) > 0
+        or exists (
+          select 1
+          from idea_app.education_teacher_public_subjects sps
+          join idea_app.education_subjects ss on ss.id = sps.subject_id
+          where sps.public_profile_id = p.public_id
+            and ss.is_active = true
+            and (
+              position(lower(v_search) in lower(ss.name_uz)) > 0
+              or position(lower(v_search) in lower(ss.slug)) > 0
+            )
+        )
       )
-    group by p.user_id, p.display_name, p.subjects, p.bio, p.languages,
-      p.experience_years, p.teaching_method
+    group by p.public_id, p.user_id, p.display_name, p.biography,
+      p.avatar_public_url, p.teaching_languages, p.lesson_format, p.experience_years
   )
   select coalesce(jsonb_agg(jsonb_build_object(
+    'teacher_id', e.public_id,
     'display_name', e.display_name,
-    'subjects', e.subjects,
-    'bio', e.bio,
-    'languages', e.languages,
+    'biography', e.biography,
+    'avatar_public_url', e.avatar_public_url,
+    'teaching_languages', e.teaching_languages,
+    'lesson_format', e.lesson_format,
     'experience_years', e.experience_years,
-    'teaching_method', e.teaching_method,
+    'subjects', e.subjects,
     'published_lesson_count', e.published_lesson_count,
     'latest_published_at', e.latest_published_at
   ) order by e.published_lesson_count desc, e.latest_published_at desc, e.display_name), '[]'::jsonb)
@@ -127,6 +187,6 @@ grant execute on function public.idea_lab_list_public_education_teachers(text,te
   to anon, authenticated;
 
 comment on function public.idea_lab_list_public_education_teachers(text,text,integer,integer) is
-  'Public-safe teacher directory. Only teachers with moderator-published lessons are listed; excludes user IDs, contact details, private evidence and moderation metadata.';
+  'Public-safe teacher directory. Requires verified, moderated, consented and published public profile plus at least one published lesson; returns no internal owner ID or private workflow data.';
 
 commit;
