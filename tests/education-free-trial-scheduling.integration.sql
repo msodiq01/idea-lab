@@ -117,8 +117,10 @@ begin
    raise exception 'Teacher must see their own created slots';
  end if;
  perform public.idea_lab_cancel_my_education_free_trial_slot((third_slot->>'slot_id')::uuid);
- if not exists(select 1 from idea_app.education_free_trial_slots
-   where id=(third_slot->>'slot_id')::uuid and status='cancelled') then
+ if not exists(
+   select 1 from jsonb_array_elements(public.idea_lab_get_my_education_free_trial_slots()) as item
+   where item->>'slot_id'=third_slot->>'slot_id' and item->>'status'='cancelled'
+ ) then
    raise exception 'Teacher could not cancel their own open slot';
  end if;
 end $$;
@@ -171,8 +173,9 @@ begin
  exception when sqlstate '23505' then null; end;
  -- The booking id is retained only in the private booking table, not in the public listing.
  perform public.idea_lab_cancel_my_education_free_trial_booking((booked->>'booking_id')::uuid);
- if not exists(select 1 from idea_app.education_free_trial_slots
-   where id=chosen and status='open') then
+ if jsonb_array_length(public.idea_lab_list_public_education_free_trial_slots(
+   'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
+ ))<>2 then
    raise exception 'Cancelled future trial did not reopen its slot';
  end if;
 end $$;
@@ -193,10 +196,21 @@ begin
  chosen:=(slots->0->>'slot_id')::uuid;
  booked:=public.idea_lab_book_education_free_trial(chosen);
  if booked->>'status'<>'booked' then raise exception 'Second learner could not book reopened slot'; end if;
+ perform set_config('test.free_trial_booking_id',booked->>'booking_id',true);
  begin
    perform public.idea_lab_cancel_my_education_free_trial_booking((booked->>'booking_id')::uuid);
    raise exception 'Non-participant cancellation unexpectedly succeeded';
  exception when sqlstate 'P0002' then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
+do $$
+begin
+  begin
+    perform public.idea_lab_cancel_my_education_free_trial_booking(
+      current_setting('test.free_trial_booking_id')::uuid
+    );
+    raise exception 'Non-participant cancellation unexpectedly succeeded';
+  exception when sqlstate 'P0002' then null; end;
 end $$;
 reset role;
 
