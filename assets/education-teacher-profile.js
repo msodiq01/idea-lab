@@ -117,9 +117,15 @@
     const frame = $("introVideoFrame");
     const description = $("introVideoDescription");
     if (!section || !frame) return;
-    const { data, error } = await client.rpc("idea_lab_get_public_education_teacher_intro_video", {
-      p_teacher_public_id: teacherId
-    });
+    let result;
+    try {
+      result = await client.rpc("idea_lab_get_public_education_teacher_intro_video", {
+        p_teacher_public_id: teacherId
+      });
+    } catch (_) {
+      return;
+    }
+    const { data, error } = result || {};
     if (error || !data || !data.embed_url) return;
 
     let embed;
@@ -142,20 +148,38 @@
     section.hidden = false;
   }
 
+  function showTrialSlotsError(client, teacherId) {
+    const retry = node("button", "", "Qayta yuklash");
+    retry.type = "button";
+    retry.addEventListener("click", () => {
+      retry.disabled = true;
+      trialStatus.textContent = "Sinov darsi vaqtlari qayta yuklanmoqda…";
+      loadTrialSlots(client, teacherId);
+    });
+    trialStatus.textContent = "Sinov darsi vaqtlarini yuklab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.";
+    trialSlots.replaceChildren(node("div", "empty", "Jadval vaqtincha mavjud emas."), retry);
+  }
+
   async function loadTrialSlots(client, teacherId) {
     if (!trialSection || !trialStatus || !trialSlots) return;
     trialSection.hidden = false;
     trialStatus.textContent = "Bo‘sh sinov darsi vaqtlar yuklanmoqda…";
     trialSlots.replaceChildren(node("div", "empty", "Vaqtlar yuklanmoqda…"));
-    const { data, error } = await client.rpc("idea_lab_list_public_education_free_trial_slots", {
-      p_teacher_public_id: teacherId,
-      p_from: null,
-      p_to: null,
-      p_limit: 20
-    });
+    let result;
+    try {
+      result = await client.rpc("idea_lab_list_public_education_free_trial_slots", {
+        p_teacher_public_id: teacherId,
+        p_from: null,
+        p_to: null,
+        p_limit: 20
+      });
+    } catch (_) {
+      showTrialSlotsError(client, teacherId);
+      return;
+    }
+    const { data, error } = result || {};
     if (error) {
-      trialStatus.textContent = "Sinov darsi vaqtlarini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.";
-      trialSlots.replaceChildren(node("div", "empty", "Jadval vaqtincha mavjud emas."));
+      showTrialSlotsError(client, teacherId);
       return;
     }
 
