@@ -1,0 +1,99 @@
+-- Public teacher directory RPC integration tests. Disposable PostgreSQL only.
+begin;
+
+insert into auth.users(id) values
+ ('91000000-0000-4000-8000-000000000001'),
+ ('91000000-0000-4000-8000-000000000002'),
+ ('91000000-0000-4000-8000-000000000003'),
+ ('91000000-0000-4000-8000-000000000099');
+
+insert into idea_app.education_profiles(
+ user_id,role,display_name,subjects,experience_years,teaching_method,qualifications
+) values
+ ('91000000-0000-4000-8000-000000000001','teacher','Public Mathematics Teacher',array['mathematics'],7,'Practice and feedback','Teacher qualification'),
+ ('91000000-0000-4000-8000-000000000002','teacher','Unverified Physics Teacher',array['mathematics'],3,'Guided practice','Teacher qualification'),
+ ('91000000-0000-4000-8000-000000000003','teacher','No Published Lesson Teacher',array['mathematics'],2,'Practice','Teacher qualification');
+
+insert into idea_app.education_teacher_lessons(
+ teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
+ delivery,duration_minutes,capacity,status,submitted_at,reviewed_at,reviewed_by,published_at
+) values
+ ('91000000-0000-4000-8000-000000000001','Algebra foundations','mathematics',
+  'Build confidence in algebra.','A structured lesson on equations, expressions and guided practice.',
+  'beginner','individual','online',45,null,'published',now(),now(),
+  '91000000-0000-4000-8000-000000000099',now()),
+ ('91000000-0000-4000-8000-000000000002','Physics foundations','mathematics',
+  'Build confidence in physics.','A structured lesson on equations, expressions and guided practice.',
+  'beginner','individual','online',45,null,'published',now(),now(),
+  '91000000-0000-4000-8000-000000000099',now());
+
+insert into idea_app.education_teacher_public_profiles(
+ user_id,display_name,biography,teaching_languages,lesson_format,experience_years,
+ teacher_verified,publication_state,moderator_approved_at,teacher_consent_at,published_at
+) values
+ ('91000000-0000-4000-8000-000000000001','Public Mathematics Teacher','Clear explanations and guided practice.',
+  array['uz','en'],'individual',7,true,'published',now(),now(),now()),
+ ('91000000-0000-4000-8000-000000000002','Unverified Physics Teacher','Profile is not identity verified.',
+  array['uz'],'individual',3,false,'approved',now(),now(),null),
+ ('91000000-0000-4000-8000-000000000003','No Published Lesson Teacher','Verified profile without a public lesson.',
+  array['ru'],'both',2,true,'published',now(),now(),now());
+
+insert into idea_app.education_teacher_public_subjects(public_profile_id,subject_id)
+select p.public_id,s.id
+from idea_app.education_teacher_public_profiles p
+join idea_app.education_subjects s on s.slug='mathematics'
+where p.user_id in (
+ '91000000-0000-4000-8000-000000000001',
+ '91000000-0000-4000-8000-000000000002',
+ '91000000-0000-4000-8000-000000000003'
+);
+
+do $$
+declare fn oid := 'public.idea_lab_list_public_education_teachers(text,text,integer,integer)'::regprocedure;
+begin
+ if not (select prosecdef from pg_proc where oid=fn) then
+   raise exception 'Directory RPC must use its narrow SECURITY DEFINER projection';
+ end if;
+ if has_function_privilege('anon',fn,'EXECUTE') is false
+   or has_function_privilege('authenticated',fn,'EXECUTE') is false then
+   raise exception 'Public and authenticated users must be able to read the directory';
+ end if;
+end $$;
+
+set local role anon;
+do $$
+declare result jsonb;
+begin
+ result:=public.idea_lab_list_public_education_teachers(null,null,24,0);
+ if (result->>'total')::integer <> 1 then
+   raise exception 'Directory must show only verified, consented, published teacher with a published lesson';
+ end if;
+ if result->'items'->0->>'display_name' <> 'Public Mathematics Teacher' then
+   raise exception 'Expected public teacher projection was not returned';
+ end if;
+ if result->'items'->0 ? 'user_id' or result->'items'->0 ? 'email' or result->'items'->0 ? 'phone' then
+   raise exception 'Private owner/contact data leaked into the public directory';
+ end if;
+ if result->'items'->0->>'teacher_id' is null then
+   raise exception 'Public profile identifier must be available for future profile routing';
+ end if;
+ result:=public.idea_lab_list_public_education_teachers('english',null,24,0);
+ if (result->>'total')::integer <> 1 then
+   raise exception 'Search by public teaching language failed';
+ end if;
+ result:=public.idea_lab_list_public_education_teachers(null,'mathematics',24,0);
+ if (result->>'total')::integer <> 1 then
+   raise exception 'Search by public subject failed';
+ end if;
+ result:=public.idea_lab_list_public_education_teachers(null,'physics',24,0);
+ if (result->>'total')::integer <> 0 then
+   raise exception 'Subject filter returned an unrelated teacher';
+ end if;
+ result:=public.idea_lab_list_public_education_teachers(null,null,1,1);
+ if (result->>'total')::integer <> 1 or jsonb_array_length(result->'items') <> 0 then
+   raise exception 'Directory pagination metadata is inconsistent';
+ end if;
+end $$;
+reset role;
+
+rollback;
