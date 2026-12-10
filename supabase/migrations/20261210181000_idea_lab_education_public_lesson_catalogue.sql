@@ -12,7 +12,7 @@ create policy education_teacher_lessons_public_published_read
 grant usage on schema idea_app to anon, authenticated;
 grant select (
   id,title,subject_slug,summary,description,level,lesson_format,
-  delivery,duration_minutes,capacity,published_at
+  delivery,duration_minutes,capacity,status,published_at
 ) on idea_app.education_teacher_lessons to anon, authenticated;
 
 create or replace function public.idea_lab_list_published_education_lessons(
