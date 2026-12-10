@@ -229,7 +229,8 @@ begin
  perform set_config('test.free_trial_booking_id',booked->>'booking_id',true);
 end $$;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
-do $$declare my_bookings jsonb;
+do $
+declare my_bookings jsonb;
 begin
   my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
   if jsonb_array_length(my_bookings)<>1 or my_bookings->0->>'status'<>'cancelled'
