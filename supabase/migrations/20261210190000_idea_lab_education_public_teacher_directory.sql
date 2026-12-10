@@ -81,6 +81,24 @@ begin
         or position(lower(v_search) in lower(array_to_string(p.teaching_languages, ' '))) > 0
         or exists (
           select 1
+          from unnest(p.teaching_languages) as language(code)
+          where lower(split_part(language.code, '-', 1)) = case lower(v_search)
+            when 'english' then 'en'
+            when 'uzbek' then 'uz'
+            when 'russian' then 'ru'
+            when 'turkish' then 'tr'
+            when 'arabic' then 'ar'
+            when 'spanish' then 'es'
+            when 'french' then 'fr'
+            when 'german' then 'de'
+            when 'chinese' then 'zh'
+            when 'japanese' then 'ja'
+            when 'korean' then 'ko'
+            else '__no_language_match__'
+          end
+        )
+        or exists (
+          select 1
           from idea_app.education_teacher_public_subjects sps
           join idea_app.education_subjects ss on ss.id = sps.subject_id
           where sps.public_profile_id = p.public_id
@@ -138,6 +156,24 @@ begin
         or position(lower(v_search) in lower(p.display_name)) > 0
         or position(lower(v_search) in lower(coalesce(p.biography, ''))) > 0
         or position(lower(v_search) in lower(array_to_string(p.teaching_languages, ' '))) > 0
+        or exists (
+          select 1
+          from unnest(p.teaching_languages) as language(code)
+          where lower(split_part(language.code, '-', 1)) = case lower(v_search)
+            when 'english' then 'en'
+            when 'uzbek' then 'uz'
+            when 'russian' then 'ru'
+            when 'turkish' then 'tr'
+            when 'arabic' then 'ar'
+            when 'spanish' then 'es'
+            when 'french' then 'fr'
+            when 'german' then 'de'
+            when 'chinese' then 'zh'
+            when 'japanese' then 'ja'
+            when 'korean' then 'ko'
+            else '__no_language_match__'
+          end
+        )
         or exists (
           select 1
           from idea_app.education_teacher_public_subjects sps
