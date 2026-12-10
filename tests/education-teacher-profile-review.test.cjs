@@ -84,3 +84,37 @@ test("teacher subject and language selectors expose stable IDs for profile persi
   assert.ok(html.includes("dataset.languageCode=code"));
   assert.match(html, /idea:teacher-catalog-ready/);
 });
+
+test("teacher lesson settings use a separate authenticated RPC gateway", () => {
+  const gateway = fs.readFileSync(path.join(root, "assets/idea-data.js"), "utf8");
+  assert.match(gateway, /getEducationTeacherSettings\(\)/);
+  assert.match(gateway, /saveEducationTeacherSettings\(input = \{\}\)/);
+  assert.match(gateway, /idea_lab_get_my_education_teacher_settings/);
+  assert.match(gateway, /idea_lab_save_my_education_teacher_settings/);
+  assert.match(gateway, /Asia\/Tashkent/);
+  assert.match(gateway, /weeklyAvailability/);
+});
+test("teacher lesson settings are persisted separately with owner-only RLS and invoker RPCs", () => {
+  const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261210150000_idea_lab_education_teacher_settings_rpc.sql"), "utf8");
+  assert.match(migration, /create table if not exists idea_app\.education_teacher_settings/);
+  assert.match(migration, /enable row level security/);
+  assert.match(migration, /user_id = \(select auth\.uid\(\)\)/);
+  assert.match(migration, /security invoker/gi);
+  assert.doesNotMatch(migration, /security definer/i);
+  assert.match(migration, /weekly time slots must not overlap/i);
+  assert.match(migration, /on delete cascade/i);
+});
+test("teacher cabinet exposes save/load for lesson formats and weekly availability", () => {
+  assert.match(html, /id="save-teacher-settings"/);
+  assert.match(html, /IDEALAB_TEACHER_GET_FORMATS/);
+  assert.match(html, /IDEALAB_TEACHER_SET_FORMATS/);
+  assert.match(html, /IDEALAB_TEACHER_GET_AVAILABILITY/);
+  assert.match(html, /IDEALAB_TEACHER_SET_AVAILABILITY/);
+  assert.match(html, /getEducationTeacherSettings/);
+  assert.match(html, /saveEducationTeacherSettings/);
+  assert.match(html, /Dars formatlari va haftalik jadval serverga saqlandi/);
+});
+test("teacher cabinet no longer claims the core profile is disconnected from the database", () => {
+  assert.doesNotMatch(html, /Bu sahifa hozircha ma’lumotlar bazasiga ulanmagan/);
+  assert.match(html, /Asosiy o‘qituvchi profili serverga saqlanadi/);
+});
