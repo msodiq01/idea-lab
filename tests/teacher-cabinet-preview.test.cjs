@@ -6,7 +6,9 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
 
 test("teacher cabinet shows the staged server-backed profile and settings state", () => {
-  assert.match(html, /Asosiy o‘qituvchi profili serverga saqlanadi/);
+  assert.match(html, /Asosiy o‘qituvchi profili, dars formatlari va haftalik bo‘sh vaqt jadvali autentifikatsiyalangan server funksiyalari orqali saqlanadi/);
+  assert.doesNotMatch(html, /staging bazasiga qo‘llanmaguncha bu sozlamalar saqlanmaydi/);
+  assert.match(html, /Darslarni yaratish va boshqarish/);
   assert.match(html, /getEducationTeacherProfile/);
   assert.match(html, /saveEducationTeacherProfile/);
   assert.match(html, /getEducationTeacherSettings/);
