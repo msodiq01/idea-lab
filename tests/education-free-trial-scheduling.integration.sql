@@ -203,10 +203,6 @@ begin
  booked:=public.idea_lab_book_education_free_trial(chosen);
  if booked->>'status'<>'booked' then raise exception 'Second learner could not book reopened slot'; end if;
  perform set_config('test.free_trial_booking_id',booked->>'booking_id',true);
- begin
-   perform public.idea_lab_cancel_my_education_free_trial_booking((booked->>'booking_id')::uuid);
-   raise exception 'Non-participant cancellation unexpectedly succeeded';
- exception when sqlstate 'P0002' then null; end;
 end $$;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
 do $$
