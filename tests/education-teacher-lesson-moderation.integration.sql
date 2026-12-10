@@ -138,6 +138,7 @@ begin
  if jsonb_array_length(public_lessons)<>1 or public_lessons->0->>'title'<>'Geometriya asoslari' then
   raise exception 'Anonymous public catalogue access failed';
  end if;
+end $$;
 reset role;
 do $$
 begin
