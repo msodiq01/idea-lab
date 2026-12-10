@@ -256,12 +256,22 @@
         if (result.data === null) return { ok: true, data: null, error: null };
         const value = result.data;
         const dayKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+        const allowedDurations = { individual: [30, 45, 60, 90], group: [45, 60, 90, 120], open: [30, 45, 60, 90, 120] };
         const validTime = time => typeof time === "string" && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
-        if (!value || !value.formats || typeof value.formats !== "object" || Array.isArray(value.formats) ||
-            !value.weekly_availability || typeof value.weekly_availability !== "object" ||
-            value.timezone !== "Asia/Tashkent" ||
-            Object.keys(value.weekly_availability).length !== 7 ||
-            dayKeys.some(day => !Array.isArray(value.weekly_availability[day]) || value.weekly_availability[day].length > 6)) {
+        const formatsValid = value?.formats && typeof value.formats === "object" && !Array.isArray(value.formats) &&
+          Object.keys(value.formats).length >= 1 && Object.keys(value.formats).length <= 3 &&
+          Object.entries(value.formats).every(([key, cfg]) => allowedDurations[key] && cfg &&
+            allowedDurations[key].includes(cfg.duration) && ["online", "offline", "hybrid"].includes(cfg.delivery) &&
+            (key === "individual" ? cfg.capacity === null : Number.isInteger(cfg.capacity) &&
+              cfg.capacity >= (key === "group" ? 2 : 5) && cfg.capacity <= (key === "group" ? 30 : 100)));
+        const availabilityValid = value?.weekly_availability && typeof value.weekly_availability === "object" &&
+          !Array.isArray(value.weekly_availability) && Object.keys(value.weekly_availability).length === 7 &&
+          dayKeys.every(day => Array.isArray(value.weekly_availability[day]) &&
+            value.weekly_availability[day].length <= 6 &&
+            value.weekly_availability[day].every(slot => slot && validTime(slot.start) && validTime(slot.end) && slot.end > slot.start) &&
+            value.weekly_availability[day].every((slot, index, slots) =>
+              slots.slice(0, index).every(other => !(slot.start < other.end && slot.end > other.start))));
+        if (!value || !formatsValid || !availabilityValid || value.timezone !== "Asia/Tashkent") {
           return fail("INVALID_EDUCATION_TEACHER_SETTINGS", "O‘qituvchi dars sozlamalari serverdan noto‘g‘ri formatda keldi.");
         }
         return { ok: true, data: value, error: null };
