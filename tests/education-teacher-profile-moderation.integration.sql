@@ -33,14 +33,38 @@ begin
    or has_table_privilege('authenticated','idea_app.education_teacher_public_profiles','DELETE') then
    raise exception 'Browser users must not write public profile projection directly';
  end if;
-end $$;
+ if has_table_privilege('authenticated','public.user_roles','INSERT')
+   or has_table_privilege('authenticated','public.user_roles','UPDATE')
+   or has_table_privilege('authenticated','public.user_roles','DELETE') then
+   raise exception 'Signed-in users must not assign or change their own moderator roles';
+ end if;
+ if exists (
+   select 1 from pg_proc p
+   where p.oid in (submit_oid,queue_oid,review_oid,publish_oid)
+     and (not p.prosecdef or not coalesce(p.proconfig @> array['search_path=""'],false))
+ ) then
+   raise exception 'Workflow SECURITY DEFINER functions must keep an empty search_path';
+ end if;
+end $;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
 
-do $$
+do $
 declare profile jsonb; settings jsonb; submitted jsonb; v_public_id uuid;
 begin
+ begin
+   perform public.idea_lab_list_pending_education_teacher_profiles();
+   raise exception 'Ordinary signed-in user accessed moderator queue';
+ exception when sqlstate '42501' then null; end;
+ begin
+   perform public.idea_lab_review_education_teacher_profile('00000000-0000-4000-8000-000000000001',true,'');
+   raise exception 'Ordinary signed-in user reviewed a teacher profile';
+ exception when sqlstate '42501' then null; end;
+ begin
+   perform public.idea_lab_publish_approved_education_teacher_profile('00000000-0000-4000-8000-000000000001');
+   raise exception 'Ordinary signed-in user published a teacher profile';
+ exception when sqlstate '42501' then null; end;
  begin
    perform public.idea_lab_submit_my_education_teacher_public_profile(false);
    raise exception 'Submission without explicit consent was accepted';
