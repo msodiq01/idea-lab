@@ -106,6 +106,17 @@
     });
   }
 
+  function showSlotsLoadError(message) {
+    const retry = node("button", "free-trial-retry", "Qayta yuklash");
+    retry.type = "button";
+    retry.addEventListener("click", () => {
+      retry.disabled = true;
+      setStatus("Jadval qayta yuklanmoqda…");
+      loadSlots();
+    });
+    list.replaceChildren(node("div", "empty", message), retry);
+  }
+
   async function loadSlots() {
     const client = getClient();
     if (!client) {
@@ -115,14 +126,14 @@
     try {
       const result = await client.rpc("idea_lab_get_my_education_free_trial_slots");
       if (result.error) {
-        list.replaceChildren(node("div", "empty", "Jadval serverdan yuklanmadi. Qayta urinib ko‘ring."));
+        showSlotsLoadError("Jadval serverdan yuklanmadi. Qayta urinib ko‘ring.");
         setStatus("Sinov darslari jadvalini olishda xatolik yuz berdi.");
         return;
       }
       renderSlots(Array.isArray(result.data) ? result.data : []);
       setStatus("Sinov darslari jadvali server bilan sinxronlandi.");
     } catch (_) {
-      list.replaceChildren(node("div", "empty", "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring."));
+      showSlotsLoadError("Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.");
       setStatus("Sinov darslari jadvalini yuklashda tarmoq xatosi yuz berdi.");
     }
   }
