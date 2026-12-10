@@ -137,7 +137,50 @@ begin
    perform public.idea_lab_publish_approved_education_teacher_profile(v_id);
    raise exception 'Unverified teacher was published';
  exception when sqlstate '22023' then null; end;
-end $$;
+ perform set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
+ if not public.idea_lab_withdraw_my_education_teacher_public_profile() then
+   raise exception 'Teacher could not withdraw public profile';
+ end if;
+end $;
 
 reset role;
+do $audit_check$
+declare v_profile_id uuid; v_count integer;
+begin
+ select public_id into v_profile_id
+ from idea_app.education_teacher_public_profiles
+ where user_id='a1000000-0000-4000-8000-000000000001';
+ if v_profile_id is null then raise exception 'Audited public profile is missing'; end if;
+ if has_table_privilege('authenticated','idea_app.education_teacher_profile_moderation_events','SELECT')
+   or has_table_privilege('authenticated','idea_app.education_teacher_profile_moderation_events','INSERT')
+   or has_table_privilege('authenticated','idea_app.education_teacher_profile_moderation_events','UPDATE')
+   or has_table_privilege('authenticated','idea_app.education_teacher_profile_moderation_events','DELETE') then
+   raise exception 'Browser users must not access the internal moderation audit table';
+ end if;
+ select count(*) into v_count
+ from idea_app.education_teacher_profile_moderation_events
+ where public_profile_id=v_profile_id;
+ if v_count<>5 then raise exception 'Expected five profile lifecycle audit events, got %',v_count; end if;
+ if not exists(select 1 from idea_app.education_teacher_profile_moderation_events
+   where public_profile_id=v_profile_id and action='submitted'
+     and actor_user_id='a1000000-0000-4000-8000-000000000001') then
+   raise exception 'Teacher submission actor was not audited';
+ end if;
+ if not exists(select 1 from idea_app.education_teacher_profile_moderation_events
+   where public_profile_id=v_profile_id and action='changes_requested'
+     and actor_user_id='a2000000-0000-4000-8000-000000000002'
+     and reason='Iltimos, profilingizni to‘ldiring.') then
+   raise exception 'Moderator feedback and actor were not audited';
+ end if;
+ if not exists(select 1 from idea_app.education_teacher_profile_moderation_events
+   where public_profile_id=v_profile_id and action='approved'
+     and actor_user_id='a2000000-0000-4000-8000-000000000002') then
+   raise exception 'Moderator approval actor was not audited';
+ end if;
+ if not exists(select 1 from idea_app.education_teacher_profile_moderation_events
+   where public_profile_id=v_profile_id and action='withdrawn'
+     and actor_user_id='a1000000-0000-4000-8000-000000000001') then
+   raise exception 'Teacher withdrawal actor was not audited';
+ end if;
+end $audit_check$;
 rollback;
