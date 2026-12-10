@@ -114,10 +114,12 @@ begin
       if v_cfg->'capacity'<>'null'::jsonb then
         raise exception using errcode='22023', message='Individual lessons do not have group capacity';
       end if;
-    elsif jsonb_typeof(v_cfg->'capacity')<>'number'
-       or (v_cfg->>'capacity')::integer < case when v_key='group' then 2 else 5 end
-       or (v_cfg->>'capacity')::integer > case when v_key='group' then 30 else 100 end then
+    elsif jsonb_typeof(v_cfg->'capacity')<>'number' then
       raise exception using errcode='22023', message='Invalid lesson capacity';
+    elsif v_key='group' and ((v_cfg->>'capacity')::integer<2 or (v_cfg->>'capacity')::integer>30) then
+      raise exception using errcode='22023', message='Invalid group lesson capacity';
+    elsif v_key='open' and ((v_cfg->>'capacity')::integer<5 or (v_cfg->>'capacity')::integer>100) then
+      raise exception using errcode='22023', message='Invalid open lesson capacity';
     end if;
   end loop;
 
