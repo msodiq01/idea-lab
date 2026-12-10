@@ -229,7 +229,7 @@ begin
  perform set_config('test.free_trial_booking_id',booked->>'booking_id',true);
 end $$;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
-do $
+do $$
 declare my_bookings jsonb;
 begin
   my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
