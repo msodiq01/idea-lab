@@ -196,6 +196,60 @@
         return { ok: true, data: profile, error: null };
       });
     },
+    getEducationTeacherProfile() {
+      return runPublicCommand("idea_lab_get_my_education_teacher_profile", {}).then(result => {
+        if (!result.ok) return result;
+        const profile = result.data;
+        if (profile === null) return { ok: true, data: null, error: null };
+        if (!profile || !requiredText(profile.display_name, 2, 100) ||
+            !Array.isArray(profile.subjects) || profile.subjects.length < 1 ||
+            profile.subjects.length > 20 ||
+            profile.subjects.some(slug => typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) ||
+            !Number.isInteger(profile.experience_years) || profile.experience_years < 0 || profile.experience_years > 60 ||
+            !requiredText(profile.teaching_method, 2, 300) ||
+            !requiredText(profile.qualifications, 2, 1500) ||
+            typeof profile.bio !== "string" || profile.bio.length > 600 ||
+            typeof profile.languages !== "string" || profile.languages.length > 240) {
+          return fail("INVALID_EDUCATION_TEACHER_PROFILE", "O‘qituvchi profili serverdan kutilgan formatda kelmadi.");
+        }
+        return { ok: true, data: profile, error: null };
+      });
+    },
+    saveEducationTeacherProfile(input = {}) {
+      const subjects = input.subjects;
+      if (!requiredText(input.displayName, 2, 100) ||
+          !Array.isArray(subjects) || subjects.length < 1 || subjects.length > 20 ||
+          subjects.some(slug => typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) ||
+          new Set(subjects).size !== subjects.length ||
+          !Number.isInteger(input.experienceYears) || input.experienceYears < 0 || input.experienceYears > 60 ||
+          !requiredText(input.teachingMethod, 2, 300) ||
+          !requiredText(input.qualifications, 2, 1500) ||
+          typeof (input.bio || "") !== "string" || (input.bio || "").length > 600 ||
+          typeof (input.languages || "") !== "string" || (input.languages || "").length > 240) {
+        return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_PROFILE", "O‘qituvchi profilidagi maydonlar yoki fan tanlovi noto‘g‘ri."));
+      }
+      return runPublicCommand("idea_lab_save_my_education_teacher_profile", {
+        p_display_name: input.displayName.trim(),
+        p_subjects: subjects,
+        p_experience_years: input.experienceYears,
+        p_teaching_method: input.teachingMethod.trim(),
+        p_qualifications: input.qualifications.trim(),
+        p_bio: (input.bio || "").trim(),
+        p_languages: (input.languages || "").trim()
+      }).then(result => {
+        if (!result.ok) return result;
+        const profile = result.data;
+        if (!profile || !requiredText(profile.display_name, 2, 100) ||
+            !Array.isArray(profile.subjects) || profile.subjects.length < 1 ||
+            profile.subjects.length > 20 ||
+            !Number.isInteger(profile.experience_years) ||
+            !requiredText(profile.teaching_method, 2, 300) ||
+            !requiredText(profile.qualifications, 2, 1500)) {
+          return fail("INVALID_EDUCATION_TEACHER_PROFILE", "Saqlangan o‘qituvchi profili tekshiruvdan o‘tmadi.");
+        }
+        return { ok: true, data: profile, error: null };
+      });
+    },
     listPublicProjects(options = {}) {
       return queryView(VIEWS.projects, query => query
         .order("published_at", { ascending: false })
