@@ -84,7 +84,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
-do $
+do $$
 declare state jsonb; v_id uuid;
 begin
  state:=public.idea_lab_get_my_education_teacher_public_profile();
@@ -100,7 +100,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000002',true);
-do $
+do $$
 declare item record; v_id uuid;
 begin
  select * into item from public.idea_lab_list_pending_education_teacher_profiles() limit 1;
@@ -113,7 +113,7 @@ begin
    perform public.idea_lab_publish_approved_education_teacher_profile(v_id);
    raise exception 'Unverified teacher was published';
  exception when sqlstate '22023' then null; end;
-end $;
+end $$;
 
 reset role;
 rollback;
