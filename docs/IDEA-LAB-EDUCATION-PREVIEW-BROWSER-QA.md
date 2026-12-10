@@ -45,6 +45,13 @@ Use this checklist only against a Vercel Preview built from the exact feature-br
 - [ ] Confirm one learner cannot view or cancel another learner's booking and one teacher cannot alter another teacher's slots.
 - [ ] Simulate network failure during slot load, booking load, and cancellation; confirm retryable feedback and enabled controls.
 
+## Network recovery controls
+
+- [ ] In the teacher cabinet, simulate an unavailable network while loading the trial schedule; confirm a visible "Qayta yuklash" control appears.
+- [ ] Restore connectivity and use that control; confirm the schedule loads and the control is replaced by the real schedule.
+- [ ] Repeat the same check in the learner cabinet for trial booking history.
+- [ ] Confirm retry controls cannot be mistaken for a successful save or booking; verify the server-backed result after retry.
+
 ## Responsive and persistence checks
 
 - [ ] Repeat the core teacher and learner flows at desktop width and mobile width.
