@@ -162,6 +162,7 @@ declare
  chosen uuid;
  booked jsonb;
  second_slot uuid;
+ my_bookings jsonb;
 begin
  slots:=public.idea_lab_list_public_education_free_trial_slots(
    'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
@@ -213,6 +214,7 @@ declare
  slots jsonb;
  chosen uuid;
  booked jsonb;
+ my_bookings jsonb;
 begin
  slots:=public.idea_lab_list_public_education_free_trial_slots(
    'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
