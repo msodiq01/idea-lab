@@ -84,16 +84,21 @@
           if (!client) { setStatus("Akkaunt xizmati mavjud emas. Sahifani yangilang."); return; }
           cancel.disabled = true;
           setStatus("Vaqt yopilmoqda…");
-          const result = await client.rpc("idea_lab_cancel_my_education_free_trial_slot", {
-            p_slot_id: slot.slot_id
-          });
-          if (result.error) {
+          try {
+            const result = await client.rpc("idea_lab_cancel_my_education_free_trial_slot", {
+              p_slot_id: slot.slot_id
+            });
+            if (result.error) {
+              cancel.disabled = false;
+              setStatus("Vaqtni yopib bo‘lmadi. Bu vaqt band qilingan yoki allaqachon yopilgan bo‘lishi mumkin.");
+              return;
+            }
+            setStatus("Sinov darsi vaqti yopildi.");
+            await loadSlots();
+          } catch (_) {
             cancel.disabled = false;
-            setStatus("Vaqtni yopib bo‘lmadi. Bu vaqt band qilingan yoki allaqachon yopilgan bo‘lishi mumkin.");
-            return;
+            setStatus("Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.");
           }
-          setStatus("Sinov darsi vaqti yopildi.");
-          await loadSlots();
         });
         card.append(cancel);
       }
@@ -107,14 +112,19 @@
       list.replaceChildren(node("div", "empty", "Akkaunt xizmati ulanmagan."));
       return;
     }
-    const result = await client.rpc("idea_lab_get_my_education_free_trial_slots");
-    if (result.error) {
-      list.replaceChildren(node("div", "empty", "Jadval serverdan yuklanmadi. Qayta urinib ko‘ring."));
-      setStatus("Sinov darslari jadvalini olishda xatolik yuz berdi.");
-      return;
+    try {
+      const result = await client.rpc("idea_lab_get_my_education_free_trial_slots");
+      if (result.error) {
+        list.replaceChildren(node("div", "empty", "Jadval serverdan yuklanmadi. Qayta urinib ko‘ring."));
+        setStatus("Sinov darslari jadvalini olishda xatolik yuz berdi.");
+        return;
+      }
+      renderSlots(Array.isArray(result.data) ? result.data : []);
+      setStatus("Sinov darslari jadvali server bilan sinxronlandi.");
+    } catch (_) {
+      list.replaceChildren(node("div", "empty", "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring."));
+      setStatus("Sinov darslari jadvalini yuklashda tarmoq xatosi yuz berdi.");
     }
-    renderSlots(Array.isArray(result.data) ? result.data : []);
-    setStatus("Sinov darslari jadvali server bilan sinxronlandi.");
   }
 
   form.addEventListener("submit", async (event) => {
