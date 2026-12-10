@@ -9,8 +9,14 @@ insert into auth.users(id) values
 
 insert into idea_app.education_profiles(
  user_id,role,display_name,subjects,experience_years,teaching_method,qualifications
+) values (
+ '93000000-0000-4000-8000-000000000001','teacher','Verified Trial Teacher',
+ array['mathematics'],5,'Guided practice','Teacher qualification'
+);
+
+insert into idea_app.education_profiles(
+ user_id,role,display_name,subjects,learning_level,learning_goal
 ) values
- ('93000000-0000-4000-8000-000000000001','teacher','Verified Trial Teacher',array['mathematics'],5,'Guided practice','Teacher qualification'),
  ('93000000-0000-4000-8000-000000000002','student','Trial Learner One',array['mathematics'],'beginner','Learn algebra'),
  ('93000000-0000-4000-8000-000000000003','student','Trial Learner Two',array['mathematics'],'beginner','Learn algebra');
 
