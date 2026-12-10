@@ -250,6 +250,54 @@
         return { ok: true, data: profile, error: null };
       });
     },
+    getEducationTeacherSettings() {
+      return runPublicCommand("idea_lab_get_my_education_teacher_settings", {}).then(result => {
+        if (!result.ok) return result;
+        if (result.data === null) return { ok: true, data: null, error: null };
+        const value = result.data;
+        const dayKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+        const validTime = time => typeof time === "string" && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+        if (!value || !value.formats || typeof value.formats !== "object" || Array.isArray(value.formats) ||
+            !value.weekly_availability || typeof value.weekly_availability !== "object" ||
+            value.timezone !== "Asia/Tashkent" ||
+            Object.keys(value.weekly_availability).length !== 7 ||
+            dayKeys.some(day => !Array.isArray(value.weekly_availability[day]) || value.weekly_availability[day].length > 6)) {
+          return fail("INVALID_EDUCATION_TEACHER_SETTINGS", "O‘qituvchi dars sozlamalari serverdan noto‘g‘ri formatda keldi.");
+        }
+        return { ok: true, data: value, error: null };
+      });
+    },
+    saveEducationTeacherSettings(input = {}) {
+      const formats = input.formats;
+      const availability = input.weeklyAvailability;
+      const allowedDurations = { individual: [30, 45, 60, 90], group: [45, 60, 90, 120], open: [30, 45, 60, 90, 120] };
+      const allowedDays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+      const validTime = time => typeof time === "string" && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+      if (!formats || typeof formats !== "object" || Array.isArray(formats) ||
+          Object.keys(formats).length < 1 || Object.keys(formats).length > 3 ||
+          Object.entries(formats).some(([key, cfg]) => !allowedDurations[key] || !cfg ||
+            !allowedDurations[key].includes(cfg.duration) || !["online", "offline", "hybrid"].includes(cfg.delivery) ||
+            (key === "individual" ? cfg.capacity !== null : !Number.isInteger(cfg.capacity) ||
+              cfg.capacity < (key === "group" ? 2 : 5) || cfg.capacity > (key === "group" ? 30 : 100))) ||
+          !availability || typeof availability !== "object" || Array.isArray(availability) ||
+          Object.keys(availability).length !== 7 || allowedDays.some(day =>
+            !Array.isArray(availability[day]) || availability[day].length > 6 ||
+            availability[day].some(slot => !slot || !validTime(slot.start) || !validTime(slot.end) || slot.end <= slot.start) ||
+            availability[day].some((slot, index, slots) => slots.slice(0, index).some(other =>
+              slot.start < other.end && slot.end > other.start)))) {
+        return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_SETTINGS", "Dars formatlari yoki haftalik vaqt oralig‘i noto‘g‘ri."));
+      }
+      return runPublicCommand("idea_lab_save_my_education_teacher_settings", {
+        p_formats: formats, p_weekly_availability: availability, p_timezone: "Asia/Tashkent"
+      }).then(result => {
+        if (!result.ok) return result;
+        if (!result.data || result.data.timezone !== "Asia/Tashkent" ||
+            !result.data.formats || !result.data.weekly_availability) {
+          return fail("INVALID_EDUCATION_TEACHER_SETTINGS", "Saqlangan dars sozlamalari tekshiruvdan o‘tmadi.");
+        }
+        return { ok: true, data: result.data, error: null };
+      });
+    },
     listPublicProjects(options = {}) {
       return queryView(VIEWS.projects, query => query
         .order("published_at", { ascending: false })
