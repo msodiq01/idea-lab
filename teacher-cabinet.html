@@ -467,7 +467,7 @@
       remove.addEventListener("click",()=>{selected.delete(code);render();});
       chip.dataset.languageCode=code;chip.append(name,remove);selectedBox.append(chip);
     });
-    count.textContent=selected.size+" / 10 ta til tanlandi";
+    count.textContent=selected.size+" / 8 ta til tanlandi";
     window.IDEALAB_TEACHER_SELECT_LANGUAGES=codes=>{
       selected.clear();
       (Array.isArray(codes)?codes:[]).forEach(code=>{const item=options.find(option=>option[0]===code);if(item&&selected.size<8)selected.set(code,item[1]);});
