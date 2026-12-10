@@ -37,13 +37,17 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','71000000-0000-4000-8000-000000000007',true);
 do $$
-declare created jsonb; lesson_id uuid;
+declare created jsonb; lesson_id uuid; second_created jsonb;
 begin
  created:=public.idea_lab_save_my_education_teacher_lesson(
   null,'Algebra asoslari','mathematics','Tenglamalarni bosqichma-bosqich o‘rganamiz.',
   'Ushbu darsda algebraik ifodalar, tenglamalar va amaliy masalalar yechimini o‘rganamiz.',
   'beginner','individual','online',45,null);
  lesson_id:=(created->>'id')::uuid;
+ second_created:=public.idea_lab_save_my_education_teacher_lesson(
+  null,'Geometriya asoslari','mathematics','Geometrik shakllarni o‘rganamiz.',
+  'Ushbu darsda geometrik shakllar, burchaklar va oddiy masalalar yechimini bosqichma-bosqich o‘rganamiz.',
+  'beginner','group','online',60,8);
  if not public.idea_lab_submit_my_education_teacher_lesson(lesson_id) then raise exception 'Teacher submission failed'; end if;
  if (select status from idea_app.education_teacher_lessons where id=lesson_id)<>'submitted' then raise exception 'Lesson not marked submitted'; end if;
  if public.idea_lab_is_education_moderator() then raise exception 'Ordinary teacher incorrectly detected as moderator'; end if;
@@ -67,16 +71,23 @@ declare queue_count integer; lesson_id uuid;
 begin
  if not public.idea_lab_is_education_moderator() then raise exception 'Moderator role was not detected'; end if;
  select count(*) into queue_count from public.idea_lab_list_pending_education_teacher_lessons();
- if queue_count<>1 then raise exception 'Moderator queue does not contain the submitted lesson'; end if;
+ if queue_count<>2 then raise exception 'Moderator queue does not contain both submitted lessons'; end if;
  select q.lesson_id into lesson_id from public.idea_lab_list_pending_education_teacher_lessons() q limit 1;
  if not public.idea_lab_review_education_teacher_lesson(lesson_id,false,'Iltimos, dars tavsifini aniqroq yozing.') then
   raise exception 'Moderator rejection action failed';
  end if;
+ if not public.idea_lab_review_education_teacher_lesson(
+   (select id from idea_app.education_teacher_lessons where title='Geometriya asoslari' and status='submitted'),
+   true,''
+ ) then raise exception 'Moderator approval action failed'; end if;
  if not exists(select 1 from idea_app.education_teacher_lessons where id=lesson_id and status='needs_changes' and char_length(moderation_note)>=5) then
   raise exception 'Moderator feedback was not stored';
  end if;
  if exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons()) then
-  raise exception 'Reviewed lesson remains in pending queue';
+  raise exception 'Reviewed lessons remain in pending queue';
+ end if;
+ if not exists(select 1 from idea_app.education_teacher_lessons where title='Geometriya asoslari' and status='published' and published_at is not null) then
+  raise exception 'Approved lesson was not published';
  end if;
 end $$;
 
@@ -85,9 +96,10 @@ do $$
 declare lesson_id uuid;
 begin
  select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id=auth.uid();
- if (select moderation_note from public.idea_lab_get_my_education_teacher_lessons() limit 1) is null then
-  raise exception 'Teacher feedback was not returned in own lesson list';
- end if;
+ if not exists(
+  select 1 from jsonb_array_elements(public.idea_lab_get_my_education_teacher_lessons()) lesson
+  where lesson->>'id'=lesson_id::text and char_length(coalesce(lesson->>'moderation_note',''))>=5
+ ) then raise exception 'Teacher feedback was not returned in own lesson list'; end if;
  perform public.idea_lab_save_my_education_teacher_lesson(
   lesson_id,'Algebra asoslari yangilandi','mathematics','Tenglamalarni bosqichma-bosqich o‘rganamiz.',
   'Ushbu darsda algebraik ifodalar, tenglamalar va amaliy masalalar yechimini batafsil mashqlar bilan o‘rganamiz.',
