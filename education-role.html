@@ -69,13 +69,14 @@
     return;
   }
   const roles=roleResult.data;
-  if(roles.length===1){
-    location.replace(roles[0]==="student"?"student-cabinet.html":"teacher-cabinet.html");
-    return;
+  if(roles.length===2){
+    state.textContent="Sizda o‘quvchi va o‘qituvchi kabinetlari mavjud. Keraklisini tanlang.";
+  }else if(roles.length===1){
+    const currentRole=roles[0]==="student"?"O‘quvchi":"O‘qituvchi";
+    state.textContent="Sizda "+currentRole+" kabineti mavjud. Shu kabinetga kirishingiz yoki boshqa yo‘nalishni tanlashingiz mumkin.";
+  }else{
+    state.textContent="Akkaunt sessiyasi tasdiqlandi. O‘zingizga mos ta’lim yo‘nalishini tanlang.";
   }
-  state.textContent=roles.length===2
-    ?"Sizda o‘quvchi va o‘qituvchi kabinetlari mavjud. Keraklisini tanlang."
-    :"Akkaunt sessiyasi tasdiqlandi. O‘zingizga mos ta’lim yo‘nalishini tanlang.";
   choices.classList.remove("hidden");
 })().catch(()=>{
   const state=document.getElementById("session-state");
