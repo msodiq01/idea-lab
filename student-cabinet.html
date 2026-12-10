@@ -38,6 +38,7 @@
       <a href="#student-profile" id="studentProfileNav"><span class="ico">◎</span>Mening profilim</a>
       <a href="#student-subjects" id="studentSubjectsNav"><span class="ico">▦</span>Fanlarim</a>
       <a href="#learning-goal" id="studentGoalNav"><span class="ico">✧</span>O‘qish maqsadim</a>
+      <a href="#student-free-trials-panel"><span class="ico">◉</span>Bepul sinov darslarim</a>
       <button type="button" disabled><span class="ico">▶</span>Darslar · keyingi bosqich</button>
       <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
       <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
@@ -74,6 +75,12 @@
           <div class="preview-grid"><div><h4>O‘quvchi profili</h4><dl id="student-preview-main"></dl></div><div><h4>O‘rganish yo‘nalishlari</h4><dl id="student-preview-learning"></dl></div></div>
           <p class="footnote">Profilingiz Auth akkauntingizga bog‘langan. O‘zgartirishlarni saqlash uchun yuqoridagi tugmani bosing.</p>
         </section>
+      </article>
+      <article class="panel" id="student-free-trials-panel" aria-labelledby="student-free-trials-title">
+        <div class="head"><h2 id="student-free-trials-title">Bepul sinov darslarim</h2><span class="tag">Bronlarim</span></div>
+        <p class="muted">O‘qituvchi bilan band qilgan bepul sinov darslaringiz va ularning holati shu yerda ko‘rinadi. Shaxsiy telefon yoki email ma’lumotlari chiqarilmaydi.</p>
+        <p class="status" id="student-free-trials-status" role="status" aria-live="polite">Band qilingan darslar yuklanmoqda…</p>
+        <div id="student-free-trials-list" class="student-free-trials-list"><div class="empty">Ma’lumot yuklanmoqda…</div></div>
       </article>
     </section>
   </div>
@@ -225,6 +232,7 @@
   init();
 })();
 </script>
+<script src="assets/education-student-free-trials.js"></script>
 <script src="assets/idea-shell.js"></script>
 </body>
 </html>
