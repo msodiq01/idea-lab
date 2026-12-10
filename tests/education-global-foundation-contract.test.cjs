@@ -38,6 +38,9 @@ test("foundation includes global timezone and localization contracts", () => {
 const directoryPage = fs.readFileSync(path.join(__dirname, "..", "education-teachers.html"), "utf8");
 const teacherProfilePage = fs.readFileSync(path.join(__dirname, "..", "education-teacher.html"), "utf8");
 const teacherProfileScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-profile.js"), "utf8");
+const teacherCabinet = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
+const teacherFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-free-trials.js"), "utf8");
+const trialMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210203000_idea_lab_education_free_trial_scheduling.sql"), "utf8");
 const directoryScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-directory.js"), "utf8");
 const directoryMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210190000_idea_lab_education_public_teacher_directory.sql"), "utf8");
 const educationLanding = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
@@ -91,4 +94,48 @@ test("public teacher detail page uses only the safe profile RPC", () => {
   assert.match(directoryMigration, /p.teacher_consent_at is not null/);
   assert.match(directoryMigration, /l.status = 'published'/);
   assert.doesNotMatch(teacherProfileScript, /service_role|access_token|refresh_token/i);
+});
+
+test("free trial scheduling keeps public wrappers invoker-only and internal routines narrow", () => {
+  assert.match(trialMigration, /create table if not exists idea_app\.education_free_trial_slots/);
+  assert.match(trialMigration, /create table if not exists idea_app\.education_free_trial_bookings/);
+  assert.match(trialMigration, /enable row level security/);
+  assert.match(trialMigration, /idea_private\.book_education_free_trial/);
+  assert.match(trialMigration, /pg_advisory_xact_lock/);
+  assert.match(trialMigration, /education_free_trial_bookings_active_slot_uidx/);
+  assert.match(trialMigration, /education_free_trial_bookings_active_pair_uidx/);
+  assert.match(trialMigration, /grant execute on function public\.idea_lab_book_education_free_trial\(uuid\)\s+to authenticated/i);
+  assert.match(trialMigration, /security invoker/i);
+  assert.doesNotMatch(trialMigration, /service_role|access_token|refresh_token/i);
+});
+
+test("teacher cabinet can open, view and cancel date-specific free trial slots", () => {
+  assert.match(teacherCabinet, /free-trial-panel/);
+  assert.match(teacherCabinet, /free-trial-start/);
+  assert.match(teacherCabinet, /education-teacher-free-trials\.js/);
+  assert.match(teacherFreeTrialScript, /idea_lab_create_my_education_free_trial_slot/);
+  assert.match(teacherFreeTrialScript, /idea_lab_get_my_education_free_trial_slots/);
+  assert.match(teacherFreeTrialScript, /idea_lab_cancel_my_education_free_trial_slot/);
+  assert.match(teacherFreeTrialScript, /resolvedOptions\(\)\.timeZone/);
+  assert.doesNotMatch(teacherFreeTrialScript, /service_role|access_token|refresh_token/i);
+});
+
+test("public teacher profile supports authenticated learner booking without exposing contacts", () => {
+  assert.match(teacherProfilePage, /trialSection/);
+  assert.match(teacherProfilePage, /idea-auth\.js/);
+  assert.match(teacherProfileScript, /idea_lab_list_public_education_free_trial_slots/);
+  assert.match(teacherProfileScript, /idea_lab_get_my_education_roles/);
+  assert.match(teacherProfileScript, /idea_lab_book_education_free_trial/);
+  assert.match(teacherProfileScript, /auth\.getSession\(\)/);
+  assert.match(teacherProfileScript, /education-role\.html/);
+  assert.doesNotMatch(teacherProfileScript, /service_role|access_token|refresh_token|phone|email/i);
+});
+
+test("free trial integration fixture covers double-booking, cancellation and timezone validation", () => {
+  const integration = fs.readFileSync(path.join(__dirname, "education-free-trial-scheduling.integration.sql"), "utf8");
+  assert.match(integration, /Overlapping teacher trial slots were accepted/);
+  assert.match(integration, /Invalid IANA timezone was accepted/);
+  assert.match(integration, /Same student booked multiple active trials with the same teacher/);
+  assert.match(integration, /Non-participant cancellation unexpectedly succeeded/);
+  assert.match(integration, /Cancelled future trial did not reopen its slot/);
 });
