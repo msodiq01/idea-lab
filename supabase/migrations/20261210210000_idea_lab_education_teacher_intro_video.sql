@@ -324,7 +324,7 @@ begin
   ) then
     raise exception using errcode='42501',message='Education moderator permission required';
   end if;
-  if p_decision not in ('approved','rejected') then
+  if p_decision is null or p_decision not in ('approved','rejected') then
     raise exception using errcode='22023',message='Invalid introductory video review decision';
   end if;
   if p_decision='rejected' and char_length(trim(coalesce(p_moderation_note,''))) not between 5 and 1000 then
