@@ -940,28 +940,34 @@
     const formatKeys=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]")).map(button=>button.dataset.format);
     const publicFormats=formatKeys.filter(key=>key==="individual"||key==="group");
     if(!publicFormats.length){status.textContent="Ko‘rib chiqish uchun individual yoki guruhli dars formatidan kamida bittasini tanlang.";document.getElementById("lessonFormatsNav")?.focus();return;}
-    const saveButton=form.querySelector('button[type="submit"]');saveButton.disabled=true;
+    const saveButton=form.querySelector('button[type="submit"]');
+    saveButton.disabled=true;
     status.textContent="Profil serverga xavfsiz saqlanmoqda…";
-    const saved=await window.IDEALAB_DATA.saveEducationTeacherProfile({
-      displayName:name,subjects,experienceYears:Number(experience),teachingMethod:method,
-      qualifications,bio,languages:languages.join(", ")
-    });
-    saveButton.disabled=false;
-    if(!saved.ok){status.textContent=saved.error?.message||"Profil saqlanmadi. Kiritilgan ma’lumotlarni tekshiring.";return;}
-    const publicLessonFormat=publicFormats.length===2?"both":publicFormats[0];
-    publicBox.replaceChildren();privateBox.replaceChildren();
-    addPair(publicBox,"Ism va familiya",name);addPair(publicBox,"Tanishtiruv",bio);
-    addPair(publicBox,"O‘qitiladigan fanlar",selectedLabels("selected-subjects").join(", "));
-    addPair(publicBox,"Muloqot tillari",selectedLabels("selected-languages").join(", "));
-    addPair(publicBox,"Tajriba",Number(experience)+" yil");
-    addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
-    addPair(privateBox,"O‘qitish uslubi (maxfiy)",method);
-    addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications);
-    addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
-    addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
-    preview.hidden=false;
-    status.textContent="Profil serverga saqlandi. Bu moderator tasdig‘i yoki ommaviy e’lon emas.";
-    preview.scrollIntoView({behavior:"smooth",block:"start"});
+    try{
+      const saved=await window.IDEALAB_DATA.saveEducationTeacherProfile({
+        displayName:name,subjects,experienceYears:Number(experience),teachingMethod:method,
+        qualifications,bio,languages:languages.join(", ")
+      });
+      if(!saved.ok){status.textContent=saved.error?.message||"Profil saqlanmadi. Kiritilgan ma’lumotlarni tekshiring.";return;}
+      const publicLessonFormat=publicFormats.length===2?"both":publicFormats[0];
+      publicBox.replaceChildren();privateBox.replaceChildren();
+      addPair(publicBox,"Ism va familiya",name);addPair(publicBox,"Tanishtiruv",bio);
+      addPair(publicBox,"O‘qitiladigan fanlar",selectedLabels("selected-subjects").join(", "));
+      addPair(publicBox,"Muloqot tillari",selectedLabels("selected-languages").join(", "));
+      addPair(publicBox,"Tajriba",Number(experience)+" yil");
+      addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
+      addPair(privateBox,"O‘qitish uslubi (maxfiy)",method);
+      addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications);
+      addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
+      addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
+      preview.hidden=false;
+      status.textContent="Profil serverga saqlandi. Bu moderator tasdig‘i yoki ommaviy e’lon emas.";
+      preview.scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(error){
+      status.textContent="Profilni saqlashda tarmoq yoki server xatosi yuz berdi. Aloqani tekshirib, qayta urinib ko‘ring.";
+    }finally{
+      saveButton.disabled=false;
+    }
   });
   loadProfile();
 })();
