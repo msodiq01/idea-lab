@@ -295,19 +295,27 @@
     const config=window.IDEALAB_CONFIG;
     const setup=window.IDEALAB_AUTH&&window.IDEALAB_AUTH.configure(config,window.supabase);
     if(!setup||!setup.ok||!window.IDEALAB_DATA){
+      window.IDEALAB_TEACHER_AUTH_FAILED=true;
+      window.dispatchEvent(new Event("idea:teacher-auth-ready"));
       setStatus("Katalogga ulanish hozircha mavjud emas. Backend konfiguratsiyasi yoki Supabase SDK yuklanmagan.");
       return;
     }
     const sessionResult=await window.IDEALAB_AUTH.getSession();
     if(!sessionResult.ok){
+      window.IDEALAB_TEACHER_AUTH_FAILED=true;
+      window.dispatchEvent(new Event("idea:teacher-auth-ready"));
       setStatus("Akkaunt holatini tekshirib bo‘lmadi. Internet aloqasini tekshirib, sahifani yangilang.");
       return;
     }
     const session=sessionResult.data&&sessionResult.data.session;
     if(!session||!session.user||!session.user.id){
+      window.IDEALAB_TEACHER_AUTH_FAILED=true;
+      window.dispatchEvent(new Event("idea:teacher-auth-ready"));
       location.replace("auth.html?next="+encodeURIComponent("teacher-cabinet.html"));
       return;
     }
+    window.IDEALAB_TEACHER_AUTH_READY=true;
+    window.dispatchEvent(new Event("idea:teacher-auth-ready"));
     const result=await window.IDEALAB_DATA.listEducationSubjectCatalog();
     if(!result.ok){
       setStatus("Fanlar katalogini yuklab bo‘lmadi. Migratsiya va API ruxsatlari tekshirilishi kerak. Keyinroq qayta urinib ko‘ring.");
@@ -570,6 +578,10 @@
     if(!window.IDEALAB_DATA||typeof window.IDEALAB_DATA.getEducationTeacherProfile!=="function"){
       status.textContent="Profil server xizmatiga ulanmagan. Sahifani yangilang yoki keyinroq urinib ko‘ring.";return;
     }
+    if(!window.IDEALAB_TEACHER_AUTH_READY&&!window.IDEALAB_TEACHER_AUTH_FAILED){
+      await new Promise(resolve=>window.addEventListener("idea:teacher-auth-ready",resolve,{once:true}));
+    }
+    if(window.IDEALAB_TEACHER_AUTH_FAILED)return;
     const result=await window.IDEALAB_DATA.getEducationTeacherProfile();
     if(!result.ok){status.textContent=result.error?.message||"Profilni serverdan yuklab bo‘lmadi.";return;}
     const profile=result.data;
@@ -577,13 +589,14 @@
     fields.name.value=profile.display_name||"";fields.bio.value=profile.bio||"";
     fields.experience.value=String(profile.experience_years??0);
     fields.method.value=profile.teaching_method||"";fields.qualifications.value=profile.qualifications||"";
-    if(!window.IDEALAB_TEACHER_CATALOG_READY){
-      await new Promise(resolve=>window.addEventListener("idea:teacher-catalog-ready",resolve,{once:true}));
+    if(window.IDEALAB_TEACHER_CATALOG_READY){
+      window.IDEALAB_TEACHER_SELECT_SUBJECTS?.(profile.subjects||[]);
+    }else{
+      status.textContent="Profil serverdan yuklandi, ammo fanlar katalogi hozircha ochilmadi. Fanlar katalogi tiklangach tanlovni qayta belgilang.";
     }
-    window.IDEALAB_TEACHER_SELECT_SUBJECTS?.(profile.subjects||[]);
     const languages=(profile.languages||"").split(",").map(x=>x.trim()).filter(Boolean);
     window.IDEALAB_TEACHER_SELECT_LANGUAGES?.(languages);
-    status.textContent="Saqlangan profil serverdan yuklandi. O‘zgartirib qayta saqlashingiz mumkin.";
+    if(window.IDEALAB_TEACHER_CATALOG_READY)status.textContent="Saqlangan profil serverdan yuklandi. O‘zgartirib qayta saqlashingiz mumkin.";
   }
   Object.values(fields).forEach(field=>field.addEventListener("input",()=>field.removeAttribute("aria-invalid")));
   form.addEventListener("submit",async event=>{
