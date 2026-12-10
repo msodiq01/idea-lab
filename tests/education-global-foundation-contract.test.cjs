@@ -55,9 +55,9 @@ test("public teacher directory is discoverable and uses the narrow published-onl
 test("public teacher directory does not expose private identity or fake trust signals", () => {
   assert.doesNotMatch(directoryMigration, /email|phone|user_id.*jsonb_build_object/i);
   assert.doesNotMatch(directoryScript, /service_role|access_token|refresh_token/i);
-  assert.match(directoryPage, /shaxsini yoki diplomlarini alohida tekshirgan degani emas/);
+  assert.match(directoryPage, /shaxsi tekshirilgan, ochiq profili moderator tomonidan tasdiqlangan/);
   assert.match(directoryPage, /Reyting va sharhlar faqat tasdiqlangan darslarda qatnashish/);
-  assert.match(directoryMigration, /excludes user IDs, contact details, private evidence and moderation metadata/i);
+  assert.match(directoryMigration, /no internal owner ID or private workflow data/i);
 });
 
 test("directory bounds input and paginates without fabricating teachers", () => {
@@ -66,4 +66,13 @@ test("directory bounds input and paginates without fabricating teachers", () => 
   assert.match(directoryMigration, /char_length\(v_search\) > 80/);
   assert.match(directoryScript, /Bu qidiruv bo‘yicha hozircha ochiq katalogga kiritilgan o‘qituvchi topilmadi/);
   assert.match(directoryScript, /teachers\.forEach/);
+});
+
+test("teacher directory database fixture covers verified publication and private-field isolation", () => {
+  const integration = fs.readFileSync(path.join(__dirname, "education-teacher-directory.integration.sql"), "utf8");
+  assert.match(integration, /Public Mathematics Teacher/);
+  assert.match(integration, /Unverified Physics Teacher/);
+  assert.match(integration, /No Published Lesson Teacher/);
+  assert.match(integration, /Private owner\/contact data leaked/);
+  assert.match(integration, /pagination metadata is inconsistent/);
 });
