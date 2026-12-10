@@ -143,4 +143,10 @@ begin
  end if;
 end $$;
 reset role;
+do $
+begin
+ if has_table_privilege('anon','idea_app.education_teacher_lessons','SELECT') then
+  raise exception 'Anonymous role has unrestricted table SELECT';
+ end if;
+end $;
 rollback;
