@@ -23,11 +23,11 @@ test("teacher language selector includes localized common language options", () 
   assert.match(html, /const options=\[/);
 });
 
-test("teacher language selector enforces ten unique in-memory selections", () => {
+test("teacher language selector enforces eight unique in-memory selections", () => {
   assert.match(html, /const selected=new Map\(\)/);
-  assert.match(html, /selected\.size<10/);
+  assert.match(html, /selected\.size<8/);
   assert.match(html, /selected\.has\(code\)/);
-  assert.match(html, /10 ta til tanlandi/);
+  assert.match(html, /8 ta til tanlandi/);
 });
 
 test("teacher language selector provides search, remove, and accessible selection states", () => {
