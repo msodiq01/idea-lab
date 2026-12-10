@@ -33,7 +33,14 @@
       return;
     }
     status.textContent = "Tanishuv videolari tekshiruv navbati yuklanmoqda…";
-    const result = await client.rpc("idea_lab_list_pending_education_teacher_intro_videos");
+    let result;
+    try {
+      result = await client.rpc("idea_lab_list_pending_education_teacher_intro_videos");
+    } catch (_) {
+      status.textContent = "Server bilan bog‘lanib bo‘lmadi. Tekshiruv navbatini keyinroq qayta yuklang.";
+      list.replaceChildren(node("div", "empty", "Tarmoq xatosi sabab navbat vaqtincha ko‘rinmayapti."));
+      return;
+    }
     if (result.error) {
       status.textContent = "Video tekshiruv navbatini olish uchun moderator ruxsati kerak.";
       list.replaceChildren(node("div", "empty", "Moderator navbati mavjud emas."));
@@ -86,17 +93,22 @@
       approve.addEventListener("click", async () => {
         approve.disabled = true;
         status.textContent = "Video tasdiqlanmoqda…";
-        const reviewed = await client.rpc("idea_lab_review_education_teacher_intro_video", {
-          p_video_id: video.video_id,
-          p_decision: "approved",
-          p_moderation_note: ""
-        });
-        if (reviewed.error) {
+        try {
+          const reviewed = await client.rpc("idea_lab_review_education_teacher_intro_video", {
+            p_video_id: video.video_id,
+            p_decision: "approved",
+            p_moderation_note: ""
+          });
+          if (reviewed.error) {
+            approve.disabled = false;
+            status.textContent = "Videoni tasdiqlab bo‘lmadi. Moderator ruxsati va holatini tekshiring.";
+            return;
+          }
+          await loadQueue();
+        } catch (_) {
           approve.disabled = false;
-          status.textContent = "Videoni tasdiqlab bo‘lmadi. Moderator ruxsati va holatini tekshiring.";
-          return;
+          status.textContent = "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.";
         }
-        await loadQueue();
       });
 
       const reject = node("button", "profile-primary", "Tuzatishga qaytarish");
@@ -109,17 +121,22 @@
         }
         reject.disabled = true;
         status.textContent = "Video qayta ishlashga yuborilmoqda…";
-        const reviewed = await client.rpc("idea_lab_review_education_teacher_intro_video", {
-          p_video_id: video.video_id,
-          p_decision: "rejected",
-          p_moderation_note: note.value.trim()
-        });
-        if (reviewed.error) {
+        try {
+          const reviewed = await client.rpc("idea_lab_review_education_teacher_intro_video", {
+            p_video_id: video.video_id,
+            p_decision: "rejected",
+            p_moderation_note: note.value.trim()
+          });
+          if (reviewed.error) {
+            reject.disabled = false;
+            status.textContent = "Videoni qaytarib bo‘lmadi. Moderator ruxsati va izohni tekshiring.";
+            return;
+          }
+          await loadQueue();
+        } catch (_) {
           reject.disabled = false;
-          status.textContent = "Videoni qaytarib bo‘lmadi. Moderator ruxsati va izohni tekshiring.";
-          return;
+          status.textContent = "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.";
         }
-        await loadQueue();
       });
       actions.append(approve, reject);
       card.append(actions);
