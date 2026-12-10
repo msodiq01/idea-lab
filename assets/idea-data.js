@@ -132,6 +132,17 @@
         return { ok: true, data: result.data, error: null };
       });
     },
+    getEducationRoles() {
+      return runPublicCommand("idea_lab_get_my_education_roles", {}).then(result => {
+        if (!result.ok) return result;
+        if (!Array.isArray(result.data) ||
+            result.data.some(role => !["student", "teacher"].includes(role)) ||
+            new Set(result.data).size !== result.data.length) {
+          return fail("INVALID_EDUCATION_ROLES", "Ta’lim kabineti rollari serverdan kutilgan formatda kelmadi.");
+        }
+        return { ok: true, data: result.data, error: null };
+      });
+    },
     getEducationStudentProfile() {
       return runPublicCommand("idea_lab_get_my_education_student_profile", {}).then(result => {
         if (!result.ok) return result;
