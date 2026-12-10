@@ -76,7 +76,17 @@
     const format = formatLabels[teacher.lesson_format] || "Dars formati ko‘rsatilmagan";
     card.append(node("p", "meta", "Dars formati: " + format));
 
-    const languages = Array.isArray(teacher.teaching_languages) ? teacher.teaching_languages.join(", ") : "";
+    const languageLabels = {
+      uz: "O‘zbek", ru: "Русский", en: "English", tr: "Türkçe",
+      ar: "العربية", es: "Español", fr: "Français", de: "Deutsch",
+      zh: "中文", ja: "日本語", ko: "한국어"
+    };
+    const languages = Array.isArray(teacher.teaching_languages)
+      ? teacher.teaching_languages.map((code) => {
+          const base = String(code).toLowerCase().split("-")[0];
+          return languageLabels[base] || code;
+        }).join(", ")
+      : "";
     if (languages) card.append(node("p", "meta", "Tillar: " + languages));
 
     const foot = node("div", "teacher-foot");
