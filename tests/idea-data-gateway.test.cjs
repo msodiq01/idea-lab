@@ -498,7 +498,8 @@ test("teacher lesson editing validates lesson UUID and archive uses a fixed own-
     "idea_lab_archive_my_education_teacher_lesson"
   ]);
   assert.equal(rpcCalls[0].args.p_lesson_id, teacherLesson.id);
-  assert.deepEqual(rpcCalls[1].args, { p_lesson_id: teacherLesson.id });
+  assert.equal(rpcCalls[1].args.p_lesson_id, teacherLesson.id);
+  assert.deepEqual(Object.keys(rpcCalls[1].args), ["p_lesson_id"]);
 });
 
 test("teacher lesson migration keeps drafts private and authenticated-only", () => {
