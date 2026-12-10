@@ -42,6 +42,9 @@ const teacherCabinet = fs.readFileSync(path.join(__dirname, "..", "teacher-cabin
 const teacherFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-free-trials.js"), "utf8");
 const studentCabinet = fs.readFileSync(path.join(__dirname, "..", "student-cabinet.html"), "utf8");
 const studentFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-student-free-trials.js"), "utf8");
+const teacherIntroMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210210000_idea_lab_education_teacher_intro_video.sql"), "utf8");
+const teacherIntroScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-intro-video.js"), "utf8");
+const teacherIntroModerationScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-intro-moderation.js"), "utf8");
 const trialMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210203000_idea_lab_education_free_trial_scheduling.sql"), "utf8");
 const directoryScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-directory.js"), "utf8");
 const directoryMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210190000_idea_lab_education_public_teacher_directory.sql"), "utf8");
@@ -157,4 +160,45 @@ test("learner booking history integration fixture checks owner isolation and can
   assert.match(integration, /Learner booking history did not return their own booked trial/);
   assert.match(integration, /Learner booking history exposed another learner booking/);
   assert.match(integration, /Learner booking history did not retain cancellation state/);
+});
+
+test("teacher intro video submission is allowlisted, consented and moderator-gated", () => {
+  assert.match(teacherIntroMigration, /provider in \('youtube','vimeo'\)/);
+  assert.match(teacherIntroMigration, /regexp_match/);
+  assert.match(teacherIntroMigration, /public\.user_roles/);
+  assert.match(teacherIntroMigration, /status='approved'/);
+  assert.match(teacherIntroMigration, /www\.youtube-nocookie\.com\/embed/);
+  assert.match(teacherIntroMigration, /player\.vimeo\.com\/video/);
+  assert.match(teacherIntroMigration, /revoke all on table idea_app\.education_teacher_intro_media/);
+  assert.doesNotMatch(teacherIntroMigration, /service_role|access_token|refresh_token/i);
+});
+
+test("teacher cabinet submits intro video and moderator queue can approve or reject", () => {
+  assert.match(teacherCabinet, /teacher-intro-video-panel/);
+  assert.match(teacherCabinet, /intro-video-moderation-list/);
+  assert.match(teacherCabinet, /education-teacher-intro-video\.js/);
+  assert.match(teacherCabinet, /education-teacher-intro-moderation\.js/);
+  assert.match(teacherIntroScript, /idea_lab_submit_my_education_teacher_intro_video/);
+  assert.match(teacherIntroScript, /idea_lab_archive_my_education_teacher_intro_video/);
+  assert.match(teacherIntroModerationScript, /idea_lab_list_pending_education_teacher_intro_videos/);
+  assert.match(teacherIntroModerationScript, /idea_lab_review_education_teacher_intro_video/);
+  assert.doesNotMatch(teacherIntroScript, /service_role|access_token|refresh_token/i);
+});
+
+test("public teacher profile embeds only an approved allowlisted intro video", () => {
+  assert.match(teacherProfilePage, /introVideoSection/);
+  assert.match(teacherProfileScript, /idea_lab_get_public_education_teacher_intro_video/);
+  assert.match(teacherProfileScript, /www\.youtube-nocookie\.com/);
+  assert.match(teacherProfileScript, /player\.vimeo\.com/);
+  assert.match(teacherIntroMigration, /m\.status='approved'/);
+  assert.doesNotMatch(teacherProfileScript, /service_role|access_token|refresh_token|phone|email/i);
+});
+
+test("teacher intro video integration fixture covers consent, moderator approval and public visibility", () => {
+  const integration = fs.readFileSync(path.join(__dirname, "education-teacher-intro-video.integration.sql"), "utf8");
+  assert.match(integration, /Unapproved video host was accepted/);
+  assert.match(integration, /Teacher approved their own intro video/);
+  assert.match(integration, /Pending intro video appeared on public teacher profile/);
+  assert.match(integration, /Approved YouTube video was not exposed through safe embed projection/);
+  assert.match(integration, /Rejected intro video remained public/);
 });
