@@ -2,6 +2,9 @@
 -- Repository migration only. Do not apply to any Supabase project without explicit authorization.
 begin;
 
+alter table idea_app.education_teacher_public_profiles
+  add column if not exists moderation_note text not null default '';
+
 create or replace function public.idea_lab_submit_my_education_teacher_public_profile(
   p_public_consent boolean
 )
@@ -55,24 +58,19 @@ begin
     raise exception using errcode='22023', message='At least one lesson format is required';
   end if;
 
-  select coalesce(array_agg(distinct case lower(trim(part))
-    when 'uzbek' then 'uz' when 'o‘zbek' then 'uz' when 'ozbek' then 'uz'
-    when 'russian' then 'ru' when 'русский' then 'ru'
-    when 'english' then 'en' when 'turkish' then 'tr' when 'türkçe' then 'tr'
-    when 'arabic' then 'ar' when 'spanish' then 'es' when 'french' then 'fr'
-    when 'german' then 'de' when 'chinese' then 'zh' when 'japanese' then 'ja'
-    when 'korean' then 'ko'
-    else lower(trim(part))
-  end order by case lower(trim(part))
-    when 'uzbek' then 'uz' when 'o‘zbek' then 'uz' when 'ozbek' then 'uz'
-    when 'russian' then 'ru' when 'русский' then 'ru'
-    when 'english' then 'en' when 'turkish' then 'tr' when 'türkçe' then 'tr'
-    when 'arabic' then 'ar' when 'spanish' then 'es' when 'french' then 'fr'
-    when 'german' then 'de' when 'chinese' then 'zh' when 'japanese' then 'ja'
-    when 'korean' then 'ko' else lower(trim(part)) end), array[]::text[])
+  select coalesce(array_agg(n.code order by n.code),array[]::text[])
   into v_languages
-  from regexp_split_to_table(coalesce(v_profile.languages,''), '[,;]+') part
-  where trim(part)<>'';
+  from (
+    select distinct case lower(trim(lang.part))
+      when 'uzbek' then 'uz' when 'o‘zbek' then 'uz' when 'ozbek' then 'uz'
+      when 'russian' then 'ru' when 'русский' then 'ru'
+      when 'english' then 'en' when 'turkish' then 'tr' when 'türkçe' then 'tr'
+      when 'arabic' then 'ar' when 'spanish' then 'es' when 'french' then 'fr'
+      when 'german' then 'de' when 'chinese' then 'zh' when 'japanese' then 'ja'
+      when 'korean' then 'ko' else lower(trim(lang.part)) end as code
+    from regexp_split_to_table(coalesce(v_profile.languages,''), '[,;]+') as lang(part)
+    where trim(lang.part)<>''
+  ) n;
 
   if cardinality(v_languages)>8 or exists (
     select 1 from unnest(v_languages) x where x !~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'
@@ -111,6 +109,7 @@ begin
     moderator_approved_at=null,
     teacher_consent_at=now(),
     published_at=null,
+    moderation_note='',
     updated_at=now()
   returning public_id into v_public_id;
 
@@ -191,6 +190,7 @@ begin
   update idea_app.education_teacher_public_profiles
   set publication_state=case when p_approve then 'approved' else 'needs_changes' end,
       moderator_approved_at=case when p_approve then now() else null end,
+      moderation_note=case when p_approve then '' else v_note end,
       published_at=null,
       updated_at=now()
   where public_id=p_public_id and publication_state='submitted'
@@ -245,6 +245,57 @@ begin
   return true;
 end;
 $function$;
+
+
+create or replace function public.idea_lab_get_my_education_teacher_public_profile()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare v_result jsonb;
+begin
+  if auth.uid() is null then
+    raise exception using errcode='28000', message='Authentication required';
+  end if;
+  select jsonb_build_object(
+    'public_id',p.public_id,'publication_state',p.publication_state,
+    'teacher_consent_at',p.teacher_consent_at,'moderation_note',p.moderation_note,
+    'moderator_approved_at',p.moderator_approved_at,'published_at',p.published_at
+  ) into v_result
+  from idea_app.education_teacher_public_profiles p
+  where p.user_id=auth.uid();
+  return v_result;
+end;
+$function$;
+
+create or replace function public.idea_lab_withdraw_my_education_teacher_public_profile()
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $function$
+declare v_count integer;
+begin
+  if auth.uid() is null then
+    raise exception using errcode='28000', message='Authentication required';
+  end if;
+  update idea_app.education_teacher_public_profiles
+  set publication_state='withdrawn',teacher_consent_at=null,published_at=null,
+      moderation_note='',updated_at=now()
+  where user_id=auth.uid()
+    and publication_state in ('submitted','needs_changes','approved','published');
+  get diagnostics v_count=row_count;
+  return v_count=1;
+end;
+$function$;
+
+revoke all on function public.idea_lab_get_my_education_teacher_public_profile() from public,anon,authenticated;
+revoke all on function public.idea_lab_withdraw_my_education_teacher_public_profile() from public,anon,authenticated;
+grant execute on function public.idea_lab_get_my_education_teacher_public_profile() to authenticated;
+grant execute on function public.idea_lab_withdraw_my_education_teacher_public_profile() to authenticated;
 
 revoke all on function public.idea_lab_submit_my_education_teacher_public_profile(boolean) from public,anon,authenticated;
 revoke all on function public.idea_lab_list_pending_education_teacher_profiles() from public,anon,authenticated;
