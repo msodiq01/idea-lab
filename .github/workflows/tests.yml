@@ -62,7 +62,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Apply education taxonomy migration to disposable database
+      - name: Apply education and role lookup migrations to disposable database
         env:
           PGPASSWORD: postgres
         run: |
