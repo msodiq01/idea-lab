@@ -172,7 +172,19 @@
           </div>
           <div class="privacy-note"><b>Maxfiylik kafolati</b><p>Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi. Ommaviy profil uchun alohida rozilik, tekshiruv va moderator tasdig‘i talab qilinadi.</p></div>
           <p class="subject-hint" id="teacher-verification-note" role="status">Tekshiruv holati serverdan olinmagan. Tekshiruvga yuborish funksiyasi hali ulanmagan.</p>
-          <button type="button" class="profile-secondary" disabled aria-disabled="true">Tekshiruvga yuborish — server funksiyasi kutilmoqda</button>
+          <section class="privacy-note" id="teacher-publication-controls" aria-labelledby="teacher-publication-title">
+            <b id="teacher-publication-title">Ommaviy profilni tekshiruvga yuborish</b>
+            <p>Faqat ism, tanishtiruv, tanlangan fanlar, tillar, tajriba va dars formati ommaviy profil nomzodiga kiradi. Malaka matni va hujjatlar ommaga chiqarilmaydi.</p>
+            <label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px;color:#f1f0ff;font-size:11px">
+              <input id="teacher-public-consent" type="checkbox" style="margin-top:3px">
+              <span>Ommaviy profil ma’lumotlarimni ko‘rsatishga roziman. Roziligimni keyin bekor qilishim mumkin.</span>
+            </label>
+            <div class="profile-actions" style="justify-content:flex-start;gap:9px;flex-wrap:wrap">
+              <button type="button" class="profile-primary" id="teacher-public-submit" disabled>Tekshiruvga yuborish</button>
+              <button type="button" class="profile-secondary" id="teacher-public-withdraw" hidden>Ommaviy profildan qaytarib olish</button>
+            </div>
+            <p class="subject-hint" id="teacher-public-status" role="status" aria-live="polite">Ommaviy profil holati serverdan olinmoqda…</p>
+          </section>
         </section>
       </article>
 
@@ -975,6 +987,7 @@
 <script src="assets/education-teacher-free-trials.js" defer></script>
 <script src="assets/education-teacher-intro-video.js" defer></script>
 <script src="assets/education-teacher-intro-moderation.js" defer></script>
+<script src="assets/education-teacher-public-profile.js" defer></script>
 <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
