@@ -94,7 +94,7 @@ begin
   if p_formats is null or jsonb_typeof(p_formats)<>'object' then
     raise exception using errcode='22023', message='Invalid lesson formats';
   end if;
-  if jsonb_object_length(p_formats)<1 or jsonb_object_length(p_formats)>3 then
+  if (select count(*) from jsonb_object_keys(p_formats))<1 or (select count(*) from jsonb_object_keys(p_formats))>3 then
     raise exception using errcode='22023', message='Select one to three lesson formats';
   end if;
   for v_key,v_cfg in select key,value from jsonb_each(p_formats) loop
