@@ -17,7 +17,12 @@ test("teacher cabinet shows the staged server-backed profile and settings state"
   assert.match(html, /getEducationTeacherLessons/);
   assert.match(html, /saveEducationTeacherLesson/);
   assert.match(html, /archiveEducationTeacherLesson/);
-  assert.match(html, /Hozircha bu darslar ommaga chiqmaydi/);
+  assert.match(html, /submitEducationTeacherLesson/);
+  assert.match(html, /teacher-moderation-panel/);
+  assert.match(html, /reviewEducationTeacherLesson/);
+  assert.match(html, /Tekshiruvga yuborish/);
+  assert.match(html, /Tuzatishga qaytarish/);
+  assert.match(html, /Faqat tasdiqlangan darslar keyingi ommaviy katalog bosqichiga o‘tadi/);
   assert.doesNotMatch(html, /supabase\.createClient|from\(['"]education_profiles|localStorage|sessionStorage|fetch\(/i);
 });
 
