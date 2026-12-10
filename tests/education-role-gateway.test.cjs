@@ -22,6 +22,13 @@ test("role choice is shown only after a verified Supabase session lookup", () =>
   assert.match(role, /if\(!session\|\|!session\.user\|\|!session\.user\.id\)/);
   assert.match(role, /choices\.classList\.remove\("hidden"\)/);
 });
+test("existing education role profile routes directly to its cabinet without signup", () => {
+  assert.match(role, /IDEALAB_DATA\.getEducationRoles\(\)/);
+  assert.match(role, /roles\.length===1/);
+  assert.match(role, /student-cabinet\.html/);
+  assert.match(role, /teacher-cabinet\.html/);
+  assert.doesNotMatch(role, /signUp\(/);
+});
 test("role cards lead to the separate student and teacher cabinets", () => {
   assert.match(role, /href="student-cabinet\.html"/);
   assert.match(role, /href="teacher-cabinet\.html"/);
