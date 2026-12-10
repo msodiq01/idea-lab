@@ -1,5 +1,5 @@
-/* IDEA LAB Education — public teacher profile detail.
- * Uses a fixed RPC projection; never requests private teacher account data.
+/* IDEA LAB Education — public teacher profile and free trial booking.
+ * Public reads use approved projections; booking requires an authenticated student.
  */
 (() => {
   "use strict";
@@ -8,6 +8,9 @@
   const status = $("profileStatus");
   const profile = $("teacherProfile");
   const lessonSection = $("lessonSection");
+  const trialSection = $("trialSection");
+  const trialStatus = $("trialStatus");
+  const trialSlots = $("trialSlots");
   const notice = $("nextStepNotice");
   if (!status || !profile || !lessonSection) return;
 
@@ -97,6 +100,118 @@
     return card;
   }
 
+  function formatSlot(slot) {
+    const date = new Date(slot.starts_at);
+    if (Number.isNaN(date.getTime())) return "Sana ma’lum emas";
+    try {
+      return new Intl.DateTimeFormat("uz-UZ", {
+        dateStyle: "full", timeStyle: "short", timeZone: slot.timezone
+      }).format(date);
+    } catch (_) {
+      return date.toLocaleString("uz-UZ");
+    }
+  }
+
+  async function loadTrialSlots(client, teacherId) {
+    if (!trialSection || !trialStatus || !trialSlots) return;
+    trialSection.hidden = false;
+    trialStatus.textContent = "Bo‘sh sinov darsi vaqtlar yuklanmoqda…";
+    trialSlots.replaceChildren(node("div", "empty", "Vaqtlar yuklanmoqda…"));
+    const { data, error } = await client.rpc("idea_lab_list_public_education_free_trial_slots", {
+      p_teacher_public_id: teacherId,
+      p_from: null,
+      p_to: null,
+      p_limit: 20
+    });
+    if (error) {
+      trialStatus.textContent = "Sinov darsi vaqtlarini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.";
+      trialSlots.replaceChildren(node("div", "empty", "Jadval vaqtincha mavjud emas."));
+      return;
+    }
+
+    const slots = Array.isArray(data) ? data : [];
+    trialSlots.replaceChildren();
+    if (!slots.length) {
+      trialStatus.textContent = "Hozircha band qilish mumkin bo‘lgan bo‘sh vaqt yo‘q.";
+      trialSlots.append(node("div", "empty", "O‘qituvchi yangi vaqt ochganda shu yerda ko‘rinadi."));
+      return;
+    }
+
+    trialStatus.textContent = slots.length + " ta bo‘sh sinov darsi vaqti mavjud.";
+    slots.forEach((slot) => {
+      const card = node("article", "trial-slot");
+      card.append(
+        node("b", "", formatSlot(slot)),
+        node("small", "", Number(slot.duration_minutes || 0) + " daqiqa · " + (slot.timezone || "Vaqt mintaqasi ko‘rsatilmagan"))
+      );
+      const button = node("button", "", "Bepul sinov darsini band qilish");
+      button.type = "button";
+      button.addEventListener("click", async () => {
+        const auth = window.IDEALAB_AUTH;
+        if (!auth || typeof auth.getSession !== "function") {
+          trialStatus.textContent = "Kirish xizmati yuklanmadi. Sahifani yangilang.";
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "Akkaunt tekshirilmoqda…";
+        try {
+          const sessionResult = await auth.getSession();
+          if (!sessionResult.ok) {
+            trialStatus.textContent = "Akkaunt holatini tekshirib bo‘lmadi. Qayta urinib ko‘ring.";
+            return;
+          }
+          const session = sessionResult.data && sessionResult.data.session;
+          if (!session || !session.user || !session.user.id) {
+            const next = window.location.pathname + window.location.search;
+            window.location.assign("auth.html?next=" + encodeURIComponent(next));
+            return;
+          }
+
+          const roleResult = await client.rpc("idea_lab_get_my_education_roles");
+          if (roleResult.error || !Array.isArray(roleResult.data)) {
+            trialStatus.textContent = "O‘quvchi kabinetingiz holatini aniqlab bo‘lmadi.";
+            return;
+          }
+          if (!roleResult.data.includes("student")) {
+            trialStatus.textContent = "Sinov darsini band qilish uchun avval o‘quvchi kabinetini tanlang.";
+            trialSlots.append(node("a", "role-link", "O‘quvchi kabinetini tanlash →"));
+            trialSlots.lastElementChild.href = "education-role.html";
+            return;
+          }
+
+          button.textContent = "Vaqt band qilinmoqda…";
+          const booking = await client.rpc("idea_lab_book_education_free_trial", {
+            p_slot_id: slot.slot_id
+          });
+          if (booking.error) {
+            const message = String(booking.error.message || "");
+            if (message.includes("active free trial")) {
+              trialStatus.textContent = "Sizda bu ustoz bilan faol bepul sinov darsi bandi mavjud.";
+            } else if (message.includes("no longer available")) {
+              trialStatus.textContent = "Bu vaqt endi bo‘sh emas. Jadval yangilanmoqda.";
+              await loadTrialSlots(client, teacherId);
+            } else if (message.includes("Student profile required")) {
+              trialStatus.textContent = "Bepul sinov darsi uchun o‘quvchi profilini yarating.";
+            } else {
+              trialStatus.textContent = "Band qilish bajarilmadi. Qayta urinib ko‘ring.";
+            }
+            return;
+          }
+
+          await loadTrialSlots(client, teacherId);
+          trialStatus.textContent = "Bepul sinov darsi muvaffaqiyatli band qilindi. Sana: " + formatSlot(booking.data || slot) + ". Dars xonasi tafsilotlari keyingi bosqichda ulanadi.";
+        } catch (_) {
+          trialStatus.textContent = "Band qilishda server xatosi yuz berdi. Qayta urinib ko‘ring.";
+        } finally {
+          button.disabled = false;
+          button.textContent = "Bepul sinov darsini band qilish";
+        }
+      });
+      card.append(button);
+      trialSlots.append(card);
+    });
+  }
+
   async function init() {
     const params = new URLSearchParams(window.location.search);
     const teacherId = params.get("id") || "";
@@ -107,15 +222,20 @@
 
     const config = window.IDEALAB_CONFIG;
     const sdk = window.supabase;
-    if (!config || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== "function") {
+    const auth = window.IDEALAB_AUTH;
+    if (!config || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== "function" ||
+        !auth || typeof auth.configure !== "function" || typeof auth.getClient !== "function") {
       status.textContent = "Profil xizmatiga ulanish hozircha mavjud emas.";
       return;
     }
 
     try {
-      const client = sdk.createClient(config.url, config.anonKey, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-      });
+      const setup = auth.configure(config, sdk);
+      const client = setup && setup.ok ? auth.getClient() : null;
+      if (!client) {
+        status.textContent = "Profil xizmatiga ulanish hozircha mavjud emas.";
+        return;
+      }
       const { data, error } = await client.rpc("idea_lab_get_public_education_teacher", {
         p_teacher_public_id: teacherId
       });
@@ -136,6 +256,7 @@
       }
       lessonSection.hidden = false;
       if (notice) notice.hidden = false;
+      await loadTrialSlots(client, teacherId);
       status.textContent = "Ochiq profil va moderator tasdiqlagan darslar yuklandi.";
     } catch (_) {
       status.textContent = "Profilni yuklashda xatolik yuz berdi. Keyinroq qayta urinib ko‘ring.";
