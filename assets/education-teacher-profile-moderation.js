@@ -144,14 +144,24 @@
   }
 
   async function init() {
+    if (!window.IDEALAB_TEACHER_AUTH_READY && !window.IDEALAB_TEACHER_AUTH_FAILED) {
+      await new Promise(resolve => window.addEventListener("idea:teacher-auth-ready", resolve, { once: true }));
+    }
+    if (window.IDEALAB_TEACHER_AUTH_FAILED) {
+      status.textContent = "Moderator markazidan foydalanish uchun akkauntga kiring.";
+      return;
+    }
     const access = window.IDEALAB_DATA &&
       typeof window.IDEALAB_DATA.isEducationModerator === "function"
       ? await window.IDEALAB_DATA.isEducationModerator() : null;
-    if (!access || !access.ok || access.data !== true) return;
+    if (!access || !access.ok || access.data !== true) {
+      status.textContent = "Bu sahifa faqat vakolatli ta’lim moderatorlari uchun. Moderator ruxsati bo‘lmasa, tekshiruv navbati ochilmaydi.";
+      return;
+    }
     const auth = window.IDEALAB_AUTH;
     client = auth && typeof auth.getClient === "function" ? auth.getClient() : null;
     if (!client) {
-      status.textContent = "Moderator xizmati ulanmagan.";
+      status.textContent = "Moderator xizmati ulanmagan. Sahifani yangilang.";
       return;
     }
     panel.hidden = false;
