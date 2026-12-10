@@ -511,3 +511,61 @@ test("teacher lesson migration keeps drafts private and authenticated-only", () 
   assert.doesNotMatch(sql, /grant execute on function public\.idea_lab_(?:get|save|archive)_my_education_teacher_lesson[^;]* to anon/i);
   assert.match(sql, /subject_slug=any\(p\.subjects\)/i);
 });
+
+
+test("teacher lesson moderation gateway validates submission and moderator-only review calls", async () => {
+  const lessonId = teacherLesson.id;
+  const { api, calls } = load({ rpcData: true });
+  const invalidSubmit = await api.submitEducationTeacherLesson("bad-id");
+  assert.equal(invalidSubmit.ok, false);
+  assert.equal(calls.length, 0);
+  await api.submitEducationTeacherLesson(lessonId);
+  assert.equal(calls[0].name, "idea_lab_submit_my_education_teacher_lesson");
+  assert.equal(calls[0].args.p_lesson_id, lessonId);
+
+  const invalidReview = await api.reviewEducationTeacherLesson({ lessonId, approve: false, note: "no" });
+  assert.equal(invalidReview.ok, false);
+  assert.equal(calls.length, 1);
+  await api.reviewEducationTeacherLesson({ lessonId, approve: true });
+  assert.equal(calls[1].name, "idea_lab_review_education_teacher_lesson");
+  assert.equal(calls[1].args.p_approve, true);
+  assert.equal(calls[1].args.p_note, "");
+  await api.reviewEducationTeacherLesson({ lessonId, approve: false, note: "  Tavsifni to‘ldiring  " });
+  assert.equal(calls[2].args.p_note, "Tavsifni to‘ldiring");
+});
+
+test("teacher lesson moderator status and review queue validate server response", async () => {
+  const moderator = load({ rpcData: true });
+  const isModerator = await moderator.api.isEducationModerator();
+  assert.equal(isModerator.ok, true);
+  assert.equal(isModerator.data, true);
+  assert.equal(moderator.calls[0].name, "idea_lab_is_education_moderator");
+
+  const queueRow = {
+    lesson_id: teacherLesson.id, teacher_user_id: "223e4567-e89b-42d3-a456-426614174000",
+    title: teacherLesson.title, subject_slug: teacherLesson.subject_slug,
+    summary: teacherLesson.summary, description: teacherLesson.description,
+    level: teacherLesson.level, lesson_format: teacherLesson.format, delivery: teacherLesson.delivery,
+    duration_minutes: teacherLesson.duration_minutes, capacity: teacherLesson.capacity,
+    submitted_at: "2026-12-10T10:00:00.000Z"
+  };
+  const queue = load({ rpcData: [queueRow] });
+  const listed = await queue.api.listPendingEducationTeacherLessons();
+  assert.equal(listed.ok, true);
+  assert.equal(listed.data[0].lesson_id, teacherLesson.id);
+  const malformed = load({ rpcData: [{ ...queueRow, lesson_id: "bad" }] });
+  const rejected = await malformed.api.listPendingEducationTeacherLessons();
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.error.code, "INVALID_EDUCATION_LESSON_REVIEW_QUEUE");
+});
+
+test("teacher lesson moderation migration keeps publishing behind the moderator role", () => {
+  const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261210180000_idea_lab_education_teacher_lesson_moderation.sql"), "utf8");
+  assert.match(sql, /public\.user_roles/);
+  assert.match(sql, /ur\.role in \('admin','moderator'\)/i);
+  assert.match(sql, /status='submitted'/i);
+  assert.match(sql, /status=case when p_approve then 'published' else 'needs_changes' end/i);
+  assert.match(sql, /security invoker/ig);
+  assert.match(sql, /guard_education_teacher_lesson_review_state/);
+  assert.doesNotMatch(sql, /grant execute on function public\.idea_lab_review_education_teacher_lesson[^;]* to anon/i);
+});
