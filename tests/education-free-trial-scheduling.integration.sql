@@ -58,7 +58,7 @@ begin
    or has_table_privilege('authenticated','idea_app.education_free_trial_bookings','INSERT') then
    raise exception 'Trial tables must not be directly exposed through Data API grants';
  end if;
- if (select prosecdef from pg_proc where oid in (public_list,create_slot,get_slots,cancel_slot,book_slot,cancel_booking)) then
+ if exists (select 1 from pg_proc where oid in (public_list,create_slot,get_slots,cancel_slot,book_slot,cancel_booking) and prosecdef) then
    raise exception 'Public PostgREST wrappers must remain SECURITY INVOKER';
  end if;
  if has_function_privilege('anon',create_slot,'EXECUTE')
