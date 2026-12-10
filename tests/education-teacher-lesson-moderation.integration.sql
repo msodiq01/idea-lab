@@ -50,7 +50,10 @@ begin
   'beginner','group','online',60,8);
  if not public.idea_lab_submit_my_education_teacher_lesson(lesson_id) then raise exception 'Teacher submission failed'; end if;
  if (select status from idea_app.education_teacher_lessons where id=lesson_id)<>'submitted' then raise exception 'Lesson not marked submitted'; end if;
+ update idea_app.education_teacher_lessons set status='published',reviewed_at=now(),reviewed_by=auth.uid(),published_at=now() where id=lesson_id;
+ if found then raise exception 'Teacher directly changed submitted lesson to published'; end if;
  if public.idea_lab_is_education_moderator() then raise exception 'Ordinary teacher incorrectly detected as moderator'; end if;
+ if has_table_privilege('authenticated','public.user_roles','INSERT') then raise exception 'Authenticated users can assign platform roles'; end if;
  if exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons()) then raise exception 'Ordinary teacher can see moderation queue'; end if;
  begin
   perform public.idea_lab_review_education_teacher_lesson(lesson_id,true,'');
