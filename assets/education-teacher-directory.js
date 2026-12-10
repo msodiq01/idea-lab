@@ -54,11 +54,11 @@
     const identity = node("div");
     identity.append(
       node("h3", "", teacher.display_name || "O‘qituvchi"),
-      node("div", "meta", [
-        Number(teacher.experience_years) === 0
+      node("div", "meta", teacher.experience_years === null || teacher.experience_years === undefined
+        ? "Tajriba: ko‘rsatilmagan"
+        : Number(teacher.experience_years) === 0
           ? "Tajriba: yangi ustoz"
-          : "Tajriba: " + Number(teacher.experience_years || 0) + " yil"
-      ].join(""))
+          : "Tajriba: " + Number(teacher.experience_years) + " yil")
     );
     top.append(identity);
     card.append(top);
@@ -95,6 +95,10 @@
       node("span", "", "IDEA LAB Education")
     );
     card.append(foot);
+
+    const profileLink = node("a", "profile-link", "O‘qituvchi profilini ko‘rish →");
+    profileLink.href = "education-teacher.html?id=" + encodeURIComponent(String(teacher.teacher_id || ""));
+    card.append(profileLink);
     return card;
   }
 
