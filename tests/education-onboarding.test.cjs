@@ -32,7 +32,7 @@ test("public education navigation exposes discovery sections before authenticati
 test("public catalogue does not fabricate teacher profiles, courses, or activity metrics", () => {
   assert.match(page, /Haqiqiy darslar va ustozlar/);
   assert.match(page, /id="publishedLessonGrid"/);
-  assert.match(page, /soxta ustoz profillari, kurslar yoki o‘quvchilar soni ko‘rsatilmaydi/);
+  assert.match(page, /Faqat moderator tasdiqlagan darslar ko‘rsatiladi/);
   assert.doesNotMatch(page, /Namuna profil|Matematika ustozlari|Dasturlash mutaxassislari|Ingliz tili ustozlari/);
   assert.doesNotMatch(page, /demoSubmit|data-demo|localStorage/);
   assert.equal((page.match(/class="direction"/g) || []).length, 6);
