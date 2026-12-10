@@ -27,7 +27,9 @@ test("review separates public-candidate information from private qualifications"
   assert.match(html, /Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi/);
 });
 test("verification submission remains disabled and publication consent is separate", () => {
-  assert.match(html, /Tekshiruvga yuborish — server funksiyasi kutilmoqda/);
+  assert.match(html, /id="teacher-public-consent"/);
+  assert.match(html, /id="teacher-public-submit"/);
+  assert.match(html, /id="teacher-public-withdraw"/);
   assert.match(html, /Tekshiruv holati serverdan olinmagan/);
   assert.match(html, /alohida rozilik/);
   assert.match(html, /languages.length>8/);
