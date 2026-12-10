@@ -39,6 +39,14 @@
     .profile-preview-list{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
     .profile-preview-list dt{font-size:9px;color:var(--muted)}
     .profile-preview-list dd{margin:2px 0 0;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .free-trial-slots{display:grid;gap:9px;margin-top:12px}
+    .free-trial-slot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    .free-trial-slot b{display:block;font-size:11px}.free-trial-slot small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+    .free-trial-slot button{min-height:34px;padding:7px 10px;border:1px solid rgba(255,130,145,.25);border-radius:9px;background:rgba(255,130,145,.08);color:#ffb0bb;font:700 10px Inter;cursor:pointer}
+    .free-trial-slot button:disabled{opacity:.45;cursor:not-allowed}
+    .free-trial-state{font-size:9px;padding:5px 8px;border-radius:20px;background:rgba(101,216,232,.08);color:#a7edf2;white-space:nowrap}
+    @media(max-width:600px){.free-trial-slot{align-items:flex-start;flex-direction:column}.free-trial-slot button{width:100%}}
+
     .privacy-note{margin-top:12px;padding:12px;border:1px solid rgba(255,198,109,.2);border-radius:10px;background:rgba(255,198,109,.045)}
     .privacy-note b{font-size:10px;color:#f1d49c}.privacy-note p{margin:4px 0 0;font-size:10px;color:var(--muted)}
     @media(max-width:760px){.profile-form-grid,.preview-columns{grid-template-columns:1fr}.profile-field-wide{grid-column:auto}.profile-actions .profile-primary,.profile-secondary{width:100%}}
@@ -120,6 +128,7 @@
         <a href="#languages-panel" id="languagesNav"><span class="ico">文</span>Tillar</a>
         <a href="#lesson-formats-panel" id="lessonFormatsNav"><span class="ico">▤</span>Dars formatlari</a>
         <a href="#availability-panel" id="availabilityNav"><span class="ico">◷</span>Dars jadvali</a>
+        <a href="#free-trial-panel" id="freeTrialNav"><span class="ico">◉</span>Bepul sinov darslari</a>
         <a href="#teacher-lessons-panel" id="teacherLessonsNav"><span class="ico">▶</span>Darslarim</a>
         <a href="#teacher-moderation-panel" id="teacherModerationNav" hidden><span class="ico">✓</span>Darslar tekshiruvi</a>
         <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
@@ -208,6 +217,21 @@
         <p class="subject-hint">Bu takrorlanuvchi haftalik bo‘sh vaqt jadvali. Band qilingan darslar va o‘quvchi jadvali alohida funksiyalarda yuritiladi.</p>
         <div class="profile-actions"><button type="button" class="profile-primary" id="save-teacher-settings">Dars sozlamalarini saqlash</button></div>
         <p class="subject-hint" id="teacher-settings-status" role="status" aria-live="polite">Dars sozlamalari serverdan tekshirilmoqda…</p>
+      </article>
+      <article class="content-card" id="free-trial-panel" aria-labelledby="free-trial-title">
+        <div class="card-head"><h2 id="free-trial-title">Bepul jonli sinov darslari</h2><span class="tag">Aniq sana va vaqt</span></div>
+        <p class="subject-hint">O‘quvchilar band qilishi mumkin bo‘lgan aniq vaqtlarni oching. Bu bo‘lim haftalik takrorlanuvchi jadvaldan alohida ishlaydi. Faqat tekshiruvdan o‘tgan va ommaviy profili tasdiqlangan ustozlar slot ochishi mumkin.</p>
+        <form id="free-trial-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field"><label for="free-trial-start">Boshlanish vaqti *</label><input id="free-trial-start" type="datetime-local" required></div>
+            <div class="profile-field"><label for="free-trial-duration">Dars davomiyligi *</label><select id="free-trial-duration"><option value="20">20 daqiqa</option><option value="15">15 daqiqa</option><option value="30">30 daqiqa</option></select></div>
+            <div class="profile-field profile-field-wide"><label for="free-trial-timezone">Vaqt mintaqasi</label><input id="free-trial-timezone" type="text" readonly aria-readonly="true"><small>Brauzeringizning IANA vaqt mintaqasi aniqlanadi. Masalan: Asia/Tashkent.</small></div>
+          </div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="free-trial-create">Bo‘sh sinov vaqtini ochish</button></div>
+        </form>
+        <p class="subject-hint" id="free-trial-status" role="status" aria-live="polite">Sinov darslari jadvali serverdan tekshirilmoqda…</p>
+        <div id="free-trial-slots" class="free-trial-slots" aria-live="polite"><div class="empty">Jadval yuklanmoqda…</div></div>
+        <p class="subject-hint">Xavfsizlik: o‘quvchilarning telefon raqami yoki email manzili bu yerda ko‘rsatilmaydi. Uchrashuv tafsilotlari keyingi bosqichda IDEA LAB ichidagi himoyalangan dars xonasiga ulanadi.</p>
       </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
         <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
@@ -913,6 +937,7 @@
   loadProfile();
 })();
 </script>
+<script src="assets/education-teacher-free-trials.js" defer></script>
 <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
