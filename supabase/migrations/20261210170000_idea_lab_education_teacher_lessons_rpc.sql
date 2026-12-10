@@ -53,7 +53,11 @@ create policy education_teacher_lessons_owner_insert
   with check (
     teacher_user_id=auth.uid() and exists (
       select 1 from idea_app.education_profiles p
-      where p.user_id=auth.uid() and p.role='teacher'
+      where p.user_id=auth.uid() and p.role='teacher' and subject_slug=any(p.subjects)
+    ) and exists (
+      select 1 from idea_app.education_subjects s
+      join idea_app.education_subject_categories c on c.id=s.category_id and c.is_active=true
+      where s.slug=subject_slug and s.is_active=true
     )
   );
 drop policy if exists education_teacher_lessons_owner_update on idea_app.education_teacher_lessons;
@@ -63,7 +67,11 @@ create policy education_teacher_lessons_owner_update
   with check (
     teacher_user_id=auth.uid() and exists (
       select 1 from idea_app.education_profiles p
-      where p.user_id=auth.uid() and p.role='teacher'
+      where p.user_id=auth.uid() and p.role='teacher' and subject_slug=any(p.subjects)
+    ) and exists (
+      select 1 from idea_app.education_subjects s
+      join idea_app.education_subject_categories c on c.id=s.category_id and c.is_active=true
+      where s.slug=subject_slug and s.is_active=true
     )
   );
 
