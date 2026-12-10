@@ -36,3 +36,13 @@ test("moderator queue and review actions recover from network failures", () => {
   assert.match(source, /catch\s*\(_\)\s*\{[\s\S]*?reject\.disabled = false/);
   assert.match(source, /init\(\)\.catch/);
 });
+
+
+test("teacher and learner trial history errors expose a real retry control", () => {
+  const teacher = read("education-teacher-free-trials.js");
+  const student = read("education-student-free-trials.js");
+  assert.match(teacher, /function showSlotsLoadError\([\s\S]*?retry\.addEventListener\("click", \(\) =>[\s\S]*?loadSlots\(\)/);
+  assert.match(student, /function showBookingsLoadError\(client, message\)[\s\S]*?retry\.addEventListener\("click", \(\) =>[\s\S]*?loadBookings\(client\)/);
+  assert.match(teacher, /showSlotsLoadError\("Server bilan bog‘lanib bo‘lmadi/);
+  assert.match(student, /showBookingsLoadError\(client, "Ma’lumot vaqtincha mavjud emas\."/);
+});
