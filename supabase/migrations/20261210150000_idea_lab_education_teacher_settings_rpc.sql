@@ -80,7 +80,7 @@ begin
     raise exception using errcode='P0002', message='Teacher profile must be saved first';
   end if;
   if p_formats is null or jsonb_typeof(p_formats)<>'object'
-     or jsonb_object_length(p_formats)>3 then
+     or jsonb_object_length(p_formats)<1 or jsonb_object_length(p_formats)>3 then
     raise exception using errcode='22023', message='Invalid lesson formats';
   end if;
   for v_key,v_cfg in select key,value from jsonb_each(p_formats) loop
@@ -90,8 +90,8 @@ begin
       raise exception using errcode='22023', message='Invalid lesson format configuration';
     end if;
     if jsonb_typeof(v_cfg->'duration')<>'number'
-       or (v_cfg->>'duration')::integer not in
-         (case when v_key='individual' then array[30,45,60,90] else array[30,45,60,90,120] end)
+       or not ((v_cfg->>'duration')::integer = any
+         (case when v_key='individual' then array[30,45,60,90] else array[30,45,60,90,120] end))
        or jsonb_typeof(v_cfg->'delivery')<>'string'
        or v_cfg->>'delivery' not in ('online','offline','hybrid') then
       raise exception using errcode='22023', message='Invalid lesson duration or delivery mode';
