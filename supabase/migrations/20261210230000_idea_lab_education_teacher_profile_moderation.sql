@@ -40,6 +40,14 @@ begin
     raise exception using errcode='P0002', message='Teacher profile required';
   end if;
 
+  if exists (
+    select 1 from idea_app.education_teacher_public_profiles p
+    where p.user_id=v_user_id
+      and p.publication_state not in ('private','needs_changes','withdrawn')
+  ) then
+    raise exception using errcode='55000', message='Public profile is already under review or published; withdraw it before resubmitting';
+  end if;
+
   select * into v_settings
   from idea_app.education_teacher_settings
   where user_id=v_user_id;
