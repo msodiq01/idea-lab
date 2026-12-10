@@ -5,9 +5,27 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
 
-test("teacher cabinet preview is clearly marked as disconnected and does not query or persist data", () => {
-  assert.match(html, /Interfeys ko‘rib chiqish uchun/);
-  assert.match(html, /ma’lumotlar bazasiga ulanmagan/);
+test("teacher cabinet shows the staged server-backed profile and settings state", () => {
+  assert.match(html, /Profil, dars sozlamalari va darslar serverda saqlanadi/);
+  assert.doesNotMatch(html, /staging bazasiga qo‘llanmaguncha bu sozlamalar saqlanmaydi/);
+  assert.match(html, /Darslarim/);
+  assert.match(html, /getEducationTeacherProfile/);
+  assert.match(html, /saveEducationTeacherProfile/);
+  assert.match(html, /getEducationTeacherSettings/);
+  assert.match(html, /saveEducationTeacherSettings/);
+  assert.match(html, /teacher-lessons-panel/);
+  assert.match(html, /getEducationTeacherLessons/);
+  assert.match(html, /saveEducationTeacherLesson/);
+  assert.match(html, /archiveEducationTeacherLesson/);
+  assert.match(html, /submitEducationTeacherLesson/);
+  assert.match(html, /teacher-moderation-panel/);
+  assert.match(html, /reviewEducationTeacherLesson/);
+  assert.match(html, /Tekshiruvga yuborish/);
+  assert.match(html, /Tuzatishga qaytarish/);
+  assert.match(html, /Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi/);
+  assert.match(html, /id="teacherModerationNav" hidden/);
+  assert.match(html, /moderationNav\.hidden=false/);
+  assert.match(html, /education\.html#katalog/);
   assert.doesNotMatch(html, /supabase\.createClient|from\(['"]education_profiles|localStorage|sessionStorage|fetch\(/i);
 });
 
@@ -22,7 +40,7 @@ test("teacher cabinet preview includes the agreed workspace navigation in order"
 });
 
 test("teacher cabinet preview has honest unknown and empty states, no fake counters", () => {
-  assert.match(html, /Profil holatini aniqlab bo‘lmadi/);
+  assert.match(html, /Profil ma’lumotlari tekshirilmoqda/);
   assert.match(html, /Faoliyat tarixi hali mavjud emas/);
   assert.doesNotMatch(html, /\b\d+\s*(o‘quvchi|dars|reyting|so‘m)\b/i);
 });

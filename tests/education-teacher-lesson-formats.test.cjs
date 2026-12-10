@@ -33,13 +33,15 @@ test("format settings distinguish durations, delivery modes, and group capacity"
   assert.match(html, /capacity:\{min:5,max:100,initial:20\}/);
 });
 
-test("format selections and settings remain page-memory only", () => {
+test("format controller exposes validated state for the separate server settings gateway", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const formatScript = scripts.find(source => source.includes("const definitions="));
   assert.ok(formatScript, "lesson format controller script is missing");
   assert.match(formatScript, /const selected=new Map\(\)/);
   assert.doesNotMatch(formatScript, /IDEALAB_DATA|IDEALAB_AUTH|supabase|education_profiles|\.insert\(|\.update\(|\.upsert\(/);
-  assert.match(html, /Sozlamalar hozircha faqat sahifa xotirasida/);
+  assert.match(formatScript, /IDEALAB_TEACHER_GET_FORMATS/);
+  assert.match(formatScript, /IDEALAB_TEACHER_SET_FORMATS/);
+  assert.match(html, /Dars formatlari va haftalik jadvalni pastdagi alohida tugma orqali saqlang/);
 });
 
 test("format selector has dynamic settings, clear selection count, and empty state", () => {

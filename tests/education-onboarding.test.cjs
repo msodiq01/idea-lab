@@ -26,13 +26,13 @@ test("public education navigation exposes discovery sections before authenticati
   assert.match(page, /href="#yonalishlar"/);
   assert.match(page, /href="#imkoniyatlar"/);
   assert.match(page, /href="#ilmfan"/);
-  assert.match(page, /auth\.html\?next=education\.html/);
+  assert.ok(page.includes("auth.html?next=education-role.html"));
 });
 
 test("public catalogue does not fabricate teacher profiles, courses, or activity metrics", () => {
   assert.match(page, /Haqiqiy darslar va ustozlar/);
-  assert.match(page, /Ochiq katalog tayyorlanmoqda/);
-  assert.match(page, /soxta ustoz profillari, kurslar yoki o‘quvchilar soni ko‘rsatilmaydi/);
+  assert.match(page, /id="publishedLessonGrid"/);
+  assert.match(page, /Faqat moderator tasdiqlagan darslar ko‘rsatiladi/);
   assert.doesNotMatch(page, /Namuna profil|Matematika ustozlari|Dasturlash mutaxassislari|Ingliz tili ustozlari/);
   assert.doesNotMatch(page, /demoSubmit|data-demo|localStorage/);
   assert.equal((page.match(/class="direction"/g) || []).length, 6);

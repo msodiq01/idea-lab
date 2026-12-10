@@ -386,3 +386,186 @@ test("education subject catalogue does not issue a request in offline mode", asy
   assert.equal(result.error.code, "BACKEND_NOT_CONFIGURED");
   assert.equal(calls.length, 0);
 });
+
+test("student profile read uses only the fixed own-profile RPC", async () => {
+  const profile = {
+    display_name: "Student One", subjects: ["mathematics"], bio: "", languages: "",
+    availability: "", learning_level: "beginner", learning_goal: "Learn mathematics"
+  };
+  const { api, calls } = load({ rpcData: profile });
+  const result = await api.getEducationStudentProfile();
+  assert.equal(result.ok, true);
+  assert.equal(result.data.display_name, "Student One");
+  assert.deepEqual(calls.map(call => call.name), ["idea_lab_get_my_education_student_profile"]);
+});
+
+test("student profile save validates fields before calling the fixed RPC", async () => {
+  const profile = {
+    display_name: "Student One", subjects: ["mathematics"], bio: "", languages: "",
+    availability: "", learning_level: "beginner", learning_goal: "Learn mathematics"
+  };
+  const { api, calls } = load({ rpcData: profile });
+  const invalid = await api.saveEducationStudentProfile({
+    displayName: "Student One", subjects: ["mathematics", "mathematics"],
+    learningLevel: "beginner", learningGoal: "Learn"
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(calls.length, 0);
+  const saved = await api.saveEducationStudentProfile({
+    displayName: "Student One", subjects: ["mathematics"],
+    learningLevel: "beginner", learningGoal: "Learn mathematics"
+  });
+  assert.equal(saved.ok, true);
+  const call = calls.find(item => item.method === "rpc");
+  assert.equal(call.name, "idea_lab_save_my_education_student_profile");
+  assert.deepEqual(call.args.p_subjects, ["mathematics"]);
+  assert.equal(Object.hasOwn(call.args, "p_user_id"), false);
+  assert.equal(Object.hasOwn(call.args, "p_role"), false);
+});
+
+
+const teacherLesson = {
+  id: "123e4567-e89b-42d3-a456-426614174000",
+  title: "Algebra asoslari",
+  subject_slug: "mathematics",
+  summary: "Tenglamalarni yechish asoslari",
+  description: "Bu darsda algebraik ifodalar va tenglamalarni bosqichma-bosqich o‘rganamiz.",
+  level: "beginner",
+  format: "group",
+  delivery: "online",
+  duration_minutes: 60,
+  capacity: 8,
+  status: "draft"
+};
+
+test("teacher lesson list reads only the own-lessons RPC and validates returned rows", async () => {
+  const { api, calls } = load({ rpcData: [teacherLesson] });
+  const result = await api.getEducationTeacherLessons();
+  assert.equal(result.ok, true);
+  assert.equal(result.data[0].id, teacherLesson.id);
+  assert.deepEqual(calls.filter(call => call.method === "rpc").map(call => call.name), [
+    "idea_lab_get_my_education_teacher_lessons"
+  ]);
+  const malformed = load({ rpcData: [{ ...teacherLesson, status: "pending_review" }] });
+  const rejected = await malformed.api.getEducationTeacherLessons();
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.error.code, "INVALID_EDUCATION_TEACHER_LESSONS");
+});
+
+test("teacher lesson save validates before RPC and sends only the fixed lesson fields", async () => {
+  const { api, calls } = load({ rpcData: teacherLesson });
+  const invalid = await api.saveEducationTeacherLesson({
+    title: "Bad", subjectSlug: "mathematics", summary: "Too short", description: "Too short",
+    level: "beginner", format: "group", delivery: "online", durationMinutes: 60, capacity: 8
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.error.code, "INVALID_EDUCATION_TEACHER_LESSON");
+  assert.equal(calls.length, 0);
+
+  const saved = await api.saveEducationTeacherLesson({
+    lessonId: null, title: " Algebra asoslari ", subjectSlug: "mathematics",
+    summary: " Tenglamalarni yechish asoslari ", description: " Bu darsda algebraik ifodalar va tenglamalarni bosqichma-bosqich o‘rganamiz. ",
+    level: "beginner", format: "group", delivery: "online", durationMinutes: 60, capacity: 8
+  });
+  assert.equal(saved.ok, true);
+  const call = calls.find(item => item.method === "rpc");
+  assert.equal(call.name, "idea_lab_save_my_education_teacher_lesson");
+  assert.equal(call.args.p_lesson_id, null);
+  assert.equal(call.args.p_title, "Algebra asoslari");
+  assert.equal(call.args.p_subject_slug, "mathematics");
+  assert.equal(call.args.p_capacity, 8);
+  assert.equal(Object.hasOwn(call.args, "p_teacher_user_id"), false);
+  assert.equal(Object.hasOwn(call.args, "p_status"), false);
+});
+
+test("teacher lesson editing validates lesson UUID and archive uses a fixed own-lesson RPC", async () => {
+  const { api, calls } = load({ rpcData: teacherLesson });
+  const invalid = await api.archiveEducationTeacherLesson("not-a-uuid");
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.error.code, "INVALID_EDUCATION_TEACHER_LESSON_ID");
+  assert.equal(calls.length, 0);
+
+  await api.saveEducationTeacherLesson({
+    lessonId: teacherLesson.id, title: teacherLesson.title, subjectSlug: teacherLesson.subject_slug,
+    summary: teacherLesson.summary, description: teacherLesson.description, level: teacherLesson.level,
+    format: teacherLesson.format, delivery: teacherLesson.delivery,
+    durationMinutes: teacherLesson.duration_minutes, capacity: teacherLesson.capacity
+  });
+  await api.archiveEducationTeacherLesson(teacherLesson.id);
+  const rpcCalls = calls.filter(item => item.method === "rpc");
+  assert.deepEqual(rpcCalls.map(item => item.name), [
+    "idea_lab_save_my_education_teacher_lesson",
+    "idea_lab_archive_my_education_teacher_lesson"
+  ]);
+  assert.equal(rpcCalls[0].args.p_lesson_id, teacherLesson.id);
+  assert.equal(rpcCalls[1].args.p_lesson_id, teacherLesson.id);
+  assert.deepEqual(Object.keys(rpcCalls[1].args), ["p_lesson_id"]);
+});
+
+test("teacher lesson migration keeps drafts private and authenticated-only", () => {
+  const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261210170000_idea_lab_education_teacher_lessons_rpc.sql"), "utf8");
+  assert.match(sql, /enable row level security/i);
+  assert.match(sql, /security invoker/ig);
+  assert.match(sql, /grant execute on function public\.idea_lab_get_my_education_teacher_lessons\(\) to authenticated/i);
+  assert.match(sql, /status in \('draft','archived'\)/i);
+  assert.doesNotMatch(sql, /grant execute on function public\.idea_lab_(?:get|save|archive)_my_education_teacher_lesson[^;]* to anon/i);
+  assert.match(sql, /subject_slug=any\(p\.subjects\)/i);
+});
+
+
+test("teacher lesson moderation gateway validates submission and moderator-only review calls", async () => {
+  const lessonId = teacherLesson.id;
+  const { api, calls } = load({ rpcData: true });
+  const invalidSubmit = await api.submitEducationTeacherLesson("bad-id");
+  assert.equal(invalidSubmit.ok, false);
+  assert.equal(calls.length, 0);
+  await api.submitEducationTeacherLesson(lessonId);
+  assert.equal(calls[0].name, "idea_lab_submit_my_education_teacher_lesson");
+  assert.equal(calls[0].args.p_lesson_id, lessonId);
+
+  const invalidReview = await api.reviewEducationTeacherLesson({ lessonId, approve: false, note: "no" });
+  assert.equal(invalidReview.ok, false);
+  assert.equal(calls.length, 1);
+  await api.reviewEducationTeacherLesson({ lessonId, approve: true });
+  assert.equal(calls[1].name, "idea_lab_review_education_teacher_lesson");
+  assert.equal(calls[1].args.p_approve, true);
+  assert.equal(calls[1].args.p_note, "");
+  await api.reviewEducationTeacherLesson({ lessonId, approve: false, note: "  Tavsifni to‘ldiring  " });
+  assert.equal(calls[2].args.p_note, "Tavsifni to‘ldiring");
+});
+
+test("teacher lesson moderator status and review queue validate server response", async () => {
+  const moderator = load({ rpcData: true });
+  const isModerator = await moderator.api.isEducationModerator();
+  assert.equal(isModerator.ok, true);
+  assert.equal(isModerator.data, true);
+  assert.equal(moderator.calls[0].name, "idea_lab_is_education_moderator");
+
+  const queueRow = {
+    lesson_id: teacherLesson.id, teacher_user_id: "223e4567-e89b-42d3-a456-426614174000",
+    title: teacherLesson.title, subject_slug: teacherLesson.subject_slug,
+    summary: teacherLesson.summary, description: teacherLesson.description,
+    level: teacherLesson.level, lesson_format: teacherLesson.format, delivery: teacherLesson.delivery,
+    duration_minutes: teacherLesson.duration_minutes, capacity: teacherLesson.capacity,
+    submitted_at: "2026-12-10T10:00:00.000Z"
+  };
+  const queue = load({ rpcData: [queueRow] });
+  const listed = await queue.api.listPendingEducationTeacherLessons();
+  assert.equal(listed.ok, true);
+  assert.equal(listed.data[0].lesson_id, teacherLesson.id);
+  const malformed = load({ rpcData: [{ ...queueRow, lesson_id: "bad" }] });
+  const rejected = await malformed.api.listPendingEducationTeacherLessons();
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.error.code, "INVALID_EDUCATION_LESSON_REVIEW_QUEUE");
+});
+
+test("teacher lesson moderation migration keeps publishing behind the moderator role", () => {
+  const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261210180000_idea_lab_education_teacher_lesson_moderation.sql"), "utf8");
+  assert.match(sql, /public\.user_roles/);
+  assert.match(sql, /ur\.role in \('admin','moderator'\)/i);
+  assert.match(sql, /status='submitted'/i);
+  assert.match(sql, /status=case when p_approve then 'published' else 'needs_changes' end/i);
+  assert.match(sql, /security invoker/ig);
+  assert.match(sql, /guard_education_teacher_lesson_review_state/);
+  assert.doesNotMatch(sql, /grant execute on function public\.idea_lab_review_education_teacher_lesson[^;]* to anon/i);
+});

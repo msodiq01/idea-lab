@@ -31,6 +31,54 @@
     return node;
   };
 
+  const lessonGrid = document.getElementById("publishedLessonGrid");
+  const lessonStatus = document.getElementById("lessonCatalogStatus");
+
+  function lessonCard(lesson) {
+    const card = make("article", "format");
+    card.append(make("b", "", lesson.title));
+    card.append(make("span", "", lesson.summary));
+    const meta = make("span", "subject-chip",
+      [lesson.subject_slug, lesson.level, lesson.lesson_format, lesson.delivery,
+       lesson.duration_minutes + " daqiqa",
+       lesson.capacity === null ? "Individual" : lesson.capacity + " o‘rin"].join(" · "));
+    card.append(meta);
+    const details = document.createElement("details");
+    const summary = make("summary", "", "Dars haqida batafsil");
+    details.append(summary, make("p", "", lesson.description));
+    card.append(details);
+    return card;
+  }
+
+  async function loadPublishedLessons(client) {
+    if (!lessonGrid || !lessonStatus) return;
+    try {
+      const response = await client.rpc("idea_lab_list_published_education_lessons", {
+        p_subject_slug: null, p_limit: 24
+      });
+      if (response.error) {
+        lessonGrid.replaceChildren(make("article", "format",
+          "Ochiq darslar katalogi hali bazaga ulanmagan."));
+        lessonStatus.textContent = "Tasdiqlangan darslar vaqtincha yuklanmadi.";
+        return;
+      }
+      const lessons = Array.isArray(response.data) ? response.data : [];
+      lessonGrid.replaceChildren();
+      if (!lessons.length) {
+        lessonGrid.append(make("article", "format",
+          "Hozircha moderator tasdiqlagan ochiq darslar yo‘q."));
+        lessonStatus.textContent = "Katalog tekshirildi. Yangi tasdiqlangan darslar shu yerda paydo bo‘ladi.";
+        return;
+      }
+      lessons.forEach((lesson) => lessonGrid.append(lessonCard(lesson)));
+      lessonStatus.textContent = lessons.length + " ta tasdiqlangan dars ko‘rsatilmoqda.";
+    } catch (_) {
+      lessonGrid.replaceChildren(make("article", "format",
+        "Ochiq darslar katalogini hozir yuklab bo‘lmadi."));
+      lessonStatus.textContent = "Katalog bilan bog‘lanishda xatolik yuz berdi.";
+    }
+  }
+
   function render(categories, subjects) {
     const byCategory = new Map();
     subjects.forEach((subject) => {
@@ -79,6 +127,7 @@
           detectSessionInUrl: false
         }
       });
+      await loadPublishedLessons(client);
       const db = client.schema("idea_app");
       const [categoryResult, subjectResult] = await Promise.all([
         db.from("education_subject_categories")

@@ -37,10 +37,11 @@ test("teacher language selector provides search, remove, and accessible selectio
   assert.match(html, /addEventListener\("input",render\)/);
 });
 
-test("teacher language selector does not write to Supabase or profile tables", () => {
-  const languageScript = html.split("<script>").slice(-1)[0].split("</script>")[0];
+test("teacher language selector stays UI-only and is persisted by the profile form", () => {
+  const languageScript = html.split("<script>").slice(1).map(part => part.split("</script>")[0]).find(source => source.includes("const options=["));
+  assert.ok(languageScript);
   assert.doesNotMatch(languageScript, /IDEALAB_DATA|IDEALAB_AUTH|education_profiles|\.insert\(|\.update\(|\.upsert\(/);
-  assert.match(html, /Tanlov hozircha serverga yuborilmaydi/);
+  assert.match(html, /Til tanlovi asosiy profil bilan birga serverga saqlanadi/);
 });
 
 test("teacher language selector inline JavaScript is syntactically valid", () => {

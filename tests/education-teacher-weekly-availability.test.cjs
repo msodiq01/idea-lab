@@ -41,14 +41,17 @@ test("weekly availability provides add/remove controls and accessible validation
   assert.match(html, /role="status"/);
 });
 
-test("weekly availability is explicitly in-memory and not a booking calendar", () => {
+test("weekly availability controller exposes state to a separate persistence gateway and is not a booking calendar", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const scheduleScript = scripts.find(source => source.includes("function validate(dayKey,slot)"));
   assert.ok(scheduleScript);
   assert.match(scheduleScript, /const schedule=new Map\(/);
   assert.doesNotMatch(scheduleScript, /IDEALAB_DATA|IDEALAB_AUTH|supabase|education_profiles|\.insert\(|\.update\(|\.upsert\(/);
   assert.match(html, /hali band qilingan darslar jadvali emas/);
-  assert.match(html, /faqat sahifa xotirasida/);
+  assert.match(html, /id="save-teacher-settings"/);
+  assert.match(html, /saveEducationTeacherSettings/);
+  assert.match(scheduleScript, /IDEALAB_TEACHER_GET_AVAILABILITY/);
+  assert.match(scheduleScript, /IDEALAB_TEACHER_SET_AVAILABILITY/);
 });
 
 test("all inline scripts in the teacher cabinet parse successfully", () => {

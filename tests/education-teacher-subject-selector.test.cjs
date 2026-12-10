@@ -39,9 +39,9 @@ test("teacher subject selector loads the validated public catalogue gateway", ()
   assert.match(html, /category_slug/);
 });
 
-test("teacher subject selector does not persist private profile or public projection data", () => {
-  assert.match(html, /tanlov faqat shu sahifa ochiq turgan paytda saqlanadi/);
-  assert.match(html, /Tanlov hozircha serverga yuborilmaydi/);
+test("teacher subject selector stays UI-only and profile form persists selected subjects", () => {
+  assert.match(html, /Tanlov asosiy profil bilan birga serverga saqlanadi/);
+  assert.match(html, /IDEALAB_DATA.saveEducationTeacherProfile/);
   assert.doesNotMatch(html, /education_profiles/);
   assert.doesNotMatch(html, /education_teacher_public_profiles/);
   assert.doesNotMatch(html, /\.insert\(|\.update\(|\.upsert\(/);
