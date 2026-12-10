@@ -116,5 +116,5 @@ test("teacher cabinet exposes save/load for lesson formats and weekly availabili
 });
 test("teacher cabinet no longer claims the core profile is disconnected from the database", () => {
   assert.doesNotMatch(html, /Bu sahifa hozircha ma’lumotlar bazasiga ulanmagan/);
-  assert.match(html, /Asosiy o‘qituvchi profili, dars formatlari va haftalik bo‘sh vaqt jadvali autentifikatsiyalangan server funksiyalari orqali saqlanadi/);
+  assert.match(html, /Asosiy o‘qituvchi profili, dars sozlamalari va dars qoralamalari autentifikatsiyalangan server funksiyalari orqali saqlanadi/);
 });
