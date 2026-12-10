@@ -320,7 +320,7 @@
           !["online","offline","hybrid"].includes(row.delivery) ||
           !Number.isInteger(row.duration_minutes) ||
           !(row.capacity === null || Number.isInteger(row.capacity)) ||
-          !["draft","archived"].includes(row.status))) {
+          !["draft","submitted","needs_changes","published","archived"].includes(row.status))) {
           return fail("INVALID_EDUCATION_TEACHER_LESSONS", "Darslar ro‘yxati serverdan noto‘g‘ri formatda keldi.");
         }
         return { ok: true, data: result.data, error: null };
@@ -351,6 +351,47 @@
     archiveEducationTeacherLesson(lessonId) {
       if (!isUuid(lessonId)) return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_LESSON_ID", "Dars identifikatori noto‘g‘ri."));
       return runPublicCommand("idea_lab_archive_my_education_teacher_lesson", { p_lesson_id: lessonId });
+    },
+    submitEducationTeacherLesson(lessonId) {
+      if (!isUuid(lessonId)) return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_LESSON_ID", "Dars identifikatori noto‘g‘ri."));
+      return runPublicCommand("idea_lab_submit_my_education_teacher_lesson", { p_lesson_id: lessonId });
+    },
+    isEducationModerator() {
+      return runPublicCommand("idea_lab_is_education_moderator", {}).then(result => {
+        if (!result.ok) return result;
+        if (typeof result.data !== "boolean") return fail("INVALID_EDUCATION_MODERATOR_STATUS", "Moderator holati serverdan noto‘g‘ri formatda keldi.");
+        return { ok: true, data: result.data, error: null };
+      });
+    },
+    listPendingEducationTeacherLessons() {
+      return runPublicCommand("idea_lab_list_pending_education_teacher_lessons", {}).then(result => {
+        if (!result.ok) return result;
+        if (!Array.isArray(result.data) || result.data.some(row =>
+          !row || !isUuid(row.lesson_id) || !isUuid(row.teacher_user_id) ||
+          !requiredText(row.title, 5, 120) ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(row.subject_slug || "")) ||
+          !requiredText(row.summary, 10, 240) || !requiredText(row.description, 30, 4000) ||
+          !["all","beginner","intermediate","advanced"].includes(row.level) ||
+          !["individual","group","open"].includes(row.lesson_format) ||
+          !["online","offline","hybrid"].includes(row.delivery) ||
+          !Number.isInteger(row.duration_minutes) ||
+          !(row.capacity === null || Number.isInteger(row.capacity)) ||
+          typeof row.submitted_at !== "string")) {
+          return fail("INVALID_EDUCATION_LESSON_REVIEW_QUEUE", "Tekshiruv navbati serverdan noto‘g‘ri formatda keldi.");
+        }
+        return { ok: true, data: result.data, error: null };
+      });
+    },
+    reviewEducationTeacherLesson(input = {}) {
+      if (!isUuid(input.lessonId) || typeof input.approve !== "boolean" ||
+          typeof (input.note || "") !== "string" ||
+          (!input.approve && !requiredText(input.note, 5, 1000)) ||
+          (input.approve && (input.note || "").length > 1000)) {
+        return Promise.resolve(fail("INVALID_EDUCATION_LESSON_REVIEW", "Tasdiqlash yoki qaytarish ma’lumoti noto‘g‘ri."));
+      }
+      return runPublicCommand("idea_lab_review_education_teacher_lesson", {
+        p_lesson_id: input.lessonId, p_approve: input.approve, p_note: (input.note || "").trim()
+      });
     },
     listPublicProjects(options = {}) {
       return queryView(VIEWS.projects, query => query
