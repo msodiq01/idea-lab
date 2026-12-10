@@ -78,7 +78,7 @@ do $$
 declare
  first_slot jsonb;
  second_slot jsonb;
- slots jsonb;
+ third_slot jsonb;
 begin
  first_slot:=public.idea_lab_create_my_education_free_trial_slot(
    date_trunc('minute',now()+interval '2 days'),20,'Asia/Tashkent'
@@ -92,6 +92,9 @@ begin
  if second_slot->>'status'<>'open' or second_slot->>'timezone'<>'Europe/London' then
    raise exception 'Global IANA timezone support failed';
  end if;
+ third_slot:=public.idea_lab_create_my_education_free_trial_slot(
+   date_trunc('minute',now()+interval '4 days'),15,'Asia/Tashkent'
+ );
  begin
    perform public.idea_lab_create_my_education_free_trial_slot(
      (first_slot->>'starts_at')::timestamptz+interval '5 minutes',20,'Asia/Tashkent'
@@ -110,16 +113,14 @@ begin
    );
    raise exception 'Unsupported free trial duration was accepted';
  exception when sqlstate '22023' then null; end;
- if jsonb_array_length(public.idea_lab_get_my_education_free_trial_slots())<>2 then
+ if jsonb_array_length(public.idea_lab_get_my_education_free_trial_slots())<>3 then
    raise exception 'Teacher must see their own created slots';
  end if;
- begin
-   perform public.idea_lab_cancel_my_education_free_trial_slot((first_slot->>'slot_id')::uuid);
-   -- A teacher can cancel an open slot; this call is intentionally deferred to the end.
-   raise exception 'Open slot cancellation should have succeeded';
- exception when sqlstate 'P0002' then
+ perform public.idea_lab_cancel_my_education_free_trial_slot((third_slot->>'slot_id')::uuid);
+ if not exists(select 1 from idea_app.education_free_trial_slots
+   where id=(third_slot->>'slot_id')::uuid and status='cancelled') then
    raise exception 'Teacher could not cancel their own open slot';
- end;
+ end if;
 end $$;
 reset role;
 
