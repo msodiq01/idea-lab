@@ -32,6 +32,16 @@
     no_show: "Qatnashilmagan"
   };
 
+  function showBookingsLoadError(client, message) {
+    const retry = node("button", "student-trial-retry", "Qayta yuklash");
+    retry.type = "button";
+    retry.addEventListener("click", () => {
+      retry.disabled = true;
+      loadBookings(client);
+    });
+    list.replaceChildren(node("div", "empty", message), retry);
+  }
+
   async function loadBookings(client) {
     status.textContent = "Sinov darslari yuklanmoqda…";
     list.replaceChildren(node("div", "empty", "Ma’lumot yuklanmoqda…"));
@@ -40,12 +50,12 @@
       result = await client.rpc("idea_lab_get_my_education_free_trial_bookings");
     } catch (_) {
       status.textContent = "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.";
-      list.replaceChildren(node("div", "empty", "Ma’lumot vaqtincha mavjud emas."));
+      showBookingsLoadError(client, "Ma’lumot vaqtincha mavjud emas.");
       return;
     }
     if (result.error) {
       status.textContent = "Sinov darslari tarixini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.";
-      list.replaceChildren(node("div", "empty", "Ma’lumot vaqtincha mavjud emas."));
+      showBookingsLoadError(client, "Ma’lumot vaqtincha mavjud emas.");
       return;
     }
 
