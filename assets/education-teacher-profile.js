@@ -112,6 +112,36 @@
     }
   }
 
+  async function loadIntroVideo(client, teacherId) {
+    const section = $("introVideoSection");
+    const frame = $("introVideoFrame");
+    const description = $("introVideoDescription");
+    if (!section || !frame) return;
+    const { data, error } = await client.rpc("idea_lab_get_public_education_teacher_intro_video", {
+      p_teacher_public_id: teacherId
+    });
+    if (error || !data || !data.embed_url) return;
+
+    let embed;
+    try { embed = new URL(data.embed_url); } catch (_) { return; }
+    if (embed.protocol !== "https:" ||
+        !["www.youtube-nocookie.com", "player.vimeo.com"].includes(embed.hostname)) return;
+
+    const iframe = document.createElement("iframe");
+    iframe.src = embed.toString();
+    iframe.title = data.title || "O‘qituvchining tanishuv videosi";
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allow = "accelerometer; encrypted-media; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    frame.replaceChildren(iframe);
+    if (description && data.description) {
+      description.textContent = data.description;
+      description.hidden = false;
+    }
+    section.hidden = false;
+  }
+
   async function loadTrialSlots(client, teacherId) {
     if (!trialSection || !trialStatus || !trialSlots) return;
     trialSection.hidden = false;
@@ -246,6 +276,7 @@
       }
 
       renderProfile(data.teacher);
+      await loadIntroVideo(client, teacherId);
       const lessons = Array.isArray(data.lessons) ? data.lessons : [];
       const lessonRoot = $("teacherLessons");
       lessonRoot.replaceChildren();
