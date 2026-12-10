@@ -119,7 +119,7 @@ test("free trial booking serializes against concurrent teacher slot creation", (
     .split("create or replace function idea_private.book_education_free_trial(")[1]
     .split("create or replace function idea_private.cancel_my_education_free_trial_booking(")[0];
   assert.match(bookingRoutine,
-    /select s\\.teacher_user_id[\\s\\S]*?for update;[\\s\\S]*?pg_advisory_xact_lock\\(hashtextextended\\(v_teacher_id::text,0\\)\\);[\\s\\S]*?insert into idea_app\\.education_free_trial_bookings/i);
+    /select s\.teacher_user_id[\s\S]*?for update;[\s\S]*?pg_advisory_xact_lock\(hashtextextended\(v_teacher_id::text,0\)\);[\s\S]*?insert into idea_app\.education_free_trial_bookings/i);
 });
 
 test("teacher cabinet can open, view and cancel date-specific free trial slots", () => {
