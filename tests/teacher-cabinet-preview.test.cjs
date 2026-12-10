@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"),
 test("teacher cabinet shows the staged server-backed profile and settings state", () => {
   assert.match(html, /Profil, dars sozlamalari va darslar serverda saqlanadi/);
   assert.doesNotMatch(html, /staging bazasiga qo‘llanmaguncha bu sozlamalar saqlanmaydi/);
-  assert.match(html, /Darslarni yaratish va boshqarish/);
+  assert.match(html, /Darslarim/);
   assert.match(html, /getEducationTeacherProfile/);
   assert.match(html, /saveEducationTeacherProfile/);
   assert.match(html, /getEducationTeacherSettings/);
