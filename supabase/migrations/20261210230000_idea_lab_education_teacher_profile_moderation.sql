@@ -130,8 +130,9 @@ $function$;
 
 create or replace function public.idea_lab_list_pending_education_teacher_profiles()
 returns table(
-  public_id uuid, display_name text, biography text, teaching_languages text[],
-  lesson_format text, experience_years smallint, subjects text[], submitted_at timestamptz
+  public_id uuid, publication_state text, display_name text, biography text,
+  teaching_languages text[], lesson_format text, experience_years smallint,
+  subjects text[], submitted_at timestamptz
 )
 language plpgsql
 stable
@@ -147,16 +148,16 @@ begin
   end if;
 
   return query
-  select p.public_id,p.display_name,p.biography,p.teaching_languages,p.lesson_format,
-    p.experience_years,
+  select p.public_id,p.publication_state,p.display_name,p.biography,
+    p.teaching_languages,p.lesson_format,p.experience_years,
     coalesce(array_agg(s.name_uz order by s.name_uz) filter(where s.id is not null),array[]::text[]),
     p.created_at
   from idea_app.education_teacher_public_profiles p
   left join idea_app.education_teacher_public_subjects ps on ps.public_profile_id=p.public_id
   left join idea_app.education_subjects s on s.id=ps.subject_id
-  where p.publication_state='submitted'
+  where p.publication_state in ('submitted','approved')
   group by p.public_id
-  order by p.created_at asc
+  order by p.updated_at asc
   limit 100;
 end;
 $function$;
