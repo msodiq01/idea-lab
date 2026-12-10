@@ -6,7 +6,7 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
 
 test("teacher cabinet shows the staged server-backed profile and settings state", () => {
-  assert.match(html, /Asosiy o‘qituvchi profili, dars sozlamalari va dars qoralamalari autentifikatsiyalangan server funksiyalari orqali saqlanadi/);
+  assert.match(html, /Profil, dars sozlamalari va darslar serverda saqlanadi/);
   assert.doesNotMatch(html, /staging bazasiga qo‘llanmaguncha bu sozlamalar saqlanmaydi/);
   assert.match(html, /Darslarni yaratish va boshqarish/);
   assert.match(html, /getEducationTeacherProfile/);
@@ -22,7 +22,10 @@ test("teacher cabinet shows the staged server-backed profile and settings state"
   assert.match(html, /reviewEducationTeacherLesson/);
   assert.match(html, /Tekshiruvga yuborish/);
   assert.match(html, /Tuzatishga qaytarish/);
-  assert.match(html, /Faqat tasdiqlangan darslar keyingi ommaviy katalog bosqichiga o‘tadi/);
+  assert.match(html, /Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi/);
+  assert.match(html, /id="teacherModerationNav" hidden/);
+  assert.match(html, /moderationNav\.hidden=false/);
+  assert.match(html, /education\.html#katalog/);
   assert.doesNotMatch(html, /supabase\.createClient|from\(['"]education_profiles|localStorage|sessionStorage|fetch\(/i);
 });
 
