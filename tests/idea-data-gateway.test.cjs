@@ -422,3 +422,91 @@ test("student profile save validates fields before calling the fixed RPC", async
   assert.equal(Object.hasOwn(call.args, "p_user_id"), false);
   assert.equal(Object.hasOwn(call.args, "p_role"), false);
 });
+
+
+const teacherLesson = {
+  id: "123e4567-e89b-42d3-a456-426614174000",
+  title: "Algebra asoslari",
+  subject_slug: "mathematics",
+  summary: "Tenglamalarni yechish asoslari",
+  description: "Bu darsda algebraik ifodalar va tenglamalarni bosqichma-bosqich o‘rganamiz.",
+  level: "beginner",
+  format: "group",
+  delivery: "online",
+  duration_minutes: 60,
+  capacity: 8,
+  status: "draft"
+};
+
+test("teacher lesson list reads only the own-lessons RPC and validates returned rows", async () => {
+  const { api, calls } = load({ rpcData: [teacherLesson] });
+  const result = await api.getEducationTeacherLessons();
+  assert.equal(result.ok, true);
+  assert.equal(result.data[0].id, teacherLesson.id);
+  assert.deepEqual(calls.filter(call => call.method === "rpc").map(call => call.name), [
+    "idea_lab_get_my_education_teacher_lessons"
+  ]);
+  const malformed = load({ rpcData: [{ ...teacherLesson, status: "published" }] });
+  const rejected = await malformed.api.getEducationTeacherLessons();
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.error.code, "INVALID_EDUCATION_TEACHER_LESSONS");
+});
+
+test("teacher lesson save validates before RPC and sends only the fixed lesson fields", async () => {
+  const { api, calls } = load({ rpcData: teacherLesson });
+  const invalid = await api.saveEducationTeacherLesson({
+    title: "Bad", subjectSlug: "mathematics", summary: "Too short", description: "Too short",
+    level: "beginner", format: "group", delivery: "online", durationMinutes: 60, capacity: 8
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.error.code, "INVALID_EDUCATION_TEACHER_LESSON");
+  assert.equal(calls.length, 0);
+
+  const saved = await api.saveEducationTeacherLesson({
+    lessonId: null, title: " Algebra asoslari ", subjectSlug: "mathematics",
+    summary: " Tenglamalarni yechish asoslari ", description: " Bu darsda algebraik ifodalar va tenglamalarni bosqichma-bosqich o‘rganamiz. ",
+    level: "beginner", format: "group", delivery: "online", durationMinutes: 60, capacity: 8
+  });
+  assert.equal(saved.ok, true);
+  const call = calls.find(item => item.method === "rpc");
+  assert.equal(call.name, "idea_lab_save_my_education_teacher_lesson");
+  assert.equal(call.args.p_lesson_id, null);
+  assert.equal(call.args.p_title, "Algebra asoslari");
+  assert.equal(call.args.p_subject_slug, "mathematics");
+  assert.equal(call.args.p_capacity, 8);
+  assert.equal(Object.hasOwn(call.args, "p_teacher_user_id"), false);
+  assert.equal(Object.hasOwn(call.args, "p_status"), false);
+});
+
+test("teacher lesson editing validates lesson UUID and archive uses a fixed own-lesson RPC", async () => {
+  const { api, calls } = load({ rpcData: teacherLesson });
+  const invalid = await api.archiveEducationTeacherLesson("not-a-uuid");
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.error.code, "INVALID_EDUCATION_TEACHER_LESSON_ID");
+  assert.equal(calls.length, 0);
+
+  await api.saveEducationTeacherLesson({
+    lessonId: teacherLesson.id, title: teacherLesson.title, subjectSlug: teacherLesson.subject_slug,
+    summary: teacherLesson.summary, description: teacherLesson.description, level: teacherLesson.level,
+    format: teacherLesson.format, delivery: teacherLesson.delivery,
+    durationMinutes: teacherLesson.duration_minutes, capacity: teacherLesson.capacity
+  });
+  await api.archiveEducationTeacherLesson(teacherLesson.id);
+  const rpcCalls = calls.filter(item => item.method === "rpc");
+  assert.deepEqual(rpcCalls.map(item => item.name), [
+    "idea_lab_save_my_education_teacher_lesson",
+    "idea_lab_archive_my_education_teacher_lesson"
+  ]);
+  assert.equal(rpcCalls[0].args.p_lesson_id, teacherLesson.id);
+  assert.deepEqual(rpcCalls[1].args, { p_lesson_id: teacherLesson.id });
+});
+
+test("teacher lesson migration keeps drafts private and authenticated-only", () => {
+  const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261210170000_idea_lab_education_teacher_lessons_rpc.sql"), "utf8");
+  assert.match(sql, /enable row level security/i);
+  assert.match(sql, /security invoker/ig);
+  assert.match(sql, /grant execute on function public\.idea_lab_get_my_education_teacher_lessons\(\) to authenticated/i);
+  assert.match(sql, /status in \('draft','archived'\)/i);
+  assert.doesNotMatch(sql, /grant execute on function public\.idea_lab_(?:get|save|archive)_my_education_teacher_lesson[^;]* to anon/i);
+  assert.match(sql, /subject_slug=any\(p\.subjects\)/i);
+});
