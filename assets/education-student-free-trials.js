@@ -35,7 +35,14 @@
   async function loadBookings(client) {
     status.textContent = "Sinov darslari yuklanmoqda…";
     list.replaceChildren(node("div", "empty", "Ma’lumot yuklanmoqda…"));
-    const result = await client.rpc("idea_lab_get_my_education_free_trial_bookings");
+    let result;
+    try {
+      result = await client.rpc("idea_lab_get_my_education_free_trial_bookings");
+    } catch (_) {
+      status.textContent = "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.";
+      list.replaceChildren(node("div", "empty", "Ma’lumot vaqtincha mavjud emas."));
+      return;
+    }
     if (result.error) {
       status.textContent = "Sinov darslari tarixini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.";
       list.replaceChildren(node("div", "empty", "Ma’lumot vaqtincha mavjud emas."));
@@ -67,17 +74,24 @@
         cancel.addEventListener("click", async () => {
           cancel.disabled = true;
           status.textContent = "Band bekor qilinmoqda…";
-          const cancelled = await window.IDEALAB_AUTH.getClient().rpc(
-            "idea_lab_cancel_my_education_free_trial_booking",
-            { p_booking_id: booking.booking_id }
-          );
-          if (cancelled.error) {
+          try {
+            const client = window.IDEALAB_AUTH && window.IDEALAB_AUTH.getClient();
+            if (!client) throw new Error("Education auth client unavailable");
+            const cancelled = await client.rpc(
+              "idea_lab_cancel_my_education_free_trial_booking",
+              { p_booking_id: booking.booking_id }
+            );
+            if (cancelled.error) {
+              cancel.disabled = false;
+              status.textContent = "Bandni bekor qilib bo‘lmadi. Dars boshlangan yoki band holati o‘zgargan bo‘lishi mumkin.";
+              return;
+            }
+            await loadBookings(client);
+            status.textContent = "Bepul sinov darsi bandi bekor qilindi.";
+          } catch (_) {
             cancel.disabled = false;
-            status.textContent = "Bandni bekor qilib bo‘lmadi. Dars boshlangan yoki band holati o‘zgargan bo‘lishi mumkin.";
-            return;
+            status.textContent = "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.";
           }
-          await loadBookings(window.IDEALAB_AUTH.getClient());
-          status.textContent = "Bepul sinov darsi bandi bekor qilindi.";
         });
         actions.append(cancel);
       }
