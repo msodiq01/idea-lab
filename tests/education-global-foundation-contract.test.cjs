@@ -40,6 +40,8 @@ const teacherProfilePage = fs.readFileSync(path.join(__dirname, "..", "education
 const teacherProfileScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-profile.js"), "utf8");
 const teacherCabinet = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
 const teacherFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-free-trials.js"), "utf8");
+const studentCabinet = fs.readFileSync(path.join(__dirname, "..", "student-cabinet.html"), "utf8");
+const studentFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-student-free-trials.js"), "utf8");
 const trialMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210203000_idea_lab_education_free_trial_scheduling.sql"), "utf8");
 const directoryScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-directory.js"), "utf8");
 const directoryMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210190000_idea_lab_education_public_teacher_directory.sql"), "utf8");
@@ -138,4 +140,21 @@ test("free trial integration fixture covers double-booking, cancellation and tim
   assert.match(integration, /Same student booked multiple active trials with the same teacher/);
   assert.match(integration, /Non-participant cancellation unexpectedly succeeded/);
   assert.match(integration, /Cancelled future trial did not reopen its slot/);
+});
+
+test("student cabinet displays only the authenticated learner's free trial history", () => {
+  assert.match(studentCabinet, /student-free-trials-panel/);
+  assert.match(studentCabinet, /education-student-free-trials\.js/);
+  assert.match(studentFreeTrialScript, /idea_lab_get_my_education_free_trial_bookings/);
+  assert.match(studentFreeTrialScript, /idea_lab_cancel_my_education_free_trial_booking/);
+  assert.match(trialMigration, /idea_private\.get_my_education_free_trial_bookings/);
+  assert.match(trialMigration, /public\.idea_lab_get_my_education_free_trial_bookings/);
+  assert.doesNotMatch(studentFreeTrialScript, /service_role|access_token|refresh_token|phone|email/i);
+});
+
+test("learner booking history integration fixture checks owner isolation and cancellation state", () => {
+  const integration = fs.readFileSync(path.join(__dirname, "education-free-trial-scheduling.integration.sql"), "utf8");
+  assert.match(integration, /Learner booking history did not return their own booked trial/);
+  assert.match(integration, /Learner booking history exposed another learner booking/);
+  assert.match(integration, /Learner booking history did not retain cancellation state/);
 });
