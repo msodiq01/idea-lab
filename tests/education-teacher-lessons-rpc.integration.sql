@@ -15,7 +15,7 @@ declare
  s oid := 'public.idea_lab_save_my_education_teacher_lesson(uuid,text,text,text,text,text,text,text,integer,integer)'::regprocedure;
  a oid := 'public.idea_lab_archive_my_education_teacher_lesson(uuid)'::regprocedure;
 begin
- if (select prosecdef from pg_proc where oid in (g,s,a) limit 1) then
+ if (select bool_or(prosecdef) from pg_proc where oid in (g,s,a)) then
    raise exception 'Lesson RPCs must use SECURITY INVOKER';
  end if;
  if has_function_privilege('anon',g,'EXECUTE') or has_function_privilege('anon',s,'EXECUTE') or has_function_privilege('anon',a,'EXECUTE') then
