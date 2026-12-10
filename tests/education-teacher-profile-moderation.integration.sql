@@ -9,7 +9,7 @@ insert into auth.users(id) values
 insert into public.user_roles(user_id,role)
 values ('a2000000-0000-4000-8000-000000000002','moderator');
 
-do $$
+do $security_test$
 declare
  submit_oid oid := 'public.idea_lab_submit_my_education_teacher_public_profile(boolean)'::regprocedure;
  queue_oid oid := 'public.idea_lab_list_pending_education_teacher_profiles()'::regprocedure;
@@ -45,12 +45,12 @@ begin
  ) then
    raise exception 'Workflow SECURITY DEFINER functions must keep an empty search_path';
  end if;
-end $;
+end $security_test$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
 
-do $
+do $teacher_test$
 declare profile jsonb; settings jsonb; submitted jsonb; v_public_id uuid;
 begin
  begin
@@ -90,7 +90,7 @@ begin
  if exists(
    select 1 from jsonb_object_keys(submitted) k where k in ('qualifications','teaching_method','resume_storage_path')
  ) then raise exception 'Submission RPC leaked private profile fields'; end if;
-end $$;
+end $teacher_test$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000002',true);
 do $$
