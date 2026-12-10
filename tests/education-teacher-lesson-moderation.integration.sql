@@ -146,4 +146,3 @@ begin
  end if;
 end $$;
 rollback;
-end $$;
