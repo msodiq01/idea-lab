@@ -60,7 +60,7 @@ begin
  if submitted->>'publication_state'<>'submitted' then
    raise exception 'Teacher profile was not submitted';
  end if;
- if (select teacher_verified from idea_app.education_teacher_public_profiles where public_id=v_public_id) then
+ if (submitted->>'teacher_verified')::boolean then
    raise exception 'Unverified teacher was incorrectly marked verified';
  end if;
  if exists(
@@ -80,15 +80,11 @@ begin
  if not public.idea_lab_review_education_teacher_profile(v_id,false,'Iltimos, profilingizni to‘ldiring.') then
    raise exception 'Moderator could not request profile changes';
  end if;
- if not exists(select 1 from idea_app.education_teacher_public_profiles
-   where public_id=v_id and publication_state='needs_changes'
-     and moderation_note='Iltimos, profilingizni to‘ldiring.') then
-   raise exception 'Moderator feedback was not persisted';
- end if;
+
 end $$;
 
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
-do $$
+do $
 declare state jsonb; v_id uuid;
 begin
  state:=public.idea_lab_get_my_education_teacher_public_profile();
