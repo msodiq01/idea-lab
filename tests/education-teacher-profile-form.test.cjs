@@ -24,5 +24,6 @@ test("teacher profile form saves through the authenticated server RPC before sho
   assert.match(profileMigration, /teaching_method/);
   assert.match(profileMigration, /qualifications/);
   assert.match(cabinet, /Profil serverga saqlandi\. Bu moderator tasdig‘i yoki ommaviy e’lon emas\./);
-  assert.match(cabinet, /Tekshiruvga yuborish — server funksiyasi kutilmoqda/);
+  assert.match(cabinet, /id="teacher-public-consent"/);
+  assert.match(cabinet, /id="teacher-public-submit"/);
 });
