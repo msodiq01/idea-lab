@@ -27,6 +27,14 @@ insert into idea_app.education_teacher_lessons(
   'beginner','individual','online',45,null,'published',now(),now(),
   '91000000-0000-4000-8000-000000000099',now());
 
+insert into idea_app.education_teacher_lessons(
+ teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
+ delivery,duration_minutes,capacity,status
+) values
+ ('91000000-0000-4000-8000-000000000001','Private draft lesson','mathematics',
+  'Draft lesson must stay private.','This draft lesson is not approved for public display and must remain private.',
+  'beginner','individual','online',45,null,'draft');
+
 insert into idea_app.education_teacher_public_profiles(
  user_id,display_name,biography,teaching_languages,lesson_format,experience_years,
  teacher_verified,publication_state,moderator_approved_at,teacher_consent_at,published_at
@@ -92,6 +100,27 @@ begin
  result:=public.idea_lab_list_public_education_teachers(null,null,1,1);
  if (result->>'total')::integer <> 1 or jsonb_array_length(result->'items') <> 0 then
    raise exception 'Directory pagination metadata is inconsistent';
+ end if;
+ result:=public.idea_lab_get_public_education_teacher(
+   (select public_id from idea_app.education_teacher_public_profiles where display_name='Public Mathematics Teacher')
+ );
+ if result is null then
+   raise exception 'Verified public teacher profile detail was not returned';
+ end if;
+ if result->'teacher'->>'display_name' <> 'Public Mathematics Teacher' then
+   raise exception 'Public teacher detail projection is incorrect';
+ end if;
+ if result->'teacher' ? 'user_id' or result->'teacher' ? 'email' then
+   raise exception 'Private owner or contact fields leaked in teacher detail';
+ end if;
+ if jsonb_array_length(result->'lessons') <> 1 then
+   raise exception 'Teacher detail must include published lessons only';
+ end if;
+ result:=public.idea_lab_get_public_education_teacher(
+   (select public_id from idea_app.education_teacher_public_profiles where display_name='Unverified Physics Teacher')
+ );
+ if result is not null then
+   raise exception 'Unverified teacher profile must not be publicly readable';
  end if;
 end $$;
 reset role;
