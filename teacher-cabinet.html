@@ -17,7 +17,7 @@
     header{position:sticky;top:0;z-index:5;background:rgba(8,11,22,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:19px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--purple)}.back{color:var(--muted);font-size:12px;font-weight:700}
     main{padding:30px 0 70px}.notice{padding:13px 16px;border:1px solid rgba(255,198,109,.28);background:rgba(255,198,109,.07);border-radius:13px;color:#e9d2a2;font-size:12px;margin-bottom:22px}.notice strong{color:#fff}
     .welcome{padding:28px;border:1px solid rgba(150,103,255,.24);border-radius:22px;background:radial-gradient(circle at 90% 5%,rgba(150,103,255,.17),transparent 38%),linear-gradient(145deg,#171b34,#0e1325);display:flex;justify-content:space-between;align-items:center;gap:24px}.eyebrow{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#c2aaff;font-weight:800}.welcome h1{font-size:clamp(27px,4vw,40px);line-height:1.12;letter-spacing:-1.5px;margin:8px 0}.welcome p{color:var(--muted);font-size:13px;max-width:650px;margin:0}.mark{width:76px;height:76px;flex:none;border-radius:22px;background:linear-gradient(140deg,#986bff,#5834bd);display:grid;place-items:center;font-size:30px;box-shadow:0 0 50px rgba(150,103,255,.25)}
-    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;margin-top:20px}.side,.content-card{border:1px solid var(--line);border-radius:18px;background:rgba(17,22,41,.92)}.side{padding:15px;height:max-content}.side-label{padding:4px 10px 10px;color:#818aa5;font-size:9px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}.nav{display:grid;gap:5px}.nav a,.nav button{display:flex;align-items:center;gap:10px;min-height:43px;padding:9px 11px;border-radius:10px;border:1px solid transparent;background:transparent;color:#c9cce0;font:600 11px Inter;text-align:left}.nav a[aria-current=page]{background:rgba(150,103,255,.13);border-color:rgba(150,103,255,.24);color:#e3d7ff}.nav button:disabled{opacity:.45;cursor:not-allowed}.nav .ico{width:20px;text-align:center;font-size:15px}
+    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;margin-top:20px}.side,.content-card{border:1px solid var(--line);border-radius:18px;background:rgba(17,22,41,.92)}.side{padding:15px;height:max-content}.side-label{padding:4px 10px 10px;color:#818aa5;font-size:9px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}.nav{display:grid;gap:5px}.nav a,.nav button{display:flex;align-items:center;gap:10px;min-height:43px;padding:9px 11px;border-radius:10px;border:1px solid transparent;background:transparent;color:#c9cce0;font:600 11px Inter;text-align:left}.nav a[aria-current=page]{background:rgba(150,103,255,.13);border-color:rgba(150,103,255,.24);color:#e3d7ff}.nav button:disabled{opacity:.45;cursor:not-allowed}.nav [hidden]{display:none}.nav .ico{width:20px;text-align:center;font-size:15px}
     .content{display:grid;gap:15px}.content-card{padding:20px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.card-head h2{font-size:16px;margin:0;letter-spacing:-.4px}.tag{padding:5px 9px;border-radius:30px;background:rgba(255,255,255,.06);color:#aeb4ca;font-size:9px;font-weight:700}
     .status{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid rgba(101,216,232,.2);background:rgba(101,216,232,.055);border-radius:13px}.status-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(101,216,232,.12);font-size:18px}.status h3{font-size:13px;margin:0 0 4px}.status p{font-size:11px;color:var(--muted);margin:0}.state-pill{display:inline-block;margin-top:9px;padding:4px 8px;border-radius:30px;background:rgba(255,198,109,.09);color:#e9d2a2;font-size:9px;font-weight:800}
     .next{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px;border:1px solid rgba(150,103,255,.22);background:linear-gradient(110deg,rgba(111,69,223,.13),rgba(101,216,232,.035));border-radius:13px}.next b{display:block;font-size:12px}.next span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.next button{min-height:39px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#22243c;color:#8f94a9;font:700 10px Inter;white-space:nowrap}
@@ -105,7 +105,7 @@
 <body>
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
 <main class="wrap">
-  <div class="notice" role="status"><strong>Staging holati.</strong> Asosiy o‘qituvchi profili, dars sozlamalari va dars qoralamalari autentifikatsiyalangan server funksiyalari orqali saqlanadi. Darslar hozircha faqat o‘qituvchi kabinetida qoralama yoki arxiv holatida turadi; ommaviy e’lon va o‘quvchi yozilishi alohida bosqichda ulanadi.</div>
+  <div class="notice" role="status"><strong>Ta’lim bo‘limi.</strong> Profil, dars sozlamalari va darslar serverda saqlanadi. Darsni ommaga chiqarishdan oldin moderator tekshiruvi talab qilinadi. O‘quvchining darsga yozilishi keyingi bosqichda ulanadi.</div>
   <section class="welcome" aria-labelledby="page-title">
     <div><div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div><h1 id="page-title">O‘qituvchi kabineti</h1><p>Profilingiz, dars faoliyatingiz va o‘quvchilar bilan ishlash jarayonlari uchun yagona boshqaruv maydoni.</p></div>
     <div class="mark" aria-hidden="true">✦</div>
@@ -121,6 +121,7 @@
         <a href="#lesson-formats-panel" id="lessonFormatsNav"><span class="ico">▤</span>Dars formatlari</a>
         <a href="#availability-panel" id="availabilityNav"><span class="ico">◷</span>Dars jadvali</a>
         <a href="#teacher-lessons-panel" id="teacherLessonsNav"><span class="ico">▶</span>Darslarim</a>
+        <a href="#teacher-moderation-panel" id="teacherModerationNav" hidden><span class="ico">✓</span>Darslar tekshiruvi</a>
         <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">↗</span>Ommaviy profil · keyingi bosqich</button>
@@ -209,8 +210,8 @@
         <p class="subject-hint" id="teacher-settings-status" role="status" aria-live="polite">Dars sozlamalari serverdan tekshirilmoqda…</p>
       </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
-        <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Shaxsiy qoralamalar</span></div>
-        <p class="subject-hint">Darsni qoralama sifatida saqlang, keyin moderator tekshiruviga yuboring. Faqat tasdiqlangan darslar keyingi ommaviy katalog bosqichiga o‘tadi.</p>
+        <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
+        <p class="subject-hint">Darsni saqlang va moderator tekshiruviga yuboring. Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
         <form id="teacher-lesson-form" novalidate>
           <input type="hidden" id="teacher-lesson-id">
           <div class="profile-form-grid">
@@ -231,13 +232,13 @@
       </article>
       <article class="content-card" id="teacher-moderation-panel" hidden aria-labelledby="teacher-moderation-title">
         <div class="card-head"><h2 id="teacher-moderation-title">Darslar tekshiruvi</h2><span class="tag">Moderatorlar uchun</span></div>
-        <p class="subject-hint">Faqat vakolatli moderatorlar yuborilgan darslarni ko‘radi. Tasdiqlash darsni keyingi ommaviy katalog bosqichiga tayyorlaydi.</p>
+        <p class="subject-hint">Faqat vakolatli moderatorlar tekshiruvga yuborilgan darslarni ko‘radi. Tasdiqlangan darslar ochiq katalogda avtomatik ko‘rinadi.</p>
         <p class="subject-hint" id="teacher-moderation-status" role="status" aria-live="polite">Tekshiruv navbati yuklanmoqda…</p>
         <div id="teacher-moderation-list" class="content" aria-live="polite"><div class="empty">Tekshiruv navbati yuklanmoqda…</div></div>
       </article>
       <article class="content-card">
-        <div class="card-head"><h2>Keyingi qadam</h2><span class="tag">Hozircha yopiq</span></div>
-        <div class="next"><div><b>Darslarni yaratish va boshqarish</b><span>Keyingi bosqichda moderator tasdiqlagan darslarni o‘quvchi katalogida ko‘rsatish va darsga yozilish jarayoni ulanadi.</span></div><button type="button" disabled>Keyingi bosqich</button></div>
+        <div class="card-head"><h2>Ochiq katalog</h2><span class="tag">Faol</span></div>
+        <div class="next"><div><b>Tasdiqlangan darslarni ko‘rish</b><span>Moderator tasdiqlagan darslar ochiq katalogda ko‘rinadi. O‘quvchi yozilishi alohida keyingi bosqichda ulanadi.</span></div><a class="profile-primary" href="education.html#katalog">Katalogni ochish</a></div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Kabinet bo‘limlari</h2><span class="tag">Rejalashtirilgan tuzilma</span></div>
@@ -657,6 +658,7 @@
   const moderationPanel=byId("teacher-moderation-panel");
   const moderationStatus=byId("teacher-moderation-status");
   const moderationList=byId("teacher-moderation-list");
+  const moderationNav=byId("teacherModerationNav");
   const editableStatuses=new Set(["draft","needs_changes"]);
   const statusLabels={draft:"Qoralama",submitted:"Tekshiruvda",needs_changes:"Tahrir talab qilinadi",published:"Tasdiqlangan",archived:"Arxivlangan"};
   function card(lesson){
@@ -767,8 +769,8 @@
   async function loadModeratorQueue(){
     if(!moderationPanel||!moderationStatus||!moderationList)return;
     const access=await window.IDEALAB_DATA.isEducationModerator();
-    if(!access.ok||access.data!==true){moderationPanel.hidden=true;return;}
-    moderationPanel.hidden=false;
+    if(!access.ok||access.data!==true){moderationPanel.hidden=true;if(moderationNav)moderationNav.hidden=true;return;}
+    moderationPanel.hidden=false;if(moderationNav)moderationNav.hidden=false;
     const result=await window.IDEALAB_DATA.listPendingEducationTeacherLessons();
     if(!result.ok){moderationStatus.textContent=result.error?.message||"Tekshiruv navbatini yuklab bo‘lmadi.";return;}
     moderationList.replaceChildren();
