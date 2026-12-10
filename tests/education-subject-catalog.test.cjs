@@ -62,3 +62,25 @@ test("catalogue documentation keeps courses and teacher listings separate from t
   assert.match(docs, /Course and teacher listings will be separate/);
   assert.match(docs, /No production migration is applied/);
 });
+
+
+const lessonCatalogueMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261210181000_idea_lab_education_public_lesson_catalogue.sql"), "utf8"
+);
+
+test("education landing page renders only the public approved lesson catalogue", () => {
+  assert.match(page, /id="publishedLessonGrid"/);
+  assert.match(page, /id="lessonCatalogStatus"/);
+  assert.match(client, /idea_lab_list_published_education_lessons/);
+  assert.match(client, /Faqat moderator tasdiqlagan darslar ko‘rsatiladi/);
+  assert.match(client, /lesson\.description/);
+});
+
+test("public lesson catalogue is invoker-secured and exposes only published safe fields", () => {
+  assert.match(lessonCatalogueMigration, /status='published' and published_at is not null/i);
+  assert.match(lessonCatalogueMigration, /for select to anon, authenticated[\s\S]*?using \(status='published' and published_at is not null\)/i);
+  assert.match(lessonCatalogueMigration, /security invoker/i);
+  assert.match(lessonCatalogueMigration, /grant select \([\s\S]*?published_at\)[\s\S]*?to anon, authenticated/i);
+  assert.match(lessonCatalogueMigration, /revoke all on function public\.idea_lab_list_published_education_lessons[\s\S]*?grant execute[\s\S]*?to anon,authenticated/i);
+  assert.doesNotMatch(lessonCatalogueMigration, /teacher_user_id|moderation_note|reviewed_by/i);
+});
