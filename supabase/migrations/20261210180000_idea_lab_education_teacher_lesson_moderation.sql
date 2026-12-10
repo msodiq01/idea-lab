@@ -91,7 +91,16 @@ set search_path=''
 as $function$
 declare v_actor uuid:=auth.uid(); v_is_moderator boolean;
 begin
-  if new.status is not distinct from old.status then return new; end if;
+  if new.status is not distinct from old.status then
+    if new.submitted_at is distinct from old.submitted_at
+      or new.reviewed_at is distinct from old.reviewed_at
+      or new.reviewed_by is distinct from old.reviewed_by
+      or new.published_at is distinct from old.published_at
+      or new.moderation_note is distinct from old.moderation_note then
+      raise exception using errcode='42501',message='Moderation fields are server-managed';
+    end if;
+    return new;
+  end if;
   if current_user in ('postgres','supabase_admin','service_role') then return new; end if;
   if v_actor is null then raise exception using errcode='42501',message='Authentication required'; end if;
 
@@ -118,17 +127,18 @@ begin
     or new.status not in ('draft','submitted','archived') then
     raise exception using errcode='42501',message='Teacher cannot make this lesson status transition';
   end if;
-  if new.reviewed_at is distinct from old.reviewed_at
+  if new.status='submitted' then
+    if new.submitted_at is null or new.reviewed_at is not null
+      or new.reviewed_by is not null or new.published_at is not null
+      or new.moderation_note <> '' then
+      raise exception using errcode='22023',message='Invalid lesson submission state';
+    end if;
+  elsif new.submitted_at is distinct from old.submitted_at
+    or new.reviewed_at is distinct from old.reviewed_at
     or new.reviewed_by is distinct from old.reviewed_by
-    or new.published_at is distinct from old.published_at then
+    or new.published_at is distinct from old.published_at
+    or new.moderation_note is distinct from old.moderation_note then
     raise exception using errcode='42501',message='Teacher cannot change moderation fields';
-  end if;
-  if new.status='submitted' and (
-    new.submitted_at is null or new.reviewed_at is not null
-    or new.reviewed_by is not null or new.published_at is not null
-    or new.moderation_note <> ''
-  ) then
-    raise exception using errcode='22023',message='Invalid lesson submission state';
   end if;
   return new;
 end;
@@ -137,7 +147,7 @@ $function$;
 revoke all on function idea_private.guard_education_teacher_lesson_review_state() from public,anon,authenticated;
 drop trigger if exists guard_education_teacher_lesson_review_state on idea_app.education_teacher_lessons;
 create trigger guard_education_teacher_lesson_review_state
-before update of status on idea_app.education_teacher_lessons
+before update on idea_app.education_teacher_lessons
 for each row execute function idea_private.guard_education_teacher_lesson_review_state();
 
 -- SECURITY INVOKER RPCs preserve table grants and RLS.
