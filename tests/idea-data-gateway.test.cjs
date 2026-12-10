@@ -446,7 +446,7 @@ test("teacher lesson list reads only the own-lessons RPC and validates returned 
   assert.deepEqual(calls.filter(call => call.method === "rpc").map(call => call.name), [
     "idea_lab_get_my_education_teacher_lessons"
   ]);
-  const malformed = load({ rpcData: [{ ...teacherLesson, status: "published" }] });
+  const malformed = load({ rpcData: [{ ...teacherLesson, status: "pending_review" }] });
   const rejected = await malformed.api.getEducationTeacherLessons();
   assert.equal(rejected.ok, false);
   assert.equal(rejected.error.code, "INVALID_EDUCATION_TEACHER_LESSONS");
