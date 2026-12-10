@@ -105,7 +105,7 @@
 <body>
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
 <main class="wrap">
-  <div class="notice" role="status"><strong>Interfeys ko‘rib chiqish uchun.</strong> Bu sahifa hozircha ma’lumotlar bazasiga ulanmagan. Profil saqlash, tekshiruv va dars boshqaruvi yoqilmagan.</div>
+  <div class="notice" role="status"><strong>Staging holati.</strong> Asosiy o‘qituvchi profili serverga saqlanadi. Dars formatlari va haftalik jadval uchun yangi server funksiyasi tayyorlanmoqda; staging bazasiga qo‘llanmaguncha bu sozlamalar saqlanmaydi. Moderator tekshiruvi va dars boshqaruvi hali yoqilmagan.</div>
   <section class="welcome" aria-labelledby="page-title">
     <div><div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div><h1 id="page-title">O‘qituvchi kabineti</h1><p>Profilingiz, dars faoliyatingiz va o‘quvchilar bilan ishlash jarayonlari uchun yagona boshqaruv maydoni.</p></div>
     <div class="mark" aria-hidden="true">✦</div>
@@ -128,8 +128,8 @@
     </aside>
     <section class="content" id="overview" aria-label="Kabinet umumiy ko‘rinishi">
       <article class="content-card">
-        <div class="card-head"><h2>Profil holati</h2><span class="tag">Server holati tekshirilmagan</span></div>
-        <div class="status"><div class="status-icon" aria-hidden="true">◌</div><div><h3>Profil holatini aniqlab bo‘lmadi</h3><p>Hozircha shaxsiy profilingizga so‘rov yuborilmaydi. Staging bazasi va ruxsatlar tekshirilgach, haqiqiy holat shu yerda ko‘rsatiladi.</p><span class="state-pill">Ma’lumot mavjud emas</span></div></div>
+        <div class="card-head"><h2>Profil holati</h2><span class="tag">Server orqali</span></div>
+        <div class="status"><div class="status-icon" aria-hidden="true">◌</div><div><h3>Profil ma’lumotlari tekshirilmoqda</h3><p>Asosiy profil autentifikatsiyalangan server funksiyasi orqali yuklanadi. Moderator tasdig‘i va ommaviy e’lon holati bundan alohida.</p><span class="state-pill">Holat profil so‘rovi natijasiga bog‘liq</span></div></div>
       </article>
 
       <article class="content-card" id="profile-review-panel" aria-labelledby="profile-review-title">
@@ -161,7 +161,7 @@
 
       <article class="content-card" id="subjects-panel" aria-labelledby="subjects-title">
         <div class="card-head"><h2 id="subjects-title">O‘qitadigan fanlarim</h2><span class="tag">Katalogdan tanlash</span></div>
-        <p class="subject-hint">O‘zingiz dars bera oladigan fanlarni tanlang. Hozirgi bosqichda tanlov faqat shu sahifa ochiq turgan paytda saqlanadi; profilga yozish hali yoqilmagan.</p>
+        <p class="subject-hint">O‘zingiz dars bera oladigan fanlarni tanlang. Tanlov asosiy o‘qituvchi profilini saqlash tugmasi bosilganda serverga yoziladi.</p>
         <div id="subject-status" class="empty" role="status" aria-live="polite">Fanlar katalogi yuklanmoqda…</div>
         <div id="subject-controls" hidden>
           <div class="subject-tools">
@@ -171,19 +171,19 @@
           <p class="subject-count" id="subject-count">0 / 20 ta fan tanlandi</p>
           <div class="selected-subjects" id="selected-subjects" aria-label="Tanlangan fanlar"></div>
           <div class="subject-list" id="subject-list" aria-label="Fanlar ro‘yxati"></div>
-          <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 20 ta fan tanlash mumkin. Tanlov hozircha serverga yuborilmaydi.</p>
+          <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 20 ta fan tanlash mumkin. Tanlov asosiy profil bilan birga serverga saqlanadi.</p>
         </div>
       </article>
       <article class="content-card" id="languages-panel" aria-labelledby="languages-title">
         <div class="card-head"><h2 id="languages-title">Biladigan tillarim</h2><span class="tag">Ro‘yxatdan tanlash</span></div>
-        <p class="subject-hint">Muloqot qila oladigan tillaringizni belgilang. Bu tanlov hozircha faqat sahifa xotirasida turadi va profilingizga saqlanmaydi.</p>
+        <p class="subject-hint">Muloqot qila oladigan tillaringizni belgilang. Tanlov asosiy profilni saqlash tugmasi bilan serverga yoziladi.</p>
         <label class="language-search-label" for="language-search">Tilni qidiring</label>
         <input id="language-search" type="search" placeholder="Masalan, ingliz tili…" autocomplete="off">
         <p class="subject-count" id="language-count" aria-live="polite">0 / 10 ta til tanlandi</p>
         <div class="selected-subjects" id="selected-languages" aria-label="Tanlangan tillar"></div>
         <div class="language-list" id="language-list" aria-label="Tillar ro‘yxati"></div>
         <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 10 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
-        <p class="subject-hint" id="language-save-note" role="status">Tanlov hozircha serverga yuborilmaydi.</p>
+        <p class="subject-hint" id="language-save-note" role="status">Til tanlovi asosiy profil bilan birga serverga saqlanadi.</p>
       </article>
       <article class="content-card" id="lesson-formats-panel" aria-labelledby="lesson-formats-title">
         <div class="card-head"><h2 id="lesson-formats-title">Qanday dars o‘taman?</h2><span class="tag">Format tanlash</span></div>
@@ -195,7 +195,7 @@
         </div>
         <p class="format-count" id="format-count" aria-live="polite">0 ta format tanlandi</p>
         <div id="format-settings" class="format-settings" aria-live="polite"><div class="empty">Boshlash uchun yuqoridan kamida bitta dars formatini tanlang.</div></div>
-        <p class="subject-hint" id="format-save-note" role="status">Sozlamalar hozircha faqat sahifa xotirasida. Profilga saqlash yoqilmagan.</p>
+        <p class="subject-hint" id="format-save-note" role="status">Dars formatlari va haftalik jadvalni pastdagi alohida tugma orqali saqlang.</p>
       </article>
       <article class="content-card" id="availability-panel" aria-labelledby="availability-title">
         <div class="card-head"><h2 id="availability-title">Haftalik bo‘sh vaqtlarim</h2><span class="tag">Jadval sozlash</span></div>
@@ -204,7 +204,9 @@
         <div id="availability-days" class="availability-days"></div>
         <p id="availability-summary" class="format-count" aria-live="polite">Hozircha bo‘sh vaqt belgilanmagan</p>
         <p id="availability-status" class="subject-hint" role="status">Vaqt oralig‘ini kiriting. Bir kunda vaqtlar ustma-ust tushmasligi kerak.</p>
-        <p class="subject-hint">Jadval hozircha faqat sahifa xotirasida. Dars band qilish, takroriy sanalar, o‘quvchi jadvali va serverga saqlash keyingi bosqichlarda ulanadi.</p>
+        <p class="subject-hint">Bu takrorlanuvchi haftalik bo‘sh vaqt jadvali. Band qilingan darslar va o‘quvchi jadvali alohida funksiyalarda yuritiladi.</p>
+        <div class="profile-actions"><button type="button" class="profile-primary" id="save-teacher-settings">Dars sozlamalarini saqlash</button></div>
+        <p class="subject-hint" id="teacher-settings-status" role="status" aria-live="polite">Dars sozlamalari serverdan tekshirilmoqda…</p>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Keyingi qadam</h2><span class="tag">Hozircha yopiq</span></div>
@@ -409,6 +411,18 @@
   };
   const labels={online:"Onlayn",offline:"Oflayn",hybrid:"Onlayn va oflayn"};
   const selected=new Map();
+  window.IDEALAB_TEACHER_GET_FORMATS=()=>Object.fromEntries(Array.from(selected.entries()).map(([key,value])=>[key,{...value}]));
+  window.IDEALAB_TEACHER_SET_FORMATS=values=>{
+    selected.clear();
+    Object.entries(values||{}).forEach(([key,value])=>{
+      const def=definitions[key];
+      if(!def||!value||!def.durations.includes(value.duration)||!["online","offline","hybrid"].includes(value.delivery))return;
+      if(def.capacity ? !Number.isInteger(value.capacity)||value.capacity<def.capacity.min||value.capacity>def.capacity.max : value.capacity!==null)return;
+      selected.set(key,{duration:value.duration,delivery:value.delivery,capacity:value.capacity});
+    });
+    optionBox.querySelectorAll("[data-format]").forEach(button=>{const active=selected.has(button.dataset.format);button.setAttribute("aria-pressed",String(active));button.querySelector(".format-check").textContent=active?"✓":"＋";});
+    render();
+  };
   const makeSelect=(label,id,values,selectedValue)=>{
     const wrap=document.createElement("div");wrap.className="format-field";
     const title=document.createElement("label");title.htmlFor=id;title.textContent=label;
@@ -476,6 +490,8 @@
   if(!root||!summary||!status)return;
   const schedule=new Map(days.map(([key])=>[key,[]]));
   let nextId=1;
+  window.IDEALAB_TEACHER_GET_AVAILABILITY=()=>Object.fromEntries(days.map(([key])=>[key,schedule.get(key).map(({start,end})=>({start,end}))]));
+  window.IDEALAB_TEACHER_SET_AVAILABILITY=values=>{days.forEach(([key])=>schedule.set(key,Array.isArray(values?.[key])?values[key].map(slot=>({id:nextId++,start:slot.start,end:slot.end})):[]));render();};
   const toMinutes=value=>{
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))return null;
     const [hour,minute]=value.split(":").map(Number);return hour*60+minute;
@@ -542,6 +558,45 @@
     summary.textContent=slotsCount?daysCount+" kun · "+slotsCount+" ta to‘g‘ri vaqt oralig‘i belgilandi":"Hozircha tasdiqlangan bo‘sh vaqt belgilanmagan";
   }
   render();
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const saveButton=document.getElementById("save-teacher-settings");
+  const status=document.getElementById("teacher-settings-status");
+  if(!saveButton||!status)return;
+  const waitForAuth=async()=>{
+    if(!window.IDEALAB_TEACHER_AUTH_READY&&!window.IDEALAB_TEACHER_AUTH_FAILED)
+      await new Promise(resolve=>window.addEventListener("idea:teacher-auth-ready",resolve,{once:true}));
+    return !window.IDEALAB_TEACHER_AUTH_FAILED;
+  };
+  const applySettings=value=>{
+    if(!value)return;
+    window.IDEALAB_TEACHER_SET_FORMATS?.(value.formats||{});
+    window.IDEALAB_TEACHER_SET_AVAILABILITY?.(value.weekly_availability||{});
+  };
+  async function load(){
+    if(!await waitForAuth())return;
+    if(!window.IDEALAB_DATA?.getEducationTeacherSettings){status.textContent="Dars sozlamalari server xizmati hali ulanmagan.";return;}
+    const result=await window.IDEALAB_DATA.getEducationTeacherSettings();
+    if(!result.ok){status.textContent=result.error?.message||"Dars sozlamalarini yuklab bo‘lmadi. Staging migratsiyasi hali qo‘llanmagan bo‘lishi mumkin.";return;}
+    if(result.data){applySettings(result.data);status.textContent="Saqlangan dars formatlari va haftalik jadval serverdan yuklandi.";}
+    else status.textContent="Hali saqlangan dars sozlamalari yo‘q. Tanlovlarni kiriting va saqlang.";
+  }
+  saveButton.addEventListener("click",async()=>{
+    if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
+    const formats=window.IDEALAB_TEACHER_GET_FORMATS?.()||{};
+    const weeklyAvailability=window.IDEALAB_TEACHER_GET_AVAILABILITY?.()||{};
+    saveButton.disabled=true;status.textContent="Dars sozlamalari serverga saqlanmoqda…";
+    try{
+      const result=await window.IDEALAB_DATA.saveEducationTeacherSettings({formats,weeklyAvailability});
+      if(!result.ok){status.textContent=result.error?.message||"Dars sozlamalari saqlanmadi. Staging migratsiyasi qo‘llanganini tekshiring.";return;}
+      applySettings(result.data);status.textContent="Dars formatlari va haftalik jadval serverga saqlandi.";
+    }catch(error){status.textContent="Saqlash vaqtida xatolik yuz berdi. Qayta urinib ko‘ring.";}
+    finally{saveButton.disabled=false;}
+  });
+  load();
 })();
 </script>
 <script>
