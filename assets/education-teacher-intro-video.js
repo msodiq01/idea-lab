@@ -77,16 +77,21 @@
         if (!client) return;
         archive.disabled = true;
         status.textContent = "Video arxivlanmoqda…";
-        const result = await client.rpc("idea_lab_archive_my_education_teacher_intro_video", {
-          p_video_id: video.video_id
-        });
-        if (result.error) {
+        try {
+          const result = await client.rpc("idea_lab_archive_my_education_teacher_intro_video", {
+            p_video_id: video.video_id
+          });
+          if (result.error) {
+            archive.disabled = false;
+            status.textContent = "Videoni arxivlab bo‘lmadi. Qayta urinib ko‘ring.";
+            return;
+          }
+          status.textContent = "Video arxivlandi. Yangi video yuborishingiz mumkin.";
+          await load();
+        } catch (_) {
           archive.disabled = false;
-          status.textContent = "Videoni arxivlab bo‘lmadi. Qayta urinib ko‘ring.";
-          return;
+          status.textContent = "Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.";
         }
-        status.textContent = "Video arxivlandi. Yangi video yuborishingiz mumkin.";
-        await load();
       });
       const actions = node("div", "profile-actions");
       actions.append(archive);
@@ -112,13 +117,18 @@
       status.textContent = "Akkaunt xizmati ulanmagan. Sahifani yangilang.";
       return;
     }
-    const result = await client.rpc("idea_lab_get_my_education_teacher_intro_video");
-    if (result.error) {
-      status.textContent = "Tanishuv videosi holatini yuklab bo‘lmadi.";
-      current.replaceChildren(node("div", "empty", "Ma’lumot vaqtincha mavjud emas."));
-      return;
+    try {
+      const result = await client.rpc("idea_lab_get_my_education_teacher_intro_video");
+      if (result.error) {
+        status.textContent = "Tanishuv videosi holatini yuklab bo‘lmadi.";
+        current.replaceChildren(node("div", "empty", "Ma’lumot vaqtincha mavjud emas."));
+        return;
+      }
+      render(result.data || null);
+    } catch (_) {
+      status.textContent = "Server bilan bog‘lanib bo‘lmadi. Video holatini keyinroq qayta yuklang.";
+      current.replaceChildren(node("div", "empty", "Tarmoq xatosi sabab ma’lumot vaqtincha ko‘rinmayapti."));
     }
-    render(result.data || null);
   }
 
   form.addEventListener("submit", async (event) => {
