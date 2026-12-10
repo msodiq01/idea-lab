@@ -34,15 +34,19 @@ test("verification submission remains disabled and publication consent is separa
   assert.match(html, /publicFormats.length===2\?"both"/);
   assert.match(html, /Ommaviy dars formati/);
 });
-test("profile review stays in page memory and makes no private profile or Supabase writes", () => {
+test("teacher profile is loaded and saved through the authenticated data gateway", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const reviewScript = scripts.find(source => source.includes("teacher-profile-review-form"));
   assert.ok(reviewScript);
-  assert.match(reviewScript, /event\.preventDefault\(\)/);
-  assert.doesNotMatch(reviewScript, /IDEALAB_DATA|IDEALAB_AUTH|supabase|education_profiles|\.insert\(|\.update\(|\.upsert\(|fetch\(/);
-  assert.match(html, /Ma’lumotlar faqat ushbu sahifa xotirasida/);
-  assert.match(html, /Ma’lumotlar serverga yuborilmadi va saqlanmadi/);
+  assert.match(reviewScript, /IDEALAB_DATA\\.getEducationTeacherProfile/);
+  assert.match(reviewScript, /IDEALAB_DATA\\.saveEducationTeacherProfile/);
+  assert.match(reviewScript, /await window\\.IDEALAB_DATA\\.saveEducationTeacherProfile/);
+  assert.match(reviewScript, /IDEALAB_TEACHER_SELECT_SUBJECTS/);
+  assert.match(reviewScript, /IDEALAB_TEACHER_SELECT_LANGUAGES/);
+  assert.match(reviewScript, /saveButton\\.disabled=true/);
+  assert.match(html, /Profil ma’lumotlari serverdan tekshirilmoqda/);
 });
+
 test("profile review uses safe text nodes rather than HTML injection", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const reviewScript = scripts.find(source => source.includes("teacher-profile-review-form"));
@@ -73,4 +77,10 @@ test("structured lesson settings are not written into incompatible legacy text c
   assert.match(spec, /Do not persist the current page-memory lesson-format selections or weekly time slots into the existing teaching_method\/availability text columns/i);
   assert.match(spec, /dedicated staging Supabase project exists/i);
   assert.match(spec, /PR #258/i);
+});
+
+test("teacher subject and language selectors expose stable IDs for profile persistence", () => {
+  assert.match(html, /dataset\\.subjectSlug=slug/);
+  assert.match(html, /dataset\\.languageCode=code/);
+  assert.match(html, /idea:teacher-catalog-ready/);
 });
