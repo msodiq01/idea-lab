@@ -72,7 +72,7 @@ select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000002'
 do $$
 declare item record; v_id uuid;
 begin
- select * into item from public.idea_lab_list_pending_education_teacher_profiles() limit 1;
+ select * into item from public.idea_lab_list_pending_education_teacher_profiles() where display_name='Moderation Test Teacher' limit 1;
  if item.public_id is null or item.display_name<>'Moderation Test Teacher' then
    raise exception 'Moderator queue did not return submitted teacher profile';
  end if;
