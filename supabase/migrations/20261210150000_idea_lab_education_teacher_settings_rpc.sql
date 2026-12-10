@@ -22,8 +22,20 @@ alter table idea_app.education_teacher_settings enable row level security;
 drop policy if exists education_teacher_settings_select_own on idea_app.education_teacher_settings;
 create policy education_teacher_settings_select_own on idea_app.education_teacher_settings
   for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists education_teacher_settings_insert_own on idea_app.education_teacher_settings;
+create policy education_teacher_settings_insert_own on idea_app.education_teacher_settings
+  for insert to authenticated with check (user_id = (select auth.uid()) and role = 'teacher');
+drop policy if exists education_teacher_settings_update_own on idea_app.education_teacher_settings;
+create policy education_teacher_settings_update_own on idea_app.education_teacher_settings
+  for update to authenticated using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and role = 'teacher');
 revoke all on table idea_app.education_teacher_settings from public, anon, authenticated;
 grant usage on schema idea_app to authenticated;
+grant select on table idea_app.education_teacher_settings to authenticated;
+grant insert (user_id,role,formats,weekly_availability,timezone)
+  on idea_app.education_teacher_settings to authenticated;
+grant update (formats,weekly_availability,timezone,updated_at)
+  on idea_app.education_teacher_settings to authenticated;
 
 create or replace function public.idea_lab_get_my_education_teacher_settings()
 returns jsonb
@@ -79,9 +91,11 @@ begin
   if not exists(select 1 from idea_app.education_profiles p where p.user_id=v_user_id and p.role='teacher') then
     raise exception using errcode='P0002', message='Teacher profile must be saved first';
   end if;
-  if p_formats is null or jsonb_typeof(p_formats)<>'object'
-     or jsonb_object_length(p_formats)<1 or jsonb_object_length(p_formats)>3 then
+  if p_formats is null or jsonb_typeof(p_formats)<>'object' then
     raise exception using errcode='22023', message='Invalid lesson formats';
+  end if;
+  if jsonb_object_length(p_formats)<1 or jsonb_object_length(p_formats)>3 then
+    raise exception using errcode='22023', message='Select one to three lesson formats';
   end if;
   for v_key,v_cfg in select key,value from jsonb_each(p_formats) loop
     if v_key not in ('individual','group','open') or jsonb_typeof(v_cfg)<>'object'
@@ -107,8 +121,10 @@ begin
     end if;
   end loop;
 
-  if p_weekly_availability is null or jsonb_typeof(p_weekly_availability)<>'object'
-     or (select count(*) from jsonb_object_keys(p_weekly_availability))<>7 then
+  if p_weekly_availability is null or jsonb_typeof(p_weekly_availability)<>'object' then
+    raise exception using errcode='22023', message='Weekly availability must be an object';
+  end if;
+  if (select count(*) from jsonb_object_keys(p_weekly_availability))<>7 then
     raise exception using errcode='22023', message='Weekly availability must contain all seven days';
   end if;
   foreach v_day in array array['mon','tue','wed','thu','fri','sat','sun'] loop
