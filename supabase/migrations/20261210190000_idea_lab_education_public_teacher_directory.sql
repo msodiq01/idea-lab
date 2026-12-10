@@ -222,6 +222,86 @@ revoke all on function public.idea_lab_list_public_education_teachers(text,text,
 grant execute on function public.idea_lab_list_public_education_teachers(text,text,integer,integer)
   to anon, authenticated;
 
+create or replace function public.idea_lab_get_public_education_teacher(
+  p_teacher_public_id uuid
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_result jsonb;
+begin
+  if p_teacher_public_id is null then
+    raise exception using errcode = '22023', message = 'Teacher profile identifier is required';
+  end if;
+
+  select jsonb_build_object(
+    'teacher', jsonb_build_object(
+      'teacher_id', p.public_id,
+      'display_name', p.display_name,
+      'biography', p.biography,
+      'avatar_public_url', p.avatar_public_url,
+      'teaching_languages', p.teaching_languages,
+      'lesson_format', p.lesson_format,
+      'experience_years', p.experience_years,
+      'subjects', (
+        select coalesce(jsonb_agg(s.name_uz order by s.name_uz), '[]'::jsonb)
+        from idea_app.education_teacher_public_subjects ps
+        join idea_app.education_subjects s on s.id = ps.subject_id
+        join idea_app.education_subject_categories c on c.id = s.category_id
+        where ps.public_profile_id = p.public_id
+          and s.is_active = true
+          and c.is_active = true
+      )
+    ),
+    'lessons', (
+      select coalesce(jsonb_agg(jsonb_build_object(
+        'lesson_id', l.id,
+        'title', l.title,
+        'subject_slug', l.subject_slug,
+        'summary', l.summary,
+        'description', l.description,
+        'level', l.level,
+        'lesson_format', l.lesson_format,
+        'delivery', l.delivery,
+        'duration_minutes', l.duration_minutes,
+        'capacity', l.capacity,
+        'published_at', l.published_at
+      ) order by l.published_at desc, l.title), '[]'::jsonb)
+      from idea_app.education_teacher_lessons l
+      where l.teacher_user_id = p.user_id
+        and l.status = 'published'
+        and l.published_at is not null
+    )
+  )
+  into v_result
+  from idea_app.education_teacher_public_profiles p
+  where p.public_id = p_teacher_public_id
+    and p.publication_state = 'published'
+    and p.teacher_verified = true
+    and p.moderator_approved_at is not null
+    and p.teacher_consent_at is not null
+    and p.published_at is not null
+    and exists (
+      select 1
+      from idea_app.education_teacher_lessons l
+      where l.teacher_user_id = p.user_id
+        and l.status = 'published'
+        and l.published_at is not null
+    );
+
+  return v_result;
+end;
+$function$;
+
+revoke all on function public.idea_lab_get_public_education_teacher(uuid)
+  from public, anon, authenticated;
+grant execute on function public.idea_lab_get_public_education_teacher(uuid)
+  to anon, authenticated;
+
 comment on function public.idea_lab_list_public_education_teachers(text,text,integer,integer) is
   'Public-safe teacher directory. Requires verified, moderated, consented and published public profile plus at least one published lesson; returns no internal owner ID or private workflow data.';
 
