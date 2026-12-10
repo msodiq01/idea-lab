@@ -36,14 +36,14 @@ insert into idea_app.education_teacher_lessons(
   'beginner','individual','online',45,null,'draft');
 
 insert into idea_app.education_teacher_public_profiles(
- user_id,display_name,biography,teaching_languages,lesson_format,experience_years,
+ public_id,user_id,display_name,biography,teaching_languages,lesson_format,experience_years,
  teacher_verified,publication_state,moderator_approved_at,teacher_consent_at,published_at
 ) values
- ('91000000-0000-4000-8000-000000000001','Public Mathematics Teacher','Clear explanations and guided practice.',
+ ('a1000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','Public Mathematics Teacher','Clear explanations and guided practice.',
   array['uz','en'],'individual',7,true,'published',now(),now(),now()),
- ('91000000-0000-4000-8000-000000000002','Unverified Physics Teacher','Profile is not identity verified.',
+ ('a1000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000002','Unverified Physics Teacher','Profile is not identity verified.',
   array['uz'],'individual',3,false,'approved',now(),now(),null),
- ('91000000-0000-4000-8000-000000000003','No Published Lesson Teacher','Verified profile without a public lesson.',
+ ('a1000000-0000-4000-8000-000000000003','91000000-0000-4000-8000-000000000003','No Published Lesson Teacher','Verified profile without a public lesson.',
   array['ru'],'both',2,true,'published',now(),now(),now());
 
 insert into idea_app.education_teacher_public_subjects(public_profile_id,subject_id)
@@ -101,9 +101,7 @@ begin
  if (result->>'total')::integer <> 1 or jsonb_array_length(result->'items') <> 0 then
    raise exception 'Directory pagination metadata is inconsistent';
  end if;
- result:=public.idea_lab_get_public_education_teacher(
-   (select public_id from idea_app.education_teacher_public_profiles where display_name='Public Mathematics Teacher')
- );
+ result:=public.idea_lab_get_public_education_teacher('a1000000-0000-4000-8000-000000000001');
  if result is null then
    raise exception 'Verified public teacher profile detail was not returned';
  end if;
@@ -116,9 +114,7 @@ begin
  if jsonb_array_length(result->'lessons') <> 1 then
    raise exception 'Teacher detail must include published lessons only';
  end if;
- result:=public.idea_lab_get_public_education_teacher(
-   (select public_id from idea_app.education_teacher_public_profiles where display_name='Unverified Physics Teacher')
- );
+ result:=public.idea_lab_get_public_education_teacher('a1000000-0000-4000-8000-000000000002');
  if result is not null then
    raise exception 'Unverified teacher profile must not be publicly readable';
  end if;
