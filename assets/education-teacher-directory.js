@@ -63,7 +63,7 @@
     top.append(identity);
     card.append(top);
 
-    card.append(node("span", "trust", "Nashrga tasdiqlangan darsi mavjud"));
+    card.append(node("span", "trust", "Shaxsi va profili tasdiqlangan"));
     const subjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
     const chips = node("div", "chips");
     subjects.slice(0, 7).forEach((slug) => chips.append(node("span", "chip", slug)));
@@ -127,7 +127,7 @@
         const from = offset + 1;
         const to = offset + teachers.length;
         count.textContent = total + " ta o‘qituvchi · " + from + "–" + to;
-        status.textContent = "Faqat moderator nashrga tasdiqlagan kamida bitta darsi bor o‘qituvchilar ko‘rsatilmoqda.";
+        status.textContent = "Faqat tekshiruvdan o‘tgan, ochiq profili tasdiqlangan va kamida bitta darsi nashr qilingan ustozlar ko‘rsatilmoqda.";
       }
       updatePagination();
     } catch (_) {
