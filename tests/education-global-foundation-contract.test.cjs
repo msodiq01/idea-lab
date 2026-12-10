@@ -210,3 +210,14 @@ test("teacher intro video integration fixture covers consent, moderator approval
   assert.match(integration, /Approved YouTube video was not exposed through safe embed projection/);
   assert.match(integration, /Rejected intro video remained public/);
 });
+
+test("education trial and intro-video actions recover from network failures", () => {
+  assert.match(teacherFreeTrialScript, /catch \(_\) \{[\s\S]*?cancel\.disabled = false;[\s\S]*?Internetni tekshirib, qayta urinib ko‘ring/);
+  assert.match(teacherFreeTrialScript, /async function loadSlots\(\)[\s\S]*?catch \(_\) \{[\s\S]*?tarmoq xatosi yuz berdi/);
+  assert.match(studentFreeTrialScript, /async function loadBookings\(client\)[\s\S]*?catch \(_\) \{[\s\S]*?Ma’lumot vaqtincha mavjud emas/);
+  assert.match(studentFreeTrialScript, /cancel\.disabled = false;[\s\S]*?Internetni tekshirib, qayta urinib ko‘ring/);
+  assert.match(teacherIntroScript, /async function load\(\)[\s\S]*?catch \(_\) \{[\s\S]*?Tarmoq xatosi sabab ma’lumot vaqtincha ko‘rinmayapti/);
+  assert.match(teacherIntroModerationScript, /async function loadQueue\(\)[\s\S]*?catch \(_\) \{[\s\S]*?Tarmoq xatosi sabab navbat vaqtincha ko‘rinmayapti/);
+  assert.match(teacherIntroModerationScript, /catch \(_\) \{[\s\S]*?approve\.disabled = false;[\s\S]*?Internetni tekshirib, qayta urinib ko‘ring/);
+  assert.match(teacherIntroModerationScript, /catch \(_\) \{[\s\S]*?reject\.disabled = false;[\s\S]*?Internetni tekshirib, qayta urinib ko‘ring/);
+});
