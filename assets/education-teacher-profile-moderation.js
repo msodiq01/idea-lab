@@ -1,0 +1,164 @@
+/* IDEA LAB Education — moderator queue for teacher public profiles. */
+(() => {
+  "use strict";
+  const panel = document.getElementById("teacher-moderation-panel");
+  const status = document.getElementById("teacher-profile-moderation-status");
+  const list = document.getElementById("teacher-profile-moderation-list");
+  if (!panel || !status || !list) return;
+
+  const node = (tag, className, value) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value !== undefined && value !== null) el.textContent = String(value);
+    return el;
+  };
+  let client = null;
+  let busy = false;
+
+  function addField(card, label, value) {
+    card.append(node("p", "subject-hint", label + ": " + (value || "Ko‘rsatilmagan")));
+  }
+
+  async function loadQueue() {
+    if (!client || busy) return;
+    status.textContent = "O‘qituvchi profillari tekshiruv navbati yuklanmoqda…";
+    let result;
+    try {
+      result = await client.rpc("idea_lab_list_pending_education_teacher_profiles");
+    } catch (_) {
+      status.textContent = "Serverga ulanib bo‘lmadi. Navbatni keyinroq qayta yuklang.";
+      list.replaceChildren(node("div", "empty", "Tarmoq xatosi sabab profil navbati ko‘rinmayapti."));
+      return;
+    }
+    if (result.error) {
+      status.textContent = "Profil tekshiruv navbati uchun moderator ruxsati talab qilinadi.";
+      list.replaceChildren(node("div", "empty", "Moderator navbati mavjud emas."));
+      return;
+    }
+    const profiles = Array.isArray(result.data) ? result.data : [];
+    list.replaceChildren();
+    if (!profiles.length) {
+      status.textContent = "Hozircha tekshiruvdagi yoki nashrga tayyor profil yo‘q.";
+      list.append(node("div", "empty", "Yangi profillar yuborilganda shu yerda ko‘rinadi."));
+      return;
+    }
+
+    profiles.forEach(profile => {
+      const card = node("article", "intro-moderation-card");
+      card.append(node("h3", "", profile.display_name || "O‘qituvchi profili"));
+      const stateLabel = profile.publication_state === "approved"
+        ? "Tasdiqlangan — yakuniy nashr tekshiruvi"
+        : "Moderator ko‘rib chiqishi kutilmoqda";
+      card.append(node("span", "tag", stateLabel));
+      addField(card, "Tajriba", Number(profile.experience_years || 0) + " yil");
+      addField(card, "Dars formati", profile.lesson_format);
+      addField(card, "Tillar", Array.isArray(profile.teaching_languages) ? profile.teaching_languages.join(", ") : "");
+      addField(card, "Fanlar", Array.isArray(profile.subjects) ? profile.subjects.join(", ") : "");
+      if (profile.biography) addField(card, "Ommaviy tanishtiruv", profile.biography);
+
+      if (profile.publication_state === "approved") {
+        const publish = node("button", "profile-primary", "Nashrga chiqarish");
+        publish.type = "button";
+        publish.addEventListener("click", async () => {
+          busy = true;
+          publish.disabled = true;
+          status.textContent = "Shaxs tasdig‘i, rozilik va nashr qilingan dars tekshirilmoqda…";
+          try {
+            const response = await client.rpc("idea_lab_publish_approved_education_teacher_profile", {
+              p_public_id: profile.public_id
+            });
+            if (response.error) {
+              status.textContent = "Profil tasdiqlangan, ammo nashr shartlari hali bajarilmagan: shaxs tasdig‘i va kamida bitta nashr qilingan dars talab etiladi.";
+              publish.disabled = false;
+              return;
+            }
+            status.textContent = "O‘qituvchi profili ommaviy katalogga chiqarildi.";
+            await loadQueue();
+          } catch (_) {
+            status.textContent = "Nashr jarayonida tarmoq xatosi yuz berdi. Qayta urinib ko‘ring.";
+            publish.disabled = false;
+          } finally {
+            busy = false;
+          }
+        });
+        card.append(publish);
+      } else {
+        const noteWrap = node("div", "profile-field");
+        const label = node("label", "", "Tuzatish izohi (rad etishda 5–1000 belgi)");
+        const note = document.createElement("textarea");
+        note.rows = 3;
+        note.minLength = 5;
+        note.maxLength = 1000;
+        note.placeholder = "O‘qituvchiga aniq va xolis tavsiya yozing…";
+        noteWrap.append(label, note);
+        card.append(noteWrap);
+        const actions = node("div", "profile-actions");
+        const approve = node("button", "profile-primary", "Profilni tasdiqlash");
+        approve.type = "button";
+        const reject = node("button", "profile-secondary", "Tuzatishga qaytarish");
+        reject.type = "button";
+        reject.style.cursor = "pointer";
+        reject.addEventListener("click", async () => {
+          if (note.value.trim().length < 5) {
+            status.textContent = "Tuzatishga qaytarish uchun kamida 5 belgili izoh yozing.";
+            note.focus();
+            return;
+          }
+          await review(profile.public_id, false, note.value.trim(), reject);
+        });
+        approve.addEventListener("click", () => review(profile.public_id, true, "", approve));
+        actions.append(approve, reject);
+        card.append(actions);
+      }
+      list.append(card);
+    });
+    status.textContent = profiles.length + " ta o‘qituvchi profili moderator navbatida.";
+  }
+
+  async function review(publicId, approve, note, button) {
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    status.textContent = approve ? "Profil tasdiqlanmoqda…" : "Profil tuzatishga qaytarilmoqda…";
+    try {
+      const result = await client.rpc("idea_lab_review_education_teacher_profile", {
+        p_public_id: publicId,
+        p_approve: approve,
+        p_note: note
+      });
+      if (result.error) {
+        status.textContent = "Qarorni saqlab bo‘lmadi. Moderator ruxsati va profil holatini tekshiring.";
+        button.disabled = false;
+        return;
+      }
+      status.textContent = approve
+        ? "Profil tasdiqlandi. Nashr uchun alohida yakuniy tekshiruv talab qilinadi."
+        : "Profil tuzatish uchun o‘qituvchiga qaytarildi.";
+      await loadQueue();
+    } catch (_) {
+      status.textContent = "Server bilan aloqa uzildi. Qayta urinib ko‘ring.";
+      button.disabled = false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function init() {
+    const access = window.IDEALAB_DATA &&
+      typeof window.IDEALAB_DATA.isEducationModerator === "function"
+      ? await window.IDEALAB_DATA.isEducationModerator() : null;
+    if (!access || !access.ok || access.data !== true) return;
+    const auth = window.IDEALAB_AUTH;
+    client = auth && typeof auth.getClient === "function" ? auth.getClient() : null;
+    if (!client) {
+      status.textContent = "Moderator xizmati ulanmagan.";
+      return;
+    }
+    panel.hidden = false;
+    await loadQueue();
+  }
+
+  init().catch(() => {
+    status.textContent = "O‘qituvchi profillari tekshiruv navbatini yuklashda xatolik yuz berdi.";
+  });
+})();
