@@ -45,6 +45,12 @@
     .free-trial-slot button{min-height:34px;padding:7px 10px;border:1px solid rgba(255,130,145,.25);border-radius:9px;background:rgba(255,130,145,.08);color:#ffb0bb;font:700 10px Inter;cursor:pointer}
     .free-trial-slot button:disabled{opacity:.45;cursor:not-allowed}
     .free-trial-state{font-size:9px;padding:5px 8px;border-radius:20px;background:rgba(101,216,232,.08);color:#a7edf2;white-space:nowrap}
+    .intro-video-current{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    .intro-video-current b{display:block;font-size:12px}.intro-video-current small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .intro-video-note{padding:10px 12px;border-left:3px solid var(--purple);border-radius:8px;background:rgba(150,103,255,.06);font-size:10px;color:#d7c9ff;margin-top:10px}
+    .intro-moderation-card{padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);margin-top:10px}
+    .intro-moderation-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin:10px 0}
+
     @media(max-width:600px){.free-trial-slot{align-items:flex-start;flex-direction:column}.free-trial-slot button{width:100%}}
 
     .privacy-note{margin-top:12px;padding:12px;border:1px solid rgba(255,198,109,.2);border-radius:10px;background:rgba(255,198,109,.045)}
@@ -129,6 +135,7 @@
         <a href="#lesson-formats-panel" id="lessonFormatsNav"><span class="ico">▤</span>Dars formatlari</a>
         <a href="#availability-panel" id="availabilityNav"><span class="ico">◷</span>Dars jadvali</a>
         <a href="#free-trial-panel" id="freeTrialNav"><span class="ico">◉</span>Bepul sinov darslari</a>
+        <a href="#teacher-intro-video-panel"><span class="ico">▷</span>Tanishuv videosi</a>
         <a href="#teacher-lessons-panel" id="teacherLessonsNav"><span class="ico">▶</span>Darslarim</a>
         <a href="#teacher-moderation-panel" id="teacherModerationNav" hidden><span class="ico">✓</span>Darslar tekshiruvi</a>
         <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
@@ -233,6 +240,24 @@
         <div id="free-trial-slots" class="free-trial-slots" aria-live="polite"><div class="empty">Jadval yuklanmoqda…</div></div>
         <p class="subject-hint">Xavfsizlik: o‘quvchilarning telefon raqami yoki email manzili bu yerda ko‘rsatilmaydi. Uchrashuv tafsilotlari keyingi bosqichda IDEA LAB ichidagi himoyalangan dars xonasiga ulanadi.</p>
       </article>
+      <article class="content-card" id="teacher-intro-video-panel" aria-labelledby="teacher-intro-video-title">
+        <div class="card-head"><h2 id="teacher-intro-video-title">Tanishuv videosi</h2><span class="tag">Moderator tekshiruvi</span></div>
+        <p class="subject-hint">O‘quvchilar siz haqingizda dastlabki tasavvur olishi uchun qisqa tanishuv videosi yuboring. Hozircha YouTube yoki Vimeo havolasi qabul qilinadi. Video faqat moderator tasdiqlagandan keyin ochiq profilingizda ko‘rinadi.</p>
+        <form id="teacher-intro-video-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-title-input">Video sarlavhasi *</label><input id="teacher-intro-video-title-input" type="text" minlength="5" maxlength="100" required placeholder="Masalan, Algebra darslarim bilan tanishing"></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-url">YouTube yoki Vimeo havolasi *</label><input id="teacher-intro-video-url" type="url" maxlength="500" required placeholder="https://www.youtube.com/watch?v=..."></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-description">Qisqa izoh</label><textarea id="teacher-intro-video-description" maxlength="500" rows="3" placeholder="Video mazmuni haqida qisqacha..."></textarea></div>
+            <div class="profile-field profile-field-wide">
+              <label class="subject-hint" style="display:flex;align-items:flex-start;gap:9px"><input id="teacher-intro-video-consent" type="checkbox" required style="width:17px;height:17px;flex:none;margin-top:2px"> Men ushbu videoning muallifiman yoki uni IDEA LAB’da ulashish uchun ruxsatim borligini tasdiqlayman.</label>
+            </div>
+          </div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="teacher-intro-video-submit">Moderator tekshiruviga yuborish</button></div>
+        </form>
+        <p class="subject-hint" id="teacher-intro-video-status" role="status" aria-live="polite">Tanishuv videosi holati serverdan yuklanmoqda…</p>
+        <div id="teacher-intro-video-current" class="content" aria-live="polite"><div class="empty">Video ma’lumoti yuklanmoqda…</div></div>
+        <p class="subject-hint">Xavfsizlik: faqat ruxsat etilgan YouTube/Vimeo manzillari qabul qilinadi. Ommaviy sahifada shaxsiy telefon yoki email ko‘rsatilmaydi.</p>
+      </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
         <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
         <p class="subject-hint">Darsni saqlang va moderator tekshiruviga yuboring. Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
@@ -259,6 +284,10 @@
         <p class="subject-hint">Faqat vakolatli moderatorlar tekshiruvga yuborilgan darslarni ko‘radi. Tasdiqlangan darslar ochiq katalogda avtomatik ko‘rinadi.</p>
         <p class="subject-hint" id="teacher-moderation-status" role="status" aria-live="polite">Tekshiruv navbati yuklanmoqda…</p>
         <div id="teacher-moderation-list" class="content" aria-live="polite"><div class="empty">Tekshiruv navbati yuklanmoqda…</div></div>
+        <div class="divider" style="margin:18px 0"></div>
+        <div class="card-head"><h3>Tanishuv videolari tekshiruvi</h3><span class="tag">Video moderatsiyasi</span></div>
+        <p class="subject-hint" id="intro-video-moderation-status" role="status" aria-live="polite">Video tekshiruv navbati yuklanmoqda…</p>
+        <div id="intro-video-moderation-list" class="content" aria-live="polite"><div class="empty">Video tekshiruv navbati yuklanmoqda…</div></div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Ochiq katalog</h2><span class="tag">Faol</span></div>
@@ -938,6 +967,8 @@
 })();
 </script>
 <script src="assets/education-teacher-free-trials.js" defer></script>
+<script src="assets/education-teacher-intro-video.js" defer></script>
+<script src="assets/education-teacher-intro-moderation.js" defer></script>
 <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
