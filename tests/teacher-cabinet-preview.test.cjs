@@ -5,9 +5,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
 
-test("teacher cabinet preview is clearly marked as disconnected and does not query or persist data", () => {
-  assert.match(html, /Interfeys ko‘rib chiqish uchun/);
-  assert.match(html, /ma’lumotlar bazasiga ulanmagan/);
+test("teacher cabinet shows the staged server-backed profile and settings state", () => {
+  assert.match(html, /Asosiy o‘qituvchi profili serverga saqlanadi/);
+  assert.match(html, /getEducationTeacherProfile/);
+  assert.match(html, /saveEducationTeacherProfile/);
+  assert.match(html, /getEducationTeacherSettings/);
+  assert.match(html, /saveEducationTeacherSettings/);
   assert.doesNotMatch(html, /supabase\.createClient|from\(['"]education_profiles|localStorage|sessionStorage|fetch\(/i);
 });
 
@@ -22,7 +25,7 @@ test("teacher cabinet preview includes the agreed workspace navigation in order"
 });
 
 test("teacher cabinet preview has honest unknown and empty states, no fake counters", () => {
-  assert.match(html, /Profil holatini aniqlab bo‘lmadi/);
+  assert.match(html, /Profil ma’lumotlari tekshirilmoqda/);
   assert.match(html, /Faoliyat tarixi hali mavjud emas/);
   assert.doesNotMatch(html, /\b\d+\s*(o‘quvchi|dars|reyting|so‘m)\b/i);
 });
