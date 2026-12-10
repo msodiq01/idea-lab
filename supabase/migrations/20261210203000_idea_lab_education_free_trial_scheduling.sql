@@ -353,6 +353,12 @@ begin
   if not found or v_status<>'open' or v_starts_at<=now()+interval '15 minutes' then
     raise exception using errcode='P0002',message='This free trial slot is no longer available';
   end if;
+
+  -- Serialize booking against slot creation for this teacher. Both operations
+  -- must hold the same teacher lock so a newly booked slot cannot overlap a
+  -- concurrently-created availability window.
+  perform pg_advisory_xact_lock(hashtextextended(v_teacher_id::text,0));
+
   if v_teacher_id=v_learner_id then
     raise exception using errcode='42501',message='Teacher cannot book their own trial slot';
   end if;
