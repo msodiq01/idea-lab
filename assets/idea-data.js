@@ -308,6 +308,50 @@
         return { ok: true, data: result.data, error: null };
       });
     },
+    getEducationTeacherLessons() {
+      return runPublicCommand("idea_lab_get_my_education_teacher_lessons", {}).then(result => {
+        if (!result.ok) return result;
+        if (!Array.isArray(result.data) || result.data.some(row =>
+          !row || !isUuid(row.id) || !requiredText(row.title, 5, 120) ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(row.subject_slug || "")) ||
+          !requiredText(row.summary, 10, 240) || !requiredText(row.description, 30, 4000) ||
+          !["all","beginner","intermediate","advanced"].includes(row.level) ||
+          !["individual","group","open"].includes(row.format) ||
+          !["online","offline","hybrid"].includes(row.delivery) ||
+          !Number.isInteger(row.duration_minutes) ||
+          !(row.capacity === null || Number.isInteger(row.capacity)) ||
+          !["draft","archived"].includes(row.status))) {
+          return fail("INVALID_EDUCATION_TEACHER_LESSONS", "Darslar ro‘yxati serverdan noto‘g‘ri formatda keldi.");
+        }
+        return { ok: true, data: result.data, error: null };
+      });
+    },
+    saveEducationTeacherLesson(input = {}) {
+      const allowed = { individual: [30,45,60,90], group: [45,60,90,120], open: [30,45,60,90,120] };
+      const capValid = input.format === "individual" ? input.capacity === null :
+        input.format === "group" ? Number.isInteger(input.capacity) && input.capacity >= 2 && input.capacity <= 30 :
+        input.format === "open" ? Number.isInteger(input.capacity) && input.capacity >= 5 && input.capacity <= 100 : false;
+      if ((input.lessonId !== null && input.lessonId !== undefined && !isUuid(input.lessonId)) ||
+          !requiredText(input.title, 5, 120) ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(input.subjectSlug || "")) ||
+          !requiredText(input.summary, 10, 240) || !requiredText(input.description, 30, 4000) ||
+          !["all","beginner","intermediate","advanced"].includes(input.level) ||
+          !allowed[input.format]?.includes(input.durationMinutes) ||
+          !["online","offline","hybrid"].includes(input.delivery) || !capValid) {
+        return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_LESSON", "Dars maydonlari yoki davomiylik/sig‘im qiymatlari noto‘g‘ri."));
+      }
+      return runPublicCommand("idea_lab_save_my_education_teacher_lesson", {
+        p_lesson_id: input.lessonId || null, p_title: input.title.trim(),
+        p_subject_slug: input.subjectSlug, p_summary: input.summary.trim(),
+        p_description: input.description.trim(), p_level: input.level,
+        p_format: input.format, p_delivery: input.delivery,
+        p_duration_minutes: input.durationMinutes, p_capacity: input.capacity
+      });
+    },
+    archiveEducationTeacherLesson(lessonId) {
+      if (!isUuid(lessonId)) return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_LESSON_ID", "Dars identifikatori noto‘g‘ri."));
+      return runPublicCommand("idea_lab_archive_my_education_teacher_lesson", { p_lesson_id: lessonId });
+    },
     listPublicProjects(options = {}) {
       return queryView(VIEWS.projects, query => query
         .order("published_at", { ascending: false })
