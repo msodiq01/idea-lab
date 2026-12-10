@@ -39,7 +39,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
 
 do $$
-declare profile jsonb; settings jsonb; submitted jsonb; public_id uuid;
+declare profile jsonb; settings jsonb; submitted jsonb; v_public_id uuid;
 begin
  begin
    perform public.idea_lab_submit_my_education_teacher_public_profile(false);
@@ -56,11 +56,11 @@ begin
   'Asia/Tashkent'
  );
  submitted:=public.idea_lab_submit_my_education_teacher_public_profile(true);
- public_id:=(submitted->>'public_id')::uuid;
+ v_public_id:=(submitted->>'public_id')::uuid;
  if submitted->>'publication_state'<>'submitted' then
    raise exception 'Teacher profile was not submitted';
  end if;
- if (select teacher_verified from idea_app.education_teacher_public_profiles where public_id=public_id) then
+ if (select teacher_verified from idea_app.education_teacher_public_profiles where public_id=v_public_id) then
    raise exception 'Unverified teacher was incorrectly marked verified';
  end if;
  if exists(
