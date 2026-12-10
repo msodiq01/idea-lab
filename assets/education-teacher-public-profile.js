@@ -50,7 +50,6 @@
       if (result.error) throw result.error;
       await load();
       consent.checked = false;
-      render((await client.rpc("idea_lab_get_my_education_teacher_public_profile")).data || null);
       status.textContent = "Profil moderator tekshiruviga yuborildi. Ommaviy ko‘rinish hali yoqilmadi.";
     } catch (_) {
       status.textContent = "Profilni yuborib bo‘lmadi. Profilingiz, fanlar, dars formati va internet aloqasini tekshirib, qayta urinib ko‘ring.";
