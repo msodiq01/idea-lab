@@ -36,6 +36,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
 <script src="assets/idea-config.js"></script>
 <script src="assets/idea-auth.js"></script>
+<script src="assets/idea-data.js"></script>
 <script>
 "use strict";
 (async()=>{
@@ -60,7 +61,21 @@
     location.replace("auth.html?next="+encodeURIComponent(next));
     return;
   }
-  state.textContent="Akkaunt sessiyasi tasdiqlandi. O‘zingizga mos ta’lim yo‘nalishini tanlang.";
+  const roleResult=window.IDEALAB_DATA&&await window.IDEALAB_DATA.getEducationRoles();
+  if(!roleResult||!roleResult.ok){
+    state.classList.add("error");
+    state.textContent="Mavjud ta’lim profilingizni aniqlab bo‘lmadi. Hozircha kabinet turini tanlashingiz mumkin; qayta ro‘yxatdan o‘tish shart emas.";
+    choices.classList.remove("hidden");
+    return;
+  }
+  const roles=roleResult.data;
+  if(roles.length===1){
+    location.replace(roles[0]==="student"?"student-cabinet.html":"teacher-cabinet.html");
+    return;
+  }
+  state.textContent=roles.length===2
+    ?"Sizda o‘quvchi va o‘qituvchi kabinetlari mavjud. Keraklisini tanlang."
+    :"Akkaunt sessiyasi tasdiqlandi. O‘zingizga mos ta’lim yo‘nalishini tanlang.";
   choices.classList.remove("hidden");
 })().catch(()=>{
   const state=document.getElementById("session-state");
