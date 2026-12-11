@@ -35,7 +35,8 @@
     retry.type = "button";
     retry.addEventListener("click", () => {
       retry.disabled = true;
-      loadLessons();
+      if (client) loadLessons();
+      else init();
     });
     list.replaceChildren(make("div", "empty", message), retry);
     status.textContent = "Darslar katalogi bilan bog‘lanishda xatolik yuz berdi.";
