@@ -180,21 +180,18 @@ begin
   perform public.idea_lab_withdraw_my_education_teacher_lesson(lesson_id);
   raise exception 'A different teacher withdrew another teacher lesson';
  exception when sqlstate 'P0002' then null; end;
- if not exists(select 1 from idea_app.education_teacher_lessons where id=lesson_id and status='submitted') then
-  raise exception 'Unauthorized withdrawal changed another teacher lesson';
- end if;
  if public.idea_lab_is_education_moderator() then raise exception 'Non-moderator received moderator access'; end if;
  if exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons()) then
   raise exception 'Non-moderator received moderation queue data';
  end if;
 end $$;
 reset role;
-do $
+do $$
 begin
  if not exists(select 1 from idea_app.education_teacher_lessons where id='a1000000-0000-4000-8000-000000000001' and status='submitted') then
   raise exception 'Unauthorized cross-account withdrawal changed the protected lesson';
  end if;
-end $;
+end $$;
 set local role anon;
 do $$
 declare public_lessons jsonb;
