@@ -168,7 +168,7 @@ begin
    or public_lessons->0 ? 'teacher_user_id' then
   raise exception 'Public lesson card must link to the approved public teacher profile without exposing internal owner ID';
  end if;
-end $;
+end $$;
 
 select set_config('request.jwt.claim.sub','71000000-0000-4000-8000-000000000007',true);
 do $$
