@@ -86,12 +86,15 @@ Implemented on `feat/idea-lab-global-foundation`:
 - Teacher consent submission, status lookup, feedback, and withdrawal RPCs.
 - Moderator-only queue, review, and final publication RPCs.
 - A standalone moderator page at `education-moderation.html`.
+- Moderator queue recovery controls for returned RPC errors, thrown network errors, and failed authorization lookups; a successful negative moderator check remains a clear access-denied state.
 - An internal append-only audit table and trigger for profile lifecycle state changes.
 - Disposable-PostgreSQL integration tests covering consent, moderation, publication gates, audit actor/reason capture, and browser-role denial of direct audit-table access.
 
 Staging status (project `idea-lab-staging`): both the teacher-profile moderation migration and the audit migration are recorded in migration history. The audit table exists, RLS is enabled and forced, browser roles have no direct table privileges, the trigger exists, and its function uses an empty search path.
 
-CI status: the latest PostgreSQL integration, Node tests, and Edge Function checks passed on the feature branch.
+CI status: run [#48708034536](https://github.com/msodiq01/idea-lab/actions/runs/48708034536) passed all three jobs on commit `29dff44eebfe91e8d3ac654f5f096aa430f373a3`: PostgreSQL integration, Node regression tests, and Edge Function type-check.
+
+Preview status: the matching Vercel Preview is READY at https://idea-lab-preview-cwo9cnlvc-msodiq01.vercel.app/education-moderation.html. The page and moderation script returned HTTP 200; the deployed script was checked for both RPC-error retry and moderator-access retry behavior. This is a source/HTTP check, not an authenticated browser end-to-end test.
 
 Remaining validation before any production release:
 
