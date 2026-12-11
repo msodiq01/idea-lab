@@ -111,7 +111,7 @@ declare queue_count integer; lesson_id uuid; public_lessons jsonb;
 begin
  if not public.idea_lab_is_education_moderator() then raise exception 'Moderator role was not detected'; end if;
  select count(*) into queue_count from public.idea_lab_list_pending_education_teacher_lessons();
- if queue_count<>4 then raise exception 'Moderator queue does not contain all submitted lessons'; end if;
+ if queue_count<>5 then raise exception 'Moderator queue does not contain all submitted lessons'; end if;
  begin
   update idea_app.education_teacher_lessons
   set status='published',reviewed_at=now(),reviewed_by=auth.uid(),published_at=now()
@@ -134,7 +134,7 @@ begin
  if not exists(select 1 from idea_app.education_teacher_lessons where id=lesson_id and status='needs_changes' and char_length(moderation_note)>=5) then
   raise exception 'Moderator feedback was not stored';
  end if;
- if (select count(*) from public.idea_lab_list_pending_education_teacher_lessons())<>2
+ if (select count(*) from public.idea_lab_list_pending_education_teacher_lessons())<>3
    or not exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons() where teacher_user_id=auth.uid())
    or not exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons() where title='Fizika asoslari') then
   raise exception 'Moderator-owned and resubmitted lessons should remain in the queue';
