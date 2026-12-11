@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Check career and shared data adapter JavaScript syntax
-        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js && node --check assets/education-teacher-directory.js && node --check assets/education-teacher-profile.js && node --check assets/education-teacher-free-trials.js && node --check assets/education-student-free-trials.js && node --check assets/education-teacher-intro-video.js && node --check assets/education-teacher-intro-moderation.js && node --check assets/education-teacher-public-profile.js && node --check assets/education-teacher-profile-moderation.js && node --check assets/education-student-lessons.js && node --check assets/education-student-lesson-requests.js && node --check assets/education-teacher-lesson-requests.js && node --check assets/education-student-lesson-requests.js
+        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js && node --check assets/education-teacher-directory.js && node --check assets/education-teacher-profile.js && node --check assets/education-teacher-free-trials.js && node --check assets/education-student-free-trials.js && node --check assets/education-teacher-intro-video.js && node --check assets/education-teacher-intro-moderation.js && node --check assets/education-teacher-public-profile.js && node --check assets/education-teacher-profile-moderation.js && node --check assets/education-student-lessons.js && node --check assets/education-student-lesson-requests.js && node --check assets/education-teacher-lesson-requests.js
       - name: Run regression tests
         run: node --test tests/*.test.cjs
 
@@ -108,6 +108,7 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-directory.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-free-trial-scheduling.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-intro-video.integration.sql
-          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-learner-lesson-requests.integration.sql\n          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-lesson-time-proposals.integration.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-learner-lesson-requests.integration.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-lesson-time-proposals.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-free-trial-lock-order.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-profile-moderation.integration.sql
