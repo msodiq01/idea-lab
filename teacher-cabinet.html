@@ -861,15 +861,17 @@
   }
   async function loadModeratorQueue(){
     if(!moderationPanel||!moderationStatus||!moderationList)return;
-    const access=await window.IDEALAB_DATA.isEducationModerator();
-    if(!access.ok||access.data!==true){moderationPanel.hidden=true;if(moderationNav)moderationNav.hidden=true;return;}
-    moderationPanel.hidden=false;if(moderationNav)moderationNav.hidden=false;
-    const result=await window.IDEALAB_DATA.listPendingEducationTeacherLessons();
-    if(!result.ok){moderationStatus.textContent=result.error?.message||"Tekshiruv navbatini yuklab bo‘lmadi.";return;}
-    moderationList.replaceChildren();
-    if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha tekshiruvga yuborilgan dars yo‘q.";moderationList.append(empty);}
-    else result.data.forEach(lesson=>moderationList.append(moderationCard(lesson)));
-    moderationStatus.textContent=result.data.length+" ta dars moderator tekshiruvida.";
+    try{
+      const access=await window.IDEALAB_DATA.isEducationModerator();
+      if(!access.ok||access.data!==true){moderationPanel.hidden=true;if(moderationNav)moderationNav.hidden=true;return;}
+      moderationPanel.hidden=false;if(moderationNav)moderationNav.hidden=false;
+      const result=await window.IDEALAB_DATA.listPendingEducationTeacherLessons();
+      if(!result.ok){moderationStatus.textContent=result.error?.message||"Tekshiruv navbatini yuklab bo‘lmadi. Qayta urinib ko‘ring.";return;}
+      moderationList.replaceChildren();
+      if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha tekshiruvga yuborilgan dars yo‘q.";moderationList.append(empty);}
+      else result.data.forEach(lesson=>moderationList.append(moderationCard(lesson)));
+      moderationStatus.textContent=result.data.length+" ta dars moderator tekshiruvida.";
+    }catch(_){moderationStatus.textContent="Tarmoq xatosi: tekshiruv navbati yuklanmadi. Sahifani yangilab qayta urinib ko‘ring.";}
   }
   async function loadLessonsAndSubjects(){
     if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
