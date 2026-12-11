@@ -29,6 +29,10 @@
 .student-lessons-tools{display:grid;grid-template-columns:minmax(0,1fr);margin:12px 0}
 .student-lessons-tools input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter}
 .student-lessons-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.student-lesson-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.student-lesson-filters button{min-height:34px;padding:7px 11px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.03);color:var(--muted);font:700 10px Inter;cursor:pointer}
+.student-lesson-filters button[aria-pressed=true]{border-color:rgba(150,103,255,.5);background:rgba(150,103,255,.14);color:#e8dcff}
+.student-lesson-filters button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .student-lesson-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
 .student-lesson-card h3{font-size:13px;line-height:1.4;margin:0 0 7px}
 .student-lesson-card p{font-size:11px;color:var(--muted);margin:0 0 10px;overflow-wrap:anywhere}
@@ -104,6 +108,10 @@
         <div class="student-lessons-tools">
           <label class="sr-only" for="student-lesson-search">Dars yoki fan nomini qidirish</label>
           <input id="student-lesson-search" type="search" placeholder="Dars yoki fan nomini qidiring…">
+        </div>
+        <div class="student-lesson-filters" id="student-lesson-filters" hidden>
+          <button type="button" id="student-matched-filter" aria-pressed="true">Fanlarimga mos</button>
+          <button type="button" id="student-all-filter" aria-pressed="false">Barcha darslar</button>
         </div>
         <p class="status" id="student-lessons-status" role="status" aria-live="polite">Ochiq darslar yuklanmoqda…</p>
         <div id="student-lessons-list" class="student-lessons-grid"><div class="empty">Darslar yuklanmoqda…</div></div>
