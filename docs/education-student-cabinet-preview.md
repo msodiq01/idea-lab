@@ -14,8 +14,9 @@ Status: authenticated student-profile implementation on the student profile cont
 ## Explicit limitations
 - The profile form loads and saves only the authenticated caller's student row through fixed public RPCs. The page does not accept or send a user ID or role.
 - The browser never accesses `idea_app.education_profiles` directly. RPCs use SECURITY INVOKER and the existing RLS/column grants.
-- No avatar upload, student-teacher matching, lessons, enrollment, messages, notifications, tests, or live sessions are enabled here.
-- The catalogue read is public metadata only; if the public catalogue gateway is unavailable, the page displays an error state and does not invent subjects.
+- No avatar upload, automated student-teacher matching, paid or regular lesson enrollment, messages, notifications, tests, or live sessions are enabled here.
+- The authenticated cabinet now lists moderator-approved public lessons, supports client-side search, and links lessons to approved teacher profiles where free trial slots can be booked. This is discovery and trial booking, not paid enrollment.
+- Catalogue errors expose a retry action; an empty catalogue is shown explicitly.
 
 ## Profile RPC contract
 - `idea_lab_get_my_education_student_profile()` returns only an allowlisted JSON object for `auth.uid()` and the fixed `student` role.
@@ -37,3 +38,11 @@ Status: authenticated student-profile implementation on the student profile cont
 - `education-role.html` checks the current Supabase Auth session before showing the student/teacher choices. A signed-out visitor is sent through the existing safe same-origin Auth return path.
 - Both student and teacher cabinets independently check for an active Auth session before loading the public subject catalogue. A failed session lookup shows an error state rather than assuming the visitor is signed out.
 - Role selection is navigation only. It does not create a profile row or persist a role; direct profile persistence remains a separate reviewed stage.
+
+
+## Student lesson discovery
+- The cabinet's "Ochiq darslar" section calls the public-safe `idea_lab_list_published_education_lessons` RPC after confirming an active Auth session.
+- Lesson cards show approved lesson metadata and link to the public teacher profile by public profile UUID. Internal `teacher_user_id` is never sent to the browser.
+- Search filters the loaded lesson list locally. RPC and network failures show a retry action; an empty catalogue is shown as an explicit empty state.
+- A learner can continue to the teacher profile to inspect the teacher and book an available free trial slot. The cabinet does not claim to enroll the learner in a paid or regular course.
+- Static regression tests cover authentication ordering, safe text rendering, public teacher links, search, empty states, and retry behavior. Real Auth-user browser verification remains outstanding.
