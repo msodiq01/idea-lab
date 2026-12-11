@@ -47,6 +47,7 @@ test("student lesson catalogue supports search, empty state and retry after fail
   assert.match(source, /search\.addEventListener\("input", render\)/);
   assert.match(source, /Qayta yuklash/);
   assert.match(source, /function showError\(message\)/);
+  assert.match(source, /if \(client\) loadLessons\(\);[\s\S]*?else init\(\);/);
   assert.match(source, /response\.error[\s\S]*?showError/);
   assert.match(source, /catch \(_\)[\s\S]*?showError/);
   assert.match(source, /Qidiruvingiz bo‘yicha dars topilmadi/);
