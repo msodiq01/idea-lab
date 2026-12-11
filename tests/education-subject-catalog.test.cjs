@@ -118,3 +118,10 @@ test("public lesson cards include a safe link to the approved public teacher pro
   assert.match(client, /teacher_display_name/);
   assert.match(page, /lesson-teacher-link:focus-visible/);
 });
+
+test("public lesson catalogue exposes a retry action after RPC or network failure", () => {
+  assert.match(client, /function showLessonCatalogError\(client, message\)/);
+  assert.match(client, /make\("button", "btn btn-secondary", "Qayta yuklash"\)/);
+  assert.match(client, /response\.error\)[\s\S]*?showLessonCatalogError/);
+  assert.match(client, /catch \(_\)[\s\S]*?showLessonCatalogError/);
+});
