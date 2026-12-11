@@ -778,7 +778,21 @@
       });
       actions.append(edit,submit,archive);panel.append(actions);
     }else if(lesson.status==="submitted"){
-      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tekshiruvida. Tekshiruv tugaguncha uni tahrirlab bo‘lmaydi.";panel.append(note);
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tekshiruvida. Istasangiz, tekshiruvdan oldin arizani qaytarib olib tahrirlashingiz mumkin.";panel.append(note);
+      const actions=document.createElement("div");actions.className="profile-actions";
+      const withdraw=document.createElement("button");withdraw.type="button";withdraw.className="profile-primary";withdraw.textContent="Tekshiruvdan qaytarib olish";
+      withdraw.addEventListener("click",async()=>{
+        if(!window.confirm("Darsni tekshiruvdan qaytarib, qoralamaga o‘tkazmoqchimisiz?"))return;
+        withdraw.disabled=true;status.textContent="Dars tekshiruvdan qaytarilmoqda…";
+        try{
+          const result=await window.IDEALAB_DATA.withdrawEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars qaytarilmadi.";return;}
+          status.textContent="Dars qoralamaga qaytarildi. Endi uni tahrirlab qayta yuborishingiz mumkin.";
+          await loadLessons();await loadModeratorQueue();
+        }catch(_){status.textContent="Tarmoq xatosi. Holatni yangilab qayta urinib ko‘ring.";}
+        finally{withdraw.disabled=false;}
+      });
+      actions.append(withdraw);panel.append(actions);
     }else if(lesson.status==="published"){
       const note=document.createElement("p");note.className="subject-hint";note.textContent="Moderator tasdiqladi. O‘quvchilar katalogida ko‘rsatish keyingi bosqichda ulanadi.";panel.append(note);
     }
