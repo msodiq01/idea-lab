@@ -62,3 +62,13 @@ test("student lesson descriptions are optional and rendered as text, never execu
   assert.doesNotMatch(source, /innerHTML|insertAdjacentHTML|document\.write/);
   assert.match(source, /teacher\.href = "education-teacher\.html\?id=" \+ encodeURIComponent\(teacherId\)/);
 });
+
+test("student lesson catalogue matches saved profile subjects without claiming AI matching", () => {
+  assert.match(html, /id="student-matched-filter"/);
+  assert.match(html, /id="student-all-filter"/);
+  assert.match(source, /getEducationStudentProfile\(\)/);
+  assert.match(source, /new Set\(profile\.data\.subjects\)/);
+  assert.match(source, /studentSubjects\.has\(lesson\.subject_slug\)/);
+  assert.match(source, /Fanlarimga mos/);
+  assert.match(source, /Barcha darslar/);
+});
