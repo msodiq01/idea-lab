@@ -57,3 +57,22 @@ test("request migration enforces owner-derived authorization, history, and no pa
   assert.match(sql, /revoke all on table idea_app\.education_lesson_requests from public,anon,authenticated/i);
   assert.doesNotMatch(sql, /wallet|idea_coin|education_free_trial_bookings|meeting_url/i);
 });
+
+test("teacher offers multiple time options and learner chooses one before a session is created", () => {
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  const student = read("assets/education-student-lesson-requests.js");
+  const migration = read("supabase/migrations/20261211130000_idea_lab_education_lesson_time_proposals.sql");
+  assert.match(teacher, /idea_lab_teacher_propose_education_lesson_times/);
+  assert.match(teacher, /2–5 ta bo‘sh vaqt/);
+  assert.match(student, /idea_lab_choose_education_lesson_time/);
+  assert.match(student, /Tanlash:/);
+  assert.match(migration, /education_lesson_schedule_proposals/);
+  assert.match(migration, /education_lesson_schedule_options/);
+  assert.match(migration, /education_lesson_sessions/);
+  assert.match(migration, /p_options jsonb/);
+  assert.match(migration, /v_start < now\(\)\+interval '30 minutes'/);
+  assert.match(migration, /v_start > now\(\)\+interval '90 days'/);
+  assert.match(migration, /status='selected',selected_at=now\(\)/);
+  assert.match(migration, /auth\.uid\(\)/);
+  assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
+});
