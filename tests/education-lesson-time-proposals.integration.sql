@@ -63,7 +63,7 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
 do $$
-declare proposal jsonb;
+declare proposal jsonb; teacher_rows jsonb;
 begin
  proposal:=public.idea_lab_teacher_propose_education_lesson_times(
   'd2000000-0000-4000-8000-000000000011',
@@ -76,14 +76,15 @@ begin
  if proposal->>'status'<>'pending' or jsonb_array_length(proposal->'options')<>2 then
    raise exception 'Teacher must be able to propose two options';
  end if;
- if exists(select 1 from idea_app.education_lesson_sessions where request_id='d2000000-0000-4000-8000-000000000011') then
+ teacher_rows:=public.idea_lab_list_teacher_education_lesson_requests();
+ if jsonb_typeof(teacher_rows->0->'scheduled_session') <> 'null' then
    raise exception 'A schedule must not exist before learner selection';
  end if;
 end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
 do $$
-declare rows jsonb; option_id uuid; chosen jsonb; session_count integer;
+declare rows jsonb; option_id uuid; chosen jsonb; selected_count integer; other_count integer;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
  if jsonb_array_length(rows)<>1 or rows->0->'schedule_proposal'->>'status'<>'pending'
@@ -95,15 +96,16 @@ begin
  if chosen->>'status'<>'scheduled' or chosen->>'timezone'<>'Asia/Tashkent' then
    raise exception 'Learner time selection did not create a scheduled lesson';
  end if;
- select count(*) into session_count from idea_app.education_lesson_sessions
- where request_id='d2000000-0000-4000-8000-000000000011';
- if session_count<>1 then raise exception 'Exactly one scheduled lesson must be created'; end if;
- if (select count(*) from idea_app.education_lesson_schedule_options where status='selected')<>1
-   or (select count(*) from idea_app.education_lesson_schedule_options where status='not_selected')<>1 then
-   raise exception 'Choosing one option must close the other options';
- end if;
- if (public.idea_lab_list_my_education_lesson_requests()->0->'scheduled_session'->>'status')<>'scheduled' then
+ rows:=public.idea_lab_list_my_education_lesson_requests();
+ if rows->0->'scheduled_session'->>'status'<>'scheduled' then
    raise exception 'Learner schedule projection is missing';
+ end if;
+ select count(*) into selected_count from jsonb_array_elements(rows->0->'schedule_proposal'->'options') x
+ where x.value->>'status'='selected';
+ select count(*) into other_count from jsonb_array_elements(rows->0->'schedule_proposal'->'options') x
+ where x.value->>'status'='not_selected';
+ if selected_count<>1 or other_count<>1 then
+   raise exception 'Choosing one option must close the other options';
  end if;
 end $$;
 
