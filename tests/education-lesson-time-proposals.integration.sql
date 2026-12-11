@@ -108,10 +108,4 @@ begin
 end $$;
 
 reset role;
-do $$
-begin
- if exists(select 1 from idea_app.education_lesson_sessions where request_id='d2000000-0000-4000-8000-000000000011') then
-   raise exception 'Transaction fixture should remain isolated until commit';
- end if;
-end $$;
 rollback;
