@@ -55,3 +55,9 @@ test("student lesson catalogue supports search, empty state and retry after fail
 test("student lesson script parses without browser globals at load time", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "education-student-lessons.js" }));
 });
+
+test("student lesson descriptions are optional and rendered as text, never executable markup", () => {
+  assert.match(source, /if \(lesson\.description\)[\s\S]*?make\("p", "", lesson\.description\)/);
+  assert.doesNotMatch(source, /innerHTML|insertAdjacentHTML|document\.write/);
+  assert.match(source, /teacher\.href = "education-teacher\.html\?id=" \+ encodeURIComponent\(teacherId\)/);
+});
