@@ -763,18 +763,22 @@
       const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="Tekshiruvga yuborish";
       submit.addEventListener("click",async()=>{
         submit.disabled=true;status.textContent="Dars moderator tekshiruviga yuborilmoqda…";
-        const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
-        submit.disabled=false;
-        if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
-        status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
+        try{
+          const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
+          status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
+        }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
+        finally{submit.disabled=false;}
       });
       const archive=document.createElement("button");archive.type="button";archive.className="profile-primary";archive.textContent="Arxivlash";
       archive.addEventListener("click",async()=>{
         archive.disabled=true;status.textContent="Dars arxivlanmoqda…";
-        const result=await window.IDEALAB_DATA.archiveEducationTeacherLesson(lesson.id);
-        archive.disabled=false;
-        if(!result.ok){status.textContent=result.error?.message||"Dars arxivlanmadi.";return;}
-        status.textContent="Dars arxivlandi.";await loadLessons();
+        try{
+          const result=await window.IDEALAB_DATA.archiveEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars arxivlanmadi.";return;}
+          status.textContent="Dars arxivlandi.";await loadLessons();
+        }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
+        finally{archive.disabled=false;}
       });
       actions.append(edit,submit,archive);panel.append(actions);
     }else if(lesson.status==="submitted"){
@@ -794,7 +798,7 @@
       });
       actions.append(withdraw);panel.append(actions);
     }else if(lesson.status==="published"){
-      const note=document.createElement("p");note.className="subject-hint";note.textContent="Moderator tasdiqladi. O‘quvchilar katalogida ko‘rsatish keyingi bosqichda ulanadi.";panel.append(note);
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tomonidan tasdiqlangan. Ommaviy katalogda faqat o‘qituvchi profilingiz ham tasdiqlanib, nashr qilingan bo‘lsa ko‘rinadi.";panel.append(note);
     }
     return panel;
   }
@@ -815,11 +819,13 @@
     const decide=async(approved)=>{
       if(!approved&&note.value.trim().length<5){moderationStatus.textContent="Qaytarish izohi kamida 5 belgidan iborat bo‘lishi kerak.";note.focus();return;}
       approve.disabled=true;revise.disabled=true;moderationStatus.textContent="Moderator qarori saqlanmoqda…";
-      const result=await window.IDEALAB_DATA.reviewEducationTeacherLesson({lessonId:lesson.lesson_id,approve:approved,note:note.value});
-      approve.disabled=false;revise.disabled=false;
-      if(!result.ok){moderationStatus.textContent=result.error?.message||"Moderator qarori saqlanmadi.";return;}
-      moderationStatus.textContent=approved?"Dars tasdiqlandi.":"Dars o‘qituvchiga tuzatish uchun qaytarildi.";
-      await loadModeratorQueue();
+      try{
+        const result=await window.IDEALAB_DATA.reviewEducationTeacherLesson({lessonId:lesson.lesson_id,approve:approved,note:note.value});
+        if(!result.ok){moderationStatus.textContent=result.error?.message||"Moderator qarori saqlanmadi.";return;}
+        moderationStatus.textContent=approved?"Dars tasdiqlandi.":"Dars o‘qituvchiga tuzatish uchun qaytarildi.";
+        await loadModeratorQueue();
+      }catch(_){moderationStatus.textContent="Tarmoq xatosi. Tekshiruv navbatini yangilab qayta urinib ko‘ring.";}
+      finally{approve.disabled=false;revise.disabled=false;}
     };
     approve.addEventListener("click",()=>decide(true));
     revise.addEventListener("click",()=>decide(false));
@@ -843,11 +849,15 @@
     return subjectsReady;
   }
   async function loadLessons(){
-    const result=await window.IDEALAB_DATA.getEducationTeacherLessons();
-    if(!result.ok){list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=result.error?.message||"Darslarni yuklab bo‘lmadi.";list.append(empty);return;}
-    list.replaceChildren();
-    if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha darslar yo‘q. Birinchi darsingizni yarating.";list.append(empty);return;}
-    result.data.forEach(lesson=>list.append(card(lesson)));
+    try{
+      const result=await window.IDEALAB_DATA.getEducationTeacherLessons();
+      if(!result.ok){list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=result.error?.message||"Darslarni yuklab bo‘lmadi. Qayta urinib ko‘ring.";list.append(empty);return;}
+      list.replaceChildren();
+      if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha darslar yo‘q. Birinchi darsingizni yarating.";list.append(empty);return;}
+      result.data.forEach(lesson=>list.append(card(lesson)));
+    }catch(_){
+      list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent="Tarmoq xatosi: darslar yuklanmadi. Sahifani yangilab qayta urinib ko‘ring.";list.append(empty);
+    }
   }
   async function loadModeratorQueue(){
     if(!moderationPanel||!moderationStatus||!moderationList)return;
