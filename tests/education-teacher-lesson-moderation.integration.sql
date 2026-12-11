@@ -31,7 +31,11 @@ declare
  m oid := 'public.idea_lab_is_education_moderator()'::regprocedure;
  q oid := 'public.idea_lab_list_pending_education_teacher_lessons()'::regprocedure;
  r oid := 'public.idea_lab_review_education_teacher_lesson(uuid,boolean,text)'::regprocedure;
+ catalogue oid := 'public.idea_lab_list_published_education_lessons(text,integer)'::regprocedure;
 begin
+ if not (select prosecdef from pg_proc where oid=catalogue) then
+  raise exception 'Public lesson catalogue must use a narrow SECURITY DEFINER projection to keep teacher owner IDs private';
+ end if
  if (select bool_or(prosecdef) from pg_proc where oid in (g,s,w,m,q,r)) then
   raise exception 'Education lesson moderation RPCs must use SECURITY INVOKER';
  end if;
