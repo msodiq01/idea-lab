@@ -74,5 +74,7 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(migration, /v_start > now\(\)\+interval '90 days'/);
   assert.match(migration, /status='selected',selected_at=now\(\)/);
   assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /hashtextextended\(least\(v_request\.teacher_user_id::text,v_request\.learner_user_id::text\),0\)/);
+  assert.match(migration, /hashtextextended\(greatest\(v_proposal\.teacher_user_id::text,v_proposal\.learner_user_id::text\),0\)/);
   assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
 });
