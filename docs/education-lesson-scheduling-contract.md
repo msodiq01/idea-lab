@@ -25,7 +25,7 @@ A proposal is an invitation, not a held slot. Until the learner selects it and t
 - Render dates in the viewer's local timezone and identify the timezone in the UI when it could be ambiguous.
 - Reject invalid timezone identifiers and nonexistent local times during daylight-saving transitions.
 - Use a single authoritative server clock for expiry and conflict checks.
-- The published lesson duration is authoritative for the first version; learners cannot alter it while choosing a proposal.
+- The published lesson duration and format/capacity are authoritative; learners cannot alter them while choosing a proposal.
 - Proposals must be in the future and within a bounded planning window. The initial recommended window is 30 minutes to 90 days ahead.
 
 ## Proposed state model
@@ -51,7 +51,8 @@ A proposal is an invitation, not a held slot. Until the learner selects it and t
 
 ## Calendar conflict and concurrency rules
 
-- The server must serialize schedule creation for the same teacher using a consistent lock order.
+- The server must serialize schedule creation and group-capacity increments for the same teacher using a consistent lock order.
+- Existing booked free-trial sessions must also be checked for overlap. Open, unbooked free-trial availability is not a booking and does not itself block the calendar.
 - Overlapping sessions for the same teacher are rejected unless the lesson is explicitly configured as a group session and capacity rules are implemented.
 - The first version should treat lessons as individual sessions unless a separate group-capacity contract is approved.
 - Selecting an option must recheck availability inside the same database transaction that creates the session.
@@ -133,5 +134,5 @@ A proposal is an invitation, not a held slot. Until the learner selects it and t
 - Options expire 48 hours after the last option is created.
 - Planning window: 30 minutes to 90 days ahead.
 - Duration comes from the published lesson.
-- The first version supports individual sessions only.
+- Individual, group, and open lesson formats are supported using the capacity rules above. Learner-created and teacher-created social/study groups remain a separate feature and are not implicitly created by a lesson session.
 - Learner selection is the final time agreement; the database atomically revalidates availability and creates the scheduled session.
