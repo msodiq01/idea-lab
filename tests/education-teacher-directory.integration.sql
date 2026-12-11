@@ -108,6 +108,13 @@ begin
  if (result->>'total')::integer <> 0 then
    raise exception 'Subject filter returned an unrelated teacher';
  end if;
+ result:=public.idea_lab_list_published_education_lessons(null,24);
+ if jsonb_array_length(result)<>1 or result->0->>'title'<>'Algebra foundations' then
+   raise exception 'Public lesson catalogue must exclude lessons from unverified or unpublished teacher profiles';
+ end if;
+ if (select count(*) from idea_app.education_teacher_lessons where status='published' and published_at is not null)<>1 then
+   raise exception 'Direct public lesson table access bypassed teacher profile eligibility';
+ end if;
  result:=public.idea_lab_list_public_education_teachers(null,null,1,1);
  if (result->>'total')::integer <> 1 or jsonb_array_length(result->'items') <> 0 then
    raise exception 'Directory pagination metadata is inconsistent';
@@ -160,6 +167,13 @@ begin
  result:=public.idea_lab_get_public_education_teacher('a1000000-0000-4000-8000-000000000001');
  if result is not null then
    raise exception 'Teacher detail remained public after verification revocation';
+ end if;
+ result:=public.idea_lab_list_published_education_lessons(null,24);
+ if jsonb_array_length(result)<>0 then
+   raise exception 'Published lessons remained public after teacher verification revocation';
+ end if;
+ if (select count(*) from idea_app.education_teacher_lessons where status='published' and published_at is not null)<>0 then
+   raise exception 'Direct lesson table access remained available after teacher verification revocation';
  end if;
 end $$;
 reset role;
