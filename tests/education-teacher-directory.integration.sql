@@ -8,11 +8,12 @@ insert into auth.users(id) values
  ('91000000-0000-4000-8000-000000000099');
 
 insert into idea_app.education_profiles(
- user_id,role,display_name,subjects,experience_years,teaching_method,qualifications
+ user_id,role,display_name,subjects,experience_years,teaching_method,qualifications,
+ teacher_verification_status
 ) values
- ('91000000-0000-4000-8000-000000000001','teacher','Public Mathematics Teacher',array['mathematics'],7,'Practice and feedback','Teacher qualification'),
- ('91000000-0000-4000-8000-000000000002','teacher','Unverified Physics Teacher',array['mathematics'],3,'Guided practice','Teacher qualification'),
- ('91000000-0000-4000-8000-000000000003','teacher','No Published Lesson Teacher',array['mathematics'],2,'Practice','Teacher qualification');
+ ('91000000-0000-4000-8000-000000000001','teacher','Public Mathematics Teacher',array['mathematics'],7,'Practice and feedback','Teacher qualification','verified'),
+ ('91000000-0000-4000-8000-000000000002','teacher','Unverified Physics Teacher',array['mathematics'],3,'Guided practice','Teacher qualification','unverified'),
+ ('91000000-0000-4000-8000-000000000003','teacher','No Published Lesson Teacher',array['mathematics'],2,'Practice','Teacher qualification','verified');
 
 insert into idea_app.education_teacher_lessons(
  teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
@@ -57,7 +58,9 @@ where p.user_id in (
 );
 
 do $$
-declare fn oid := 'public.idea_lab_list_public_education_teachers(text,text,integer,integer)'::regprocedure;
+declare
+ fn oid := 'public.idea_lab_list_public_education_teachers(text,text,integer,integer)'::regprocedure;
+ trigger_fn oid := 'idea_app.suspend_public_teacher_profile_on_verification_revocation()'::regprocedure;
 begin
  if not (select prosecdef from pg_proc where oid=fn) then
    raise exception 'Directory RPC must use its narrow SECURITY DEFINER projection';
@@ -65,6 +68,14 @@ begin
  if has_function_privilege('anon',fn,'EXECUTE') is false
    or has_function_privilege('authenticated',fn,'EXECUTE') is false then
    raise exception 'Public and authenticated users must be able to read the directory';
+ end if;
+ if not (select prosecdef from pg_proc where oid=trigger_fn) then
+   raise exception 'Verification-revocation trigger must safely update private public-profile projection';
+ end if;
+ if not exists(select 1 from pg_trigger
+   where tgname='education_teacher_verification_revocation_hides_public_profile'
+     and not tgisinternal) then
+   raise exception 'Teacher verification revocation trigger is missing';
  end if;
 end $$;
 
@@ -120,5 +131,53 @@ begin
  end if;
 end $$;
 reset role;
+
+-- Revoking an identity check must hide a previously published teacher immediately.
+update idea_app.education_profiles
+set teacher_verification_status='pending'
+where user_id='91000000-0000-4000-8000-000000000001' and role='teacher';
+
+do $$
+declare profile_state text; profile_verified boolean; profile_published_at timestamptz;
+begin
+ select publication_state,teacher_verified,published_at
+ into profile_state,profile_verified,profile_published_at
+ from idea_app.education_teacher_public_profiles
+ where user_id='91000000-0000-4000-8000-000000000001';
+ if profile_state<>'approved' or profile_verified is not false or profile_published_at is not null then
+   raise exception 'Verification revocation did not suspend public publication safely';
+ end if;
+end $$;
+
+set local role anon;
+do $$
+declare result jsonb;
+begin
+ result:=public.idea_lab_list_public_education_teachers(null,null,24,0);
+ if (result->>'total')::integer <> 0 then
+   raise exception 'Teacher remained visible in public directory after verification revocation';
+ end if;
+ result:=public.idea_lab_get_public_education_teacher('a1000000-0000-4000-8000-000000000001');
+ if result is not null then
+   raise exception 'Teacher detail remained public after verification revocation';
+ end if;
+end $$;
+reset role;
+
+-- Re-verification alone must not silently republish the teacher.
+update idea_app.education_profiles
+set teacher_verification_status='verified'
+where user_id='91000000-0000-4000-8000-000000000001' and role='teacher';
+
+do $$
+declare profile_state text; profile_published_at timestamptz;
+begin
+ select publication_state,published_at into profile_state,profile_published_at
+ from idea_app.education_teacher_public_profiles
+ where user_id='91000000-0000-4000-8000-000000000001';
+ if profile_state<>'approved' or profile_published_at is not null then
+   raise exception 'Re-verification must not bypass the moderator publication action';
+ end if;
+end $$;
 
 rollback;
