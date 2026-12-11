@@ -1,0 +1,129 @@
+/* IDEA LAB Education — learner request submission and status history. */
+(() => {
+  "use strict";
+  const status = document.getElementById("student-lesson-requests-status");
+  const list = document.getElementById("student-lesson-requests-list");
+  const catalogue = document.getElementById("student-lessons-list");
+  if (!status || !list || !catalogue) return;
+
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined && value !== null) node.textContent = String(value);
+    return node;
+  };
+  const labels = {pending:"Ustoz javobi kutilmoqda",accepted:"Ustoz qabul qildi",declined:"Ustoz rad etdi",withdrawn:"Bekor qilingan"};
+  let client = null;
+  let busy = false;
+
+  function error(message) {
+    status.textContent = message;
+    const retry = make("button", "student-lesson-request-button", "Qayta yuklash");
+    retry.type = "button";
+    retry.addEventListener("click", load);
+    list.replaceChildren(make("div", "empty", message), retry);
+  }
+
+  async function load() {
+    if (!client) return;
+    status.textContent = "So‘rovlar yuklanmoqda…";
+    try {
+      const result = await client.rpc("idea_lab_list_my_education_lesson_requests");
+      if (!result || result.error || !Array.isArray(result.data)) {
+        error("So‘rovlar hozir yuklanmadi. Qayta urinib ko‘ring.");
+        return;
+      }
+      list.replaceChildren();
+      if (!result.data.length) {
+        list.append(make("div", "empty", "Sizda hali dars so‘rovlari yo‘q."));
+        status.textContent = "Hozircha so‘rov yuborilmagan.";
+        return;
+      }
+      result.data.forEach((request) => {
+        const card = make("article", "student-trial-card");
+        const info = make("div");
+        info.append(make("b", "", request.lesson_title || "Dars"));
+        info.append(make("small", "", "Ustoz: " + (request.teacher_display_name || "Ustoz")));
+        info.append(make("small", "", labels[request.status] || request.status));
+        if (request.teacher_response) info.append(make("small", "", "Ustoz javobi: " + request.teacher_response));
+        card.append(info);
+        if (request.status === "pending") {
+          const withdraw = make("button", "", "So‘rovni bekor qilish");
+          withdraw.type = "button";
+          withdraw.addEventListener("click", async () => {
+            if (busy) return;
+            busy = true;
+            withdraw.disabled = true;
+            try {
+              const response = await client.rpc("idea_lab_withdraw_my_education_lesson_request", {
+                p_request_id: request.request_id
+              });
+              if (response?.error) throw response.error;
+              await load();
+            } catch (_) {
+              status.textContent = "So‘rov bekor qilinmadi. Internetni tekshirib, qayta urinib ko‘ring.";
+              withdraw.disabled = false;
+            } finally { busy = false; }
+          });
+          card.append(withdraw);
+        }
+        list.append(card);
+      });
+      status.textContent = result.data.length + " ta so‘rov ko‘rsatilmoqda.";
+    } catch (_) {
+      error("Server bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring.");
+    }
+  }
+
+  catalogue.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-lesson-request]");
+    if (!button || busy) return;
+    const lessonId = button.dataset.lessonRequest;
+    if (!lessonId) return;
+    if (!window.confirm("Ustozga dars bo‘yicha so‘rov yuborasizmi? Bu amal joy band qilmaydi va pul yechmaydi.")) return;
+    busy = true;
+    button.disabled = true;
+    button.textContent = "Yuborilmoqda…";
+    try {
+      const response = await client.rpc("idea_lab_submit_education_lesson_request", {
+        p_lesson_id: lessonId,
+        p_message: ""
+      });
+      if (response?.error) throw response.error;
+      button.textContent = "So‘rov yuborildi";
+      status.textContent = "So‘rov ustozga yuborildi. Javobni shu kabinetda kuzatishingiz mumkin.";
+      await load();
+    } catch (err) {
+      const message = String(err?.message || "");
+      status.textContent = message.toLowerCase().includes("active request")
+        ? "Bu dars bo‘yicha faol so‘rovingiz allaqachon mavjud."
+        : message.toLowerCase().includes("student profile")
+          ? "Avval o‘quvchi profilingizni to‘ldiring."
+          : "So‘rov yuborilmadi. Profil va internet aloqasini tekshirib, qayta urinib ko‘ring.";
+      button.disabled = false;
+      button.textContent = "Ustozga so‘rov yuborish";
+    } finally { busy = false; }
+  });
+
+  async function init() {
+    const auth = window.IDEALAB_AUTH;
+    if (!auth || typeof auth.getClient !== "function" || typeof auth.getSession !== "function") {
+      error("Kirish xizmati yuklanmadi. Sahifani yangilang.");
+      return;
+    }
+    try {
+      const session = await auth.getSession();
+      if (!session?.ok || !session.data?.session?.user?.id) {
+        error("So‘rov yuborish uchun tizimga kiring.");
+        return;
+      }
+      client = auth.getClient();
+      if (!client) {
+        error("Ta’lim xizmati ulanmagan. Sahifani yangilang.");
+        return;
+      }
+      await load();
+    } catch (_) { error("Akkauntni tekshirishda xatolik yuz berdi."); }
+  }
+  init();
+})();
