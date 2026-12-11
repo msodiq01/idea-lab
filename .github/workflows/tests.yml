@@ -66,7 +66,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE SCHEMA idea_app; CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \$\$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid \$\$; GRANT USAGE ON SCHEMA auth TO authenticated; GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;"
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE SCHEMA idea_app; CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \\$\\$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid \\$\\$; GRANT USAGE ON SCHEMA auth TO authenticated; GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;"
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208120000_idea_app_education_profiles.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208200000_idea_app_education_subject_catalog.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208230000_idea_app_education_teacher_public_projection.sql
@@ -84,6 +84,7 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210223000_idea_lab_education_trial_slot_lock_order.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210230000_idea_lab_education_teacher_profile_moderation.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210233000_idea_lab_education_teacher_profile_moderation_audit.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210234000_idea_lab_education_teacher_verification_revocation.sql
       - name: Verify public catalogue and teacher projection RLS and grants
         env:
           PGPASSWORD: postgres
@@ -98,7 +99,7 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-settings-rpc.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-lessons-rpc.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-lesson-moderation.integration.sql
-          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-directory.integration.sql
+          psql -h postgres -U postgres -d idea_lab-test -v ON_ERROR_STOP=1 -f tests/education-teacher-directory.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-free-trial-scheduling.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-intro-video.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-free-trial-lock-order.integration.sql
