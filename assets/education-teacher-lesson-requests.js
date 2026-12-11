@@ -29,42 +29,114 @@
     list.replaceChildren(make("div", "empty", message), retry);
   }
 
-  async function proposeTimes(request, button) {
+  function proposeTimes(request, button) {
     if (busy) return;
-    const raw = window.prompt(
-      "O‘quvchiga 2–5 ta bo‘sh vaqtni kiriting. Har birini alohida qatorda yozing.\nMasalan: 2026-12-14T15:00",
-      ""
-    );
-    if (raw === null) return;
-    const values = raw.split(/[\n,;]+/).map((value) => value.trim()).filter(Boolean);
-    if (values.length < 2 || values.length > 5) {
-      status.textContent = "Kamida 2 ta, ko‘pi bilan 5 ta vaqt kiriting.";
-      return;
-    }
-    const options = values.map((value) => {
-      const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? null : {starts_at: date.toISOString()};
-    });
-    if (options.some((value) => !value) || new Set(options.map((value) => value.starts_at)).size !== options.length) {
-      status.textContent = "Sana-vaqtlarni tekshiring. Har bir vaqt alohida va to‘g‘ri formatda bo‘lsin.";
-      return;
-    }
+    const card = button.closest(".intro-moderation-card");
+    if (!card || card.querySelector(".lesson-time-proposal-form")) return;
+
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    busy = true;
-    button.disabled = true;
-    button.textContent = "Vaqtlar yuborilmoqda…";
-    try {
-      const result = await client.rpc("idea_lab_teacher_propose_education_lesson_times", {
-        p_request_id: request.request_id, p_timezone: timezone, p_options: options
+    const form = make("form", "lesson-time-proposal-form");
+    form.style.marginTop = "12px";
+    const heading = make("b", "", "O‘quvchiga bo‘sh vaqtlarni taklif qiling");
+    const timezoneNote = make("p", "timezone-note", "Vaqt mintaqasi: " + timezone + ". Kiritilgan vaqtlar shu qurilmaning mahalliy vaqtida talqin qilinadi.");
+    timezoneNote.setAttribute("aria-live", "polite");
+    const fields = make("div", "lesson-time-proposal-fields");
+    fields.style.display = "grid";
+    fields.style.gap = "9px";
+    const actions = make("div", "profile-actions");
+    actions.style.justifyContent = "space-between";
+    const add = make("button", "profile-secondary", "Yana vaqt qo‘shish");
+    add.type = "button";
+    add.style.cursor = "pointer";
+    const submit = make("button", "profile-primary", "Takliflarni yuborish");
+    submit.type = "submit";
+    const cancel = make("button", "profile-secondary", "Bekor qilish");
+    cancel.type = "button";
+    cancel.style.marginRight = "auto";
+    cancel.style.cursor = "pointer";
+    const message = make("p", "subject-hint", "Kamida 2 ta, ko‘pi bilan 5 ta turli vaqt kiriting. Server 30 daqiqadan keyingi va 90 kun ichidagi vaqtlarni qabul qiladi.");
+    message.setAttribute("aria-live", "polite");
+
+    function refreshFields() {
+      const rows = Array.from(fields.children);
+      rows.forEach((row, index) => {
+        const input = row.querySelector("input");
+        const remove = row.querySelector("button");
+        input.setAttribute("aria-label", (index + 1) + "-taklif sanasi va vaqti");
+        remove.disabled = rows.length <= 2;
+        remove.setAttribute("aria-label", (index + 1) + "-vaqtni olib tashlash");
       });
-      if (result?.error) throw result.error;
-      status.textContent = "Vaqt takliflari o‘quvchiga yuborildi.";
-      await load();
-    } catch (_) {
-      status.textContent = "Vaqtlar yuborilmadi. So‘rov holatini yangilab tekshiring.";
-      button.disabled = false;
-      button.textContent = "Bo‘sh vaqtlarni taklif qilish";
-    } finally { busy = false; }
+      add.disabled = rows.length >= 5;
+      add.textContent = rows.length >= 5 ? "Maksimal 5 ta vaqt" : "Yana vaqt qo‘shish";
+    }
+    function addField() {
+      if (fields.children.length >= 5) return;
+      const row = make("div", "lesson-time-proposal-row");
+      row.style.display = "grid";
+      row.style.gridTemplateColumns = "minmax(0,1fr) auto";
+      row.style.gap = "8px";
+      const input = make("input", "lesson-time-proposal-input");
+      input.type = "datetime-local";
+      input.required = true;
+      input.style.cssText = "width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter";
+      const remove = make("button", "profile-secondary", "Olib tashlash");
+      remove.type = "button";
+      remove.style.marginTop = "0";
+      remove.style.cursor = "pointer";
+      remove.addEventListener("click", () => { row.remove(); refreshFields(); });
+      row.append(input, remove);
+      fields.append(row);
+      refreshFields();
+    }
+
+    add.addEventListener("click", addField);
+    cancel.addEventListener("click", () => { form.remove(); button.focus(); });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      const inputs = Array.from(fields.querySelectorAll("input"));
+      const values = inputs.map((input) => input.value);
+      if (values.length < 2 || values.length > 5 || values.some((value) => !value)) {
+        message.textContent = "Kamida 2 ta, ko‘pi bilan 5 ta sana-vaqt kiriting.";
+        (inputs.find((input) => !input.value) || inputs[0])?.focus();
+        return;
+      }
+      const options = values.map((value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? null : {starts_at: date.toISOString()};
+      });
+      if (options.some((value) => !value) || new Set(options.map((value) => value.starts_at)).size !== options.length) {
+        message.textContent = "Sana-vaqtlarni tekshiring. Takliflar bir-biridan farq qilishi kerak.";
+        return;
+      }
+      busy = true;
+      submit.disabled = true;
+      add.disabled = true;
+      cancel.disabled = true;
+      submit.textContent = "Vaqtlar yuborilmoqda…";
+      status.textContent = "Vaqt takliflari serverga yuborilmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_teacher_propose_education_lesson_times", {
+          p_request_id: request.request_id, p_timezone: timezone, p_options: options
+        });
+        if (result?.error) throw result.error;
+        status.textContent = "Vaqt takliflari o‘quvchiga yuborildi.";
+        await load();
+      } catch (_) {
+        status.textContent = "Vaqtlar yuborilmadi. Kiritilgan ma’lumotlarni va so‘rov holatini tekshiring.";
+        message.textContent = "Yuborish amalga oshmadi. Vaqtlarni tekshirib, qayta urinib ko‘ring.";
+        submit.disabled = false;
+        cancel.disabled = false;
+        refreshFields();
+      } finally { busy = false; }
+    });
+
+    addField();
+    addField();
+    actions.append(cancel, add, submit);
+    form.append(heading, timezoneNote, message, fields, actions);
+    button.insertAdjacentElement("afterend", form);
+    form.querySelector("input")?.focus();
   }
 
   async function decide(request, accept) {
