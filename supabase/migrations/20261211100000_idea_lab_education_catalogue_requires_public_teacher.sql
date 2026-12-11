@@ -44,7 +44,7 @@ create or replace function public.idea_lab_list_published_education_lessons(
 returns jsonb
 language plpgsql
 stable
-security invoker
+security definer
 set search_path = ''
 as $function$
 declare v_lessons jsonb;
@@ -94,7 +94,7 @@ grant execute on function public.idea_lab_list_published_education_lessons(text,
   to anon,authenticated;
 
 comment on function public.idea_lab_list_published_education_lessons(text,integer) is
-  'Public-safe read-only catalogue. Returns moderator-published lessons only for teachers with a verified, consented, moderator-approved and published public profile.';
+  'Public-safe SECURITY DEFINER read-only catalogue. Returns an explicit lesson allowlist only for teachers with a verified, consented, moderator-approved and published public profile; never exposes teacher owner IDs.';
 comment on function idea_private.education_teacher_is_public(uuid) is
   'Narrow RLS predicate for public lesson visibility; checks verified, moderator-approved, consented and published teacher projection.';
 
