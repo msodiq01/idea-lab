@@ -1,0 +1,52 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+test("learner cabinet exposes lesson requests and loads its controller", () => {
+  const html = read("student-cabinet.html");
+  assert.match(html, /id="student-lesson-requests-panel"/);
+  assert.match(html, /id="student-lesson-requests-list"/);
+  assert.match(html, /education-student-lesson-requests\.js/);
+});
+
+test("public lesson cards expose request action and learner controller uses authenticated RPCs", () => {
+  const catalogue = read("assets/education-student-lessons.js");
+  const requests = read("assets/education-student-lesson-requests.js");
+  assert.match(catalogue, /data\.lessonRequest/);
+  assert.match(catalogue, /Ustozga so‘rov yuborish/);
+  assert.match(requests, /idea_lab_submit_education_lesson_request/);
+  assert.match(requests, /idea_lab_list_my_education_lesson_requests/);
+  assert.match(requests, /idea_lab_withdraw_my_education_lesson_request/);
+  assert.match(requests, /Bu amal joy band qilmaydi va pul yechmaydi/);
+  assert.match(requests, /textContent/);
+  assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
+});
+
+test("teacher cabinet exposes a private request inbox with accept and decline actions", () => {
+  const html = read("teacher-cabinet.html");
+  const requests = read("assets/education-teacher-lesson-requests.js");
+  assert.match(html, /id="teacher-lesson-requests-panel"/);
+  assert.match(html, /education-teacher-lesson-requests\.js/);
+  assert.match(requests, /idea_lab_list_teacher_education_lesson_requests/);
+  assert.match(requests, /idea_lab_decide_education_lesson_request/);
+  assert.match(requests, /So‘rovni qabul qilish/);
+  assert.match(requests, /Rad etish/);
+  assert.match(requests, /textContent/);
+  assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
+});
+
+test("request migration enforces owner-derived authorization, history, and no payment side effects", () => {
+  const sql = read("supabase/migrations/20261211120000_idea_lab_education_learner_lesson_requests.sql");
+  assert.match(sql, /education_lesson_requests_one_pending_uidx/);
+  assert.match(sql, /where status='pending'/);
+  assert.match(sql, /r\.status='accepted'/);
+  assert.match(sql, /auth\.uid\(\)/);
+  assert.match(sql, /idea_private\.education_teacher_is_public/);
+  assert.match(sql, /for update/);
+  assert.match(sql, /revoke all on table idea_app\.education_lesson_requests from public,anon,authenticated/i);
+  assert.doesNotMatch(sql, /wallet|idea_coin|payment|livekit|meeting_url/i);
+});
