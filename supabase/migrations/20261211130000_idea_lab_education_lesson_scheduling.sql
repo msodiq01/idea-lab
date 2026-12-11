@@ -5,6 +5,9 @@ begin;
 create unique index if not exists education_lesson_requests_id_scope_uidx
   on idea_app.education_lesson_requests(id,lesson_id,teacher_user_id,learner_user_id);
 
+create unique index if not exists education_lesson_requests_id_learner_uidx
+  on idea_app.education_lesson_requests(id,learner_user_id);
+
 create table if not exists idea_app.education_scheduled_lessons (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null,
@@ -85,7 +88,8 @@ create table if not exists idea_app.education_lesson_time_proposals (
 create unique index if not exists education_lesson_time_proposals_one_selected_uidx
   on idea_app.education_lesson_time_proposals(request_id) where status='selected';
 create unique index if not exists education_lesson_time_proposals_request_start_uidx
-  on idea_app.education_lesson_time_proposals(request_id,starts_at);
+  on idea_app.education_lesson_time_proposals(request_id,starts_at)
+  where status in ('open','selected');
 create index if not exists education_lesson_time_proposals_learner_idx
   on idea_app.education_lesson_time_proposals(learner_user_id,status,starts_at);
 create index if not exists education_lesson_time_proposals_teacher_idx
@@ -182,6 +186,12 @@ begin
       select 1 from idea_app.education_scheduled_lessons s
       where s.teacher_user_id=v_user and s.status='scheduled'
         and tstzrange(s.starts_at,s.ends_at,'[)') && tstzrange(v_start,v_end,'[)')
+        and not (
+          s.lesson_id=v_request.lesson_id and s.starts_at=v_start and s.ends_at=v_end
+          and v_lesson.lesson_format in ('group','open')
+          and (select count(*) from idea_app.education_scheduled_lesson_participants p
+               where p.session_id=s.id and p.status='scheduled')<v_lesson.capacity
+        )
     ) or exists(
       select 1
       from idea_app.education_free_trial_slots s
@@ -329,15 +339,11 @@ begin
     raise exception using errcode='P0002',message='Open time proposal not found';
   end if;
 
-  select p.id into v_existing_session
+  select p.session_id into v_existing_session
   from idea_app.education_scheduled_lesson_participants p
   where p.request_id=v_proposal.request_id;
   if v_existing_session is not null then
-    select s.id into v_session_id
-    from idea_app.education_scheduled_lessons s
-    join idea_app.education_scheduled_lesson_participants p on p.session_id=s.id
-    where p.request_id=v_proposal.request_id;
-    return jsonb_build_object('session_id',v_session_id,'status','scheduled','already_scheduled',true);
+    return jsonb_build_object('session_id',v_existing_session,'status','scheduled','already_scheduled',true);
   end if;
 
   if v_proposal.status<>'open' or v_proposal.expires_at<=now() then
