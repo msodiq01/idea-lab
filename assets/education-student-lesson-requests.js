@@ -12,7 +12,8 @@
     if (value !== undefined && value !== null) node.textContent = String(value);
     return node;
   };
-  const labels = {pending:"Ustoz javobi kutilmoqda",accepted:"Ustoz qabul qildi",declined:"Ustoz rad etdi",withdrawn:"Bekor qilingan"};\n  const formatTime = (value, timezone) => {\n    const date = new Date(value);\n    if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";\n    try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }\n    catch (_) { return date.toLocaleString("uz-UZ"); }\n  };
+  const labels = {pending:"Ustoz javobi kutilmoqda",accepted:"Ustoz qabul qildi",declined:"Ustoz rad etdi",withdrawn:"Bekor qilingan"};
+  const formatTime = (value, timezone) => {\n    const date = new Date(value);\n    if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";\n    try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }\n    catch (_) { return date.toLocaleString("uz-UZ"); }\n  };
   let client = null;
   let busy = false;
 
