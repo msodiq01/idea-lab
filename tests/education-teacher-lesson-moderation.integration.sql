@@ -163,7 +163,12 @@ begin
  if public_lessons->0 ? 'teacher_user_id' or public_lessons->0 ? 'moderation_note' then
   raise exception 'Public catalogue exposed private lesson workflow fields';
  end if;
-end $$;
+ if public_lessons->0->>'teacher_public_id'<>'a1000000-0000-4000-8000-000000000002'
+   or public_lessons->0->>'teacher_display_name'<>'Lesson Teacher'
+   or public_lessons->0 ? 'teacher_user_id' then
+  raise exception 'Public lesson card must link to the approved public teacher profile without exposing internal owner ID';
+ end if;
+end $;
 
 select set_config('request.jwt.claim.sub','71000000-0000-4000-8000-000000000007',true);
 do $$
