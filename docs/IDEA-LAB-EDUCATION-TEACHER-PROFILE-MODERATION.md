@@ -1,6 +1,6 @@
 # IDEA LAB Education — Teacher public-profile moderation contract
 
-Status: implementation specification only. No database migration is applied by this document.
+Status: implemented on the feature branch. The profile workflow and audit migrations are applied to the staging Supabase project. Production is unchanged.
 
 ## Goal
 
@@ -63,7 +63,7 @@ Never project `teaching_method`, `qualifications`, private document paths, resum
 9. All state changes should be auditable with actor, timestamp, and reason where applicable.
 10. All functions must use a fixed safe search path and least-privilege grants.
 
-## Required integration tests before staging authorization
+## Integration-test coverage and remaining validation
 
 - unauthenticated submit is rejected;
 - teacher cannot submit another user's profile;
@@ -79,6 +79,26 @@ Never project `teaching_method`, `qualifications`, private document paths, resum
 - public JSON excludes owner IDs, qualifications, teaching method, private paths, contact data, and moderation notes;
 - profile and subject projection stay consistent on resubmission and withdrawal.
 
-## Current boundary
+## Verified implementation status
 
-This document changes no runtime behavior. The next implementation step is to add the RPCs and trigger/RLS protections plus disposable-Postgres integration tests on the feature branch. Only after CI passes should a separate explicit authorization be requested for applying the migration to staging.
+Implemented on `feat/idea-lab-global-foundation`:
+
+- Teacher consent submission, status lookup, feedback, and withdrawal RPCs.
+- Moderator-only queue, review, and final publication RPCs.
+- A standalone moderator page at `education-moderation.html`.
+- An internal append-only audit table and trigger for profile lifecycle state changes.
+- Disposable-PostgreSQL integration tests covering consent, moderation, publication gates, audit actor/reason capture, and browser-role denial of direct audit-table access.
+
+Staging status (project `idea-lab-staging`): both the teacher-profile moderation migration and the audit migration are recorded in migration history. The audit table exists, RLS is enabled and forced, browser roles have no direct table privileges, the trigger exists, and its function uses an empty search path.
+
+CI status: the latest PostgreSQL integration, Node tests, and Edge Function checks passed on the feature branch.
+
+Remaining validation before any production release:
+
+1. Assign a real moderator through the trusted administrative process; no moderator has been assigned as part of this work.
+2. Test the full flow in the exact matching preview build with separate teacher and moderator accounts, including mobile layout, reload persistence, and network retry behavior.
+3. Confirm identity verification and at least one published lesson before testing final public publication.
+4. Review outstanding Supabase security advisories and decide whether the existing guarded `SECURITY DEFINER` RPC warnings are acceptable; the leaked-password protection warning is a separate Auth setting.
+5. Obtain separate explicit authorization before merging or deploying to production.
+
+No browser end-to-end test or production deployment is claimed by this status.
