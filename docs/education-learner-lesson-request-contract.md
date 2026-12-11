@@ -44,7 +44,7 @@ A later, separately reviewed booking workflow must create a scheduled session, v
 - No anonymous read access.
 - All state changes go through narrow authenticated RPCs with server-side transition checks.
 - Add audit timestamps and actor identity for teacher decisions; do not allow clients to write them directly.
-- Enforce uniqueness for one active request per learner/lesson with a partial unique index; withdrawn/declined requests may be resubmitted only if product policy explicitly allows it.
+- Enforce uniqueness for one active request per learner/lesson with a partial unique index. After a request is declined or withdrawn, the learner may submit a new request for the same lesson; the historical request remains available for audit.
 - Use idempotent submission semantics or a unique constraint to prevent duplicate requests from retries.
 
 ## UI requirements
@@ -80,6 +80,6 @@ A later, separately reviewed booking workflow must create a scheduled session, v
 - No automatic teacher approval or moderation bypass.
 - No staging migration or production change in this design stage.
 
-## Open product policy
+## Confirmed product policy
 
-Before implementing the migration, confirm whether declined/withdrawn requests may be resubmitted to the same lesson. Until then, the safe default is to allow only one request record per learner/lesson and provide a teacher/learner support path rather than silently creating duplicates.
+The learner may submit a new request for the same lesson after the previous request is declined or withdrawn. Keep prior requests as immutable history; enforce at most one pending request per learner/lesson with a partial unique index. Accepted requests are not resubmittable until a separate cancellation/closure policy is defined.
