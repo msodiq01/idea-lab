@@ -71,6 +71,14 @@
         card.append(make("b", "", request.lesson_title || "Dars"));
         card.append(make("p", "", "O‘quvchi: " + (request.learner_display_name || "O‘quvchi")));
         card.append(make("p", "", "Holat: " + (labels[request.status] || request.status)));
+        if (request.created_at) {
+          const created = new Date(request.created_at);
+          if (!Number.isNaN(created.getTime())) {
+            card.append(make("p", "", "Kelgan vaqt: " + new Intl.DateTimeFormat("uz-UZ", {
+              dateStyle: "medium", timeStyle: "short"
+            }).format(created)));
+          }
+        }
         if (request.learner_message) card.append(make("p", "", "O‘quvchi xabari: " + request.learner_message));
         if (request.teacher_response) card.append(make("p", "", "Sizning javobingiz: " + request.teacher_response));
         if (request.status === "pending") {
@@ -100,6 +108,13 @@
       return;
     }
     try {
+      if (!auth.getClient() && typeof auth.configure === "function") {
+        const setup = auth.configure(window.IDEALAB_CONFIG, window.supabase);
+        if (!setup || !setup.ok) {
+          showError("Ta’lim xizmati hozircha ulanmagan. Sahifani yangilang.");
+          return;
+        }
+      }
       const session = await auth.getSession();
       if (!session?.ok || !session.data?.session?.user?.id) {
         showError("So‘rovlarni ko‘rish uchun tizimga kiring.");
