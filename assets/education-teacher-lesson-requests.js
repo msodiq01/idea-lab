@@ -11,7 +11,7 @@
     if (value !== undefined && value !== null) node.textContent = String(value);
     return node;
   };
-  const labels = {pending:"Javob kutilmoqda",accepted:"Qabul qilingan",declined:"Rad etilgan",withdrawn:"O‘quvchi bekor qilgan"};
+  const labels = {pending:"Javob kutilmoqda",accepted:"Qabul qilingan",declined:"Rad etilgan",withdrawn:"O‘quvchi bekor qilgan"};\n  const formatTime = (value, timezone) => {\n    const date = new Date(value);\n    if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";\n    try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }\n    catch (_) { return date.toLocaleString("uz-UZ"); }\n  };
   let client = null;
   let busy = false;
 
@@ -21,6 +21,44 @@
     retry.type = "button";
     retry.addEventListener("click", load);
     list.replaceChildren(make("div", "empty", message), retry);
+  }
+
+  async function proposeTimes(request, button) {
+    if (busy) return;
+    const raw = window.prompt(
+      "O‘quvchiga 2–5 ta bo‘sh vaqtni kiriting. Har birini alohida qatorda yozing.\nMasalan: 2026-12-14T15:00",
+      ""
+    );
+    if (raw === null) return;
+    const values = raw.split(/[\\n,;]+/).map((value) => value.trim()).filter(Boolean);
+    if (values.length < 2 || values.length > 5) {
+      status.textContent = "Kamida 2 ta, ko‘pi bilan 5 ta vaqt kiriting.";
+      return;
+    }
+    const options = values.map((value) => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : {starts_at: date.toISOString()};
+    });
+    if (options.some((value) => !value) || new Set(options.map((value) => value.starts_at)).size !== options.length) {
+      status.textContent = "Sana-vaqtlarni tekshiring. Har bir vaqt alohida va to‘g‘ri formatda bo‘lsin.";
+      return;
+    }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    busy = true;
+    button.disabled = true;
+    button.textContent = "Vaqtlar yuborilmoqda…";
+    try {
+      const result = await client.rpc("idea_lab_teacher_propose_education_lesson_times", {
+        p_request_id: request.request_id, p_timezone: timezone, p_options: options
+      });
+      if (result?.error) throw result.error;
+      status.textContent = "Vaqt takliflari o‘quvchiga yuborildi.";
+      await load();
+    } catch (_) {
+      status.textContent = "Vaqtlar yuborilmadi. So‘rov holatini yangilab tekshiring.";
+      button.disabled = false;
+      button.textContent = "Bo‘sh vaqtlarni taklif qilish";
+    } finally { busy = false; }
   }
 
   async function decide(request, accept) {
