@@ -28,10 +28,10 @@ insert into idea_app.education_teacher_public_profiles(
   'Request Workflow Teacher','Algebra teacher.',array['uz'],'individual',5,true,'published',now(),now(),now());
 
 insert into idea_app.education_teacher_lessons(
- teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
+ id,teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
  delivery,duration_minutes,capacity,status,submitted_at,reviewed_at,reviewed_by,published_at
 ) values (
- 'a1000000-0000-4000-8000-000000000011','Algebra request lesson','mathematics',
+ 'c1000000-0000-4000-8000-000000000011','a1000000-0000-4000-8000-000000000011','Algebra request lesson','mathematics',
  'Practice algebra with a teacher.','A published lesson description long enough for the request workflow integration test.',
  'beginner','individual','online',45,null,'published',now(),now(),
  'a1000000-0000-4000-8000-000000000014',now()
@@ -72,7 +72,7 @@ do $$
 begin
  begin
   perform public.idea_lab_submit_education_lesson_request(
-   (select id from idea_app.education_teacher_lessons limit 1),'Hello'
+   'c1000000-0000-4000-8000-000000000011','Hello'
   );
   raise exception 'Anonymous request submission unexpectedly succeeded';
  exception when insufficient_privilege then null; end;
