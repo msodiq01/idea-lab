@@ -35,7 +35,7 @@ declare
 begin
  if not (select prosecdef from pg_proc where oid=catalogue) then
   raise exception 'Public lesson catalogue must use a narrow SECURITY DEFINER projection to keep teacher owner IDs private';
- end if
+ end if;
  if (select bool_or(prosecdef) from pg_proc where oid in (g,s,w,m,q,r)) then
   raise exception 'Education lesson moderation RPCs must use SECURITY INVOKER';
  end if;
