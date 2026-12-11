@@ -161,7 +161,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000008',true);
-do $
+do $$
 declare lesson_id uuid;
 begin
  select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id='71000000-0000-4000-8000-000000000007' and status='submitted' limit 1;
