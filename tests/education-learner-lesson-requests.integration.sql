@@ -130,7 +130,7 @@ begin
  begin
   perform public.idea_lab_decide_education_lesson_request(request_id,true,'Conflicting decision');
   raise exception 'Teacher was able to decide the same request twice';
- exception when no_data_found then null; end;
+ exception when sqlstate 'P0002' then null; end;
 end $$;
 
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000013',true);
