@@ -26,8 +26,17 @@
     try {
       result = await client.rpc("idea_lab_list_pending_education_teacher_profiles");
     } catch (_) {
-      status.textContent = "Serverga ulanib bo‘lmadi. Navbatni keyinroq qayta yuklang.";
-      list.replaceChildren(node("div", "empty", "Tarmoq xatosi sabab profil navbati ko‘rinmayapti."));
+      status.textContent = "Serverga ulanib bo‘lmadi. Navbatni qayta yuklash mumkin.";
+      const retry = node("button", "profile-secondary", "Qayta yuklash");
+      retry.type = "button";
+      retry.addEventListener("click", async () => {
+        retry.disabled = true;
+        await loadQueue();
+        retry.disabled = false;
+      });
+      const message = node("div", "empty", "Tarmoq xatosi sabab profil navbati ko‘rinmayapti.");
+      message.append(document.createElement("br"), retry);
+      list.replaceChildren(message);
       return;
     }
     if (result.error) {
