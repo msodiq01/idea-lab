@@ -44,3 +44,14 @@ test("moderator queue exposes a real retry button after a network failure", () =
   assert.match(script, /retry\.addEventListener\("click", async \(\) => \{/);
   assert.match(script, /await loadQueue\(\);/);
 });
+
+test("moderator queue offers retry for returned RPC errors as well as thrown errors", () => {
+  assert.match(script, /if \(result\.error\)[\s\S]*showRetry\("Navbatni yuklab bo‘lmadi/);
+  assert.match(script, /showRetry\("Ruxsat tekshiruvi bajarilmadi\.", init\)/);
+  assert.match(script, /if \(access\.data !== true\)[\s\S]*moderator vakolati berilmagan/);
+});
+
+test("moderator actions do not misreport backend failures as unmet publication requirements", () => {
+  assert.match(script, /Profilni nashrga chiqarib bo‘lmadi\. Shaxs tasdig‘i, kamida bitta nashr qilingan dars va server javobini tekshiring\./);
+  assert.match(script, /Qaror serverda saqlanmadi\. Ulanish, moderator ruxsati va profil holatini tekshiring\./);
+});
