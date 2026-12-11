@@ -113,7 +113,7 @@ begin
   raise exception 'Self-review attempt changed moderator-owned lesson';
  end if;
  select q.lesson_id into lesson_id from public.idea_lab_list_pending_education_teacher_lessons() q
- where q.teacher_user_id='71000000-0000-4000-8000-000000000007';
+ where q.teacher_user_id='71000000-0000-4000-8000-000000000007' and q.title='Algebra asoslari';
  if not public.idea_lab_review_education_teacher_lesson(lesson_id,false,'Iltimos, dars tavsifini aniqroq yozing.') then
   raise exception 'Moderator rejection action failed';
  end if;
@@ -145,7 +145,7 @@ select set_config('request.jwt.claim.sub','71000000-0000-4000-8000-000000000007'
 do $$
 declare lesson_id uuid;
 begin
- select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id=auth.uid();
+ select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id=auth.uid() and title='Algebra asoslari' and status='needs_changes';
  if not exists(
   select 1 from jsonb_array_elements(public.idea_lab_get_my_education_teacher_lessons()) lesson
   where lesson->>'id'=lesson_id::text and char_length(coalesce(lesson->>'moderation_note',''))>=5
@@ -164,7 +164,9 @@ select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000008'
 do $$
 declare lesson_id uuid;
 begin
- select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id='71000000-0000-4000-8000-000000000007' and status='submitted' limit 1;
+ if auth.uid()<>'81000000-0000-4000-8000-000000000008' then raise exception 'Wrong account context for cross-teacher withdrawal test'; end if;
+ select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id='71000000-0000-4000-8000-000000000007' and title='Algebra asoslari yangilandi' and status='submitted';
+ if lesson_id is null then raise exception 'Expected submitted lesson from the other teacher was not found'; end if;
  begin
   perform public.idea_lab_withdraw_my_education_teacher_lesson(lesson_id);
   raise exception 'A different teacher withdrew another teacher lesson';
