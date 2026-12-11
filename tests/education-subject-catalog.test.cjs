@@ -90,13 +90,13 @@ const publicTeacherEligibilityMigration = fs.readFileSync(
 );
 
 test("effective public lesson catalogue requires verified consented published teacher profiles", () => {
-  assert.match(publicTeacherEligibilityMigration, /education_teacher_is_public\\(p_teacher_user_id uuid\\)/i);
+  assert.match(publicTeacherEligibilityMigration, /education_teacher_is_public\(p_teacher_user_id uuid\)/i);
   for (const condition of ["publication_state = 'published'", "teacher_verified = true", "moderator_approved_at is not null", "teacher_consent_at is not null", "published_at is not null"]) {
     assert.ok(publicTeacherEligibilityMigration.includes(condition), "Missing public teacher condition: " + condition);
   }
-  assert.match(publicTeacherEligibilityMigration, /create policy education_teacher_lessons_public_published_read[\\s\\S]*?education_teacher_is_public\\(teacher_user_id\\)/i);
-  assert.match(publicTeacherEligibilityMigration, /create or replace function public\\.idea_lab_list_published_education_lessons[\\s\\S]*?security definer/i);
-  assert.match(publicTeacherEligibilityMigration, /'lesson_id',l\\.id[\\s\\S]*?'published_at',l\\.published_at/i);
+  assert.match(publicTeacherEligibilityMigration, /create policy education_teacher_lessons_public_published_read[\s\S]*?education_teacher_is_public\(teacher_user_id\)/i);
+  assert.match(publicTeacherEligibilityMigration, /create or replace function public\.idea_lab_list_published_education_lessons[\s\S]*?security definer/i);
+  assert.match(publicTeacherEligibilityMigration, /'lesson_id',l\.id[\s\S]*?'published_at',l\.published_at/i);
   assert.doesNotMatch(publicTeacherEligibilityMigration, /'teacher_user_id'|'moderation_note'|'reviewed_by'/i);
-  assert.match(publicTeacherEligibilityMigration, /revoke all on function idea_private\\.education_teacher_is_public\\(uuid\\)[\\s\\S]*?grant execute[\\s\\S]*?to anon, authenticated/i);
+  assert.match(publicTeacherEligibilityMigration, /revoke all on function idea_private\.education_teacher_is_public\(uuid\)[\s\S]*?grant execute[\s\S]*?to anon, authenticated/i);
 });
