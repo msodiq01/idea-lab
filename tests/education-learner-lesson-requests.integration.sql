@@ -123,7 +123,8 @@ begin
  if jsonb_array_length(rows)<>2 or rows->0->>'learner_display_name'<>'Learner One' then
    raise exception 'Teacher cannot see requests for own lessons with learner-safe display projection';
  end if;
- request_id:=(rows->0->>'request_id')::uuid;
+ select (item->>'request_id')::uuid into request_id
+ from jsonb_array_elements(rows) item where item->>'status'='pending' limit 1;
  decision:=public.idea_lab_decide_education_lesson_request(request_id,false,'Please choose another time.');
  if decision->>'status'<>'declined' then raise exception 'Teacher decline transition failed'; end if;
  begin
