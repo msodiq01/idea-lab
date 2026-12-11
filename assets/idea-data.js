@@ -352,6 +352,10 @@
       if (!isUuid(lessonId)) return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_LESSON_ID", "Dars identifikatori noto‘g‘ri."));
       return runPublicCommand("idea_lab_archive_my_education_teacher_lesson", { p_lesson_id: lessonId });
     },
+    withdrawEducationTeacherLesson(lessonId) {
+      if (!isUuid(lessonId)) return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_LESSON_ID", "Dars identifikatori noto‘g‘ri."));
+      return runPublicCommand("idea_lab_withdraw_my_education_teacher_lesson", { p_lesson_id: lessonId });
+    },
     submitEducationTeacherLesson(lessonId) {
       if (!isUuid(lessonId)) return Promise.resolve(fail("INVALID_EDUCATION_TEACHER_LESSON_ID", "Dars identifikatori noto‘g‘ri."));
       return runPublicCommand("idea_lab_submit_my_education_teacher_lesson", { p_lesson_id: lessonId });
