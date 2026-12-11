@@ -33,6 +33,19 @@
         error("So‘rovlar hozir yuklanmadi. Qayta urinib ko‘ring.");
         return;
       }
+      const activeByLesson = new Map();
+      result.data.forEach((request) => {
+        if (request.status === "pending" || request.status === "accepted") {
+          activeByLesson.set(request.lesson_id, request.status);
+        }
+      });
+      catalogue.querySelectorAll("[data-lesson-request]").forEach((button) => {
+        const activeStatus = activeByLesson.get(button.dataset.lessonRequest);
+        button.disabled = Boolean(activeStatus);
+        button.textContent = activeStatus === "pending" ? "So‘rov kutilmoqda"
+          : activeStatus === "accepted" ? "Ustoz qabul qilgan"
+            : "Ustozga so‘rov yuborish";
+      });
       list.replaceChildren();
       if (!result.data.length) {
         list.append(make("div", "empty", "Sizda hali dars so‘rovlari yo‘q."));
@@ -89,13 +102,19 @@
     const lessonId = button.dataset.lessonRequest;
     if (!lessonId) return;
     if (!window.confirm("Ustozga dars bo‘yicha so‘rov yuborasizmi? Bu amal joy band qilmaydi va pul yechmaydi.")) return;
+    const learnerMessage = window.prompt("Ustozga qisqa xabar qoldiring (ixtiyoriy, 600 belgigacha):", "");
+    if (learnerMessage === null) return;
+    if (learnerMessage.length > 600) {
+      status.textContent = "Xabar 600 belgidan oshmasligi kerak.";
+      return;
+    }
     busy = true;
     button.disabled = true;
     button.textContent = "Yuborilmoqda…";
     try {
       const response = await client.rpc("idea_lab_submit_education_lesson_request", {
         p_lesson_id: lessonId,
-        p_message: ""
+        p_message: learnerMessage
       });
       if (response?.error) throw response.error;
       button.textContent = "So‘rov yuborildi";
