@@ -10,7 +10,8 @@ insert into idea_app.education_profiles(
  user_id,role,display_name,subjects,experience_years,teaching_method,qualifications
 ) values
  ('71000000-0000-4000-8000-000000000007','teacher','Lesson Teacher',array['mathematics'],4,'Practice','Teaching qualification'),
- ('81000000-0000-4000-8000-000000000008','teacher','Other Teacher',array['mathematics'],2,'Practice','Teaching qualification');
+ ('81000000-0000-4000-8000-000000000008','teacher','Other Teacher',array['mathematics'],2,'Practice','Teaching qualification'),
+ ('91000000-0000-4000-8000-000000000009','teacher','Moderator Teacher',array['mathematics'],5,'Practice','Teaching qualification');
 
 do $$
 declare
@@ -32,7 +33,16 @@ begin
  if not (select relrowsecurity from pg_class where oid='idea_app.education_teacher_lessons'::regclass) then
   raise exception 'Lesson RLS must remain enabled';
  end if;
-end $$;
+end $;
+
+insert into idea_app.education_teacher_lessons(
+ teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
+ delivery,duration_minutes,capacity,status,submitted_at
+) values (
+ '91000000-0000-4000-8000-000000000009','Moderator own lesson','mathematics',
+ 'Lesson authored by moderator account.','This lesson belongs to the moderator and must never be reviewed by the same account.',
+ 'beginner','individual','online',45,null,'submitted',now()
+);
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','71000000-0000-4000-8000-000000000007',true);
@@ -75,8 +85,19 @@ declare queue_count integer; lesson_id uuid; public_lessons jsonb;
 begin
  if not public.idea_lab_is_education_moderator() then raise exception 'Moderator role was not detected'; end if;
  select count(*) into queue_count from public.idea_lab_list_pending_education_teacher_lessons();
- if queue_count<>2 then raise exception 'Moderator queue does not contain both submitted lessons'; end if;
- select q.lesson_id into lesson_id from public.idea_lab_list_pending_education_teacher_lessons() q limit 1;
+ if queue_count<>3 then raise exception 'Moderator queue does not contain all submitted lessons'; end if;
+ begin
+  update idea_app.education_teacher_lessons
+  set status='published',reviewed_at=now(),reviewed_by=auth.uid(),published_at=now()
+  where title='Moderator own lesson' and teacher_user_id=auth.uid();
+  raise exception 'Moderator reviewed their own lesson';
+ exception when sqlstate '42501' then null; end;
+ if not exists(select 1 from idea_app.education_teacher_lessons
+   where title='Moderator own lesson' and status='submitted') then
+  raise exception 'Self-review attempt changed moderator-owned lesson';
+ end if;
+ select q.lesson_id into lesson_id from public.idea_lab_list_pending_education_teacher_lessons() q
+ where q.teacher_user_id='71000000-0000-4000-8000-000000000007';
  if not public.idea_lab_review_education_teacher_lesson(lesson_id,false,'Iltimos, dars tavsifini aniqroq yozing.') then
   raise exception 'Moderator rejection action failed';
  end if;
@@ -87,8 +108,10 @@ begin
  if not exists(select 1 from idea_app.education_teacher_lessons where id=lesson_id and status='needs_changes' and char_length(moderation_note)>=5) then
   raise exception 'Moderator feedback was not stored';
  end if;
- if exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons()) then
-  raise exception 'Reviewed lessons remain in pending queue';
+ if (select count(*) from public.idea_lab_list_pending_education_teacher_lessons())<>1
+   or not exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons()
+     where teacher_user_id=auth.uid()) then
+  raise exception 'Only the moderator-owned lesson should remain in the queue after the self-review denial';
  end if;
  if not exists(select 1 from idea_app.education_teacher_lessons where title='Geometriya asoslari' and status='published' and published_at is not null) then
   raise exception 'Approved lesson was not published';
