@@ -21,6 +21,8 @@ test("public lesson cards expose request action and learner controller uses auth
   assert.match(requests, /idea_lab_submit_education_lesson_request/);
   assert.match(requests, /idea_lab_list_my_education_lesson_requests/);
   assert.match(requests, /idea_lab_withdraw_my_education_lesson_request/);
+  assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
+  assert.match(requests, /Yuborilgan:/);
   assert.match(requests, /Bu amal joy band qilmaydi va pul yechmaydi/);
   assert.match(requests, /textContent/);
   assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
@@ -33,6 +35,8 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.match(html, /education-teacher-lesson-requests\.js/);
   assert.match(requests, /idea_lab_list_teacher_education_lesson_requests/);
   assert.match(requests, /idea_lab_decide_education_lesson_request/);
+  assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
+  assert.match(requests, /Kelgan vaqt:/);
   assert.match(requests, /So‘rovni qabul qilish/);
   assert.match(requests, /Rad etish/);
   assert.match(requests, /textContent/);
