@@ -45,10 +45,8 @@
     card.append(meta);
     const teacherId = String(lesson.teacher_public_id || "");
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(teacherId)) {
-      const teacherLink = make("a", "subject-chip", "Ustoz: " + (lesson.teacher_display_name || "O‘qituvchi profilini ko‘rish"));
+      const teacherLink = make("a", "subject-chip lesson-teacher-link", "Ustoz: " + (lesson.teacher_display_name || "O‘qituvchi profilini ko‘rish"));
       teacherLink.href = "education-teacher.html?id=" + encodeURIComponent(teacherId);
-      teacherLink.style.display = "inline-flex";
-      teacherLink.style.marginTop = "10px";
       teacherLink.setAttribute("aria-label", "O‘qituvchi profilini ko‘rish: " + (lesson.teacher_display_name || "O‘qituvchi"));
       card.append(teacherLink);
     }
