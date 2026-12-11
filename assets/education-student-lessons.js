@@ -118,6 +118,11 @@
         teacher.href = "education-teacher.html?id=" + encodeURIComponent(teacherId);
         actions.append(teacher);
       }
+      const requestButton = make("button", "student-lesson-request-button", "Ustozga so‘rov yuborish");
+      requestButton.type = "button";
+      requestButton.dataset.lessonRequest = String(lesson.lesson_id || "");
+      requestButton.disabled = !requestButton.dataset.lessonRequest;
+      actions.append(requestButton);
       card.append(actions);
       list.append(card);
     });
