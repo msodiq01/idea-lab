@@ -25,10 +25,10 @@ begin
  if (select bool_or(prosecdef) from pg_proc where oid in (g,s,w,m,q,r)) then
   raise exception 'Education lesson moderation RPCs must use SECURITY INVOKER';
  end if;
- if exists(select 1 from pg_proc where oid in (g,s,m,q,r) and has_function_privilege('anon',oid,'EXECUTE')) then
+ if exists(select 1 from pg_proc where oid in (g,s,w,m,q,r) and has_function_privilege('anon',oid,'EXECUTE')) then
   raise exception 'Anonymous role must not execute lesson moderation RPCs';
  end if;
- if exists(select 1 from pg_proc where oid in (g,s,m,q,r) and not has_function_privilege('authenticated',oid,'EXECUTE')) then
+ if exists(select 1 from pg_proc where oid in (g,s,w,m,q,r) and not has_function_privilege('authenticated',oid,'EXECUTE')) then
   raise exception 'Authenticated role must execute lesson moderation RPCs';
  end if;
  if not (select relrowsecurity from pg_class where oid='idea_app.education_teacher_lessons'::regclass) then
@@ -161,8 +161,17 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000008',true);
-do $$
+do $
+declare lesson_id uuid;
 begin
+ select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id='71000000-0000-4000-8000-000000000007' and status='submitted' limit 1;
+ begin
+  perform public.idea_lab_withdraw_my_education_teacher_lesson(lesson_id);
+  raise exception 'A different teacher withdrew another teacher lesson';
+ exception when sqlstate 'P0002' then null; end;
+ if not exists(select 1 from idea_app.education_teacher_lessons where id=lesson_id and status='submitted') then
+  raise exception 'Unauthorized withdrawal changed another teacher lesson';
+ end if;
  if public.idea_lab_is_education_moderator() then raise exception 'Non-moderator received moderator access'; end if;
  if exists(select 1 from public.idea_lab_list_pending_education_teacher_lessons()) then
   raise exception 'Non-moderator received moderation queue data';
