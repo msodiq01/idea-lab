@@ -136,7 +136,8 @@ begin
     end if;
     if exists (
       select 1 from idea_app.education_lesson_sessions s
-      where (s.teacher_user_id=v_request.teacher_user_id or s.learner_user_id=v_request.learner_user_id)
+      where (s.teacher_user_id in (v_request.teacher_user_id,v_request.learner_user_id)
+        or s.learner_user_id in (v_request.teacher_user_id,v_request.learner_user_id))
         and s.starts_at < v_end and s.ends_at > v_start
     ) then
       raise exception using errcode='23P01',message='A proposed time conflicts with an existing scheduled lesson';
@@ -285,6 +286,8 @@ begin
   from idea_app.education_lesson_schedule_proposals p
   join idea_app.education_lesson_requests r on r.id=p.request_id
   where r.learner_user_id=v_user and p.status='pending'
+    and exists(select 1 from idea_app.education_lesson_schedule_options o
+      where o.id=p_option_id and o.proposal_id=p.id and o.status='offered')
   for update of p;
   if not found then
     raise exception using errcode='P0002',message='Pending time proposal not found';
@@ -303,7 +306,8 @@ begin
 
   if exists (
     select 1 from idea_app.education_lesson_sessions s
-    where (s.teacher_user_id=v_proposal.teacher_user_id or s.learner_user_id=v_proposal.learner_user_id)
+    where (s.teacher_user_id in (v_proposal.teacher_user_id,v_proposal.learner_user_id)
+        or s.learner_user_id in (v_proposal.teacher_user_id,v_proposal.learner_user_id))
       and s.starts_at < v_option.ends_at and s.ends_at > v_option.starts_at
   ) then
     raise exception using errcode='23P01',message='This time is no longer available because of a schedule conflict';
