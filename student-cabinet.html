@@ -65,7 +65,8 @@
       <a href="#student-subjects" id="studentSubjectsNav"><span class="ico">▦</span>Fanlarim</a>
       <a href="#learning-goal" id="studentGoalNav"><span class="ico">✧</span>O‘qish maqsadim</a>
       <a href="#student-free-trials-panel"><span class="ico">◉</span>Bepul sinov darslarim</a>
-      <a href="#student-lessons-panel" id="studentLessonsNav"><span class="ico">▶</span>Ochiq darslar</a>
+      <a href="#student-lesson-requests-panel"><span class="ico">✉</span>Mening so‘rovlarim</a>
+       <a href="#student-lessons-panel" id="studentLessonsNav"><span class="ico">▶</span>Ochiq darslar</a>
       <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
       <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
     </nav></aside>
@@ -115,6 +116,12 @@
         </div>
         <p class="status" id="student-lessons-status" role="status" aria-live="polite">Ochiq darslar yuklanmoqda…</p>
         <div id="student-lessons-list" class="student-lessons-grid"><div class="empty">Darslar yuklanmoqda…</div></div>
+      </article>
+      <article class="panel" id="student-lesson-requests-panel" aria-labelledby="student-lesson-requests-title">
+        <div class="head"><h2 id="student-lesson-requests-title">Mening dars so‘rovlarim</h2><span class="tag">Ustoz javobi</span></div>
+        <p class="muted">So‘rov yuborish joyni band qilmaydi va IDEA COIN yechmaydi. Ustoz javob bergach, holat shu yerda ko‘rinadi.</p>
+        <p class="status" id="student-lesson-requests-status" role="status" aria-live="polite">So‘rovlar yuklanmoqda…</p>
+        <div id="student-lesson-requests-list" class="student-free-trials-list"><div class="empty">Ma’lumot yuklanmoqda…</div></div>
       </article>
       <article class="panel" id="student-free-trials-panel" aria-labelledby="student-free-trials-title">
         <div class="head"><h2 id="student-free-trials-title">Bepul sinov darslarim</h2><span class="tag">Bronlarim</span></div>
@@ -274,6 +281,7 @@
 </script>
 <script src="assets/education-student-free-trials.js"></script>
 <script src="assets/education-student-lessons.js"></script>
+<script src="assets/education-student-lesson-requests.js"></script>
 <script src="assets/idea-shell.js"></script>
 </body>
 </html>
