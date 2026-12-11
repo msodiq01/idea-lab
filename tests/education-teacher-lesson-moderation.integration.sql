@@ -33,7 +33,7 @@ begin
  if not (select relrowsecurity from pg_class where oid='idea_app.education_teacher_lessons'::regclass) then
   raise exception 'Lesson RLS must remain enabled';
  end if;
-end $;
+end $$;
 
 insert into idea_app.education_teacher_lessons(
  teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
