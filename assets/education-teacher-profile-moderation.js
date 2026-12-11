@@ -15,6 +15,19 @@
   let client = null;
   let busy = false;
 
+  function showRetry(message, action) {
+    const retry = node("button", "profile-secondary", "Qayta yuklash");
+    retry.type = "button";
+    retry.addEventListener("click", async () => {
+      retry.disabled = true;
+      await action();
+      if (retry.isConnected) retry.disabled = false;
+    });
+    const box = node("div", "empty", message);
+    box.append(document.createElement("br"), retry);
+    list.replaceChildren(box);
+  }
+
   function addField(card, label, value) {
     card.append(node("p", "subject-hint", label + ": " + (value || "Ko‘rsatilmagan")));
   }
@@ -27,21 +40,12 @@
       result = await client.rpc("idea_lab_list_pending_education_teacher_profiles");
     } catch (_) {
       status.textContent = "Serverga ulanib bo‘lmadi. Navbatni qayta yuklash mumkin.";
-      const retry = node("button", "profile-secondary", "Qayta yuklash");
-      retry.type = "button";
-      retry.addEventListener("click", async () => {
-        retry.disabled = true;
-        await loadQueue();
-        retry.disabled = false;
-      });
-      const message = node("div", "empty", "Tarmoq xatosi sabab profil navbati ko‘rinmayapti.");
-      message.append(document.createElement("br"), retry);
-      list.replaceChildren(message);
+      showRetry("Profil navbati tarmoq xatosi sabab yuklanmadi.", loadQueue);
       return;
     }
     if (result.error) {
-      status.textContent = "Profil tekshiruv navbati uchun moderator ruxsati talab qilinadi.";
-      list.replaceChildren(node("div", "empty", "Moderator navbati mavjud emas."));
+      status.textContent = "Profil navbati serverdan yuklanmadi. Ulanishni tekshirib, qayta urinib ko‘ring.";
+      showRetry("Navbatni yuklab bo‘lmadi. Agar xato takrorlansa, server ruxsatlarini tekshirish kerak.", loadQueue);
       return;
     }
     const profiles = Array.isArray(result.data) ? result.data : [];
@@ -77,7 +81,7 @@
               p_public_id: profile.public_id
             });
             if (response.error) {
-              status.textContent = "Profil tasdiqlangan, ammo nashr shartlari hali bajarilmagan: shaxs tasdig‘i va kamida bitta nashr qilingan dars talab etiladi.";
+              status.textContent = "Profilni nashrga chiqarib bo‘lmadi. Shaxs tasdig‘i, kamida bitta nashr qilingan dars va server javobini tekshiring.";
               publish.disabled = false;
               return;
             }
@@ -136,7 +140,7 @@
         p_note: note
       });
       if (result.error) {
-        status.textContent = "Qarorni saqlab bo‘lmadi. Moderator ruxsati va profil holatini tekshiring.";
+        status.textContent = "Qaror serverda saqlanmadi. Ulanish, moderator ruxsati va profil holatini tekshiring.";
         button.disabled = false;
         return;
       }
@@ -163,8 +167,14 @@
     const access = window.IDEALAB_DATA &&
       typeof window.IDEALAB_DATA.isEducationModerator === "function"
       ? await window.IDEALAB_DATA.isEducationModerator() : null;
-    if (!access || !access.ok || access.data !== true) {
+    if (!access || !access.ok) {
+      status.textContent = "Moderator ruxsatini serverdan tekshirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.";
+      showRetry("Ruxsat tekshiruvi bajarilmadi. Qayta urinib ko‘ring.", init);
+      return;
+    }
+    if (access.data !== true) {
       status.textContent = "Bu sahifa faqat vakolatli ta’lim moderatorlari uchun. Moderator ruxsati bo‘lmasa, tekshiruv navbati ochilmaydi.";
+      list.replaceChildren(node("div", "empty", "Sizga moderator vakolati berilmagan."));
       return;
     }
     const auth = window.IDEALAB_AUTH;
@@ -178,6 +188,7 @@
   }
 
   init().catch(() => {
-    status.textContent = "O‘qituvchi profillari tekshiruv navbatini yuklashda xatolik yuz berdi.";
+    status.textContent = "Moderator markazini yuklashda xatolik yuz berdi. Qayta urinib ko‘ring.";
+    showRetry("Sahifa ma’lumotlarini yuklab bo‘lmadi.", init);
   });
 })();
