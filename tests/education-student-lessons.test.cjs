@@ -22,9 +22,11 @@ test("student cabinet exposes an enabled public lesson discovery section", () =>
 });
 
 test("student lesson catalogue requires an authenticated session before loading", () => {
-  const session = source.indexOf("await auth.getSession()");
-  const rpc = source.indexOf('client.rpc("idea_lab_list_published_education_lessons"');
-  assert.ok(session >= 0 && rpc > session);
+  const init = source.slice(source.indexOf("async function init()"));
+  const session = init.indexOf("await auth.getSession()");
+  const load = init.indexOf("await loadLessons()");
+  assert.ok(session >= 0 && load > session, "RPC loader must only run after session validation");
+  assert.match(source, /client\.rpc\("idea_lab_list_published_education_lessons"/);
   assert.match(source, /window\.location\.replace\("auth\.html\?next="/);
   assert.match(source, /auth\.getClient\(\)/);
 });
