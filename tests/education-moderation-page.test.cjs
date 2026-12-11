@@ -37,3 +37,10 @@ test("moderation page and script parse", () => {
   ));
   assert.doesNotThrow(() => new vm.Script(script, { filename: "education-teacher-profile-moderation.js" }));
 });
+
+test("moderator queue exposes a real retry button after a network failure", () => {
+  assert.match(script, /Serverga ulanib bo‘lmadi\. Navbatni qayta yuklash mumkin\./);
+  assert.match(script, /node\("button", "profile-secondary", "Qayta yuklash"\)/);
+  assert.match(script, /retry\.addEventListener\("click", async \(\) => \{/);
+  assert.match(script, /await loadQueue\(\);/);
+});
