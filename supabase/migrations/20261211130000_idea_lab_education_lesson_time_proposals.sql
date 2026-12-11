@@ -119,6 +119,8 @@ begin
     raise exception using errcode='P0002',message='Published lesson is unavailable';
   end if;
 
+  -- Lock each participant identity, not the participant pair. This serializes
+  -- overlapping bookings even when one teacher has different learners.
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(least(v_request.teacher_user_id::text,v_request.learner_user_id::text),0));
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(greatest(v_request.teacher_user_id::text,v_request.learner_user_id::text),0));
 
@@ -303,6 +305,7 @@ begin
     raise exception using errcode='P0002',message='Offered time option not found';
   end if;
 
+  -- Same participant-scoped lock order as proposal creation.
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(least(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(greatest(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
 
