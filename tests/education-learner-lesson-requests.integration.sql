@@ -177,7 +177,7 @@ end $$;
 
 -- This request workflow must not create trial bookings, wallet movements, or lesson sessions.
 reset role;
-do $
+do $$
 begin
  if exists(select 1 from idea_app.education_free_trial_bookings
    where learner_user_id in ('a1000000-0000-4000-8000-000000000012','a1000000-0000-4000-8000-000000000013')) then
