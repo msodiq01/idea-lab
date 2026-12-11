@@ -141,7 +141,7 @@ begin
  if not public.idea_lab_withdraw_my_education_teacher_public_profile() then
    raise exception 'Teacher could not withdraw public profile';
  end if;
-end $;
+end $$;
 
 reset role;
 do $audit_check$
