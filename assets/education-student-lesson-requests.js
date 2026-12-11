@@ -13,7 +13,12 @@
     return node;
   };
   const labels = {pending:"Ustoz javobi kutilmoqda",accepted:"Ustoz qabul qildi",declined:"Ustoz rad etdi",withdrawn:"Bekor qilingan"};
-  const formatTime = (value, timezone) => {\n    const date = new Date(value);\n    if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";\n    try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }\n    catch (_) { return date.toLocaleString("uz-UZ"); }\n  };
+  const formatTime = (value, timezone) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";
+    try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }
+    catch (_) { return date.toLocaleString("uz-UZ"); }
+  };
   let client = null;
   let busy = false;
 
