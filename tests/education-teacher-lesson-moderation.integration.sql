@@ -165,8 +165,11 @@ do $$
 declare lesson_id uuid;
 begin
  if auth.uid()<>'81000000-0000-4000-8000-000000000008' then raise exception 'Wrong account context for cross-teacher withdrawal test'; end if;
- select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id='71000000-0000-4000-8000-000000000007' and title='Algebra asoslari yangilandi' and status='submitted';
- if lesson_id is null then raise exception 'Expected submitted lesson from the other teacher was not found'; end if;
+ select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id='71000000-0000-4000-8000-000000000007' and title='Algebra asoslari yangilandi';
+ if lesson_id is null then raise exception 'Expected edited lesson from the other teacher was not found'; end if;
+ if not exists(select 1 from idea_app.education_teacher_lessons where id=lesson_id and status='submitted') then
+  raise exception 'Other teacher lesson is not submitted before cross-account withdrawal';
+ end if;
  begin
   perform public.idea_lab_withdraw_my_education_teacher_lesson(lesson_id);
   raise exception 'A different teacher withdrew another teacher lesson';
