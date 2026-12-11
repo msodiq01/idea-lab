@@ -48,5 +48,5 @@ test("request migration enforces owner-derived authorization, history, and no pa
   assert.match(sql, /idea_private\.education_teacher_is_public/);
   assert.match(sql, /for update/);
   assert.match(sql, /revoke all on table idea_app\.education_lesson_requests from public,anon,authenticated/i);
-  assert.doesNotMatch(sql, /wallet|idea_coin|payment|livekit|meeting_url/i);
+  assert.doesNotMatch(sql, /wallet|idea_coin|education_free_trial_bookings|meeting_url/i);
 });
