@@ -68,6 +68,42 @@
         }
         if (request.teacher_response) info.append(make("small", "", "Ustoz javobi: " + request.teacher_response));
         card.append(info);
+        const proposal = request.schedule_proposal;
+        const session = request.scheduled_session;
+        const formatTime = (value, timezone) => {
+          const date = new Date(value);
+          if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";
+          try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }
+          catch (_) { return date.toLocaleString("uz-UZ"); }
+        };
+        if (session) {
+          card.append(make("p", "student-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone)));
+        } else if (proposal && proposal.status === "pending") {
+          card.append(make("p", "", "Ustoz taklif qilgan vaqtlar — bittasini tanlang:"));
+          (Array.isArray(proposal.options) ? proposal.options : []).filter((option) => option.status === "offered").forEach((option) => {
+            const choose = make("button", "student-lesson-request-button", "Tanlash: " + formatTime(option.starts_at, proposal.timezone));
+            choose.type = "button";
+            choose.addEventListener("click", async () => {
+              if (busy || !window.confirm("Shu vaqtni tanlab dars jadvalini yaratamizmi?")) return;
+              busy = true;
+              choose.disabled = true;
+              choose.textContent = "Jadval yaratilmoqda…";
+              try {
+                const response = await client.rpc("idea_lab_choose_education_lesson_time", {p_option_id: option.option_id});
+                if (response?.error) throw response.error;
+                status.textContent = "Tanlangan vaqt tasdiqlandi va dars jadvalga qo‘shildi.";
+                await load();
+              } catch (_) {
+                status.textContent = "Bu vaqt tanlanmadi. Jadvalni yangilab, boshqa vaqtni tekshiring.";
+                choose.disabled = false;
+                choose.textContent = "Tanlash: " + formatTime(option.starts_at, proposal.timezone);
+              } finally { busy = false; }
+            });
+            card.append(choose);
+          });
+        } else if (request.status === "accepted") {
+          card.append(make("small", "", "Ustoz bo‘sh vaqtlarini taklif qilishi kutilmoqda."));
+        }
         if (request.status === "pending") {
           const withdraw = make("button", "", "So‘rovni bekor qilish");
           withdraw.type = "button";
