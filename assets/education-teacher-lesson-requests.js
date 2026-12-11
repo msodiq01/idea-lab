@@ -30,7 +30,7 @@
       ""
     );
     if (raw === null) return;
-    const values = raw.split(/[\\n,;]+/).map((value) => value.trim()).filter(Boolean);
+    const values = raw.split(/[\n,;]+/).map((value) => value.trim()).filter(Boolean);
     if (values.length < 2 || values.length > 5) {
       status.textContent = "Kamida 2 ta, ko‘pi bilan 5 ta vaqt kiriting.";
       return;
@@ -119,6 +119,28 @@
         }
         if (request.learner_message) card.append(make("p", "", "O‘quvchi xabari: " + request.learner_message));
         if (request.teacher_response) card.append(make("p", "", "Sizning javobingiz: " + request.teacher_response));
+        const proposal = request.schedule_proposal;
+        const session = request.scheduled_session;
+        const formatTime = (value, timezone) => {
+          const date = new Date(value);
+          if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";
+          try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }
+          catch (_) { return date.toLocaleString("uz-UZ"); }
+        };
+        if (session) {
+          card.append(make("p", "teacher-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone)));
+        } else if (proposal && proposal.status === "pending") {
+          card.append(make("p", "", "Vaqt takliflari yuborildi. O‘quvchi tanlashi kutilmoqda."));
+          (Array.isArray(proposal.options) ? proposal.options : []).forEach((option) => {
+            card.append(make("small", "", formatTime(option.starts_at, proposal.timezone)));
+          });
+        }
+        if (request.status === "accepted" && !proposal) {
+          const propose = make("button", "profile-primary", "Bo‘sh vaqtlarni taklif qilish");
+          propose.type = "button";
+          propose.addEventListener("click", () => proposeTimes(request, propose));
+          card.append(propose);
+        }
         if (request.status === "pending") {
           const actions = make("div", "profile-actions");
           const accept = make("button", "profile-primary", "So‘rovni qabul qilish");
