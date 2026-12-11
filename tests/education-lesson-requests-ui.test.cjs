@@ -23,6 +23,9 @@ test("public lesson cards expose request action and learner controller uses auth
   assert.match(requests, /idea_lab_withdraw_my_education_lesson_request/);
   assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
   assert.match(requests, /Yuborilgan:/);
+  assert.match(requests, /p_message: learnerMessage/);
+  assert.match(requests, /activeByLesson/);
+  assert.match(requests, /So‘rov kutilmoqda/);
   assert.match(requests, /Bu amal joy band qilmaydi va pul yechmaydi/);
   assert.match(requests, /textContent/);
   assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
