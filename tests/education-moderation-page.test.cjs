@@ -47,7 +47,7 @@ test("moderator queue exposes a real retry button after a network failure", () =
 
 test("moderator queue offers retry for returned RPC errors as well as thrown errors", () => {
   assert.match(script, /if \(result\.error\)[\s\S]*showRetry\("Navbatni yuklab bo‘lmadi/);
-  assert.match(script, /showRetry\("Ruxsat tekshiruvi bajarilmadi\.", init\)/);
+  assert.match(script, /showRetry\("Ruxsat tekshiruvi bajarilmadi\. Qayta urinib ko‘ring\.", init\)/);
   assert.match(script, /if \(access\.data !== true\)[\s\S]*moderator vakolati berilmagan/);
 });
 
