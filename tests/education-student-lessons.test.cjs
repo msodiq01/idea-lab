@@ -69,6 +69,6 @@ test("student lesson catalogue matches saved profile subjects without claiming A
   assert.match(source, /getEducationStudentProfile\(\)/);
   assert.match(source, /new Set\(profile\.data\.subjects\)/);
   assert.match(source, /studentSubjects\.has\(lesson\.subject_slug\)/);
-  assert.match(source, /Fanlarimga mos/);
-  assert.match(source, /Barcha darslar/);
+  assert.match(html, /Fanlarimga mos/);
+  assert.match(html, /Barcha darslar/);
 });
