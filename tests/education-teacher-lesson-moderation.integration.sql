@@ -45,6 +45,16 @@ insert into idea_app.education_teacher_lessons(
  'beginner','individual','online',45,null,'submitted',now()
 );
 
+insert into idea_app.education_teacher_lessons(
+ id,teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
+ delivery,duration_minutes,capacity,status,submitted_at
+) values (
+ 'a1000000-0000-4000-8000-000000000001','71000000-0000-4000-8000-000000000007',
+ 'Cross account withdrawal guard','mathematics','Fixture lesson for owner isolation.',
+ 'A fixed identifier is used to verify that another authenticated teacher cannot withdraw this submission.',
+ 'beginner','individual','online',45,null,'submitted',now()
+);
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub','71000000-0000-4000-8000-000000000007',true);
 do $$
@@ -165,11 +175,7 @@ do $$
 declare lesson_id uuid;
 begin
  if auth.uid()<>'81000000-0000-4000-8000-000000000008' then raise exception 'Wrong account context for cross-teacher withdrawal test'; end if;
- select id into lesson_id from idea_app.education_teacher_lessons where teacher_user_id='71000000-0000-4000-8000-000000000007' and title='Algebra asoslari yangilandi';
- if lesson_id is null then raise exception 'Expected edited lesson from the other teacher was not found'; end if;
- if not exists(select 1 from idea_app.education_teacher_lessons where id=lesson_id and status='submitted') then
-  raise exception 'Other teacher lesson is not submitted before cross-account withdrawal';
- end if;
+ lesson_id:='a1000000-0000-4000-8000-000000000001';
  begin
   perform public.idea_lab_withdraw_my_education_teacher_lesson(lesson_id);
   raise exception 'A different teacher withdrew another teacher lesson';
@@ -183,6 +189,12 @@ begin
  end if;
 end $$;
 reset role;
+do $
+begin
+ if not exists(select 1 from idea_app.education_teacher_lessons where id='a1000000-0000-4000-8000-000000000001' and status='submitted') then
+  raise exception 'Unauthorized cross-account withdrawal changed the protected lesson';
+ end if;
+end $;
 set local role anon;
 do $$
 declare public_lessons jsonb;
