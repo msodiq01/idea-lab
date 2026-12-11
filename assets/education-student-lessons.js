@@ -5,6 +5,9 @@
   const status = document.getElementById("student-lessons-status");
   const list = document.getElementById("student-lessons-list");
   const search = document.getElementById("student-lesson-search");
+  const filters = document.getElementById("student-lesson-filters");
+  const matchedFilter = document.getElementById("student-matched-filter");
+  const allFilter = document.getElementById("student-all-filter");
   if (!status || !list || !search) return;
 
   const make = (tag, className, value) => {
@@ -16,6 +19,8 @@
 
   let client = null;
   let lessons = [];
+  let studentSubjects = new Set();
+  let activeFilter = "matched";
 
   const labels = {
     beginner: "Boshlang‘ich",
@@ -42,18 +47,43 @@
     status.textContent = "Darslar katalogi bilan bog‘lanishda xatolik yuz berdi.";
   }
 
+  function updateFilterButtons() {
+    if (!filters || !matchedFilter || !allFilter) return;
+    filters.hidden = studentSubjects.size === 0;
+    matchedFilter.setAttribute("aria-pressed", String(activeFilter === "matched"));
+    allFilter.setAttribute("aria-pressed", String(activeFilter === "all"));
+  }
+
   function render() {
     const term = search.value.trim().toLocaleLowerCase("uz");
-    const filtered = lessons.filter((lesson) => [
+    const searched = lessons.filter((lesson) => [
       lesson.title, lesson.summary, lesson.description, lesson.subject_slug,
       lesson.teacher_display_name
     ].some((value) => String(value || "").toLocaleLowerCase("uz").includes(term)));
+    const filtered = activeFilter === "matched" && studentSubjects.size
+      ? searched.filter((lesson) => studentSubjects.has(lesson.subject_slug))
+      : searched;
 
     list.replaceChildren();
     if (!filtered.length) {
-      list.append(make("div", "empty", lessons.length
-        ? "Qidiruvingiz bo‘yicha dars topilmadi."
-        : "Hozircha nashrga tasdiqlangan ochiq darslar mavjud emas."));
+      const empty = make("div", "empty", searched.length && activeFilter === "matched"
+        ? "Siz tanlagan fanlar bo‘yicha hozircha ochiq dars topilmadi."
+        : lessons.length ? "Qidiruvingiz bo‘yicha dars topilmadi."
+          : "Hozircha nashrga tasdiqlangan ochiq darslar mavjud emas.");
+      list.append(empty);
+      if (searched.length && activeFilter === "matched") {
+        const all = make("button", "student-lesson-retry", "Barcha darslarni ko‘rish");
+        all.type = "button";
+        all.addEventListener("click", () => {
+          activeFilter = "all";
+          updateFilterButtons();
+          render();
+        });
+        list.append(all);
+      }
+      status.textContent = searched.length && activeFilter === "matched"
+        ? "Tanlangan fanlaringizga mos dars hozircha yo‘q."
+        : "Mos dars topilmadi.";
       return;
     }
 
@@ -62,6 +92,9 @@
       card.append(make("h3", "", lesson.title || "Ochiq dars"));
       card.append(make("p", "", lesson.summary || "Dars haqida qisqa ma’lumot kiritilmagan."));
       const meta = make("div", "student-lesson-meta");
+      if (studentSubjects.has(lesson.subject_slug)) {
+        meta.append(make("span", "", "Siz tanlagan fan"));
+      }
       [
         lesson.subject_slug,
         labels[lesson.level] || lesson.level,
@@ -88,7 +121,8 @@
       card.append(actions);
       list.append(card);
     });
-    status.textContent = filtered.length + " ta dars ko‘rsatilmoqda.";
+    status.textContent = filtered.length + " ta dars ko‘rsatilmoqda." +
+      (activeFilter === "matched" && studentSubjects.size ? " · fanlaringizga mos" : "");
   }
 
   async function loadLessons() {
@@ -108,6 +142,20 @@
         typeof lesson.teacher_display_name === "string" &&
         typeof lesson.teacher_public_id === "string"
       );
+      try {
+        const profile = await window.IDEALAB_DATA.getEducationStudentProfile();
+        if (profile && profile.ok && profile.data && Array.isArray(profile.data.subjects)) {
+          studentSubjects = new Set(profile.data.subjects);
+        }
+      } catch (_) {
+        studentSubjects = new Set();
+      }
+      if (!lessons.some((lesson) => studentSubjects.has(lesson.subject_slug))) {
+        activeFilter = "all";
+      } else {
+        activeFilter = "matched";
+      }
+      updateFilterButtons();
       render();
       if (!lessons.length) status.textContent = "Hozircha tasdiqlangan ochiq darslar yo‘q.";
     } catch (_) {
@@ -155,5 +203,15 @@
   }
 
   search.addEventListener("input", render);
+  if (matchedFilter) matchedFilter.addEventListener("click", () => {
+    activeFilter = "matched";
+    updateFilterButtons();
+    render();
+  });
+  if (allFilter) allFilter.addEventListener("click", () => {
+    activeFilter = "all";
+    updateFilterButtons();
+    render();
+  });
   init();
 })();
