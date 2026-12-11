@@ -100,3 +100,21 @@ test("effective public lesson catalogue requires verified consented published te
   assert.doesNotMatch(publicTeacherEligibilityMigration, /'teacher_user_id'|'moderation_note'|'reviewed_by'/i);
   assert.match(publicTeacherEligibilityMigration, /revoke all on function idea_private\.education_teacher_is_public\(uuid\)[\s\S]*?grant execute[\s\S]*?to anon, authenticated/i);
 });
+
+const lessonTeacherLinksMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261211110000_idea_lab_education_catalogue_teacher_links.sql"), "utf8"
+);
+
+test("public lesson cards include a safe link to the approved public teacher profile", () => {
+  assert.match(lessonTeacherLinksMigration, /profile\.public_id as teacher_public_id/i);
+  assert.match(lessonTeacherLinksMigration, /profile\.display_name as teacher_display_name/i);
+  assert.match(lessonTeacherLinksMigration, /join idea_app\.education_teacher_public_profiles profile/i);
+  assert.match(lessonTeacherLinksMigration, /idea_private\.education_teacher_is_public\(lesson\.teacher_user_id\)/i);
+  assert.match(lessonTeacherLinksMigration, /'teacher_public_id', l\.teacher_public_id/i);
+  assert.match(lessonTeacherLinksMigration, /'teacher_display_name', l\.teacher_display_name/i);
+  assert.doesNotMatch(lessonTeacherLinksMigration, /'teacher_user_id'|'moderation_note'|'reviewed_by'/i);
+  assert.match(client, /teacher_public_id/);
+  assert.match(client, /education-teacher\.html\?id=/);
+  assert.match(client, /teacher_display_name/);
+  assert.match(page, /lesson-teacher-link:focus-visible/);
+});
