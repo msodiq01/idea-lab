@@ -45,6 +45,14 @@
         info.append(make("b", "", request.lesson_title || "Dars"));
         info.append(make("small", "", "Ustoz: " + (request.teacher_display_name || "Ustoz")));
         info.append(make("small", "", labels[request.status] || request.status));
+        if (request.created_at) {
+          const created = new Date(request.created_at);
+          if (!Number.isNaN(created.getTime())) {
+            info.append(make("small", "", "Yuborilgan: " + new Intl.DateTimeFormat("uz-UZ", {
+              dateStyle: "medium", timeStyle: "short"
+            }).format(created)));
+          }
+        }
         if (request.teacher_response) info.append(make("small", "", "Ustoz javobi: " + request.teacher_response));
         card.append(info);
         if (request.status === "pending") {
@@ -112,6 +120,13 @@
       return;
     }
     try {
+      if (!auth.getClient() && typeof auth.configure === "function") {
+        const setup = auth.configure(window.IDEALAB_CONFIG, window.supabase);
+        if (!setup || !setup.ok) {
+          error("Ta’lim xizmati hozircha ulanmagan. Sahifani yangilang.");
+          return;
+        }
+      }
       const session = await auth.getSession();
       if (!session?.ok || !session.data?.session?.user?.id) {
         error("So‘rov yuborish uchun tizimga kiring.");
