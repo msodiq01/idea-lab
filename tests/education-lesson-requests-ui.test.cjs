@@ -63,7 +63,13 @@ test("teacher offers multiple time options and learner chooses one before a sess
   const student = read("assets/education-student-lesson-requests.js");
   const migration = read("supabase/migrations/20261211130000_idea_lab_education_lesson_time_proposals.sql");
   assert.match(teacher, /idea_lab_teacher_propose_education_lesson_times/);
-  assert.match(teacher, /2–5 ta bo‘sh vaqt/);
+  assert.match(teacher, /type = "datetime-local"/);
+  assert.match(teacher, /Vaqt mintaqasi:/);
+  assert.match(teacher, /rows.length >= 5/);
+  assert.match(teacher, /rows.length <= 2/);
+  assert.match(teacher, /new Set\(options.map\(\(value\) => value.starts_at\)\)/);
+  assert.match(teacher, /Takliflarni yuborish/);
+  assert.doesNotMatch(teacher, /Masalan: 2026-12-14T15:00/);
   assert.match(student, /idea_lab_choose_education_lesson_time/);
   assert.match(student, /Tanlash:/);
   assert.match(migration, /education_lesson_schedule_proposals/);
