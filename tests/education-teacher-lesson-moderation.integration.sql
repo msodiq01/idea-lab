@@ -13,6 +13,16 @@ insert into idea_app.education_profiles(
  ('81000000-0000-4000-8000-000000000008','teacher','Other Teacher',array['mathematics'],2,'Practice','Teaching qualification'),
  ('91000000-0000-4000-8000-000000000009','teacher','Moderator Teacher',array['mathematics'],5,'Practice','Teaching qualification');
 
+insert into idea_app.education_teacher_public_profiles(
+ public_id,user_id,display_name,biography,teaching_languages,lesson_format,experience_years,
+ teacher_verified,publication_state,moderator_approved_at,teacher_consent_at,published_at
+) values (
+ 'a1000000-0000-4000-8000-000000000002',
+ '71000000-0000-4000-8000-000000000007',
+ 'Lesson Teacher','Public lesson catalogue test profile.',array['uz'],
+ 'individual',4,true,'published',now(),now(),now()
+);
+
 do $$
 declare
  g oid := 'public.idea_lab_get_my_education_teacher_lessons()'::regprocedure;
