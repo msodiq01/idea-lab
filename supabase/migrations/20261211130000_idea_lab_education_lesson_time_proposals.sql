@@ -92,9 +92,11 @@ begin
     raise exception using errcode='28000',message='Authentication required';
   end if;
   if p_request_id is null or p_timezone is null or char_length(p_timezone)>100
-     or jsonb_typeof(p_options) <> 'array'
-     or jsonb_array_length(p_options) not between 2 and 5
+     or p_options is null or jsonb_typeof(p_options) is distinct from 'array'
      or not exists(select 1 from pg_catalog.pg_timezone_names z where z.name=p_timezone) then
+    raise exception using errcode='22023',message='Provide a valid timezone and 2 to 5 time options';
+  end if;
+  if jsonb_array_length(p_options) not between 2 and 5 then
     raise exception using errcode='22023',message='Provide a valid timezone and 2 to 5 time options';
   end if;
 
