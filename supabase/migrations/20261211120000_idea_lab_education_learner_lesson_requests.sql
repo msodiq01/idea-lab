@@ -39,6 +39,33 @@ create table if not exists idea_app.education_lesson_requests (
     )
 );
 
+
+-- Preserve the teacher's display name on each request so learner history remains
+-- readable after the teacher withdraws or edits the public profile.
+create or replace function idea_app.capture_education_lesson_request_teacher_name()
+returns trigger
+language plpgsql
+security definer
+set search_path=''
+as $function$
+begin
+  if new.teacher_display_name_snapshot = '' then
+    select p.display_name into new.teacher_display_name_snapshot
+    from idea_app.education_teacher_public_profiles p
+    where p.user_id=new.teacher_user_id;
+  end if;
+  if new.teacher_display_name_snapshot is null or new.teacher_display_name_snapshot = '' then
+    raise exception using errcode='23502',message='Teacher display name snapshot is required';
+  end if;
+  return new;
+end;
+$function$;
+revoke all on function idea_app.capture_education_lesson_request_teacher_name() from public,anon,authenticated;
+drop trigger if exists education_lesson_request_teacher_name_snapshot on idea_app.education_lesson_requests;
+create trigger education_lesson_request_teacher_name_snapshot
+before insert on idea_app.education_lesson_requests
+for each row execute function idea_app.capture_education_lesson_request_teacher_name();
+
 create unique index if not exists education_lesson_requests_one_pending_uidx
   on idea_app.education_lesson_requests(learner_user_id,lesson_id)
   where status='pending';
@@ -130,7 +157,7 @@ begin
   end if;
   select coalesce(jsonb_agg(jsonb_build_object(
     'request_id',r.id,'lesson_id',r.lesson_id,'lesson_title',l.title,
-    'teacher_display_name',p.display_name,'status',r.status,
+    'teacher_display_name',r.teacher_display_name_snapshot,'status',r.status,
     'learner_message',r.learner_message,'teacher_response',r.teacher_response,
     'created_at',r.created_at,'decided_at',r.decided_at,'withdrawn_at',r.withdrawn_at
   ) order by r.created_at desc),'[]'::jsonb)
