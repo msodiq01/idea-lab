@@ -73,7 +73,7 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
 do $$
-declare proposal jsonb; teacher_rows jsonb;
+declare proposal jsonb; teacher_rows jsonb; option_id uuid;
 begin
  proposal:=public.idea_lab_teacher_propose_education_lesson_times(
   'd2000000-0000-4000-8000-000000000011',
