@@ -232,7 +232,7 @@ delete from idea_app.education_teacher_public_profiles
 where user_id='a2000000-0000-4000-8000-000000000011';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
-do $
+do $$
 declare rows jsonb;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
@@ -242,7 +242,7 @@ begin
  if rows->0->>'teacher_display_name' <> 'O‘qituvchi' then
    raise exception 'Missing public teacher profile must use a safe display fallback';
  end if;
-end $;
+end $$;
 
 reset role;
 rollback;
