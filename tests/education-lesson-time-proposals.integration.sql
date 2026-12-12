@@ -100,7 +100,7 @@ begin
    jsonb_build_object('starts_at',now()+interval '4 days')
   )
  );
-end $;
+end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
 do $$
@@ -127,7 +127,7 @@ begin
  if selected_count<>1 or other_count<>1 then
    raise exception 'Choosing one option must close the other options';
  end if;
-end $;
+end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000014',true);
 do $
@@ -155,7 +155,7 @@ begin
  if chosen->>'status'<>'scheduled' then
    raise exception 'Learner must still be able to choose a non-conflicting alternative';
  end if;
-end $;
+end $$;
 
 reset role;
 rollback;
