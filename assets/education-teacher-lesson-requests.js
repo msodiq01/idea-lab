@@ -1,0 +1,270 @@
+/* IDEA LAB Education — teacher inbox for learner lesson requests. */
+(() => {
+  "use strict";
+  const status = document.getElementById("teacher-lesson-requests-status");
+  const list = document.getElementById("teacher-lesson-requests-list");
+  if (!status || !list) return;
+
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined && value !== null) node.textContent = String(value);
+    return node;
+  };
+  const labels = {pending:"Javob kutilmoqda",accepted:"Qabul qilingan",declined:"Rad etilgan",withdrawn:"O‘quvchi bekor qilgan"};
+  const formatTime = (value, timezone) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";
+    try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }
+    catch (_) { return date.toLocaleString("uz-UZ"); }
+  };
+  let client = null;
+  let busy = false;
+
+  function showError(message) {
+    status.textContent = message;
+    const retry = make("button", "profile-primary", "Qayta yuklash");
+    retry.type = "button";
+    retry.addEventListener("click", load);
+    list.replaceChildren(make("div", "empty", message), retry);
+  }
+
+  function proposeTimes(request, button) {
+    if (busy) return;
+    const card = button.closest(".intro-moderation-card");
+    if (!card || card.querySelector(".lesson-time-proposal-form")) return;
+
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const form = make("form", "lesson-time-proposal-form");
+    form.style.marginTop = "12px";
+    const heading = make("b", "", "O‘quvchiga bo‘sh vaqtlarni taklif qiling");
+    const timezoneNote = make("p", "timezone-note", "Vaqt mintaqasi: " + timezone + ". Kiritilgan vaqtlar shu qurilmaning mahalliy vaqtida talqin qilinadi.");
+    timezoneNote.setAttribute("aria-live", "polite");
+    const fields = make("div", "lesson-time-proposal-fields");
+    fields.style.display = "grid";
+    fields.style.gap = "9px";
+    const actions = make("div", "profile-actions");
+    actions.style.justifyContent = "space-between";
+    const add = make("button", "profile-secondary", "Yana vaqt qo‘shish");
+    add.type = "button";
+    add.style.cursor = "pointer";
+    const submit = make("button", "profile-primary", "Takliflarni yuborish");
+    submit.type = "submit";
+    const cancel = make("button", "profile-secondary", "Bekor qilish");
+    cancel.type = "button";
+    cancel.style.marginRight = "auto";
+    cancel.style.cursor = "pointer";
+    const message = make("p", "subject-hint", "Kamida 2 ta, ko‘pi bilan 5 ta turli vaqt kiriting. Server 30 daqiqadan keyingi va 90 kun ichidagi vaqtlarni qabul qiladi.");
+    message.setAttribute("aria-live", "polite");
+
+    function refreshFields() {
+      const rows = Array.from(fields.children);
+      rows.forEach((row, index) => {
+        const input = row.querySelector("input");
+        const remove = row.querySelector("button");
+        input.setAttribute("aria-label", (index + 1) + "-taklif sanasi va vaqti");
+        remove.disabled = rows.length <= 2;
+        remove.setAttribute("aria-label", (index + 1) + "-vaqtni olib tashlash");
+      });
+      add.disabled = rows.length >= 5;
+      add.textContent = rows.length >= 5 ? "Maksimal 5 ta vaqt" : "Yana vaqt qo‘shish";
+    }
+    function addField() {
+      if (fields.children.length >= 5) return;
+      const row = make("div", "lesson-time-proposal-row");
+      row.style.display = "grid";
+      row.style.gridTemplateColumns = "minmax(0,1fr) auto";
+      row.style.gap = "8px";
+      const input = make("input", "lesson-time-proposal-input");
+      input.type = "datetime-local";
+      input.required = true;
+      input.style.cssText = "width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter";
+      const remove = make("button", "profile-secondary", "Olib tashlash");
+      remove.type = "button";
+      remove.style.marginTop = "0";
+      remove.style.cursor = "pointer";
+      remove.addEventListener("click", () => { row.remove(); refreshFields(); });
+      row.append(input, remove);
+      fields.append(row);
+      refreshFields();
+    }
+
+    add.addEventListener("click", addField);
+    cancel.addEventListener("click", () => { form.remove(); button.focus(); });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      const inputs = Array.from(fields.querySelectorAll("input"));
+      const values = inputs.map((input) => input.value);
+      if (values.length < 2 || values.length > 5 || values.some((value) => !value)) {
+        message.textContent = "Kamida 2 ta, ko‘pi bilan 5 ta sana-vaqt kiriting.";
+        (inputs.find((input) => !input.value) || inputs[0])?.focus();
+        return;
+      }
+      const options = values.map((value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? null : {starts_at: date.toISOString()};
+      });
+      if (options.some((value) => !value) || new Set(options.map((value) => value.starts_at)).size !== options.length) {
+        message.textContent = "Sana-vaqtlarni tekshiring. Takliflar bir-biridan farq qilishi kerak.";
+        return;
+      }
+      busy = true;
+      submit.disabled = true;
+      add.disabled = true;
+      cancel.disabled = true;
+      submit.textContent = "Vaqtlar yuborilmoqda…";
+      status.textContent = "Vaqt takliflari serverga yuborilmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_teacher_propose_education_lesson_times", {
+          p_request_id: request.request_id, p_timezone: timezone, p_options: options
+        });
+        if (result?.error) throw result.error;
+        status.textContent = "Vaqt takliflari o‘quvchiga yuborildi.";
+        await load();
+      } catch (_) {
+        status.textContent = "Vaqtlar yuborilmadi. Kiritilgan ma’lumotlarni va so‘rov holatini tekshiring.";
+        message.textContent = "Yuborish amalga oshmadi. Vaqtlarni tekshirib, qayta urinib ko‘ring.";
+        submit.disabled = false;
+        cancel.disabled = false;
+        refreshFields();
+      } finally { busy = false; }
+    });
+
+    addField();
+    addField();
+    actions.append(cancel, add, submit);
+    form.append(heading, timezoneNote, message, fields, actions);
+    button.insertAdjacentElement("afterend", form);
+    form.querySelector("input")?.focus();
+  }
+
+  async function decide(request, accept) {
+    if (busy) return;
+    const promptText = accept
+      ? "O‘quvchiga qisqa javob yozing (ixtiyoriy, 600 belgigacha):"
+      : "Rad etish sababini yoki izohni yozing (ixtiyoriy, 600 belgigacha):";
+    const response = window.prompt(promptText, "");
+    if (response === null) return;
+    if (response.length > 600) {
+      status.textContent = "Javob 600 belgidan oshmasligi kerak.";
+      return;
+    }
+    busy = true;
+    try {
+      const result = await client.rpc("idea_lab_decide_education_lesson_request", {
+        p_request_id: request.request_id,
+        p_accept: accept,
+        p_response: response
+      });
+      if (result?.error) throw result.error;
+      status.textContent = accept
+        ? "So‘rov qabul qilindi. Endi jadvalni alohida kelishishingiz mumkin."
+        : "So‘rov rad etildi. O‘quvchi bu darsga keyin qayta so‘rov yuborishi mumkin.";
+      await load();
+    } catch (_) {
+      status.textContent = "Javob saqlanmadi. So‘rov holati o‘zgarmagan bo‘lishi mumkin; qayta yuklab tekshiring.";
+    } finally { busy = false; }
+  }
+
+  async function load() {
+    if (!client) return;
+    status.textContent = "O‘quvchi so‘rovlari yuklanmoqda…";
+    try {
+      const result = await client.rpc("idea_lab_list_teacher_education_lesson_requests");
+      if (!result || result.error || !Array.isArray(result.data)) {
+        showError("So‘rovlar yuklanmadi. Ulanishni tekshirib, qayta urinib ko‘ring.");
+        return;
+      }
+      list.replaceChildren();
+      if (!result.data.length) {
+        list.append(make("div", "empty", "Hozircha darslaringizga so‘rov kelmagan."));
+        status.textContent = "Yangi so‘rovlar yo‘q.";
+        return;
+      }
+      result.data.forEach((request) => {
+        const card = make("article", "intro-moderation-card");
+        card.append(make("b", "", request.lesson_title || "Dars"));
+        card.append(make("p", "", "O‘quvchi: " + (request.learner_display_name || "O‘quvchi")));
+        card.append(make("p", "", "Holat: " + (labels[request.status] || request.status)));
+        if (request.created_at) {
+          const created = new Date(request.created_at);
+          if (!Number.isNaN(created.getTime())) {
+            card.append(make("p", "", "Kelgan vaqt: " + new Intl.DateTimeFormat("uz-UZ", {
+              dateStyle: "medium", timeStyle: "short"
+            }).format(created)));
+          }
+        }
+        if (request.learner_message) card.append(make("p", "", "O‘quvchi xabari: " + request.learner_message));
+        if (request.teacher_response) card.append(make("p", "", "Sizning javobingiz: " + request.teacher_response));
+        const proposal = request.schedule_proposal;
+        const session = request.scheduled_session;
+        const formatTime = (value, timezone) => {
+          const date = new Date(value);
+          if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";
+          try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }
+          catch (_) { return date.toLocaleString("uz-UZ"); }
+        };
+        if (session) {
+          card.append(make("p", "teacher-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone)));
+        } else if (proposal && proposal.status === "pending") {
+          card.append(make("p", "", "Vaqt takliflari yuborildi. O‘quvchi tanlashi kutilmoqda."));
+          (Array.isArray(proposal.options) ? proposal.options : []).forEach((option) => {
+            card.append(make("small", "", formatTime(option.starts_at, proposal.timezone)));
+          });
+        }
+        if (request.status === "accepted" && !proposal) {
+          const propose = make("button", "profile-primary", "Bo‘sh vaqtlarni taklif qilish");
+          propose.type = "button";
+          propose.addEventListener("click", () => proposeTimes(request, propose));
+          card.append(propose);
+        }
+        if (request.status === "pending") {
+          const actions = make("div", "profile-actions");
+          const accept = make("button", "profile-primary", "So‘rovni qabul qilish");
+          accept.type = "button";
+          accept.addEventListener("click", () => decide(request, true));
+          const decline = make("button", "profile-primary", "Rad etish");
+          decline.type = "button";
+          decline.style.marginLeft = "8px";
+          decline.addEventListener("click", () => decide(request, false));
+          actions.append(accept, decline);
+          card.append(actions);
+        }
+        list.append(card);
+      });
+      status.textContent = result.data.length + " ta so‘rov ko‘rsatilmoqda.";
+    } catch (_) {
+      showError("Server bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring.");
+    }
+  }
+
+  async function init() {
+    const auth = window.IDEALAB_AUTH;
+    if (!auth || typeof auth.getClient !== "function" || typeof auth.getSession !== "function") {
+      showError("Kirish xizmati yuklanmadi. Sahifani yangilang.");
+      return;
+    }
+    try {
+      if (!auth.getClient() && typeof auth.configure === "function") {
+        const setup = auth.configure(window.IDEALAB_CONFIG, window.supabase);
+        if (!setup || !setup.ok) {
+          showError("Ta’lim xizmati hozircha ulanmagan. Sahifani yangilang.");
+          return;
+        }
+      }
+      const session = await auth.getSession();
+      if (!session?.ok || !session.data?.session?.user?.id) {
+        showError("So‘rovlarni ko‘rish uchun tizimga kiring.");
+        return;
+      }
+      client = auth.getClient();
+      if (!client) {
+        showError("Ta’lim xizmati ulanmagan. Sahifani yangilang.");
+        return;
+      }
+      await load();
+    } catch (_) { showError("Akkauntni tekshirishda xatolik yuz berdi."); }
+  }
+  init();
+})();

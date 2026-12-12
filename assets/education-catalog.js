@@ -43,11 +43,31 @@
        lesson.duration_minutes + " daqiqa",
        lesson.capacity === null ? "Individual" : lesson.capacity + " o‘rin"].join(" · "));
     card.append(meta);
+    const teacherId = String(lesson.teacher_public_id || "");
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(teacherId)) {
+      const teacherLink = make("a", "subject-chip lesson-teacher-link", "Ustoz: " + (lesson.teacher_display_name || "O‘qituvchi profilini ko‘rish"));
+      teacherLink.href = "education-teacher.html?id=" + encodeURIComponent(teacherId);
+      teacherLink.setAttribute("aria-label", "O‘qituvchi profilini ko‘rish: " + (lesson.teacher_display_name || "O‘qituvchi"));
+      card.append(teacherLink);
+    }
     const details = document.createElement("details");
     const summary = make("summary", "", "Dars haqida batafsil");
     details.append(summary, make("p", "", lesson.description));
     card.append(details);
     return card;
+  }
+
+  function showLessonCatalogError(client, message) {
+    const card = make("article", "format", message);
+    const retry = make("button", "btn btn-secondary", "Qayta yuklash");
+    retry.type = "button";
+    retry.addEventListener("click", () => {
+      retry.disabled = true;
+      lessonStatus.textContent = "Ochiq darslar qayta yuklanmoqda…";
+      loadPublishedLessons(client);
+    });
+    lessonGrid.replaceChildren(card, retry);
+    lessonStatus.textContent = "Katalog bilan bog‘lanishda xatolik yuz berdi.";
   }
 
   async function loadPublishedLessons(client) {
@@ -57,9 +77,7 @@
         p_subject_slug: null, p_limit: 24
       });
       if (response.error) {
-        lessonGrid.replaceChildren(make("article", "format",
-          "Ochiq darslar katalogi hali bazaga ulanmagan."));
-        lessonStatus.textContent = "Tasdiqlangan darslar vaqtincha yuklanmadi.";
+        showLessonCatalogError(client, "Ochiq darslar katalogini yuklab bo‘lmadi.");
         return;
       }
       const lessons = Array.isArray(response.data) ? response.data : [];
@@ -73,9 +91,7 @@
       lessons.forEach((lesson) => lessonGrid.append(lessonCard(lesson)));
       lessonStatus.textContent = lessons.length + " ta tasdiqlangan dars ko‘rsatilmoqda.";
     } catch (_) {
-      lessonGrid.replaceChildren(make("article", "format",
-        "Ochiq darslar katalogini hozir yuklab bo‘lmadi."));
-      lessonStatus.textContent = "Katalog bilan bog‘lanishda xatolik yuz berdi.";
+      showLessonCatalogError(client, "Ochiq darslar katalogini hozir yuklab bo‘lmadi.");
     }
   }
 

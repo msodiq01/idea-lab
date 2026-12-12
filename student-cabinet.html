@@ -25,7 +25,33 @@
     footer{padding:18px 0;border-top:1px solid var(--line);color:#7f879f;font-size:10px}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     @media(max-width:760px){.layout{grid-template-columns:1fr}.side{padding:10px}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{grid-column:1/-1}.mark{display:none}.form-grid,.preview-grid{grid-template-columns:1fr}.wide{grid-column:auto}.tools{grid-template-columns:1fr}.subject-list{grid-template-columns:1fr}.actions .primary{width:100%}.panel{padding:15px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+  
+.student-lessons-tools{display:grid;grid-template-columns:minmax(0,1fr);margin:12px 0}
+.student-lessons-tools input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter}
+.student-lessons-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.student-lesson-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.student-lesson-filters button{min-height:34px;padding:7px 11px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.03);color:var(--muted);font:700 10px Inter;cursor:pointer}
+.student-lesson-filters button[aria-pressed=true]{border-color:rgba(150,103,255,.5);background:rgba(150,103,255,.14);color:#e8dcff}
+.student-lesson-filters button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.student-lesson-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+.student-lesson-card h3{font-size:13px;line-height:1.4;margin:0 0 7px}
+.student-lesson-card p{font-size:11px;color:var(--muted);margin:0 0 10px;overflow-wrap:anywhere}
+.student-lesson-meta{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.student-lesson-meta span{font-size:9px;padding:4px 7px;border-radius:20px;background:rgba(150,103,255,.1);color:#ddceff}
+.student-lesson-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.student-lesson-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 11px;border-radius:9px;border:1px solid rgba(150,103,255,.35);color:#e4d8ff;font-size:10px;font-weight:700}
+.student-lesson-actions a:focus-visible,.student-lessons-tools input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.student-lesson-retry{min-height:38px;padding:8px 12px;border:1px solid rgba(150,103,255,.4);border-radius:9px;background:rgba(150,103,255,.12);color:#fff;font:700 11px Inter;cursor:pointer}
+@media(max-width:760px){.student-lessons-grid{grid-template-columns:1fr}}
+.student-free-trials-list{display:grid;gap:10px;margin-top:12px}
+.student-trial-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.student-trial-card b{display:block;font-size:12px}.student-trial-card small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.student-trial-state{font-size:10px;padding:5px 8px;border-radius:20px;background:rgba(101,216,232,.08);color:#a7edf2;white-space:nowrap}
+.student-trial-card button{min-height:34px;padding:7px 10px;border:1px solid rgba(255,130,145,.25);border-radius:9px;background:rgba(255,130,145,.08);color:#ffb0bb;font:700 10px Inter;cursor:pointer}
+@media(max-width:600px){.student-trial-card{align-items:flex-start;flex-direction:column}.student-trial-card button{width:100%}}
+
+</style>
 </head>
 <body>
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
@@ -38,7 +64,9 @@
       <a href="#student-profile" id="studentProfileNav"><span class="ico">◎</span>Mening profilim</a>
       <a href="#student-subjects" id="studentSubjectsNav"><span class="ico">▦</span>Fanlarim</a>
       <a href="#learning-goal" id="studentGoalNav"><span class="ico">✧</span>O‘qish maqsadim</a>
-      <button type="button" disabled><span class="ico">▶</span>Darslar · keyingi bosqich</button>
+      <a href="#student-free-trials-panel"><span class="ico">◉</span>Bepul sinov darslarim</a>
+      <a href="#student-lesson-requests-panel"><span class="ico">✉</span>Mening so‘rovlarim</a>
+       <a href="#student-lessons-panel" id="studentLessonsNav"><span class="ico">▶</span>Ochiq darslar</a>
       <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
       <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
     </nav></aside>
@@ -74,6 +102,32 @@
           <div class="preview-grid"><div><h4>O‘quvchi profili</h4><dl id="student-preview-main"></dl></div><div><h4>O‘rganish yo‘nalishlari</h4><dl id="student-preview-learning"></dl></div></div>
           <p class="footnote">Profilingiz Auth akkauntingizga bog‘langan. O‘zgartirishlarni saqlash uchun yuqoridagi tugmani bosing.</p>
         </section>
+      </article>
+      <article class="panel" id="student-lessons-panel" aria-labelledby="student-lessons-title">
+        <div class="head"><h2 id="student-lessons-title">Siz uchun ochiq darslar</h2><span class="tag">Tasdiqlangan darslar</span></div>
+        <p class="muted">Moderator tasdiqlagan va ommaviy profili faol ustozlarning darslarini ko‘ring. Ustoz profiliga o‘tib, mavjud bepul sinov vaqtini band qilishingiz mumkin.</p>
+        <div class="student-lessons-tools">
+          <label class="sr-only" for="student-lesson-search">Dars yoki fan nomini qidirish</label>
+          <input id="student-lesson-search" type="search" placeholder="Dars yoki fan nomini qidiring…">
+        </div>
+        <div class="student-lesson-filters" id="student-lesson-filters" hidden>
+          <button type="button" id="student-matched-filter" aria-pressed="true">Fanlarimga mos</button>
+          <button type="button" id="student-all-filter" aria-pressed="false">Barcha darslar</button>
+        </div>
+        <p class="status" id="student-lessons-status" role="status" aria-live="polite">Ochiq darslar yuklanmoqda…</p>
+        <div id="student-lessons-list" class="student-lessons-grid"><div class="empty">Darslar yuklanmoqda…</div></div>
+      </article>
+      <article class="panel" id="student-lesson-requests-panel" aria-labelledby="student-lesson-requests-title">
+        <div class="head"><h2 id="student-lesson-requests-title">Mening dars so‘rovlarim</h2><span class="tag">Ustoz javobi</span></div>
+        <p class="muted">So‘rov yuborish joyni band qilmaydi va IDEA COIN yechmaydi. Ustoz javob bergach, holat shu yerda ko‘rinadi.</p>
+        <p class="status" id="student-lesson-requests-status" role="status" aria-live="polite">So‘rovlar yuklanmoqda…</p>
+        <div id="student-lesson-requests-list" class="student-free-trials-list"><div class="empty">Ma’lumot yuklanmoqda…</div></div>
+      </article>
+      <article class="panel" id="student-free-trials-panel" aria-labelledby="student-free-trials-title">
+        <div class="head"><h2 id="student-free-trials-title">Bepul sinov darslarim</h2><span class="tag">Bronlarim</span></div>
+        <p class="muted">O‘qituvchi bilan band qilgan bepul sinov darslaringiz va ularning holati shu yerda ko‘rinadi. Shaxsiy telefon yoki email ma’lumotlari chiqarilmaydi.</p>
+        <p class="status" id="student-free-trials-status" role="status" aria-live="polite">Band qilingan darslar yuklanmoqda…</p>
+        <div id="student-free-trials-list" class="student-free-trials-list"><div class="empty">Ma’lumot yuklanmoqda…</div></div>
       </article>
     </section>
   </div>
@@ -225,6 +279,9 @@
   init();
 })();
 </script>
+<script src="assets/education-student-free-trials.js"></script>
+<script src="assets/education-student-lessons.js"></script>
+<script src="assets/education-student-lesson-requests.js"></script>
 <script src="assets/idea-shell.js"></script>
 </body>
 </html>

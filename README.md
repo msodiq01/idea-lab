@@ -64,3 +64,8 @@ Avtomatik tekshiruv: `node --test tests/*.test.cjs`. GitHub Actions PR #104 run 
 - Barcha asosiy sahifalar yagona premium vizual qatlam, navigatsiya, mobil moslashuv va fokus holatlaridan foydalanadi; kirish sahifasi o‘zining ixcham sarlavhasini saqlaydi.
 - Server belgisi backend konfiguratsiyasi mavjudligini va qolgan modullar demo ekanini alohida ko‘rsatadi; bu butun platforma serverga ulandi degani emas.
 - Har bir modulning haqiqiy ma’lumot manbasi, hozirgi integratsiya darajasi va keyingi bog‘lanish zanjiri [Modul va ma’lumotlar zanjiri xaritasi](MODULE-CONNECTION-MATRIX.md) hujjatida qayd etilgan.
+
+
+## IDEA LAB Global — ta’lim ekotizimi
+
+Yangi global ta’lim arxitekturasi, ustoz va o‘quvchi oqimlari, bepul tanishuv darslari, guruhlar, jonli darslar, IDEA COIN hisob-kitobi, AI yordamchi va xavfsizlik chegaralari: [IDEA LAB Global Education Foundation](docs/IDEA-LAB-GLOBAL-EDUCATION-FOUNDATION.md).

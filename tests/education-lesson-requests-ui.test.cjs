@@ -1,0 +1,86 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+test("learner cabinet exposes lesson requests and loads its controller", () => {
+  const html = read("student-cabinet.html");
+  assert.match(html, /id="student-lesson-requests-panel"/);
+  assert.match(html, /id="student-lesson-requests-list"/);
+  assert.match(html, /education-student-lesson-requests\.js/);
+});
+
+test("public lesson cards expose request action and learner controller uses authenticated RPCs", () => {
+  const catalogue = read("assets/education-student-lessons.js");
+  const requests = read("assets/education-student-lesson-requests.js");
+  assert.match(catalogue, /dataset\.lessonRequest/);
+  assert.match(catalogue, /dataset\.lessonRequest/);
+  assert.match(requests, /idea_lab_submit_education_lesson_request/);
+  assert.match(requests, /idea_lab_list_my_education_lesson_requests/);
+  assert.match(requests, /idea_lab_withdraw_my_education_lesson_request/);
+  assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
+  assert.match(requests, /Yuborilgan:/);
+  assert.match(requests, /p_message: learnerMessage/);
+  assert.match(requests, /activeByLesson/);
+  assert.match(requests, /So‘rov kutilmoqda/);
+  assert.match(requests, /Bu amal joy band qilmaydi va pul yechmaydi/);
+  assert.match(requests, /textContent/);
+  assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
+});
+
+test("teacher cabinet exposes a private request inbox with accept and decline actions", () => {
+  const html = read("teacher-cabinet.html");
+  const requests = read("assets/education-teacher-lesson-requests.js");
+  assert.match(html, /id="teacher-lesson-requests-panel"/);
+  assert.match(html, /education-teacher-lesson-requests\.js/);
+  assert.match(requests, /idea_lab_list_teacher_education_lesson_requests/);
+  assert.match(requests, /idea_lab_decide_education_lesson_request/);
+  assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
+  assert.match(requests, /Kelgan vaqt:/);
+  assert.match(requests, /So‘rovni qabul qilish/);
+  assert.match(requests, /Rad etish/);
+  assert.match(requests, /textContent/);
+  assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
+});
+
+test("request migration enforces owner-derived authorization, history, and no payment side effects", () => {
+  const sql = read("supabase/migrations/20261211120000_idea_lab_education_learner_lesson_requests.sql");
+  assert.match(sql, /education_lesson_requests_one_pending_uidx/);
+  assert.match(sql, /where status='pending'/);
+  assert.match(sql, /r\.status='accepted'/);
+  assert.match(sql, /auth\.uid\(\)/);
+  assert.match(sql, /idea_private\.education_teacher_is_public/);
+  assert.match(sql, /for update/);
+  assert.match(sql, /revoke all on table idea_app\.education_lesson_requests from public,anon,authenticated/i);
+  assert.doesNotMatch(sql, /wallet|idea_coin|education_free_trial_bookings|meeting_url/i);
+});
+
+test("teacher offers multiple time options and learner chooses one before a session is created", () => {
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  const student = read("assets/education-student-lesson-requests.js");
+  const migration = read("supabase/migrations/20261211130000_idea_lab_education_lesson_time_proposals.sql");
+  assert.match(teacher, /idea_lab_teacher_propose_education_lesson_times/);
+  assert.match(teacher, /type = "datetime-local"/);
+  assert.match(teacher, /Vaqt mintaqasi:/);
+  assert.match(teacher, /rows.length >= 5/);
+  assert.match(teacher, /rows.length <= 2/);
+  assert.match(teacher, /new Set\(options.map\(\(value\) => value.starts_at\)\)/);
+  assert.match(teacher, /Takliflarni yuborish/);
+  assert.doesNotMatch(teacher, /Masalan: 2026-12-14T15:00/);
+  assert.match(student, /idea_lab_choose_education_lesson_time/);
+  assert.match(student, /Tanlash:/);
+  assert.match(migration, /education_lesson_schedule_proposals/);
+  assert.match(migration, /education_lesson_schedule_options/);
+  assert.match(migration, /education_lesson_sessions/);
+  assert.match(migration, /p_options jsonb/);
+  assert.match(migration, /v_start < now\(\)\+interval '30 minutes'/);
+  assert.match(migration, /v_start > now\(\)\+interval '90 days'/);
+  assert.match(migration, /status='selected',selected_at=now\(\)/);
+  assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /hashtextextended\(least\(v_request\.teacher_user_id::text,v_request\.learner_user_id::text\),0\)/);
+  assert.match(migration, /hashtextextended\(greatest\(v_proposal\.teacher_user_id::text,v_proposal\.learner_user_id::text\),0\)/);
+  assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
+});

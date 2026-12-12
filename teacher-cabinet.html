@@ -39,6 +39,20 @@
     .profile-preview-list{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
     .profile-preview-list dt{font-size:9px;color:var(--muted)}
     .profile-preview-list dd{margin:2px 0 0;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .free-trial-slots{display:grid;gap:9px;margin-top:12px}
+    .free-trial-slot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    .free-trial-slot b{display:block;font-size:11px}.free-trial-slot small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+    .free-trial-slot button{min-height:34px;padding:7px 10px;border:1px solid rgba(255,130,145,.25);border-radius:9px;background:rgba(255,130,145,.08);color:#ffb0bb;font:700 10px Inter;cursor:pointer}
+    .free-trial-slot button:disabled{opacity:.45;cursor:not-allowed}
+    .free-trial-state{font-size:9px;padding:5px 8px;border-radius:20px;background:rgba(101,216,232,.08);color:#a7edf2;white-space:nowrap}
+    .intro-video-current{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    .intro-video-current b{display:block;font-size:12px}.intro-video-current small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .intro-video-note{padding:10px 12px;border-left:3px solid var(--purple);border-radius:8px;background:rgba(150,103,255,.06);font-size:10px;color:#d7c9ff;margin-top:10px}
+    .intro-moderation-card{padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);margin-top:10px}
+    .intro-moderation-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin:10px 0}
+
+    @media(max-width:600px){.free-trial-slot{align-items:flex-start;flex-direction:column}.free-trial-slot button{width:100%}}
+
     .privacy-note{margin-top:12px;padding:12px;border:1px solid rgba(255,198,109,.2);border-radius:10px;background:rgba(255,198,109,.045)}
     .privacy-note b{font-size:10px;color:#f1d49c}.privacy-note p{margin:4px 0 0;font-size:10px;color:var(--muted)}
     @media(max-width:760px){.profile-form-grid,.preview-columns{grid-template-columns:1fr}.profile-field-wide{grid-column:auto}.profile-actions .profile-primary,.profile-secondary{width:100%}}
@@ -105,7 +119,7 @@
 <body>
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
 <main class="wrap">
-  <div class="notice" role="status"><strong>Ta’lim bo‘limi.</strong> Profil, dars sozlamalari va darslar serverda saqlanadi. Darsni ommaga chiqarishdan oldin moderator tekshiruvi talab qilinadi. O‘quvchining darsga yozilishi keyingi bosqichda ulanadi.</div>
+  <div class="notice" role="status"><strong>Ta’lim bo‘limi.</strong> Profil, dars sozlamalari va darslar serverda saqlanadi. Darsni ommaga chiqarishdan oldin moderator tekshiruvi talab qilinadi. O‘quvchilar tasdiqlangan ustoz profilingizdagi ochiq bepul sinov darslariga yozilishlari mumkin.</div>
   <section class="welcome" aria-labelledby="page-title">
     <div><div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div><h1 id="page-title">O‘qituvchi kabineti</h1><p>Profilingiz, dars faoliyatingiz va o‘quvchilar bilan ishlash jarayonlari uchun yagona boshqaruv maydoni.</p></div>
     <div class="mark" aria-hidden="true">✦</div>
@@ -120,7 +134,10 @@
         <a href="#languages-panel" id="languagesNav"><span class="ico">文</span>Tillar</a>
         <a href="#lesson-formats-panel" id="lessonFormatsNav"><span class="ico">▤</span>Dars formatlari</a>
         <a href="#availability-panel" id="availabilityNav"><span class="ico">◷</span>Dars jadvali</a>
+        <a href="#free-trial-panel" id="freeTrialNav"><span class="ico">◉</span>Bepul sinov darslari</a>
+        <a href="#teacher-intro-video-panel"><span class="ico">▷</span>Tanishuv videosi</a>
         <a href="#teacher-lessons-panel" id="teacherLessonsNav"><span class="ico">▶</span>Darslarim</a>
+        <a href="#teacher-lesson-requests-panel"><span class="ico">✉</span>O‘quvchi so‘rovlari</a>
         <a href="#teacher-moderation-panel" id="teacherModerationNav" hidden><span class="ico">✓</span>Darslar tekshiruvi</a>
         <button type="button" disabled><span class="ico">✉</span>Xabarlar · keyingi bosqich</button>
         <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
@@ -156,7 +173,19 @@
           </div>
           <div class="privacy-note"><b>Maxfiylik kafolati</b><p>Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi. Ommaviy profil uchun alohida rozilik, tekshiruv va moderator tasdig‘i talab qilinadi.</p></div>
           <p class="subject-hint" id="teacher-verification-note" role="status">Tekshiruv holati serverdan olinmagan. Tekshiruvga yuborish funksiyasi hali ulanmagan.</p>
-          <button type="button" class="profile-secondary" disabled aria-disabled="true">Tekshiruvga yuborish — server funksiyasi kutilmoqda</button>
+          <section class="privacy-note" id="teacher-publication-controls" aria-labelledby="teacher-publication-title">
+            <b id="teacher-publication-title">Ommaviy profilni tekshiruvga yuborish</b>
+            <p>Faqat ism, tanishtiruv, tanlangan fanlar, tillar, tajriba va dars formati ommaviy profil nomzodiga kiradi. Malaka matni va hujjatlar ommaga chiqarilmaydi.</p>
+            <label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px;color:#f1f0ff;font-size:11px">
+              <input id="teacher-public-consent" type="checkbox" style="margin-top:3px">
+              <span>Ommaviy profil ma’lumotlarimni ko‘rsatishga roziman. Roziligimni keyin bekor qilishim mumkin.</span>
+            </label>
+            <div class="profile-actions" style="justify-content:flex-start;gap:9px;flex-wrap:wrap">
+              <button type="button" class="profile-primary" id="teacher-public-submit" disabled>Tekshiruvga yuborish</button>
+              <button type="button" class="profile-secondary" id="teacher-public-withdraw" hidden>Ommaviy profildan qaytarib olish</button>
+            </div>
+            <p class="subject-hint" id="teacher-public-status" role="status" aria-live="polite">Ommaviy profil holati serverdan olinmoqda…</p>
+          </section>
         </section>
       </article>
 
@@ -180,10 +209,10 @@
         <p class="subject-hint">Muloqot qila oladigan tillaringizni belgilang. Tanlov asosiy profilni saqlash tugmasi bilan serverga yoziladi.</p>
         <label class="language-search-label" for="language-search">Tilni qidiring</label>
         <input id="language-search" type="search" placeholder="Masalan, ingliz tili…" autocomplete="off">
-        <p class="subject-count" id="language-count" aria-live="polite">0 / 10 ta til tanlandi</p>
+        <p class="subject-count" id="language-count" aria-live="polite">0 / 8 ta til tanlandi</p>
         <div class="selected-subjects" id="selected-languages" aria-label="Tanlangan tillar"></div>
         <div class="language-list" id="language-list" aria-label="Tillar ro‘yxati"></div>
-        <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 10 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
+        <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 8 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
         <p class="subject-hint" id="language-save-note" role="status">Til tanlovi asosiy profil bilan birga serverga saqlanadi.</p>
       </article>
       <article class="content-card" id="lesson-formats-panel" aria-labelledby="lesson-formats-title">
@@ -209,6 +238,39 @@
         <div class="profile-actions"><button type="button" class="profile-primary" id="save-teacher-settings">Dars sozlamalarini saqlash</button></div>
         <p class="subject-hint" id="teacher-settings-status" role="status" aria-live="polite">Dars sozlamalari serverdan tekshirilmoqda…</p>
       </article>
+      <article class="content-card" id="free-trial-panel" aria-labelledby="free-trial-title">
+        <div class="card-head"><h2 id="free-trial-title">Bepul jonli sinov darslari</h2><span class="tag">Aniq sana va vaqt</span></div>
+        <p class="subject-hint">O‘quvchilar band qilishi mumkin bo‘lgan aniq vaqtlarni oching. Bu bo‘lim haftalik takrorlanuvchi jadvaldan alohida ishlaydi. Faqat tekshiruvdan o‘tgan va ommaviy profili tasdiqlangan ustozlar slot ochishi mumkin.</p>
+        <form id="free-trial-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field"><label for="free-trial-start">Boshlanish vaqti *</label><input id="free-trial-start" type="datetime-local" required></div>
+            <div class="profile-field"><label for="free-trial-duration">Dars davomiyligi *</label><select id="free-trial-duration"><option value="20">20 daqiqa</option><option value="15">15 daqiqa</option><option value="30">30 daqiqa</option></select></div>
+            <div class="profile-field profile-field-wide"><label for="free-trial-timezone">Vaqt mintaqasi</label><input id="free-trial-timezone" type="text" readonly aria-readonly="true"><small>Brauzeringizning IANA vaqt mintaqasi aniqlanadi. Masalan: Asia/Tashkent.</small></div>
+          </div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="free-trial-create">Bo‘sh sinov vaqtini ochish</button></div>
+        </form>
+        <p class="subject-hint" id="free-trial-status" role="status" aria-live="polite">Sinov darslari jadvali serverdan tekshirilmoqda…</p>
+        <div id="free-trial-slots" class="free-trial-slots" aria-live="polite"><div class="empty">Jadval yuklanmoqda…</div></div>
+        <p class="subject-hint">Xavfsizlik: o‘quvchilarning telefon raqami yoki email manzili bu yerda ko‘rsatilmaydi. Uchrashuv tafsilotlari keyingi bosqichda IDEA LAB ichidagi himoyalangan dars xonasiga ulanadi.</p>
+      </article>
+      <article class="content-card" id="teacher-intro-video-panel" aria-labelledby="teacher-intro-video-title">
+        <div class="card-head"><h2 id="teacher-intro-video-title">Tanishuv videosi</h2><span class="tag">Moderator tekshiruvi</span></div>
+        <p class="subject-hint">O‘quvchilar siz haqingizda dastlabki tasavvur olishi uchun qisqa tanishuv videosi yuboring. Hozircha YouTube yoki Vimeo havolasi qabul qilinadi. Video faqat moderator tasdiqlagandan keyin ochiq profilingizda ko‘rinadi.</p>
+        <form id="teacher-intro-video-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-title-input">Video sarlavhasi *</label><input id="teacher-intro-video-title-input" type="text" minlength="5" maxlength="100" required placeholder="Masalan, Algebra darslarim bilan tanishing"></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-url">YouTube yoki Vimeo havolasi *</label><input id="teacher-intro-video-url" type="url" maxlength="500" required placeholder="https://www.youtube.com/watch?v=..."></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-description">Qisqa izoh</label><textarea id="teacher-intro-video-description" maxlength="500" rows="3" placeholder="Video mazmuni haqida qisqacha..."></textarea></div>
+            <div class="profile-field profile-field-wide">
+              <label class="subject-hint" style="display:flex;align-items:flex-start;gap:9px"><input id="teacher-intro-video-consent" type="checkbox" required style="width:17px;height:17px;flex:none;margin-top:2px"> Men ushbu videoning muallifiman yoki uni IDEA LAB’da ulashish uchun ruxsatim borligini tasdiqlayman.</label>
+            </div>
+          </div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="teacher-intro-video-submit">Moderator tekshiruviga yuborish</button></div>
+        </form>
+        <p class="subject-hint" id="teacher-intro-video-status" role="status" aria-live="polite">Tanishuv videosi holati serverdan yuklanmoqda…</p>
+        <div id="teacher-intro-video-current" class="content" aria-live="polite"><div class="empty">Video ma’lumoti yuklanmoqda…</div></div>
+        <p class="subject-hint">Xavfsizlik: faqat ruxsat etilgan YouTube/Vimeo manzillari qabul qilinadi. Ommaviy sahifada shaxsiy telefon yoki email ko‘rsatilmaydi.</p>
+      </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
         <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
         <p class="subject-hint">Darsni saqlang va moderator tekshiruviga yuboring. Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
@@ -230,15 +292,29 @@
         </form>
         <div id="teacher-lesson-list" class="content" aria-live="polite"><div class="empty">Darslar yuklanmoqda…</div></div>
       </article>
+      <article class="content-card" id="teacher-lesson-requests-panel" aria-labelledby="teacher-lesson-requests-title">
+        <div class="card-head"><h2 id="teacher-lesson-requests-title">O‘quvchi so‘rovlari</h2><span class="tag">Darslarimga kelgan</span></div>
+        <p class="subject-hint">O‘quvchi so‘rovi dars joyini band qilmaydi. Qabul qilsangiz, keyingi bosqichda jadvalni alohida kelishasiz; bu yerda to‘lov yoki IDEA COIN harakati bajarilmaydi.</p>
+        <p class="subject-hint" id="teacher-lesson-requests-status" role="status" aria-live="polite">So‘rovlar yuklanmoqda…</p>
+        <div id="teacher-lesson-requests-list" class="content" aria-live="polite"><div class="empty">So‘rovlar yuklanmoqda…</div></div>
+      </article>
       <article class="content-card" id="teacher-moderation-panel" hidden aria-labelledby="teacher-moderation-title">
         <div class="card-head"><h2 id="teacher-moderation-title">Darslar tekshiruvi</h2><span class="tag">Moderatorlar uchun</span></div>
         <p class="subject-hint">Faqat vakolatli moderatorlar tekshiruvga yuborilgan darslarni ko‘radi. Tasdiqlangan darslar ochiq katalogda avtomatik ko‘rinadi.</p>
         <p class="subject-hint" id="teacher-moderation-status" role="status" aria-live="polite">Tekshiruv navbati yuklanmoqda…</p>
         <div id="teacher-moderation-list" class="content" aria-live="polite"><div class="empty">Tekshiruv navbati yuklanmoqda…</div></div>
+        <div class="divider" style="margin:18px 0"></div>
+        <div class="card-head"><h3>O‘qituvchi ommaviy profillari</h3><span class="tag">Profil moderatsiyasi</span></div>
+        <p class="subject-hint" id="teacher-profile-moderation-status" role="status" aria-live="polite">Profil tekshiruv navbati yuklanmoqda…</p>
+        <div id="teacher-profile-moderation-list" class="content" aria-live="polite"><div class="empty">Profil tekshiruv navbati yuklanmoqda…</div></div>
+        <div class="divider" style="margin:18px 0"></div>
+        <div class="card-head"><h3>Tanishuv videolari tekshiruvi</h3><span class="tag">Video moderatsiyasi</span></div>
+        <p class="subject-hint" id="intro-video-moderation-status" role="status" aria-live="polite">Video tekshiruv navbati yuklanmoqda…</p>
+        <div id="intro-video-moderation-list" class="content" aria-live="polite"><div class="empty">Video tekshiruv navbati yuklanmoqda…</div></div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Ochiq katalog</h2><span class="tag">Faol</span></div>
-        <div class="next"><div><b>Tasdiqlangan darslarni ko‘rish</b><span>Moderator tasdiqlagan darslar ochiq katalogda ko‘rinadi. O‘quvchi yozilishi alohida keyingi bosqichda ulanadi.</span></div><a class="profile-primary" href="education.html#katalog">Katalogni ochish</a></div>
+        <div class="next"><div><b>Tasdiqlangan darslarni ko‘rish</b><span>Moderator tasdiqlagan darslar ochiq katalogda ko‘rinadi. O‘quvchi ustozga so‘rov yuborishi mumkin; bu so‘rov hali jadval bandi yoki to‘lov emas.</span></div><a class="profile-primary" href="education.html#katalog">Katalogni ochish</a></div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Kabinet bo‘limlari</h2><span class="tag">Rejalashtirilgan tuzilma</span></div>
@@ -394,13 +470,13 @@
     }else filtered.forEach(([code,label])=>{
       const button=document.createElement("button");button.type="button";
       button.className="language-choice";button.setAttribute("aria-pressed",String(selected.has(code)));
-      button.disabled=!selected.has(code)&&selected.size>=10;
+      button.disabled=!selected.has(code)&&selected.size>=8;
       const name=document.createElement("span");name.textContent=label;
       const mark=document.createElement("span");mark.setAttribute("aria-hidden","true");
       mark.textContent=selected.has(code)?"✓":"＋";button.append(name,mark);
       button.addEventListener("click",()=>{
         if(selected.has(code))selected.delete(code);
-        else if(selected.size<10)selected.set(code,label);
+        else if(selected.size<8)selected.set(code,label);
         render();
       });
       list.append(button);
@@ -414,10 +490,10 @@
       remove.addEventListener("click",()=>{selected.delete(code);render();});
       chip.dataset.languageCode=code;chip.append(name,remove);selectedBox.append(chip);
     });
-    count.textContent=selected.size+" / 10 ta til tanlandi";
+    count.textContent=selected.size+" / 8 ta til tanlandi";
     window.IDEALAB_TEACHER_SELECT_LANGUAGES=codes=>{
       selected.clear();
-      (Array.isArray(codes)?codes:[]).forEach(code=>{const item=options.find(option=>option[0]===code);if(item&&selected.size<10)selected.set(code,item[1]);});
+      (Array.isArray(codes)?codes:[]).forEach(code=>{const item=options.find(option=>option[0]===code);if(item&&selected.size<8)selected.set(code,item[1]);});
       render();
     };
   }
@@ -694,24 +770,42 @@
       const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="Tekshiruvga yuborish";
       submit.addEventListener("click",async()=>{
         submit.disabled=true;status.textContent="Dars moderator tekshiruviga yuborilmoqda…";
-        const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
-        submit.disabled=false;
-        if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
-        status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
+        try{
+          const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
+          status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
+        }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
+        finally{submit.disabled=false;}
       });
       const archive=document.createElement("button");archive.type="button";archive.className="profile-primary";archive.textContent="Arxivlash";
       archive.addEventListener("click",async()=>{
         archive.disabled=true;status.textContent="Dars arxivlanmoqda…";
-        const result=await window.IDEALAB_DATA.archiveEducationTeacherLesson(lesson.id);
-        archive.disabled=false;
-        if(!result.ok){status.textContent=result.error?.message||"Dars arxivlanmadi.";return;}
-        status.textContent="Dars arxivlandi.";await loadLessons();
+        try{
+          const result=await window.IDEALAB_DATA.archiveEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars arxivlanmadi.";return;}
+          status.textContent="Dars arxivlandi.";await loadLessons();
+        }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
+        finally{archive.disabled=false;}
       });
       actions.append(edit,submit,archive);panel.append(actions);
     }else if(lesson.status==="submitted"){
-      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tekshiruvida. Tekshiruv tugaguncha uni tahrirlab bo‘lmaydi.";panel.append(note);
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tekshiruvida. Istasangiz, tekshiruvdan oldin arizani qaytarib olib tahrirlashingiz mumkin.";panel.append(note);
+      const actions=document.createElement("div");actions.className="profile-actions";
+      const withdraw=document.createElement("button");withdraw.type="button";withdraw.className="profile-primary";withdraw.textContent="Tekshiruvdan qaytarib olish";
+      withdraw.addEventListener("click",async()=>{
+        if(!window.confirm("Darsni tekshiruvdan qaytarib, qoralamaga o‘tkazmoqchimisiz?"))return;
+        withdraw.disabled=true;status.textContent="Dars tekshiruvdan qaytarilmoqda…";
+        try{
+          const result=await window.IDEALAB_DATA.withdrawEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars qaytarilmadi.";return;}
+          status.textContent="Dars qoralamaga qaytarildi. Endi uni tahrirlab qayta yuborishingiz mumkin.";
+          await loadLessons();await loadModeratorQueue();
+        }catch(_){status.textContent="Tarmoq xatosi. Holatni yangilab qayta urinib ko‘ring.";}
+        finally{withdraw.disabled=false;}
+      });
+      actions.append(withdraw);panel.append(actions);
     }else if(lesson.status==="published"){
-      const note=document.createElement("p");note.className="subject-hint";note.textContent="Moderator tasdiqladi. O‘quvchilar katalogida ko‘rsatish keyingi bosqichda ulanadi.";panel.append(note);
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tomonidan tasdiqlangan. Ommaviy katalogda faqat o‘qituvchi profilingiz ham tasdiqlanib, nashr qilingan bo‘lsa ko‘rinadi.";panel.append(note);
     }
     return panel;
   }
@@ -732,11 +826,13 @@
     const decide=async(approved)=>{
       if(!approved&&note.value.trim().length<5){moderationStatus.textContent="Qaytarish izohi kamida 5 belgidan iborat bo‘lishi kerak.";note.focus();return;}
       approve.disabled=true;revise.disabled=true;moderationStatus.textContent="Moderator qarori saqlanmoqda…";
-      const result=await window.IDEALAB_DATA.reviewEducationTeacherLesson({lessonId:lesson.lesson_id,approve:approved,note:note.value});
-      approve.disabled=false;revise.disabled=false;
-      if(!result.ok){moderationStatus.textContent=result.error?.message||"Moderator qarori saqlanmadi.";return;}
-      moderationStatus.textContent=approved?"Dars tasdiqlandi.":"Dars o‘qituvchiga tuzatish uchun qaytarildi.";
-      await loadModeratorQueue();
+      try{
+        const result=await window.IDEALAB_DATA.reviewEducationTeacherLesson({lessonId:lesson.lesson_id,approve:approved,note:note.value});
+        if(!result.ok){moderationStatus.textContent=result.error?.message||"Moderator qarori saqlanmadi.";return;}
+        moderationStatus.textContent=approved?"Dars tasdiqlandi.":"Dars o‘qituvchiga tuzatish uchun qaytarildi.";
+        await loadModeratorQueue();
+      }catch(_){moderationStatus.textContent="Tarmoq xatosi. Tekshiruv navbatini yangilab qayta urinib ko‘ring.";}
+      finally{approve.disabled=false;revise.disabled=false;}
     };
     approve.addEventListener("click",()=>decide(true));
     revise.addEventListener("click",()=>decide(false));
@@ -760,23 +856,29 @@
     return subjectsReady;
   }
   async function loadLessons(){
-    const result=await window.IDEALAB_DATA.getEducationTeacherLessons();
-    if(!result.ok){list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=result.error?.message||"Darslarni yuklab bo‘lmadi.";list.append(empty);return;}
-    list.replaceChildren();
-    if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha darslar yo‘q. Birinchi darsingizni yarating.";list.append(empty);return;}
-    result.data.forEach(lesson=>list.append(card(lesson)));
+    try{
+      const result=await window.IDEALAB_DATA.getEducationTeacherLessons();
+      if(!result.ok){list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=result.error?.message||"Darslarni yuklab bo‘lmadi. Qayta urinib ko‘ring.";list.append(empty);return;}
+      list.replaceChildren();
+      if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha darslar yo‘q. Birinchi darsingizni yarating.";list.append(empty);return;}
+      result.data.forEach(lesson=>list.append(card(lesson)));
+    }catch(_){
+      list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent="Tarmoq xatosi: darslar yuklanmadi. Sahifani yangilab qayta urinib ko‘ring.";list.append(empty);
+    }
   }
   async function loadModeratorQueue(){
     if(!moderationPanel||!moderationStatus||!moderationList)return;
-    const access=await window.IDEALAB_DATA.isEducationModerator();
-    if(!access.ok||access.data!==true){moderationPanel.hidden=true;if(moderationNav)moderationNav.hidden=true;return;}
-    moderationPanel.hidden=false;if(moderationNav)moderationNav.hidden=false;
-    const result=await window.IDEALAB_DATA.listPendingEducationTeacherLessons();
-    if(!result.ok){moderationStatus.textContent=result.error?.message||"Tekshiruv navbatini yuklab bo‘lmadi.";return;}
-    moderationList.replaceChildren();
-    if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha tekshiruvga yuborilgan dars yo‘q.";moderationList.append(empty);}
-    else result.data.forEach(lesson=>moderationList.append(moderationCard(lesson)));
-    moderationStatus.textContent=result.data.length+" ta dars moderator tekshiruvida.";
+    try{
+      const access=await window.IDEALAB_DATA.isEducationModerator();
+      if(!access.ok||access.data!==true){moderationPanel.hidden=true;if(moderationNav)moderationNav.hidden=true;return;}
+      moderationPanel.hidden=false;if(moderationNav)moderationNav.hidden=false;
+      const result=await window.IDEALAB_DATA.listPendingEducationTeacherLessons();
+      if(!result.ok){moderationStatus.textContent=result.error?.message||"Tekshiruv navbatini yuklab bo‘lmadi. Qayta urinib ko‘ring.";return;}
+      moderationList.replaceChildren();
+      if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha tekshiruvga yuborilgan dars yo‘q.";moderationList.append(empty);}
+      else result.data.forEach(lesson=>moderationList.append(moderationCard(lesson)));
+      moderationStatus.textContent=result.data.length+" ta dars moderator tekshiruvida.";
+    }catch(_){moderationStatus.textContent="Tarmoq xatosi: tekshiruv navbati yuklanmadi. Sahifani yangilab qayta urinib ko‘ring.";}
   }
   async function loadLessonsAndSubjects(){
     if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
@@ -887,32 +989,44 @@
     const formatKeys=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]")).map(button=>button.dataset.format);
     const publicFormats=formatKeys.filter(key=>key==="individual"||key==="group");
     if(!publicFormats.length){status.textContent="Ko‘rib chiqish uchun individual yoki guruhli dars formatidan kamida bittasini tanlang.";document.getElementById("lessonFormatsNav")?.focus();return;}
-    const saveButton=form.querySelector('button[type="submit"]');saveButton.disabled=true;
+    const saveButton=form.querySelector('button[type="submit"]');
+    saveButton.disabled=true;
     status.textContent="Profil serverga xavfsiz saqlanmoqda…";
-    const saved=await window.IDEALAB_DATA.saveEducationTeacherProfile({
-      displayName:name,subjects,experienceYears:Number(experience),teachingMethod:method,
-      qualifications,bio,languages:languages.join(", ")
-    });
-    saveButton.disabled=false;
-    if(!saved.ok){status.textContent=saved.error?.message||"Profil saqlanmadi. Kiritilgan ma’lumotlarni tekshiring.";return;}
-    const publicLessonFormat=publicFormats.length===2?"both":publicFormats[0];
-    publicBox.replaceChildren();privateBox.replaceChildren();
-    addPair(publicBox,"Ism va familiya",name);addPair(publicBox,"Tanishtiruv",bio);
-    addPair(publicBox,"O‘qitiladigan fanlar",selectedLabels("selected-subjects").join(", "));
-    addPair(publicBox,"Muloqot tillari",selectedLabels("selected-languages").join(", "));
-    addPair(publicBox,"Tajriba",Number(experience)+" yil");
-    addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
-    addPair(privateBox,"O‘qitish uslubi (maxfiy)",method);
-    addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications);
-    addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
-    addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
-    preview.hidden=false;
-    status.textContent="Profil serverga saqlandi. Bu moderator tasdig‘i yoki ommaviy e’lon emas.";
-    preview.scrollIntoView({behavior:"smooth",block:"start"});
+    try{
+      const saved=await window.IDEALAB_DATA.saveEducationTeacherProfile({
+        displayName:name,subjects,experienceYears:Number(experience),teachingMethod:method,
+        qualifications,bio,languages:languages.join(", ")
+      });
+      if(!saved.ok){status.textContent=saved.error?.message||"Profil saqlanmadi. Kiritilgan ma’lumotlarni tekshiring.";return;}
+      const publicLessonFormat=publicFormats.length===2?"both":publicFormats[0];
+      publicBox.replaceChildren();privateBox.replaceChildren();
+      addPair(publicBox,"Ism va familiya",name);addPair(publicBox,"Tanishtiruv",bio);
+      addPair(publicBox,"O‘qitiladigan fanlar",selectedLabels("selected-subjects").join(", "));
+      addPair(publicBox,"Muloqot tillari",selectedLabels("selected-languages").join(", "));
+      addPair(publicBox,"Tajriba",Number(experience)+" yil");
+      addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
+      addPair(privateBox,"O‘qitish uslubi (maxfiy)",method);
+      addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications);
+      addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
+      addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
+      preview.hidden=false;
+      status.textContent="Profil serverga saqlandi. Bu moderator tasdig‘i yoki ommaviy e’lon emas.";
+      preview.scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(error){
+      status.textContent="Profilni saqlashda tarmoq yoki server xatosi yuz berdi. Aloqani tekshirib, qayta urinib ko‘ring.";
+    }finally{
+      saveButton.disabled=false;
+    }
   });
   loadProfile();
 })();
 </script>
+<script src="assets/education-teacher-free-trials.js" defer></script>
+<script src="assets/education-teacher-lesson-requests.js" defer></script>
+<script src="assets/education-teacher-intro-video.js" defer></script>
+<script src="assets/education-teacher-intro-moderation.js" defer></script>
+<script src="assets/education-teacher-public-profile.js" defer></script>
+<script src="assets/education-teacher-profile-moderation.js" defer></script>
 <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
