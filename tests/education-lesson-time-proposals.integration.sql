@@ -100,7 +100,13 @@ begin
    jsonb_build_object('starts_at',now()+interval '4 days')
   )
  );
-end $$;
+ teacher_rows:=public.idea_lab_list_teacher_education_lesson_requests();
+ select (x.value->'schedule_proposal'->'options'->0->>'option_id')::uuid
+ into strict option_id
+ from jsonb_array_elements(teacher_rows) x
+ where x.value->>'request_id'='d2000000-0000-4000-8000-000000000011';
+ perform set_config('test.first_learner_option_id',option_id::text,true);
+end $;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
 do $$
@@ -131,8 +137,15 @@ end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000014',true);
 do $$
-declare rows jsonb; conflicting_option uuid; alternate_option uuid; chosen jsonb;
+declare rows jsonb; conflicting_option uuid; alternate_option uuid; foreign_option uuid; chosen jsonb;
 begin
+ foreign_option:=current_setting('test.first_learner_option_id')::uuid;
+ begin
+   perform public.idea_lab_choose_education_lesson_time(foreign_option);
+   raise exception 'A learner must not select another learner time option';
+ exception when sqlstate 'P0002' then
+   null;
+ end;
  rows:=public.idea_lab_list_my_education_lesson_requests();
  if jsonb_array_length(rows)<>1 then
    raise exception 'Second learner must see only their own request';
