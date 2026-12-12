@@ -130,7 +130,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000014',true);
-do $
+do $$
 declare rows jsonb; conflicting_option uuid; alternate_option uuid; sessions_before integer; chosen jsonb;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
