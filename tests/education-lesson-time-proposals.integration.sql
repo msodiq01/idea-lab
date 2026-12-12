@@ -131,7 +131,7 @@ end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000014',true);
 do $$
-declare rows jsonb; conflicting_option uuid; alternate_option uuid; sessions_before integer; chosen jsonb;
+declare rows jsonb; conflicting_option uuid; alternate_option uuid; chosen jsonb;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
  if jsonb_array_length(rows)<>1 then
@@ -139,16 +139,14 @@ begin
  end if;
  conflicting_option:=(rows->0->'schedule_proposal'->'options'->0->>'option_id')::uuid;
  alternate_option:=(rows->0->'schedule_proposal'->'options'->1->>'option_id')::uuid;
- select count(*) into sessions_before from idea_app.education_lesson_sessions
- where request_id='d2000000-0000-4000-8000-000000000014';
  begin
    perform public.idea_lab_choose_education_lesson_time(conflicting_option);
    raise exception 'Overlapping learner selection must be rejected';
  exception when sqlstate '23P01' then
    null;
  end;
- if (select count(*) from idea_app.education_lesson_sessions
-     where request_id='d2000000-0000-4000-8000-000000000014')<>sessions_before then
+ rows:=public.idea_lab_list_my_education_lesson_requests();
+ if rows->0->'scheduled_session' is not null and rows->0->'scheduled_session'<>'null'::jsonb then
    raise exception 'A conflicting selection must not create a session';
  end if;
  chosen:=public.idea_lab_choose_education_lesson_time(alternate_option);
