@@ -172,7 +172,7 @@ end $$;
 -- A non-teacher account cannot read teacher requests or propose lesson times.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000013',true);
-do $
+do $$
 begin
  begin
    perform public.idea_lab_list_teacher_education_lesson_requests();
@@ -191,7 +191,7 @@ begin
    raise exception 'A non-teacher account unexpectedly proposed lesson times';
  exception when sqlstate 'P0002' then null;
  end;
-end $;
+end $$;
 
 reset role;
 rollback;
