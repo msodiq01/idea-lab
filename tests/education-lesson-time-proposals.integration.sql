@@ -233,7 +233,7 @@ set publication_state='withdrawn',teacher_consent_at=null,published_at=null
 where user_id='a2000000-0000-4000-8000-000000000011';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
-do $
+do $$
 declare rows jsonb;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
@@ -243,7 +243,7 @@ begin
  if rows->0->>'teacher_display_name' <> 'Teacher One' then
    raise exception 'Request history must retain the teacher display name snapshot';
  end if;
-end $;
+end $$;
 
 reset role;
 rollback;
