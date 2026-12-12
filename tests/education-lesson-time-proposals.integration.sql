@@ -106,7 +106,7 @@ begin
  from jsonb_array_elements(teacher_rows) x
  where x.value->>'request_id'='d2000000-0000-4000-8000-000000000011';
  perform set_config('test.first_learner_option_id',option_id::text,true);
-end $;
+end $$;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
 do $$
