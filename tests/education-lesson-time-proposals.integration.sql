@@ -6,14 +6,16 @@ insert into auth.users(id) values
  ('a2000000-0000-4000-8000-000000000011'),
  ('a2000000-0000-4000-8000-000000000012'),
  ('a2000000-0000-4000-8000-000000000013'),
- ('a2000000-0000-4000-8000-000000000014');
+ ('a2000000-0000-4000-8000-000000000014'),
+ ('a2000000-0000-4000-8000-000000000015');
 
 insert into idea_app.education_profiles(user_id,role,display_name,subjects,learning_level,learning_goal)
 values
  ('a2000000-0000-4000-8000-000000000012','student','Schedule Learner',array['mathematics'],'beginner','Learn algebra'),
  ('a2000000-0000-4000-8000-000000000014','student','Second Schedule Learner',array['mathematics'],'beginner','Learn algebra');
 insert into idea_app.education_profiles(user_id,role,display_name,subjects,experience_years,teaching_method,qualifications,teacher_verification_status)
-values ('a2000000-0000-4000-8000-000000000011','teacher','Schedule Teacher',array['mathematics'],5,'Guided practice','Teaching qualification','verified');
+values ('a2000000-0000-4000-8000-000000000011','teacher','Schedule Teacher',array['mathematics'],5,'Guided practice','Teaching qualification','verified'),
+ ('a2000000-0000-4000-8000-000000000015','teacher','Other Schedule Teacher',array['mathematics'],3,'Guided practice','Teaching qualification','verified');
 
 insert into idea_app.education_teacher_public_profiles(
  public_id,user_id,display_name,biography,teaching_languages,lesson_format,experience_years,
@@ -86,6 +88,17 @@ begin
  if proposal->>'status'<>'pending' or jsonb_array_length(proposal->'options')<>2 then
    raise exception 'Teacher must be able to propose two options';
  end if;
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+     'd2000000-0000-4000-8000-000000000011','Asia/Tashkent',
+     jsonb_build_array(
+       jsonb_build_object('starts_at',now()+interval '5 days'),
+       jsonb_build_object('starts_at',now()+interval '6 days')
+     )
+   );
+   raise exception 'A request must not receive duplicate time proposals';
+ exception when sqlstate '23505' then null;
+ end;
  teacher_rows:=public.idea_lab_list_teacher_education_lesson_requests();
  if jsonb_typeof(teacher_rows->0->'scheduled_session') <> 'null' then
    raise exception 'A schedule must not exist before learner selection';
@@ -168,6 +181,25 @@ begin
  end if;
 end $$;
 
+
+-- A different teacher cannot propose times for another teacher's accepted request.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000015',true);
+do $
+begin
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+     'd2000000-0000-4000-8000-000000000011',
+     'Asia/Tashkent',
+     jsonb_build_array(
+       jsonb_build_object('starts_at',now()+interval '7 days'),
+       jsonb_build_object('starts_at',now()+interval '8 days')
+     )
+   );
+   raise exception 'A different teacher unexpectedly proposed times for another teacher request';
+ exception when sqlstate 'P0002' then null;
+ end;
+end $;
 
 -- A non-teacher account cannot read teacher requests or propose lesson times.
 set local role authenticated;
