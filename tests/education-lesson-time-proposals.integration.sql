@@ -5,10 +5,13 @@ begin;
 insert into auth.users(id) values
  ('a2000000-0000-4000-8000-000000000011'),
  ('a2000000-0000-4000-8000-000000000012'),
- ('a2000000-0000-4000-8000-000000000013');
+ ('a2000000-0000-4000-8000-000000000013'),
+ ('a2000000-0000-4000-8000-000000000014');
 
 insert into idea_app.education_profiles(user_id,role,display_name,subjects,learning_level,learning_goal)
-values ('a2000000-0000-4000-8000-000000000012','student','Schedule Learner',array['mathematics'],'beginner','Learn algebra');
+values
+ ('a2000000-0000-4000-8000-000000000012','student','Schedule Learner',array['mathematics'],'beginner','Learn algebra'),
+ ('a2000000-0000-4000-8000-000000000014','student','Second Schedule Learner',array['mathematics'],'beginner','Learn algebra');
 insert into idea_app.education_profiles(user_id,role,display_name,subjects,experience_years,teaching_method,qualifications,teacher_verification_status)
 values ('a2000000-0000-4000-8000-000000000011','teacher','Schedule Teacher',array['mathematics'],5,'Guided practice','Teaching qualification','verified');
 
@@ -37,6 +40,13 @@ insert into idea_app.education_lesson_requests(
  'd2000000-0000-4000-8000-000000000011','c2000000-0000-4000-8000-000000000011',
  'a2000000-0000-4000-8000-000000000012','a2000000-0000-4000-8000-000000000011',
  'accepted','','Let us arrange a time.',now(),'a2000000-0000-4000-8000-000000000011'
+);
+insert into idea_app.education_lesson_requests(
+ id,lesson_id,learner_user_id,teacher_user_id,status,learner_message,teacher_response,decided_at,decided_by
+) values (
+ 'd2000000-0000-4000-8000-000000000014','c2000000-0000-4000-8000-000000000011',
+ 'a2000000-0000-4000-8000-000000000014','a2000000-0000-4000-8000-000000000011',
+ 'accepted','','Let us arrange a time too.',now(),'a2000000-0000-4000-8000-000000000011'
 );
 
 do $$
@@ -80,7 +90,17 @@ begin
  if jsonb_typeof(teacher_rows->0->'scheduled_session') <> 'null' then
    raise exception 'A schedule must not exist before learner selection';
  end if;
-end $$;
+ -- A second request may receive the same candidate while no session exists yet.
+ -- Final learner selection must re-check conflicts and keep the alternate option usable.
+ perform public.idea_lab_teacher_propose_education_lesson_times(
+  'd2000000-0000-4000-8000-000000000014',
+  'Asia/Tashkent',
+  jsonb_build_array(
+   jsonb_build_object('starts_at',now()+interval '2 days'),
+   jsonb_build_object('starts_at',now()+interval '4 days')
+  )
+ );
+end $;
 
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
 do $$
@@ -107,7 +127,35 @@ begin
  if selected_count<>1 or other_count<>1 then
    raise exception 'Choosing one option must close the other options';
  end if;
-end $$;
+end $;
+
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000014',true);
+do $
+declare rows jsonb; conflicting_option uuid; alternate_option uuid; sessions_before integer; chosen jsonb;
+begin
+ rows:=public.idea_lab_list_my_education_lesson_requests();
+ if jsonb_array_length(rows)<>1 then
+   raise exception 'Second learner must see only their own request';
+ end if;
+ conflicting_option:=(rows->0->'schedule_proposal'->'options'->0->>'option_id')::uuid;
+ alternate_option:=(rows->0->'schedule_proposal'->'options'->1->>'option_id')::uuid;
+ select count(*) into sessions_before from idea_app.education_lesson_sessions
+ where request_id='d2000000-0000-4000-8000-000000000014';
+ begin
+   perform public.idea_lab_choose_education_lesson_time(conflicting_option);
+   raise exception 'Overlapping learner selection must be rejected';
+ exception when sqlstate '23P01' then
+   null;
+ end;
+ if (select count(*) from idea_app.education_lesson_sessions
+     where request_id='d2000000-0000-4000-8000-000000000014')<>sessions_before then
+   raise exception 'A conflicting selection must not create a session';
+ end if;
+ chosen:=public.idea_lab_choose_education_lesson_time(alternate_option);
+ if chosen->>'status'<>'scheduled' then
+   raise exception 'Learner must still be able to choose a non-conflicting alternative';
+ end if;
+end $;
 
 reset role;
 rollback;
