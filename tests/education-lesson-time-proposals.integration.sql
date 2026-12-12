@@ -240,8 +240,8 @@ begin
  if jsonb_array_length(rows)<>1 then
    raise exception 'Teacher public profile withdrawal must not hide learner request history';
  end if;
- if rows->0->>'teacher_display_name' <> 'Teacher One' then
-   raise exception 'Request history must retain the teacher display name snapshot';
+ if rows->0->>'teacher_display_name' <> 'Schedule Teacher' then
+   raise exception 'Request history must retain the teacher display name after public profile withdrawal';
  end if;
 end $$;
 
