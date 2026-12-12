@@ -168,5 +168,30 @@ begin
  end if;
 end $$;
 
+
+-- A non-teacher account cannot read teacher requests or propose lesson times.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000013',true);
+do $
+begin
+ begin
+   perform public.idea_lab_list_teacher_education_lesson_requests();
+   raise exception 'A non-teacher account unexpectedly read teacher requests';
+ exception when sqlstate 'P0002' then null;
+ end;
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+     'd2000000-0000-4000-8000-000000000011',
+     'Asia/Tashkent',
+     jsonb_build_array(
+       jsonb_build_object('starts_at',now()+interval '5 days'),
+       jsonb_build_object('starts_at',now()+interval '6 days')
+     )
+   );
+   raise exception 'A non-teacher account unexpectedly proposed lesson times';
+ exception when sqlstate 'P0002' then null;
+ end;
+end $;
+
 reset role;
 rollback;
