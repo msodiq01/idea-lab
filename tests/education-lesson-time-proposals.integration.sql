@@ -185,7 +185,7 @@ end $$;
 -- A different teacher cannot propose times for another teacher's accepted request.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000015',true);
-do $
+do $$
 begin
  begin
    perform public.idea_lab_teacher_propose_education_lesson_times(
@@ -199,7 +199,7 @@ begin
    raise exception 'A different teacher unexpectedly proposed times for another teacher request';
  exception when sqlstate 'P0002' then null;
  end;
-end $;
+end $$;
 
 -- A non-teacher account cannot read teacher requests or propose lesson times.
 set local role authenticated;
