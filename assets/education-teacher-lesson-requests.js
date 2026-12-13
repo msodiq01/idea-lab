@@ -144,7 +144,7 @@
     form.querySelector("input")?.focus();
   }
 
-  async function decide(request, accept) {
+  async function decide(request, accept, button) {
     if (busy) return;
     const promptText = accept
       ? "O‘quvchiga qisqa javob yozing (ixtiyoriy, 600 belgigacha):"
@@ -156,6 +156,10 @@
       return;
     }
     busy = true;
+    const actionButtons = Array.from(button.closest(".intro-moderation-card")?.querySelectorAll("button") || []);
+    const originalLabels = actionButtons.map((item) => item.textContent);
+    actionButtons.forEach((item) => { item.disabled = true; });
+    button.textContent = "Saqlanmoqda…";
     try {
       const result = await client.rpc("idea_lab_decide_education_lesson_request", {
         p_request_id: request.request_id,
@@ -169,6 +173,10 @@
       await load();
     } catch (_) {
       status.textContent = "Javob saqlanmadi. So‘rov holati o‘zgarmagan bo‘lishi mumkin; qayta yuklab tekshiring.";
+      actionButtons.forEach((item, index) => {
+        item.disabled = false;
+        item.textContent = originalLabels[index];
+      });
     } finally { busy = false; }
   }
 
@@ -228,11 +236,11 @@
           const actions = make("div", "profile-actions");
           const accept = make("button", "profile-primary", "So‘rovni qabul qilish");
           accept.type = "button";
-          accept.addEventListener("click", () => decide(request, true));
+          accept.addEventListener("click", () => decide(request, true, accept));
           const decline = make("button", "profile-primary", "Rad etish");
           decline.type = "button";
           decline.style.marginLeft = "8px";
-          decline.addEventListener("click", () => decide(request, false));
+          decline.addEventListener("click", () => decide(request, false, decline));
           actions.append(accept, decline);
           card.append(actions);
         }
