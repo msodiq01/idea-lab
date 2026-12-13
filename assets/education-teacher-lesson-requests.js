@@ -45,14 +45,18 @@
     fields.style.gap = "9px";
     const actions = make("div", "profile-actions");
     actions.style.justifyContent = "space-between";
+    actions.style.flexWrap = "wrap";
+    actions.style.gap = "8px";
     const add = make("button", "profile-secondary", "Yana vaqt qo‘shish");
     add.type = "button";
+    add.style.marginTop = "0";
     add.style.cursor = "pointer";
     const submit = make("button", "profile-primary", "Takliflarni yuborish");
     submit.type = "submit";
     const cancel = make("button", "profile-secondary", "Bekor qilish");
     cancel.type = "button";
     cancel.style.marginRight = "auto";
+    cancel.style.marginTop = "0";
     cancel.style.cursor = "pointer";
     const message = make("p", "subject-hint", "Kamida 2 ta, ko‘pi bilan 5 ta turli vaqt kiriting. Server 30 daqiqadan keyingi va 90 kun ichidagi vaqtlarni qabul qiladi.");
     message.setAttribute("aria-live", "polite");
@@ -82,6 +86,7 @@
       const remove = make("button", "profile-secondary", "Olib tashlash");
       remove.type = "button";
       remove.style.marginTop = "0";
+      remove.style.width = "auto";
       remove.style.cursor = "pointer";
       remove.addEventListener("click", () => { row.remove(); refreshFields(); });
       row.append(input, remove);
