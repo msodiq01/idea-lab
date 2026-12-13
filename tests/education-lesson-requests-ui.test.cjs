@@ -41,6 +41,8 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.match(html, /education-teacher-lesson-requests\.js/);
   assert.match(requests, /idea_lab_list_teacher_education_lesson_requests/);
   assert.match(requests, /idea_lab_decide_education_lesson_request/);
+  assert.match(requests, /So‘rov qabul qilindi\. Endi o‘quvchiga 2–5 ta bo‘sh vaqt taklifini yuboring\./);
+  assert.doesNotMatch(requests, /jadvalni alohida kelishishingiz mumkin/);
   assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
   assert.match(requests, /Kelgan vaqt:/);
   assert.match(requests, /So‘rovni qabul qilish/);
