@@ -33,6 +33,9 @@ test("public lesson cards expose request action and learner controller uses auth
   assert.match(requests, /Bu amal joy band qilmaydi va pul yechmaydi/);
   assert.match(requests, /textContent/);
   assert.match(requests, /idea_lab_choose_education_lesson_time/);
+  assert.match(requests, /data-time-choice/);
+  assert.match(requests, /choiceButtons\.forEach\(\(item\) => \{ item\.disabled = true; \}\)/);
+  assert.match(requests, /Jadval yaratilmoqda…/);
   assert.match(requests, /Dars jadvali:/);
   assert.match(requests, /session\.timezone \? " \("/);
   assert.match(requests, /proposal\.timezone \? " \("/);
