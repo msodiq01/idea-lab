@@ -229,7 +229,7 @@ reset role;
 
 -- A learner retains access to request history after a teacher withdraws their public profile.
 update idea_app.education_teacher_public_profiles
-set publication_state='withdrawn',teacher_consent_at=null,published_at=null
+set publication_state='withdrawn',teacher_consent_at=null,published_at=null,display_name='Hidden public name'
 where user_id='a2000000-0000-4000-8000-000000000011';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
@@ -241,7 +241,14 @@ begin
    raise exception 'Teacher public profile withdrawal must not hide learner request history';
  end if;
  if rows->0->>'teacher_display_name' <> 'Schedule Teacher' then
-   raise exception 'Request history must retain the teacher display name after public profile withdrawal';
+   raise exception 'Request history must retain the teacher display name snapshot after public profile withdrawal';
+ end if;
+ if rows->0->'schedule_proposal'->>'status' <> 'selected'
+   or rows->0->'scheduled_session'->>'status' <> 'scheduled' then
+   raise exception 'Teacher name snapshot migration must preserve learner schedule history';
+ end if;
+ if jsonb_array_length(rows->0->'schedule_proposal'->'options') <> 2 then
+   raise exception 'Teacher name snapshot migration must preserve proposed time options';
  end if;
 end $$;
 
