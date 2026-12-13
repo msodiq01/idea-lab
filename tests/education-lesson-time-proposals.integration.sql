@@ -117,8 +117,13 @@ begin
    raise exception 'Malformed option unexpectedly passed validation';
  exception when sqlstate '22023' then null;
  end;
- if exists(select 1 from idea_app.education_lesson_schedule_proposals
-   where request_id='d2000000-0000-4000-8000-000000000014') then
+ teacher_rows:=public.idea_lab_list_teacher_education_lesson_requests();
+ if not exists(
+   select 1 from jsonb_array_elements(teacher_rows) x
+   where x.value->>'request_id'='d2000000-0000-4000-8000-000000000014'
+     and (x.value->'schedule_proposal' is null
+       or x.value->'schedule_proposal'='null'::jsonb)
+ ) then
    raise exception 'Malformed time options must not create a proposal';
  end if;
 
