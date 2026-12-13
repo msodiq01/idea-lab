@@ -93,6 +93,9 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(teacher, /yozgi vaqt o‘zgarishini tekshiring/);
   assert.match(teacher, /Takliflarni yuborish/);
   assert.match(teacher, /submit\.textContent = "Takliflarni yuborish"/);
+  assert.match(teacher, /inputs\.forEach\(\(input\) => \{ input\.disabled = true; \}\)/);
+  assert.match(teacher, /fields\.querySelectorAll\("button"\)\.forEach\(\(item\) => \{ item\.disabled = true; \}\)/);
+  assert.match(teacher, /inputs\.forEach\(\(input\) => \{ input\.disabled = false; \}\)/);
   assert.match(teacher, /actions\.style\.flexWrap = "wrap"/);
   assert.match(teacher, /remove\.style\.width = "auto"/);
   assert.doesNotMatch(teacher, /Masalan: 2026-12-14T15:00/);
