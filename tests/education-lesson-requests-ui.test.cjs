@@ -34,6 +34,8 @@ test("public lesson cards expose request action and learner controller uses auth
   assert.match(requests, /textContent/);
   assert.match(requests, /idea_lab_choose_education_lesson_time/);
   assert.match(requests, /Dars jadvali:/);
+  assert.match(requests, /session\.timezone \? " \("/);
+  assert.match(requests, /proposal\.timezone \? " \("/);
   assert.match(html, /vaqt taklif qilsa, o‘zingizga mosini tanlab/);
   assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
 });
