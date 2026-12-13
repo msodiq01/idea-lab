@@ -63,6 +63,9 @@ Use this checklist only against a Vercel Preview built from the exact feature-br
 - [ ] Withdraw a pending request; confirm the learner must confirm the action, sees a saving state, and can submit a new request afterwards.
 - [ ] Confirm withdrawn and declined history remains visible and another learner cannot read it.
 - [ ] As the teacher, propose 2–5 distinct future time options; verify the displayed timezone matches the browser's local timezone.
+- [ ] Test local-time conversion in a standard timezone and a DST-observing timezone: nonexistent spring-forward times must be rejected, and repeated fall-back times must be rejected with the ambiguity message.
+- [ ] Include a 30-minute DST transition timezone (for example, Australia/Lord_Howe) in automated coverage; do not assume all DST changes are exactly one hour.
+- [ ] Confirm valid local times are converted to UTC instants and displayed back in the intended browser timezone.
 - [ ] Confirm invalid, duplicate, overlapping, too-soon, and too-far-future options are rejected with retryable feedback.
 - [ ] As the learner, select one offered time and confirm all choice buttons become unavailable while the schedule is being created.
 - [ ] Confirm exactly one scheduled session is created only after learner selection; the other offered times become unavailable.
