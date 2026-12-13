@@ -152,6 +152,10 @@
   catalogue.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-lesson-request]");
     if (!button || busy) return;
+    if (!client) {
+      status.textContent = "Kirish tekshirilmoqda. Birozdan keyin qayta urinib ko‘ring.";
+      return;
+    }
     const lessonId = button.dataset.lessonRequest;
     if (!lessonId) return;
     if (!window.confirm("Ustozga dars bo‘yicha so‘rov yuborasizmi? Bu amal joy band qilmaydi va pul yechmaydi.")) return;
