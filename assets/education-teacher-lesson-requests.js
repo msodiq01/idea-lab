@@ -108,10 +108,20 @@
       }
       const options = values.map((value) => {
         const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? null : {starts_at: date.toISOString()};
+        if (Number.isNaN(date.getTime())) return null;
+        const pad = (part) => String(part).padStart(2, "0");
+        const localRoundTrip = date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" +
+          pad(date.getDate()) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+        // Reject nonexistent local times normalized by the browser during a DST jump.
+        if (localRoundTrip !== value) return null;
+        return {starts_at: date.toISOString()};
       });
-      if (options.some((value) => !value) || new Set(options.map((value) => value.starts_at)).size !== options.length) {
-        message.textContent = "Sana-vaqtlarni tekshiring. Takliflar bir-biridan farq qilishi kerak.";
+      if (options.some((value) => !value)) {
+        message.textContent = "Kiritilgan vaqt mavjud emas yoki sana-vaqt noto‘g‘ri. Vaqt mintaqangizdagi yozgi vaqt o‘zgarishini tekshiring.";
+        return;
+      }
+      if (new Set(options.map((value) => value.starts_at)).size !== options.length) {
+        message.textContent = "Takliflar bir-biridan farq qilishi kerak.";
         return;
       }
       busy = true;
