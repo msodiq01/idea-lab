@@ -113,7 +113,7 @@
               } catch (_) {
                 status.textContent = "Bu vaqt tanlanmadi. Jadvalni yangilab, boshqa vaqtni tekshiring.";
                 choose.disabled = false;
-                choose.textContent = "Tanlash: " + formatTime(option.starts_at, proposal.timezone);
+                choose.textContent = "Tanlash: " + formatTime(option.starts_at, proposal.timezone) + (proposal.timezone ? " (" + proposal.timezone + ")" : "");
               } finally { busy = false; }
             });
             card.append(choose);
