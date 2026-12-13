@@ -125,6 +125,8 @@
         return;
       }
       busy = true;
+      inputs.forEach((input) => { input.disabled = true; });
+      fields.querySelectorAll("button").forEach((item) => { item.disabled = true; });
       submit.disabled = true;
       add.disabled = true;
       cancel.disabled = true;
@@ -140,6 +142,7 @@
       } catch (_) {
         status.textContent = "Vaqtlar yuborilmadi. Kiritilgan ma’lumotlarni va so‘rov holatini tekshiring.";
         message.textContent = "Yuborish amalga oshmadi. Vaqtlarni tekshirib, qayta urinib ko‘ring.";
+        inputs.forEach((input) => { input.disabled = false; });
         submit.disabled = false;
         submit.textContent = "Takliflarni yuborish";
         cancel.disabled = false;
