@@ -94,11 +94,11 @@
           catch (_) { return date.toLocaleString("uz-UZ"); }
         };
         if (session) {
-          card.append(make("p", "student-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone)));
+          card.append(make("p", "student-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone) + (session.timezone ? " (" + session.timezone + ")" : "")));
         } else if (proposal && proposal.status === "pending") {
           card.append(make("p", "", "Ustoz taklif qilgan vaqtlar — bittasini tanlang:"));
           (Array.isArray(proposal.options) ? proposal.options : []).filter((option) => option.status === "offered").forEach((option) => {
-            const choose = make("button", "student-lesson-request-button", "Tanlash: " + formatTime(option.starts_at, proposal.timezone));
+            const choose = make("button", "student-lesson-request-button", "Tanlash: " + formatTime(option.starts_at, proposal.timezone) + (proposal.timezone ? " (" + proposal.timezone + ")" : ""));
             choose.type = "button";
             choose.addEventListener("click", async () => {
               if (busy || !window.confirm("Shu vaqtni tanlab dars jadvalini yaratamizmi?")) return;
