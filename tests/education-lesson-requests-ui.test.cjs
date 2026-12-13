@@ -14,6 +14,7 @@ test("learner cabinet exposes lesson requests and loads its controller", () => {
 });
 
 test("public lesson cards expose request action and learner controller uses authenticated RPCs", () => {
+  const html = read("student-cabinet.html");
   const catalogue = read("assets/education-student-lessons.js");
   const requests = read("assets/education-student-lesson-requests.js");
   assert.match(catalogue, /dataset\.lessonRequest/);
