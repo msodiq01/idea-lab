@@ -141,6 +141,7 @@
         status.textContent = "Vaqtlar yuborilmadi. Kiritilgan ma’lumotlarni va so‘rov holatini tekshiring.";
         message.textContent = "Yuborish amalga oshmadi. Vaqtlarni tekshirib, qayta urinib ko‘ring.";
         submit.disabled = false;
+        submit.textContent = "Takliflarni yuborish";
         cancel.disabled = false;
         refreshFields();
       } finally { busy = false; }
