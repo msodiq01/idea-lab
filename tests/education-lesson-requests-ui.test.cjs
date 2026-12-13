@@ -24,6 +24,7 @@ test("public lesson cards expose request action and learner controller uses auth
   assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
   assert.match(requests, /Yuborilgan:/);
   assert.match(requests, /p_message: learnerMessage/);
+  assert.match(requests, /if \(!client\)[\\s\\S]*?Kirish tekshirilmoqda/);
   assert.match(requests, /activeByLesson/);
   assert.match(requests, /function syncRequestButtons\(\)/);
   assert.match(requests, /new MutationObserver\(syncRequestButtons\)/);
