@@ -21,6 +21,23 @@
   };
   let client = null;
   let busy = false;
+  let activeByLesson = new Map();
+
+  function syncRequestButtons() {
+    catalogue.querySelectorAll("[data-lesson-request]").forEach((button) => {
+      const activeStatus = activeByLesson.get(button.dataset.lessonRequest);
+      button.disabled = Boolean(activeStatus);
+      button.textContent = activeStatus === "pending" ? "So‘rov kutilmoqda"
+        : activeStatus === "accepted" ? "Ustoz qabul qilgan"
+          : "Ustozga so‘rov yuborish";
+    });
+  }
+
+  // The lesson catalogue loads independently; keep newly rendered cards in sync.
+  if (typeof MutationObserver !== "undefined") {
+    const catalogueObserver = new MutationObserver(syncRequestButtons);
+    catalogueObserver.observe(catalogue, {childList:true,subtree:true});
+  }
 
   function error(message) {
     status.textContent = message;
@@ -39,19 +56,13 @@
         error("So‘rovlar hozir yuklanmadi. Qayta urinib ko‘ring.");
         return;
       }
-      const activeByLesson = new Map();
+      activeByLesson = new Map();
       result.data.forEach((request) => {
         if (request.status === "pending" || request.status === "accepted") {
           activeByLesson.set(request.lesson_id, request.status);
         }
       });
-      catalogue.querySelectorAll("[data-lesson-request]").forEach((button) => {
-        const activeStatus = activeByLesson.get(button.dataset.lessonRequest);
-        button.disabled = Boolean(activeStatus);
-        button.textContent = activeStatus === "pending" ? "So‘rov kutilmoqda"
-          : activeStatus === "accepted" ? "Ustoz qabul qilgan"
-            : "Ustozga so‘rov yuborish";
-      });
+      syncRequestButtons();
       list.replaceChildren();
       if (!result.data.length) {
         list.append(make("div", "empty", "Sizda hali dars so‘rovlari yo‘q."));
