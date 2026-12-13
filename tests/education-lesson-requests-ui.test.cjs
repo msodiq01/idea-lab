@@ -136,3 +136,27 @@ test("learner request history keeps the teacher name snapshot after public profi
   assert.match(historyRpc, /education_lesson_sessions/);
   assert.doesNotMatch(historyRpc, /join idea_app\.education_teacher_public_profiles/i);
 });
+
+
+test("local datetime resolver rejects nonexistent and ambiguous DST times", () => {
+  const previousTimezone = process.env.TZ;
+  try {
+    process.env.TZ = "America/New_York";
+    const localTime = require("../assets/education-local-time.js");
+    assert.equal(localTime.resolve("2026-03-08T02:30").reason, "nonexistent");
+    assert.equal(localTime.resolve("2026-11-01T01:30").reason, "ambiguous");
+    assert.equal(localTime.resolve("2026-11-01T03:30").ok, true);
+    assert.equal(localTime.resolve("2026-11-01T03:30").date.toISOString(), "2026-11-01T08:30:00.000Z");
+  } finally {
+    if (previousTimezone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTimezone;
+  }
+});
+
+test("teacher cabinet loads the local datetime resolver before lesson request controls", () => {
+  const html = read("teacher-cabinet.html");
+  assert.ok(html.indexOf('src="assets/education-local-time.js"') < html.indexOf('src="assets/education-teacher-lesson-requests.js"'));
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  assert.match(teacher, /IDEALAB_LOCAL_TIME\?\.resolve\(value\)/);
+  assert.match(teacher, /vaqt mintaqasida ikki marta uchraydi/);
+});
