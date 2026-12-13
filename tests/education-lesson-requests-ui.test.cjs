@@ -17,7 +17,6 @@ test("public lesson cards expose request action and learner controller uses auth
   const catalogue = read("assets/education-student-lessons.js");
   const requests = read("assets/education-student-lesson-requests.js");
   assert.match(catalogue, /dataset\.lessonRequest/);
-  assert.match(catalogue, /dataset\.lessonRequest/);
   assert.match(requests, /idea_lab_submit_education_lesson_request/);
   assert.match(requests, /idea_lab_list_my_education_lesson_requests/);
   assert.match(requests, /idea_lab_withdraw_my_education_lesson_request/);
@@ -28,6 +27,9 @@ test("public lesson cards expose request action and learner controller uses auth
   assert.match(requests, /So‘rov kutilmoqda/);
   assert.match(requests, /Bu amal joy band qilmaydi va pul yechmaydi/);
   assert.match(requests, /textContent/);
+  assert.match(requests, /idea_lab_choose_education_lesson_time/);
+  assert.match(requests, /Dars jadvali:/);
+  assert.match(html, /vaqt taklif qilsa, o‘zingizga mosini tanlab/);
   assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
 });
 
@@ -42,6 +44,9 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.match(requests, /Kelgan vaqt:/);
   assert.match(requests, /So‘rovni qabul qilish/);
   assert.match(requests, /Rad etish/);
+  assert.match(requests, /idea_lab_teacher_propose_education_lesson_times/);
+  assert.match(requests, /Dars jadvali:/);
+  assert.match(html, /2–5 ta vaqt taklif qiling/);
   assert.match(requests, /textContent/);
   assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
 });
