@@ -199,7 +199,7 @@ begin
   end if;
   select coalesce(jsonb_agg(jsonb_build_object(
     'request_id',r.id,'lesson_id',r.lesson_id,'lesson_title',l.title,
-    'teacher_display_name',coalesce(p.display_name,'O‘qituvchi'),'status',r.status,
+    'teacher_display_name',r.teacher_display_name_snapshot,'status',r.status,
     'learner_message',r.learner_message,'teacher_response',r.teacher_response,
     'created_at',r.created_at,'decided_at',r.decided_at,'withdrawn_at',r.withdrawn_at,
     'schedule_proposal',case when sp.id is null then null else jsonb_build_object(
@@ -215,7 +215,6 @@ begin
   into v_result
   from idea_app.education_lesson_requests r
   join idea_app.education_teacher_lessons l on l.id=r.lesson_id
-  left join idea_app.education_teacher_public_profiles p on p.user_id=r.teacher_user_id
   left join idea_app.education_lesson_schedule_proposals sp on sp.request_id=r.id
   left join idea_app.education_lesson_sessions ss on ss.request_id=r.id
   where r.learner_user_id=v_user;
