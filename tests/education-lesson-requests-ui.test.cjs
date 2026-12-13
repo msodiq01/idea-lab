@@ -49,6 +49,10 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.doesNotMatch(requests, /jadvalni alohida kelishishingiz mumkin/);
   assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
   assert.match(requests, /Kelgan vaqt:/);
+  assert.match(requests, /button.textContent = "Saqlanmoqda…"/);
+  assert.match(requests, /actionButtons\.forEach\(\(item\) => \{ item\.disabled = true; \}\)/);
+  assert.match(requests, /decide\(request, true, accept\)/);
+  assert.match(requests, /decide\(request, false, decline\)/);
   assert.match(requests, /So‘rovni qabul qilish/);
   assert.match(requests, /Rad etish/);
   assert.match(requests, /idea_lab_teacher_propose_education_lesson_times/);
