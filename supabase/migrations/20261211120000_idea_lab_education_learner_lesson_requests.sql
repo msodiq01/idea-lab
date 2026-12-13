@@ -11,6 +11,7 @@ create table if not exists idea_app.education_lesson_requests (
   learner_user_id uuid not null,
   learner_role text not null default 'student' check (learner_role='student'),
   teacher_user_id uuid not null,
+  teacher_display_name_snapshot text not null default '',
   status text not null default 'pending'
     check (status in ('pending','accepted','declined','withdrawn')),
   learner_message text not null default '',
