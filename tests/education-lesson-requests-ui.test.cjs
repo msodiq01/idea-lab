@@ -84,3 +84,18 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(migration, /hashtextextended\(greatest\(v_proposal\.teacher_user_id::text,v_proposal\.learner_user_id::text\),0\)/);
   assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
 });
+
+test("learner request history keeps the teacher name snapshot after public profile withdrawal", () => {
+  const original = read("supabase/migrations/20261211120000_idea_lab_education_learner_lesson_requests.sql");
+  const followup = read("supabase/migrations/20261213100000_idea_lab_education_request_teacher_name_snapshot.sql");
+  assert.match(original, /teacher_display_name_snapshot text not null default ''/);
+  assert.match(original, /before insert on idea_app\.education_lesson_requests/i);
+  assert.match(original, /'teacher_display_name',r\.teacher_display_name_snapshot/);
+  assert.match(followup, /add column if not exists teacher_display_name_snapshot text not null default ''/i);
+  assert.match(followup, /update idea_app\.education_lesson_requests r[\s\S]*?set teacher_display_name_snapshot=p\.display_name/i);
+  assert.match(followup, /before insert on idea_app\.education_lesson_requests/i);
+  assert.match(followup, /revoke all on function public\.idea_lab_list_my_education_lesson_requests\(\) from public,anon,authenticated/i);
+  const historyRpc = followup.slice(followup.indexOf("create or replace function public.idea_lab_list_my_education_lesson_requests()"));
+  assert.match(historyRpc, /r\.teacher_display_name_snapshot/);
+  assert.doesNotMatch(historyRpc, /join idea_app\.education_teacher_public_profiles/i);
+});
