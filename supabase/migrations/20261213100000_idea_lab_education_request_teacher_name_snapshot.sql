@@ -36,11 +36,22 @@ begin
     'request_id',r.id,'lesson_id',r.lesson_id,'lesson_title',l.title,
     'teacher_display_name',r.teacher_display_name_snapshot,'status',r.status,
     'learner_message',r.learner_message,'teacher_response',r.teacher_response,
-    'created_at',r.created_at,'decided_at',r.decided_at,'withdrawn_at',r.withdrawn_at
+    'created_at',r.created_at,'decided_at',r.decided_at,'withdrawn_at',r.withdrawn_at,
+    'schedule_proposal',case when sp.id is null then null else jsonb_build_object(
+      'proposal_id',sp.id,'status',sp.status,'timezone',sp.timezone,
+      'options',coalesce((select jsonb_agg(jsonb_build_object(
+        'option_id',o.id,'starts_at',o.starts_at,'ends_at',o.ends_at,'status',o.status
+      ) order by o.starts_at) from idea_app.education_lesson_schedule_options o where o.proposal_id=sp.id),'[]'::jsonb)
+    ) end,
+    'scheduled_session',case when ss.id is null then null else jsonb_build_object(
+      'session_id',ss.id,'starts_at',ss.starts_at,'ends_at',ss.ends_at,'timezone',ss.timezone,'status',ss.status
+    ) end
   ) order by r.created_at desc),'[]'::jsonb)
   into v_result
   from idea_app.education_lesson_requests r
   join idea_app.education_teacher_lessons l on l.id=r.lesson_id
+  left join idea_app.education_lesson_schedule_proposals sp on sp.request_id=r.id
+  left join idea_app.education_lesson_sessions ss on ss.request_id=r.id
   where r.learner_user_id=v_user;
   return v_result;
 end;
