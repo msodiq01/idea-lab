@@ -26,10 +26,12 @@
   function syncRequestButtons() {
     catalogue.querySelectorAll("[data-lesson-request]").forEach((button) => {
       const activeStatus = activeByLesson.get(button.dataset.lessonRequest);
-      button.disabled = Boolean(activeStatus);
-      button.textContent = activeStatus === "pending" ? "So‘rov kutilmoqda"
+      const label = activeStatus === "pending" ? "So‘rov kutilmoqda"
         : activeStatus === "accepted" ? "Ustoz qabul qilgan"
           : "Ustozga so‘rov yuborish";
+      if (button.disabled !== Boolean(activeStatus)) button.disabled = Boolean(activeStatus);
+      // Avoid replacing an identical text node: the catalogue observer watches child-list changes.
+      if (button.textContent !== label) button.textContent = label;
     });
   }
 
