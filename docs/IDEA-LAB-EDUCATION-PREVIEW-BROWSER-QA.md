@@ -52,6 +52,25 @@ Use this checklist only against a Vercel Preview built from the exact feature-br
 - [ ] Repeat the same check in the learner cabinet for trial booking history.
 - [ ] Confirm retry controls cannot be mistaken for a successful save or booking; verify the server-backed result after retry.
 
+## Lesson requests and learner-confirmed scheduling
+
+- [ ] As a learner, open a published teacher lesson and submit a request with an optional message.
+- [ ] Confirm the interface explains that the request does not reserve a place or charge money.
+- [ ] Confirm the learner sees the pending request and cannot submit a duplicate active request for the same lesson.
+- [ ] As the teacher, confirm only requests for the teacher's own lessons appear in the private inbox.
+- [ ] Accept one request and decline another; verify each action asks for an optional response and prevents double submission while saving.
+- [ ] As the learner, verify the teacher's decision and response appear in request history.
+- [ ] Withdraw a pending request; confirm the learner must confirm the action, sees a saving state, and can submit a new request afterwards.
+- [ ] Confirm withdrawn and declined history remains visible and another learner cannot read it.
+- [ ] As the teacher, propose 2–5 distinct future time options; verify the displayed timezone matches the browser's local timezone.
+- [ ] Confirm invalid, duplicate, overlapping, too-soon, and too-far-future options are rejected with retryable feedback.
+- [ ] As the learner, select one offered time and confirm all choice buttons become unavailable while the schedule is being created.
+- [ ] Confirm exactly one scheduled session is created only after learner selection; the other offered times become unavailable.
+- [ ] Attempt to select another learner's option and confirm it is rejected.
+- [ ] Test two learners attempting overlapping times with the same teacher; confirm the first valid selection blocks the conflicting option while a non-conflicting alternative remains selectable.
+- [ ] Reload both cabinets and confirm the selected schedule and timezone are shown consistently.
+- [ ] Confirm this workflow does not create a payment, wallet movement, free-trial booking, or LiveKit room.
+
 ## Responsive and persistence checks
 
 - [ ] Repeat the core teacher and learner flows at desktop width and mobile width.
