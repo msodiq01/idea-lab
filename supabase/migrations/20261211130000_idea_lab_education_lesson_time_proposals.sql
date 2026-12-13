@@ -84,6 +84,8 @@ declare
   v_option jsonb;
   v_start timestamptz;
   v_end timestamptz;
+  v_existing_start timestamptz;
+  v_starts timestamptz[]:=array[]::timestamptz[];
   v_duration integer;
   v_count integer:=0;
   v_result jsonb;
@@ -146,14 +148,16 @@ begin
     ) then
       raise exception using errcode='23P01',message='A proposed time conflicts with an existing scheduled lesson';
     end if;
-    if exists (
-      select 1 from jsonb_array_elements(p_options) x
-      where x.value <> v_option
-        and (x.value->>'starts_at')::timestamptz < v_end
-        and ((x.value->>'starts_at')::timestamptz + make_interval(mins=>v_duration)) > v_start
-    ) then
-      raise exception using errcode='22023',message='Proposed options must not overlap';
-    end if;
+    -- Compare only with values already parsed and validated in this loop.
+    -- This prevents malformed later JSON items from leaking raw cast errors.
+    foreach v_existing_start in array v_starts
+    loop
+      if v_start < v_existing_start + make_interval(mins=>v_duration)
+         and v_existing_start < v_end then
+        raise exception using errcode='22023',message='Proposed options must not overlap';
+      end if;
+    end loop;
+    v_starts:=array_append(v_starts,v_start);
     v_count:=v_count+1;
   end loop;
 
