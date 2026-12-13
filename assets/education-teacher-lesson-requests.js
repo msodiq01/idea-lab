@@ -219,11 +219,11 @@
           catch (_) { return date.toLocaleString("uz-UZ"); }
         };
         if (session) {
-          card.append(make("p", "teacher-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone)));
+          card.append(make("p", "teacher-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone) + (session.timezone ? " (" + session.timezone + ")" : "")));
         } else if (proposal && proposal.status === "pending") {
           card.append(make("p", "", "Vaqt takliflari yuborildi. O‘quvchi tanlashi kutilmoqda."));
           (Array.isArray(proposal.options) ? proposal.options : []).forEach((option) => {
-            card.append(make("small", "", formatTime(option.starts_at, proposal.timezone)));
+            card.append(make("small", "", formatTime(option.starts_at, proposal.timezone) + (proposal.timezone ? " (" + proposal.timezone + ")" : "")));
           });
         }
         if (request.status === "accepted" && !proposal) {
