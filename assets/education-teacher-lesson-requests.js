@@ -106,20 +106,15 @@
         (inputs.find((input) => !input.value) || inputs[0])?.focus();
         return;
       }
-      const options = values.map((value) => {
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return null;
-        const pad = (part) => String(part).padStart(2, "0");
-        const localRoundTrip = date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" +
-          pad(date.getDate()) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
-        // Reject nonexistent local times normalized by the browser during a DST jump.
-        if (localRoundTrip !== value) return null;
-        return {starts_at: date.toISOString()};
-      });
-      if (options.some((value) => !value)) {
-        message.textContent = "Kiritilgan vaqt mavjud emas yoki sana-vaqt noto‘g‘ri. Vaqt mintaqangizdagi yozgi vaqt o‘zgarishini tekshiring.";
+      const resolutions = values.map((value) => window.IDEALAB_LOCAL_TIME?.resolve(value) || {ok:false,reason:"unavailable"});
+      if (resolutions.some((item) => !item.ok)) {
+        const ambiguous = resolutions.some((item) => item.reason === "ambiguous");
+        message.textContent = ambiguous
+          ? "Tanlangan mahalliy vaqt vaqt mintaqasida ikki marta uchraydi. Iltimos, boshqa vaqtni tanlang."
+          : "Kiritilgan vaqt mavjud emas yoki sana-vaqt noto‘g‘ri. Vaqt mintaqangizdagi yozgi vaqt o‘zgarishini tekshiring.";
         return;
       }
+      const options = resolutions.map((item) => ({starts_at:item.date.toISOString()}));
       if (new Set(options.map((value) => value.starts_at)).size !== options.length) {
         message.textContent = "Takliflar bir-biridan farq qilishi kerak.";
         return;
