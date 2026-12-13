@@ -97,5 +97,9 @@ test("learner request history keeps the teacher name snapshot after public profi
   assert.match(followup, /revoke all on function public\.idea_lab_list_my_education_lesson_requests\(\) from public,anon,authenticated/i);
   const historyRpc = followup.slice(followup.indexOf("create or replace function public.idea_lab_list_my_education_lesson_requests()"));
   assert.match(historyRpc, /r\.teacher_display_name_snapshot/);
+  assert.match(historyRpc, /'schedule_proposal'/);
+  assert.match(historyRpc, /'scheduled_session'/);
+  assert.match(historyRpc, /education_lesson_schedule_options/);
+  assert.match(historyRpc, /education_lesson_sessions/);
   assert.doesNotMatch(historyRpc, /join idea_app\.education_teacher_public_profiles/i);
 });
