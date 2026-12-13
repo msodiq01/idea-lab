@@ -100,10 +100,13 @@
           (Array.isArray(proposal.options) ? proposal.options : []).filter((option) => option.status === "offered").forEach((option) => {
             const choose = make("button", "student-lesson-request-button", "Tanlash: " + formatTime(option.starts_at, proposal.timezone) + (proposal.timezone ? " (" + proposal.timezone + ")" : ""));
             choose.type = "button";
+            choose.setAttribute("data-time-choice", "");
             choose.addEventListener("click", async () => {
               if (busy || !window.confirm("Shu vaqtni tanlab dars jadvalini yaratamizmi?")) return;
               busy = true;
-              choose.disabled = true;
+              const choiceButtons = Array.from(card.querySelectorAll("[data-time-choice]"));
+              const originalLabels = choiceButtons.map((item) => item.textContent);
+              choiceButtons.forEach((item) => { item.disabled = true; });
               choose.textContent = "Jadval yaratilmoqda…";
               try {
                 const response = await client.rpc("idea_lab_choose_education_lesson_time", {p_option_id: option.option_id});
@@ -112,8 +115,10 @@
                 await load();
               } catch (_) {
                 status.textContent = "Bu vaqt tanlanmadi. Jadvalni yangilab, boshqa vaqtni tekshiring.";
-                choose.disabled = false;
-                choose.textContent = "Tanlash: " + formatTime(option.starts_at, proposal.timezone) + (proposal.timezone ? " (" + proposal.timezone + ")" : "");
+                choiceButtons.forEach((item, index) => {
+                  item.disabled = false;
+                  item.textContent = originalLabels[index];
+                });
               } finally { busy = false; }
             });
             card.append(choose);
