@@ -86,6 +86,8 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(teacher, /rows.length >= 5/);
   assert.match(teacher, /rows.length <= 2/);
   assert.match(teacher, /new Set\(options.map\(\(value\) => value.starts_at\)\)/);
+  assert.match(teacher, /localRoundTrip !== value/);
+  assert.match(teacher, /yozgi vaqt o‘zgarishini tekshiring/);
   assert.match(teacher, /Takliflarni yuborish/);
   assert.match(teacher, /actions\.style\.flexWrap = "wrap"/);
   assert.match(teacher, /remove\.style\.width = "auto"/);
