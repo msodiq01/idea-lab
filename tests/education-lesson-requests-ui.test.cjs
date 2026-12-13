@@ -25,6 +25,9 @@ test("public lesson cards expose request action and learner controller uses auth
   assert.match(requests, /Yuborilgan:/);
   assert.match(requests, /p_message: learnerMessage/);
   assert.match(requests, /activeByLesson/);
+  assert.match(requests, /function syncRequestButtons\(\)/);
+  assert.match(requests, /new MutationObserver\(syncRequestButtons\)/);
+  assert.match(requests, /catalogueObserver\.observe\(catalogue, \{childList:true,subtree:true\}\)/);
   assert.match(requests, /So‘rov kutilmoqda/);
   assert.match(requests, /Bu amal joy band qilmaydi va pul yechmaydi/);
   assert.match(requests, /textContent/);
