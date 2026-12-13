@@ -147,6 +147,12 @@ test("local datetime resolver rejects nonexistent and ambiguous DST times", () =
     assert.equal(localTime.resolve("2026-11-01T01:30").reason, "ambiguous");
     assert.equal(localTime.resolve("2026-11-01T03:30").ok, true);
     assert.equal(localTime.resolve("2026-11-01T03:30").date.toISOString(), "2026-11-01T08:30:00.000Z");
+
+    // Lord Howe Island uses a 30-minute DST transition, not a one-hour shift.
+    process.env.TZ = "Australia/Lord_Howe";
+    assert.equal(localTime.resolve("2026-04-05T01:45").reason, "ambiguous");
+    assert.equal(localTime.resolve("2026-10-04T02:15").reason, "nonexistent");
+    assert.equal(localTime.resolve("2026-04-05T03:00").ok, true);
   } finally {
     if (previousTimezone === undefined) delete process.env.TZ;
     else process.env.TZ = previousTimezone;
