@@ -103,6 +103,25 @@ begin
  if jsonb_typeof(teacher_rows->0->'scheduled_session') <> 'null' then
    raise exception 'A schedule must not exist before learner selection';
  end if;
+ -- Malformed later options must return the structured validation error,
+ -- not leak a raw timestamptz cast failure from the overlap check.
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+    'd2000000-0000-4000-8000-000000000014',
+    'Asia/Tashkent',
+    jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '4 days'),
+     jsonb_build_object('starts_at','not-a-timestamp')
+    )
+   );
+   raise exception 'Malformed option unexpectedly passed validation';
+ exception when sqlstate '22023' then null;
+ end;
+ if exists(select 1 from idea_app.education_lesson_schedule_proposals
+   where request_id='d2000000-0000-4000-8000-000000000014') then
+   raise exception 'Malformed time options must not create a proposal';
+ end if;
+
  -- A second request may receive the same candidate while no session exists yet.
  -- Final learner selection must re-check conflicts and keep the alternate option usable.
  perform public.idea_lab_teacher_propose_education_lesson_times(
