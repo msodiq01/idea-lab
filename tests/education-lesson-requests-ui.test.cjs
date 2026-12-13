@@ -92,6 +92,7 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(teacher, /localRoundTrip !== value/);
   assert.match(teacher, /yozgi vaqt o‘zgarishini tekshiring/);
   assert.match(teacher, /Takliflarni yuborish/);
+  assert.match(teacher, /submit\.textContent = "Takliflarni yuborish"/);
   assert.match(teacher, /actions\.style\.flexWrap = "wrap"/);
   assert.match(teacher, /remove\.style\.width = "auto"/);
   assert.doesNotMatch(teacher, /Masalan: 2026-12-14T15:00/);
