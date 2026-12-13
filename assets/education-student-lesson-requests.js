@@ -132,9 +132,10 @@
           const withdraw = make("button", "", "So‘rovni bekor qilish");
           withdraw.type = "button";
           withdraw.addEventListener("click", async () => {
-            if (busy) return;
+            if (busy || !window.confirm("So‘rovni bekor qilmoqchimisiz?")) return;
             busy = true;
             withdraw.disabled = true;
+            withdraw.textContent = "Bekor qilinmoqda…";
             try {
               const response = await client.rpc("idea_lab_withdraw_my_education_lesson_request", {
                 p_request_id: request.request_id
@@ -144,6 +145,7 @@
             } catch (_) {
               status.textContent = "So‘rov bekor qilinmadi. Internetni tekshirib, qayta urinib ko‘ring.";
               withdraw.disabled = false;
+              withdraw.textContent = "So‘rovni bekor qilish";
             } finally { busy = false; }
           });
           card.append(withdraw);
