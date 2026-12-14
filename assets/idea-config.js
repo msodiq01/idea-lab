@@ -2,7 +2,8 @@
  * Vercel preview deployments use the isolated staging project.
  * The production domain keeps its existing production project configuration.
  * Two-account isolation is the next required acceptance test.
- * Publishable keys are public by design; never add service_role or provider secrets.
+ * Publishable keys are public by design.
+ * Never place service_role, database passwords, JWT secrets, or provider secrets here.
  */
 (function () {
   "use strict";
