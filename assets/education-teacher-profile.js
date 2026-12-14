@@ -160,10 +160,10 @@
       sessionUser = sessionResult.data && sessionResult.data.session && sessionResult.data.session.user
         ? sessionResult.data.session.user : null;
       const catalogue = await loadCatalogue();
-      const selected = await loadProfile();
+      const selected = sessionUser ? await loadProfile() : [];
       renderSubjects(catalogue.categories, catalogue.subjects, selected || []);
       if (!sessionUser) {
-        show("Fanlar katalogi tayyor. Profilni saqlash uchun staging akkauntiga kiring.", "error");
+        show("Fanlar katalogi tayyor. Profilni saqlash uchun staging akkauntiga kiring: auth.html?next=teacher-profile.html", "error");
         return;
       }
       show("Staging akkaunti faol. Profil ma’lumotlari shaxsiy jadvalda saqlanadi.", "ok");
