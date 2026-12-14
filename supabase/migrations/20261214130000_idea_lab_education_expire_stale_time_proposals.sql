@@ -241,9 +241,19 @@ begin
     raise exception using errcode='P0002',message='Offered time option not found';
   end if;
 
+  -- Never allow a learner to confirm an option after its start time.
+  if v_option.starts_at <= pg_catalog.clock_timestamp() then
+    raise exception using errcode='22023',message='This time option has already started or passed';
+  end if;
+
   -- Same participant-scoped lock order as proposal creation.
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(least(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(greatest(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
+
+  -- Lock acquisition can wait; re-check against wall-clock time afterwards.
+  if v_option.starts_at <= pg_catalog.clock_timestamp() then
+    raise exception using errcode='22023',message='This time option has already started or passed';
+  end if;
 
   if exists (
     select 1 from idea_app.education_lesson_sessions s
