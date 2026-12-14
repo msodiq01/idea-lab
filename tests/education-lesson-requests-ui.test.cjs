@@ -232,3 +232,16 @@ test("both learner and teacher cabinets expose guarded lesson cancellation and h
   assert.match(migration, /where p\.request_id=v_request\.id and p\.status in \('pending','selected'\)/);
   assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
 });
+
+test("teacher can replace a pending proposal after every offered time has expired", () => {
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  const migration = read("supabase/migrations/20261214130000_idea_lab_education_expire_stale_time_proposals.sql");
+  assert.match(teacher, /hasFutureOfferedOption/);
+  assert.match(teacher, /Barcha taklif qilingan vaqtlar o‘tgan\. Yangi vaqtlar yuborishingiz mumkin\./);
+  assert.match(teacher, /proposal\.status === "pending" && !hasFutureOfferedOption/);
+  assert.match(teacher, /Yangi vaqtlarni taklif qilish/);
+  assert.match(migration, /set status='cancelled'[\s\S]*?p\.status='pending'/);
+  assert.match(migration, /o\.status='offered'[\s\S]*?o\.starts_at > pg_catalog\.clock_timestamp\(\)/);
+  assert.match(migration, /p\.status in \('pending','selected'\)/);
+  assert.match(migration, /grant execute on function public\.idea_lab_teacher_propose_education_lesson_times/);
+});
