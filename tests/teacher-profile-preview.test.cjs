@@ -47,7 +47,8 @@ test("teacher profile selects active catalogue subjects by unique slug", () => {
   assert.match(html, /id="subjectOptions"/);
   assert.match(script, /input\.value = subject\.slug/);
   assert.match(script, /p_subjects: payload\.subjects/);
-  assert.match(script, /cardinality|subject/i);
+  assert.match(html, /subjectList\.length>20/);
+  assert.match(html, /new Set\(normalizedSubjects\)/);
 });
 
 test("teacher profile preview guides keyboard users to the first invalid field", () => {
