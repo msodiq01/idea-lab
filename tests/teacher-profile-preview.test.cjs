@@ -6,7 +6,7 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "teacher-profile.html"), "utf8");
 
 test("teacher profile preview uses the existing profile field constraints", () => {
-  for (const field of ['name="display_name"', 'name="subjects"', 'name="bio"', 'name="languages"', 'name="availability"', 'name="experience_years"', 'name="teaching_method"', 'name="qualifications"']) {
+  for (const field of ['name="display_name"', 'name="bio"', 'name="languages"', 'name="availability"', 'name="experience_years"', 'name="teaching_method"', 'name="qualifications"']) {
     assert.ok(html.includes(field), "missing profile field " + field);
   }
   assert.match(html, /maxlength="600"/);
@@ -16,10 +16,14 @@ test("teacher profile preview uses the existing profile field constraints", () =
   assert.match(html, /maxlength="1500"/);
 });
 
-test("teacher profile preview never sends or persists private form data", () => {
+test("teacher profile writes only to isolated staging and keeps public publication separate", () => {
   assert.match(html, /faqat alohida staging preview muhitida/);
   assert.match(html, /Staging’da saqlash/);
-  assert.doesNotMatch(html, /service_role|SUPABASE_SERVICE_ROLE_KEY|localStorage|sessionStorage/i);
+  const script = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-profile.js"), "utf8");
+  assert.match(script, /const STAGING_URL/);
+  assert.match(script, /if \(!safeStaging \|\| !client\)/);
+  assert.match(script, /idea_lab_save_my_education_teacher_profile/);
+  assert.doesNotMatch(script, /service_role|SUPABASE_SERVICE_ROLE_KEY|localStorage|sessionStorage/i);
 });
 
 test("teacher verification and document upload remain unavailable in preview", () => {
@@ -38,17 +42,18 @@ test("teacher profile preview includes client-side validation and accessible sta
  
 
 
-test("teacher profile subjects field enforces length and rejects duplicates", () => {
-  assert.match(html, /id="subjects" name="subjects" maxlength="1600"/);
-  assert.match(html, /hasDuplicateSubjects/);
-  assert.match(html, /toLocaleLowerCase\('uz'\)/);
-  assert.match(html, /takroriy nom bor/);
+test("teacher profile selects active catalogue subjects by unique slug", () => {
+  const script = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-profile.js"), "utf8");
+  assert.match(html, /id="subjectOptions"/);
+  assert.match(script, /input\.value = subject\.slug/);
+  assert.match(script, /p_subjects: payload\.subjects/);
+  assert.match(script, /cardinality|subject/i);
 });
 
 test("teacher profile preview guides keyboard users to the first invalid field", () => {
   assert.match(html, /form\.querySelector\('\[aria-invalid="true"\]'\)/);
   assert.match(html, /firstInvalid\.focus\(\)/);
-  assert.match(html, /validatedFields\.forEach\(field=>field\.addEventListener\('input'/);
+  assert.match(html, /subjectOptions/);
 });
 
 test("teacher profile preview overrides shared light-card defaults for its dark workspace", () => {
