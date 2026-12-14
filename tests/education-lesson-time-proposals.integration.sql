@@ -446,6 +446,10 @@ do $expire_inbox$
 declare rows jsonb;
 begin
  rows:=public.idea_lab_list_teacher_education_lesson_requests();
+ if (select count(*) from jsonb_array_elements(rows) x
+   where x.value->>'request_id'='d2000000-0000-4000-8000-000000000014') <> 1 then
+   raise exception 'Teacher inbox must show one request row, not duplicate rows for proposal history';
+ end if;
  if not exists(select 1 from jsonb_array_elements(rows) x
    where x.value->>'request_id'='d2000000-0000-4000-8000-000000000014'
      and x.value->'schedule_proposal'->>'status'='pending') then
