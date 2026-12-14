@@ -137,7 +137,8 @@ begin
       raise exception using errcode='22023',message='Invalid option start time';
     end;
     v_end := v_start + make_interval(mins=>v_duration);
-    if v_start < now()+interval '30 minutes' or v_start > now()+interval '90 days' then
+    if v_start < pg_catalog.clock_timestamp()+interval '30 minutes'
+       or v_start > pg_catalog.clock_timestamp()+interval '90 days' then
       raise exception using errcode='22023',message='Options must be between 30 minutes and 90 days from now';
     end if;
     if exists (
@@ -161,6 +162,16 @@ begin
     v_count:=v_count+1;
   end loop;
 
+  -- Revalidate the complete set after parsing and immediately before persistence.
+  -- The participant locks above may have waited long enough for a proposed time
+  -- to enter the 30-minute cutoff window.
+  if exists (
+    select 1 from unnest(v_starts) as candidate(starts_at)
+    where candidate.starts_at < pg_catalog.clock_timestamp()+interval '30 minutes'
+       or candidate.starts_at > pg_catalog.clock_timestamp()+interval '90 days'
+  ) then
+    raise exception using errcode='22023',message='Options must be between 30 minutes and 90 days from now';
+  end if;
   insert into idea_app.education_lesson_schedule_proposals(
     request_id,lesson_id,learner_user_id,teacher_user_id,timezone
   ) values (
