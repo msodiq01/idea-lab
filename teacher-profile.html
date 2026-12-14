@@ -34,23 +34,23 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
 <body class="teacher-profile-page">
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="teacher-cabinet.html">← O‘qituvchi kabineti</a></div></header>
 <main class="wrap teacher-profile-wrap">
-<div class="notice" role="status"><strong>Ko‘rib chiqish prototipi.</strong> Kiritilgan ma’lumotlar serverga yuborilmaydi va sahifadan chiqilganda saqlanmaydi. Haqiqiy saqlash staging xavfsizlik tekshiruvidan keyin ulanadi.</div>
+<div class="notice" role="status"><strong>Ko‘rib chiqish prototipi.</strong> Profil ma’lumotlari faqat alohida staging preview muhitida va akkauntga kirilganda saqlanadi. Ommaviy profilga avtomatik chiqarilmaydi.</div>
 <section class="hero"><div class="eyebrow">O‘QITUVCHI KABINETI · PROFIL</div><h1>O‘zingiz haqingizda</h1><p>O‘quvchilarga sizni va dars berish yo‘nalishingizni tushunishga yordam beradigan ma’lumotlarni kiriting. Maxfiy malaka ma’lumotlari ommaviy profilga avtomatik chiqarilmaydi.</p></section>
 <div class="progress" aria-label="Profil to‘ldirish bosqichi: 1"><span></span><span></span><span></span><span></span></div>
 <form id="profileForm" novalidate>
 <section class="panel"><h2>1. Asosiy ma’lumotlar</h2><p class="hint">Profilingizda ko‘rsatiladigan ism va qisqacha tanishtiruv.</p>
 <div class="fields">
-<div class="field full"><label for="displayName">Ism va familiya <span class="required">*</span></label><input id="displayName" name="display_name" minlength="2" maxlength="120" required autocomplete="name" placeholder="Masalan: Ali Valiyev"><span class="help">2–120 belgi.</span></div>
-<div class="field full"><label for="bio">Qisqacha tanishtiruv <small>(ixtiyoriy)</small></label><textarea id="bio" name="bio" maxlength="1200" placeholder="Ta’limdagi yondashuvingiz va o‘quvchilarga qanday yordam berishingiz haqida..."></textarea><span class="counter" id="bioCount">0 / 1200</span></div>
+<div class="field full"><label for="displayName">Ism va familiya <span class="required">*</span></label><input id="displayName" name="display_name" minlength="2" maxlength="100" required autocomplete="name" placeholder="Masalan: Ali Valiyev"><span class="help">2–100 belgi.</span></div>
+<div class="field full"><label for="bio">Qisqacha tanishtiruv <small>(ixtiyoriy)</small></label><textarea id="bio" name="bio" maxlength="600" placeholder="Ta’limdagi yondashuvingiz va o‘quvchilarga qanday yordam berishingiz haqida..."></textarea><span class="counter" id="bioCount">0 / 600</span></div>
 </div></section>
 <section class="panel"><h2>2. Fanlar va tillar</h2><p class="hint">O‘qitadigan fanlaringiz va dars o‘tishingiz mumkin bo‘lgan tillar.</p>
 <div class="fields">
-<div class="field full"><label for="subjects">O‘qitiladigan fanlar <span class="required">*</span></label><input id="subjects" name="subjects" maxlength="1600" required placeholder="Matematika, Fizika, Ingliz tili"><span class="help">Fanlarni vergul bilan ajrating. 1–20 ta fan, jami 1600 belgidan oshmasin.</span></div>
-<div class="field full"><label for="languages">Dars tillari <small>(ixtiyoriy)</small></label><input id="languages" name="languages" maxlength="300" placeholder="O‘zbek, Rus, Ingliz"></div>
+<div class="field full"><label for="subjects">O‘qitiladigan fanlar <span class="required">*</span></label><div id="subjectOptions" class="subject-options" role="group" aria-label="O‘qitiladigan fanlar"><span class="help">Faol fanlar katalogi yuklanmoqda…</span></div><span class="help">Katalogdan 1–20 ta fan tanlang. Takroriy tanlovga yo‘l qo‘yilmaydi.</span></div>
+<div class="field full"><label for="languages">Dars tillari <small>(ixtiyoriy)</small></label><input id="languages" name="languages" maxlength="240" placeholder="O‘zbek, Rus, Ingliz"></div>
 </div></section>
 <section class="panel"><h2>3. Dars berish tartibi</h2><p class="hint">Hozirgi profil sxemasida mavjud bo‘lgan matnli maydonlar.</p>
 <div class="fields">
-<div class="field"><label for="availability">Mavjud vaqtlar <small>(ixtiyoriy)</small></label><textarea id="availability" name="availability" maxlength="500" placeholder="Masalan: Dushanba–Juma, 15:00 dan keyin"></textarea></div>
+<div class="field"><label for="availability">Mavjud vaqtlar <small>(keyingi bosqich)</small></label><textarea id="availability" name="availability" maxlength="500" disabled placeholder="Dars jadvali moduli ulanadi"></textarea><span class="help">Jadval moduli ulanmaguncha bu maydon saqlanmaydi.</span></div>
 <div class="field"><label for="experience">Tajriba (yil) <span class="required">*</span></label><input id="experience" name="experience_years" type="number" min="0" max="60" step="1" required placeholder="0"><span class="help">0–60 yil.</span></div>
 <div class="field full"><label>Dars formatlari <small>(hozircha saqlanmaydi)</small></label><div class="checks"><label><input type="checkbox" disabled> Individual</label><label><input type="checkbox" disabled> Guruhli</label><label><input type="checkbox" disabled> Onlayn</label><label><input type="checkbox" disabled> An’anaviy</label></div><span class="help">Formatlar uchun alohida tuzilmali saqlash maydoni hali mavjud emas.</span></div>
 <div class="field full"><label for="method">Dars berish usulingiz <span class="required">*</span></label><textarea id="method" name="teaching_method" minlength="2" maxlength="300" required placeholder="Darslarni qanday tashkil qilasiz?"></textarea><span class="counter" id="methodCount">0 / 300</span></div>
@@ -61,7 +61,7 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
 <div class="field full"><label>Hujjatlar <small>(ixtiyoriy, hozircha o‘chirilgan)</small></label><div class="locked">Fayl yuklash hozircha yoqilmagan. Maxfiy saqlash joyi, fayl turi va hajmi bo‘yicha ruxsatlar staging’da tekshirilgandan keyin qo‘shiladi.</div></div>
 </div></section>
 <div id="formResult" class="result" role="status" aria-live="polite"></div>
-<div class="actions"><p>Bu prototip hech qanday ma’lumotni saqlamaydi. “Tekshirish” tugmasi faqat maydonlarni tekshiradi.</p><button type="submit">Maydonlarni tekshirish</button></div>
+<div class="actions"><p>Saqlash faqat IDEA LAB staging preview muhitida ishlaydi. Ma’lumotlar shaxsiy o‘qituvchi profilingizda qoladi.</p><button type="submit" id="saveProfileButton">Staging’da saqlash</button></div>
 </form>
 </main>
 <footer><div class="wrap">IDEA LAB · G‘oyalardan natijalargacha</div></footer>
@@ -72,7 +72,7 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
 
  const validatedFields=[document.getElementById('displayName'),document.getElementById('subjects'),document.getElementById('experience'),document.getElementById('method'),document.getElementById('qualifications')];
  validatedFields.forEach(field=>field.addEventListener('input',()=>field.setAttribute('aria-invalid','false')));
- const counters=[['bio','bioCount',1200],['method','methodCount',300],['qualifications','qualCount',1500]];
+ const counters=[['bio','bioCount',600],['method','methodCount',300],['qualifications','qualCount',1500]];
  counters.forEach(([fieldId,countId,max])=>{
    const field=document.getElementById(fieldId), count=document.getElementById(countId);
    const update=()=>count.textContent=field.value.length+' / '+max;
@@ -82,27 +82,34 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
    event.preventDefault();
    result.className='result'; result.textContent='';
    const name=document.getElementById('displayName');
-   const subjects=document.getElementById('subjects');
+   const subjectOptions=document.getElementById('subjectOptions');
+   const subjects=[...subjectOptions.querySelectorAll('input[name="subjects"]:checked')].map(input=>input.value);
    const exp=document.getElementById('experience');
    const method=document.getElementById('method');
    const qual=document.getElementById('qualifications');
-   const subjectList=subjects.value.split(',').map(x=>x.trim()).filter(Boolean);
+   const subjectList=subjects;
    const issues=[];
-   [name,subjects,exp,method,qual].forEach(el=>el.setAttribute('aria-invalid','false'));
-   if(name.value.trim().length<2||name.value.trim().length>120){issues.push('Ism va familiya 2–120 belgi bo‘lishi kerak.');name.setAttribute('aria-invalid','true');}
-   const normalizedSubjects=subjectList.map(x=>x.toLocaleLowerCase('uz'));
+   [name,subjectOptions,exp,method,qual].forEach(el=>el.setAttribute('aria-invalid','false'));
+   if(name.value.trim().length<2||name.value.trim().length>100){issues.push('Ism va familiya 2–100 belgi bo‘lishi kerak.');name.setAttribute('aria-invalid','true');}
+   const normalizedSubjects=subjectList.map(x=>x.toLowerCase());
    const hasDuplicateSubjects=new Set(normalizedSubjects).size!==normalizedSubjects.length;
-   if(subjectList.length<1||subjectList.length>20||subjects.value.length>1600||hasDuplicateSubjects){issues.push(hasDuplicateSubjects?'Fanlar ro‘yxatida takroriy nom bor. Har bir fanni faqat bir marta kiriting.':'1–20 ta fan kiriting; jami 1600 belgidan oshmasin.');subjects.setAttribute('aria-invalid','true');}
+   if(subjectList.length<1||subjectList.length>20||hasDuplicateSubjects){issues.push(hasDuplicateSubjects?'Fanlar ro‘yxatida takroriy nom bor. Har bir fanni faqat bir marta tanlang.':'Katalogdan 1–20 ta fan tanlang.');subjectOptions.setAttribute('aria-invalid','true');}
    if(!Number.isInteger(Number(exp.value))||Number(exp.value)<0||Number(exp.value)>60||exp.value===''){issues.push('Tajriba 0–60 oralig‘idagi butun son bo‘lishi kerak.');exp.setAttribute('aria-invalid','true');}
    if(method.value.trim().length<2||method.value.length>300){issues.push('Dars berish usuli 2–300 belgi bo‘lishi kerak.');method.setAttribute('aria-invalid','true');}
    if(qual.value.trim().length<2||qual.value.length>1500){issues.push('Malaka tavsifi 2–1500 belgi bo‘lishi kerak.');qual.setAttribute('aria-invalid','true');}
    if(issues.length){result.classList.add('show','error');result.textContent=issues.join(' ');const firstInvalid=form.querySelector('[aria-invalid="true"]');if(firstInvalid)firstInvalid.focus();return;}
+   const payload={display_name:name.value.trim(),subjects:subjectList,bio:document.getElementById('bio').value.trim(),languages:document.getElementById('languages').value.trim(),experience_years:Number(exp.value),teaching_method:method.value.trim(),qualifications:qual.value.trim()};
+   if(window.IDEA_EDUCATION_TEACHER_PROFILE){window.IDEA_EDUCATION_TEACHER_PROFILE.save(payload,result);}else{result.classList.add('show','error');result.textContent='Profilni saqlash moduli yuklanmadi. Ma’lumot saqlanmadi.';}
    result.classList.add('show','ok');
    result.textContent='Maydonlar dastlabki tekshiruvdan o‘tdi. Hech narsa saqlanmadi yoki yuborilmadi. Haqiqiy saqlash staging tekshiruvlaridan keyin ulanadi.';
  });
 })();
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
+<script src="assets/idea-config.js" defer></script>
+<script src="assets/idea-auth.js" defer></script>
+<script src="assets/education-teacher-profile.js" defer></script>
 <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
