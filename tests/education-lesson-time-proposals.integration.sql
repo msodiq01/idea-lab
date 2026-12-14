@@ -304,7 +304,7 @@ end $$;
 -- the teacher may propose a fresh set of times for the same accepted request.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
-do $
+do $cancel_teacher$
 declare rows jsonb; session_id uuid; cancelled jsonb; proposal jsonb;
 begin
  rows:=public.idea_lab_list_teacher_education_lesson_requests();
@@ -336,11 +336,11 @@ begin
      and x.value->'schedule_proposal'->>'status'='pending') then
    raise exception 'Teacher view must retain cancelled session while showing the new proposal';
  end if;
-end $;
+end $cancel_teacher$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
-do $
+do $cancel_learner_confirm$
 declare rows jsonb; option_id uuid; chosen jsonb; session_id uuid; cancelled jsonb;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
@@ -356,12 +356,12 @@ begin
  if rows->0->'scheduled_session'->>'status'<>'scheduled' then
    raise exception 'Replacement session must be the latest visible session';
  end if;
-end $;
+end $cancel_learner_confirm$;
 
 -- The learner side may also cancel its own future scheduled lesson.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000014',true);
-do $
+do $cancel_learner_actor$
 declare rows jsonb; session_id uuid; cancelled jsonb;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
@@ -380,7 +380,7 @@ begin
      where request_id='d2000000-0000-4000-8000-000000000014')<>1 then
    raise exception 'Learner cancellation event must be audited';
  end if;
-end $;
+end $cancel_learner_actor$;
 
 
 -- A different teacher cannot propose times for another teacher's accepted request.
