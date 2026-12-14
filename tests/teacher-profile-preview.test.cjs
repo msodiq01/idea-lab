@@ -36,6 +36,14 @@ test("teacher profile preview includes client-side validation and accessible sta
   assert.match(html, /prefers-reduced-motion/);
 });
  
+
+test("teacher profile preview overrides shared light-card defaults for its dark workspace", () => {
+  assert.match(html, /teacher-profile-page \.hero\{[^}]*background:[^}]*!important/);
+  assert.match(html, /teacher-profile-page \.panel\{[^}]*background:[^}]*!important/);
+  assert.match(html, /teacher-profile-page \.teacher-profile-wrap\{[^}]*max-width:900px!important/);
+  assert.match(html, /teacher-profile-page>header:not\(#il-global\)/);
+});
+
 test("teacher profile shell assets are separated by real HTML line breaks", () => {
   assert.equal(html.includes("\\n"), false);
   assert.ok(html.includes("assets/idea-shell.css"));
