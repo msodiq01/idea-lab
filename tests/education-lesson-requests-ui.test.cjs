@@ -116,6 +116,10 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(migration, /hashtextextended\(least\(v_request\.teacher_user_id::text,v_request\.learner_user_id::text\),0\)/);
   assert.match(migration, /hashtextextended\(greatest\(v_proposal\.teacher_user_id::text,v_proposal\.learner_user_id::text\),0\)/);
   assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
+  const expiryGuard = read("supabase/migrations/20261214100000_idea_lab_education_reject_past_lesson_options.sql");
+  assert.match(expiryGuard, /v_option\\.starts_at <= pg_catalog\\.now\\(\\)/);
+  assert.match(expiryGuard, /This time option has already started or passed/);
+  assert.match(expiryGuard, /revoke all on function public\\.idea_lab_choose_education_lesson_time\\(uuid\\) from public,anon,authenticated/i);
 });
 
 test("learner request history keeps the teacher name snapshot after public profile withdrawal", () => {
