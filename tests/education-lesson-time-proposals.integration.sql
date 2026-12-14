@@ -133,28 +133,46 @@ begin
   'd2000000-0000-4000-8000-000000000014',
   'Asia/Tashkent',
   jsonb_build_array(
-   jsonb_build_object('starts_at',now()+interval '2 days'),
-   jsonb_build_object('starts_at',now()+interval '4 days')
+   jsonb_build_object('starts_at',now()+interval '3 days'),
+   jsonb_build_object('starts_at',now()+interval '5 days')
   )
  );
  teacher_rows:=public.idea_lab_list_teacher_education_lesson_requests();
- select (x.value->'schedule_proposal'->'options'->0->>'option_id')::uuid
+ select (x.value->'schedule_proposal'->'options'->1->>'option_id')::uuid
  into strict option_id
  from jsonb_array_elements(teacher_rows) x
  where x.value->>'request_id'='d2000000-0000-4000-8000-000000000011';
  perform set_config('test.first_learner_option_id',option_id::text,true);
-end $$;
+end $;
 
+-- Simulate a pending proposal whose first offered time has since passed.
+reset role;
+update idea_app.education_lesson_schedule_options
+set starts_at=now()-interval '1 minute',ends_at=now()+interval '44 minutes'
+where proposal_id=(
+  select proposal_id from idea_app.education_lesson_schedule_options
+  where id=current_setting('test.first_learner_option_id')::uuid
+)
+  and status='offered'
+  and id<>current_setting('test.first_learner_option_id')::uuid;
+
+set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
 do $$
-declare rows jsonb; option_id uuid; chosen jsonb; selected_count integer; other_count integer;
+declare rows jsonb; option_id uuid; stale_option uuid; chosen jsonb; selected_count integer; other_count integer;
 begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
  if jsonb_array_length(rows)<>1 or rows->0->'schedule_proposal'->>'status'<>'pending'
    or jsonb_array_length(rows->0->'schedule_proposal'->'options')<>2 then
    raise exception 'Learner must see the teacher time options';
  end if;
- option_id:=(rows->0->'schedule_proposal'->'options'->0->>'option_id')::uuid;
+ stale_option:=(rows->0->'schedule_proposal'->'options'->0->>'option_id')::uuid;
+ option_id:=(rows->0->'schedule_proposal'->'options'->1->>'option_id')::uuid;
+ begin
+   perform public.idea_lab_choose_education_lesson_time(stale_option);
+   raise exception 'A learner must not select a time option that has already started';
+ exception when sqlstate '22023' then null;
+ end;
  chosen:=public.idea_lab_choose_education_lesson_time(option_id);
  if chosen->>'status'<>'scheduled' or chosen->>'timezone'<>'Asia/Tashkent' then
    raise exception 'Learner time selection did not create a scheduled lesson';
