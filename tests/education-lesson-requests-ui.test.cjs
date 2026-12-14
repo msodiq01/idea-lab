@@ -207,8 +207,8 @@ test("both cabinets receive the same persisted scheduled session after learner s
     assert.match(listing, /'timezone',ss\.timezone/);
     assert.match(listing, /left join idea_app\.education_lesson_sessions ss on ss\.request_id=r\.id/);
   }
-  assert.match(student, /if \(session\) \{[\s\S]*?Dars jadvali:/);
-  assert.match(teacher, /if \(session\) \{[\s\S]*?Dars jadvali:/);
+  assert.match(student, /if \(session && session\.status === "scheduled"\) \{[\s\S]*?Dars jadvali:/);
+  assert.match(teacher, /if \(session && session\.status === "scheduled"\) \{[\s\S]*?Dars jadvali:/);
   assert.match(student, /await load\(\);[\s\S]*?finally \{ busy = false; \}/);
   assert.match(teacher, /await load\(\);[\s\S]*?status\.textContent = result\.data\.length/);
   assert.match(migration, /set status='selected',selected_at=now\(\)/);
