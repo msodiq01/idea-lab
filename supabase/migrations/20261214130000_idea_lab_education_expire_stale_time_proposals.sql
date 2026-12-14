@@ -152,6 +152,134 @@ begin
 end;
 $function$;
 
+create or replace function public.idea_lab_list_teacher_education_lesson_requests()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path=''
+as $function$
+declare
+  v_user uuid:=auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null then
+    raise exception using errcode='28000',message='Authentication required';
+  end if;
+  if not exists(select 1 from idea_app.education_profiles p where p.user_id=v_user and p.role='teacher') then
+    raise exception using errcode='P0002',message='Teacher profile required';
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'request_id',r.id,'lesson_id',r.lesson_id,'lesson_title',l.title,
+    'learner_display_name',s.display_name,'status',r.status,
+    'learner_message',r.learner_message,'teacher_response',r.teacher_response,
+    'created_at',r.created_at,'decided_at',r.decided_at,
+    'schedule_proposal',case when sp.id is null then null else jsonb_build_object(
+      'proposal_id',sp.id,'status',sp.status,'timezone',sp.timezone,
+      'options',coalesce((select jsonb_agg(jsonb_build_object(
+        'option_id',o.id,'starts_at',o.starts_at,'ends_at',o.ends_at,'status',o.status
+      ) order by o.starts_at) from idea_app.education_lesson_schedule_options o where o.proposal_id=sp.id),'[]'::jsonb)
+    ) end,
+    'scheduled_session',case when ss.id is null then null else jsonb_build_object(
+      'session_id',ss.id,'starts_at',ss.starts_at,'ends_at',ss.ends_at,'timezone',ss.timezone,\n      'status',ss.status,'cancelled_at',ss.cancelled_at,'cancelled_by',ss.cancelled_by,'cancellation_reason',ss.cancellation_reason
+    ) end
+  ) order by r.created_at desc),'[]'::jsonb)
+  into v_result
+  from idea_app.education_lesson_requests r
+  join idea_app.education_teacher_lessons l on l.id=r.lesson_id
+  join idea_app.education_profiles s on s.user_id=r.learner_user_id and s.role='student'
+  left join lateral (
+    select p.* from idea_app.education_lesson_schedule_proposals p
+    where p.request_id=r.id order by p.created_at desc,p.id desc limit 1
+  ) sp on true
+  left join lateral (
+    select s.* from idea_app.education_lesson_sessions s
+    where s.request_id=r.id order by s.created_at desc,s.id desc limit 1
+  ) ss on true
+  where r.teacher_user_id=v_user;
+  return v_result;
+end;
+$function$;
+
+create or replace function public.idea_lab_choose_education_lesson_time(p_option_id uuid)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path=''
+as $function$
+declare
+  v_user uuid:=auth.uid();
+  v_proposal idea_app.education_lesson_schedule_proposals%rowtype;
+  v_option idea_app.education_lesson_schedule_options%rowtype;
+  v_session idea_app.education_lesson_sessions%rowtype;
+begin
+  if v_user is null then
+    raise exception using errcode='28000',message='Authentication required';
+  end if;
+  if p_option_id is null then
+    raise exception using errcode='22023',message='A time option is required';
+  end if;
+
+  select p.* into v_proposal
+  from idea_app.education_lesson_schedule_proposals p
+  join idea_app.education_lesson_requests r on r.id=p.request_id
+  where r.learner_user_id=v_user and p.status='pending'
+    and exists(select 1 from idea_app.education_lesson_schedule_options o
+      where o.id=p_option_id and o.proposal_id=p.id and o.status='offered')
+  for update of p;
+  if not found then
+    raise exception using errcode='P0002',message='Pending time proposal not found';
+  end if;
+
+  select * into v_option
+  from idea_app.education_lesson_schedule_options o
+  where o.id=p_option_id and o.proposal_id=v_proposal.id and o.status='offered'
+  for update;
+  if not found then
+    raise exception using errcode='P0002',message='Offered time option not found';
+  end if;
+
+  -- Same participant-scoped lock order as proposal creation.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(least(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(greatest(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
+
+  if exists (
+    select 1 from idea_app.education_lesson_sessions s
+    where (s.teacher_user_id in (v_proposal.teacher_user_id,v_proposal.learner_user_id)
+        or s.learner_user_id in (v_proposal.teacher_user_id,v_proposal.learner_user_id))
+      and s.starts_at < v_option.ends_at and s.ends_at > v_option.starts_at
+  ) then
+    raise exception using errcode='23P01',message='This time is no longer available because of a schedule conflict';
+  end if;
+
+  insert into idea_app.education_lesson_sessions(
+    request_id,proposal_id,option_id,lesson_id,learner_user_id,teacher_user_id,
+    starts_at,ends_at,timezone
+  ) values (
+    v_proposal.request_id,v_proposal.id,v_option.id,v_proposal.lesson_id,
+    v_proposal.learner_user_id,v_proposal.teacher_user_id,
+    v_option.starts_at,v_option.ends_at,v_proposal.timezone
+  ) returning * into v_session;
+
+  update idea_app.education_lesson_schedule_options
+  set status=case when id=v_option.id then 'selected' else 'not_selected' end,
+      selected_at=case when id=v_option.id then now() else null end
+  where proposal_id=v_proposal.id;
+  update idea_app.education_lesson_schedule_proposals
+  set status='selected',selected_at=now()
+  where id=v_proposal.id;
+
+  return jsonb_build_object(
+    'session_id',v_session.id,'status',v_session.status,
+    'starts_at',v_session.starts_at,'ends_at',v_session.ends_at,'timezone',v_session.timezone
+  );
+end;
+$function$;
+
+revoke all on function public.idea_lab_list_teacher_education_lesson_requests() from public,anon,authenticated;
+grant execute on function public.idea_lab_list_teacher_education_lesson_requests() to authenticated;
+
 revoke all on function public.idea_lab_teacher_propose_education_lesson_times(uuid,text,jsonb) from public,anon,authenticated;
 grant execute on function public.idea_lab_teacher_propose_education_lesson_times(uuid,text,jsonb) to authenticated;
 
