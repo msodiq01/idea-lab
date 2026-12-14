@@ -458,5 +458,52 @@ begin
  end if;
 end $$;
 
+
+-- Cancellation must fail once the lesson has started, and a non-participant
+-- must not be able to cancel another learner's session.
+reset role;
+do $cancel_guard_setup$
+declare v_session uuid;
+begin
+ select id into strict v_session
+ from idea_app.education_lesson_sessions
+ where request_id='d2000000-0000-4000-8000-000000000011'
+   and status='scheduled'
+ order by created_at desc,id desc limit 1;
+ update idea_app.education_lesson_sessions
+ set starts_at=pg_catalog.clock_timestamp()-interval '1 minute',
+     ends_at=pg_catalog.clock_timestamp()+interval '44 minutes'
+ where id=v_session;
+ perform set_config('test.cancel_guard_session_id',v_session::text,true);
+end $cancel_guard_setup$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
+do $cancel_after_start$
+begin
+ begin
+  perform public.idea_lab_cancel_education_lesson_session(
+   current_setting('test.cancel_guard_session_id')::uuid,'Dars boshlanganidan keyingi test'
+  );
+  raise exception 'A lesson that has started must not be cancellable';
+ exception when sqlstate '22023' then null;
+ end;
+end $cancel_after_start$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000013',true);
+do $cancel_foreign$
+begin
+ begin
+  perform public.idea_lab_cancel_education_lesson_session(
+   current_setting('test.cancel_guard_session_id')::uuid,'Begona darsni bekor qilish testi'
+  );
+  raise exception 'A non-participant must not cancel another learner lesson';
+ exception when sqlstate 'P0002' then null;
+ end;
+end $cancel_foreign$;
+
+reset role;
+
 reset role;
 rollback;
