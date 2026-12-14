@@ -94,3 +94,10 @@ test("preview config uses staging only on IDEA LAB Vercel preview hosts", () => 
   assert.equal(productionWindow.IDEALAB_ENVIRONMENT, "production");
   assert.equal(productionWindow.IDEALAB_CONFIG.url, "https://hfxkiudvlmibpffrppzc.supabase.co");
 });
+
+test("teacher profile validation binds the rendered subject catalogue container", () => {
+  const inlineValidation = html.match(/const validatedFields=\[([^\]]+)\]/);
+  assert.ok(inlineValidation, "validation field list must exist");
+  assert.match(inlineValidation[1], /getElementById\('subjectOptions'\)/);
+  assert.doesNotMatch(inlineValidation[1], /getElementById\('subjects'\)/);
+});
