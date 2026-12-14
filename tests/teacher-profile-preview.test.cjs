@@ -35,13 +35,6 @@ test("teacher profile preview includes client-side validation and accessible sta
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /prefers-reduced-motion/);
 });
-
- 
-test("teacher profile shell assets are separated by real HTML line breaks", () => {
-  assert.equal(html.includes(String.raw\`\n\`), false);
-  assert.ok(html.includes('assets/idea-shell.css'));
-  assert.ok(html.includes('assets/idea-shell.js'));
-});
  
 test("teacher profile shell assets are separated by real HTML line breaks", () => {
   assert.equal(html.includes("\\n"), false);
