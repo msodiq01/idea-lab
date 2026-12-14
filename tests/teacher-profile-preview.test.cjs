@@ -37,6 +37,20 @@ test("teacher profile preview includes client-side validation and accessible sta
 });
  
 
+
+test("teacher profile subjects field enforces length and rejects duplicates", () => {
+  assert.match(html, /id="subjects" name="subjects" maxlength="1600"/);
+  assert.match(html, /hasDuplicateSubjects/);
+  assert.match(html, /toLocaleLowerCase\('uz'\)/);
+  assert.match(html, /takroriy nom bor/);
+});
+
+test("teacher profile preview guides keyboard users to the first invalid field", () => {
+  assert.match(html, /form\.querySelector\('\[aria-invalid="true"\]'\)/);
+  assert.match(html, /firstInvalid\.focus\(\)/);
+  assert.match(html, /validatedFields\.forEach\(field=>field\.addEventListener\('input'/);
+});
+
 test("teacher profile preview overrides shared light-card defaults for its dark workspace", () => {
   assert.match(html, /teacher-profile-page \.hero\{[^}]*background:[^}]*!important/);
   assert.match(html, /teacher-profile-page \.panel\{[^}]*background:[^}]*!important/);
