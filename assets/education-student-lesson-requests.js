@@ -95,9 +95,37 @@
           try { return new Intl.DateTimeFormat("uz-UZ", {dateStyle:"full",timeStyle:"short",timeZone:timezone || undefined}).format(date); }
           catch (_) { return date.toLocaleString("uz-UZ"); }
         };
-        if (session) {
+        if (session && session.status === "scheduled") {
           card.append(make("p", "student-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone) + (session.timezone ? " (" + session.timezone + ")" : "")));
-        } else if (proposal && proposal.status === "pending") {
+          const cancelSession = make("button", "student-lesson-request-button", "Darsni bekor qilish");
+          cancelSession.type = "button";
+          cancelSession.addEventListener("click", async () => {
+            if (busy || !window.confirm("Rejalashtirilgan darsni bekor qilmoqchimisiz?")) return;
+            const reason = window.prompt("Bekor qilish sababini yozing (3–500 belgi):", "");
+            if (reason === null) return;
+            if (reason.trim().length < 3 || reason.trim().length > 500) {
+              status.textContent = "Sabab 3–500 belgi bo‘lishi kerak.";
+              return;
+            }
+            busy = true; cancelSession.disabled = true; cancelSession.textContent = "Bekor qilinmoqda…";
+            try {
+              const response = await client.rpc("idea_lab_cancel_education_lesson_session", {
+                p_session_id: session.session_id, p_reason: reason.trim()
+              });
+              if (response?.error) throw response.error;
+              status.textContent = "Dars bekor qilindi. Ustoz yangi vaqtlarni taklif qilishi mumkin.";
+              await load();
+            } catch (_) {
+              status.textContent = "Dars bekor qilinmadi. Jadvalni yangilab, qayta urinib ko‘ring.";
+              cancelSession.disabled = false; cancelSession.textContent = "Darsni bekor qilish";
+            } finally { busy = false; }
+          });
+          card.append(cancelSession);
+        } else if (session && session.status === "cancelled") {
+          card.append(make("p", "student-lesson-option-expired", "Oldingi dars bekor qilingan: " + formatTime(session.starts_at, session.timezone)));
+          if (session.cancellation_reason) card.append(make("small", "", "Sabab: " + session.cancellation_reason));
+        }
+        if (proposal && proposal.status === "pending") {
           card.append(make("p", "", "Ustoz taklif qilgan vaqtlar — bittasini tanlang:"));
           (Array.isArray(proposal.options) ? proposal.options : []).filter((option) => option.status === "offered").forEach((option) => {
             const optionStart = new Date(option.starts_at);
