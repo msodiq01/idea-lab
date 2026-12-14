@@ -213,3 +213,22 @@ test("both cabinets receive the same persisted scheduled session after learner s
   assert.match(teacher, /await load\(\);[\s\S]*?status\.textContent = result\.data\.length/);
   assert.match(migration, /set status='selected',selected_at=now\(\)/);
 });
+
+
+test("both learner and teacher cabinets expose guarded lesson cancellation and history", () => {
+  const student = read("assets/education-student-lesson-requests.js");
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  const migration = read("supabase/migrations/20261214120000_idea_lab_education_session_cancellation_and_reschedule.sql");
+  for (const source of [student, teacher]) {
+    assert.match(source, /idea_lab_cancel_education_lesson_session/);
+    assert.match(source, /Darsni bekor qilish/);
+    assert.match(source, /reason\.trim\(\)\.length < 3/);
+    assert.match(source, /session\.status === "cancelled"/);
+  }
+  assert.match(migration, /v_user in \(s\.teacher_user_id,s\.learner_user_id\)/);
+  assert.match(migration, /v_session\.starts_at <= v_now/);
+  assert.match(migration, /education_lesson_session_cancellation_events/);
+  assert.match(migration, /status='cancelled',cancelled_at=v_now,cancelled_by=v_user/);
+  assert.match(migration, /where p\.request_id=v_request\.id and p\.status in \('pending','selected'\)/);
+  assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
+});
