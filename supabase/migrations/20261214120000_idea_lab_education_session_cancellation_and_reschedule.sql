@@ -2,6 +2,13 @@
 -- Repository-only migration. Do not apply to staging/production without separate explicit authorization.
 begin;
 
+-- Use wall-clock timestamps so successive versions created within one transaction
+-- still have a deterministic chronology for participant history projections.
+alter table idea_app.education_lesson_schedule_proposals
+  alter column created_at set default pg_catalog.clock_timestamp();
+alter table idea_app.education_lesson_sessions
+  alter column created_at set default pg_catalog.clock_timestamp();
+
 alter table idea_app.education_lesson_schedule_proposals
   drop constraint if exists education_lesson_schedule_proposals_request_id_key,
   drop constraint if exists education_lesson_schedule_proposals_state;
