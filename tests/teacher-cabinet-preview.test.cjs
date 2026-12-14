@@ -47,3 +47,9 @@ test("teacher cabinet shell assets are separated by real HTML line breaks", () =
   assert.ok(html.includes('assets/idea-shell.css'));
   assert.ok(html.includes('assets/idea-shell.js'));
 });
+ 
+test("teacher cabinet shell assets are separated by real HTML line breaks", () => {
+  assert.equal(html.includes("\\n"), false);
+  assert.ok(html.includes("assets/idea-shell.css"));
+  assert.ok(html.includes("assets/idea-shell.js"));
+});
