@@ -221,6 +221,10 @@
         if (request.teacher_response) card.append(make("p", "", "Sizning javobingiz: " + request.teacher_response));
         const proposal = request.schedule_proposal;
         const session = request.scheduled_session;
+        const hasFutureOfferedOption = proposal && Array.isArray(proposal.options) && proposal.options.some((option) => {
+          const timestamp = Date.parse(option.starts_at);
+          return option.status === "offered" && Number.isFinite(timestamp) && timestamp > Date.now();
+        });
         const formatTime = (value, timezone) => {
           const date = new Date(value);
           if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";
@@ -258,7 +262,9 @@
           if (session.cancellation_reason) card.append(make("small", "", "Sabab: " + session.cancellation_reason));
         }
         if (proposal && proposal.status === "pending") {
-          card.append(make("p", "", "Vaqt takliflari yuborildi. O‘quvchi tanlashi kutilmoqda."));
+          card.append(make("p", "", hasFutureOfferedOption
+            ? "Vaqt takliflari yuborildi. O‘quvchi tanlashi kutilmoqda."
+            : "Barcha taklif qilingan vaqtlar o‘tgan. Yangi vaqtlar yuborishingiz mumkin."));
           (Array.isArray(proposal.options) ? proposal.options : []).forEach((option) => {
             const optionDate = new Date(option.starts_at);
             const expired = Number.isNaN(optionDate.getTime()) || optionDate.getTime() <= Date.now();
@@ -269,8 +275,9 @@
               + (proposal.timezone ? " (" + proposal.timezone + ")" : "") + stateLabel));
           });
         }
-        if (request.status === "accepted" && (!proposal || proposal.status === "cancelled")) {
-          const propose = make("button", "profile-primary", "Bo‘sh vaqtlarni taklif qilish");
+        if (request.status === "accepted" && (!proposal || proposal.status === "cancelled"
+          || (proposal.status === "pending" && !hasFutureOfferedOption))) {
+          const propose = make("button", "profile-primary", "Yangi vaqtlarni taklif qilish");
           propose.type = "button";
           propose.addEventListener("click", () => proposeTimes(request, propose));
           card.append(propose);
