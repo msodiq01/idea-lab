@@ -414,7 +414,7 @@ where proposal_id=current_setting('test.expired_proposal_id')::uuid;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
 do $expire_replace$
-declare proposal jsonb; old_status text; rows jsonb;
+declare proposal jsonb;
 begin
  proposal:=public.idea_lab_teacher_propose_education_lesson_times(
    'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
@@ -423,22 +423,35 @@ begin
      jsonb_build_object('starts_at',now()+interval '21 days')
    )
  );
+ if proposal->>'status'<>'pending' or jsonb_array_length(proposal->'options')<>2 then
+   raise exception 'Teacher must be able to send fresh options after all previous options expire';
+ end if;
+end $expire_replace$;
+
+reset role;
+do $expire_history$
+declare old_status text;
+begin
  select status into strict old_status
  from idea_app.education_lesson_schedule_proposals
  where id=current_setting('test.expired_proposal_id')::uuid;
  if old_status<>'cancelled' then
    raise exception 'A fully expired proposal must be retained as cancelled history';
  end if;
- if proposal->>'status'<>'pending' or jsonb_array_length(proposal->'options')<>2 then
-   raise exception 'Teacher must be able to send fresh options after all previous options expire';
- end if;
+end $expire_history$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
+do $expire_inbox$
+declare rows jsonb;
+begin
  rows:=public.idea_lab_list_teacher_education_lesson_requests();
  if not exists(select 1 from jsonb_array_elements(rows) x
    where x.value->>'request_id'='d2000000-0000-4000-8000-000000000014'
      and x.value->'schedule_proposal'->>'status'='pending') then
    raise exception 'Teacher inbox must show the replacement proposal';
  end if;
-end $expire_replace$;
+end $expire_inbox$;
 
 reset role;
 
