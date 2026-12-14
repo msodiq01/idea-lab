@@ -40,13 +40,6 @@ test("teacher cabinet links the profile section and next-step action to the non-
   assert.match(html, /Mening profilim · ko‘rib chiqish/);
   assert.match(html, /Profil formasini ko‘rish/);
 });
-
- 
-test("teacher cabinet shell assets are separated by real HTML line breaks", () => {
-  assert.equal(html.includes(String.raw\`\n\`), false);
-  assert.ok(html.includes('assets/idea-shell.css'));
-  assert.ok(html.includes('assets/idea-shell.js'));
-});
  
 test("teacher cabinet shell assets are separated by real HTML line breaks", () => {
   assert.equal(html.includes("\\n"), false);
