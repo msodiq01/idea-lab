@@ -95,6 +95,8 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(teacher, /new Set\(options.map\(\(value\) => value.starts_at\)\)/);
   assert.match(teacher, /resolutions\.some\(\(item\) => !item\.ok\)/);
   assert.match(teacher, /yozgi vaqt o‘zgarishini tekshiring/);
+  assert.match(teacher, /vaqt o‘tgan/);
+  assert.match(teacher, /o‘quvchi tanlashi kutilmoqda/);
   assert.match(teacher, /Takliflarni yuborish/);
   assert.match(teacher, /submit\.textContent = "Takliflarni yuborish"/);
   assert.match(teacher, /inputs\.forEach\(\(input\) => \{ input\.disabled = true; \}\)/);
