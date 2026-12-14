@@ -368,7 +368,11 @@ begin
  session_id:=(rows->0->'scheduled_session'->>'session_id')::uuid;
  cancelled:=public.idea_lab_cancel_education_lesson_session(session_id,'O‘quvchi jadvali o‘zgardi');
  if cancelled->>'status'<>'cancelled' then raise exception 'Learner cancellation did not complete'; end if;
- reset role;
+end $cancel_learner_actor$;
+
+reset role;
+do $cancel_audit$
+begin
  if (select count(*) from idea_app.education_lesson_sessions
      where request_id='d2000000-0000-4000-8000-000000000011')<>2 then
    raise exception 'Cancellation and rescheduling must preserve both session records';
@@ -381,7 +385,7 @@ begin
      where request_id='d2000000-0000-4000-8000-000000000014')<>1 then
    raise exception 'Learner cancellation event must be audited';
  end if;
-end $cancel_learner_actor$;
+end $cancel_audit$;
 
 
 -- A different teacher cannot propose times for another teacher's accepted request.
