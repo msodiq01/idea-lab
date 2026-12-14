@@ -62,7 +62,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Apply education taxonomy and profile grants migrations to disposable database
+      - name: Apply education taxonomy and profile migrations to disposable database
         env:
           PGPASSWORD: postgres
         run: |
@@ -70,7 +70,6 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208120000_idea_app_education_profiles.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208200000_idea_app_education_subject_catalog.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208230000_idea_app_education_teacher_public_projection.sql
-          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214150000_idea_lab_restore_teacher_profile_write_grants.sql
       - name: Verify public catalogue and teacher profile RLS and grants
         env:
           PGPASSWORD: postgres
