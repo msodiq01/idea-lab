@@ -45,7 +45,7 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
 </div></section>
 <section class="panel"><h2>2. Fanlar va tillar</h2><p class="hint">O‘qitadigan fanlaringiz va dars o‘tishingiz mumkin bo‘lgan tillar.</p>
 <div class="fields">
-<div class="field full"><label for="subjects">O‘qitiladigan fanlar <span class="required">*</span></label><input id="subjects" name="subjects" required placeholder="Matematika, Fizika, Ingliz tili"><span class="help">Fanlarni vergul bilan ajrating. 1–20 ta fan, jami 1600 belgidan oshmasin.</span></div>
+<div class="field full"><label for="subjects">O‘qitiladigan fanlar <span class="required">*</span></label><input id="subjects" name="subjects" maxlength="1600" required placeholder="Matematika, Fizika, Ingliz tili"><span class="help">Fanlarni vergul bilan ajrating. 1–20 ta fan, jami 1600 belgidan oshmasin.</span></div>
 <div class="field full"><label for="languages">Dars tillari <small>(ixtiyoriy)</small></label><input id="languages" name="languages" maxlength="300" placeholder="O‘zbek, Rus, Ingliz"></div>
 </div></section>
 <section class="panel"><h2>3. Dars berish tartibi</h2><p class="hint">Hozirgi profil sxemasida mavjud bo‘lgan matnli maydonlar.</p>
@@ -69,6 +69,9 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
 (function(){
  const form=document.getElementById('profileForm');
  const result=document.getElementById('formResult');
+
+ const validatedFields=[document.getElementById('displayName'),document.getElementById('subjects'),document.getElementById('experience'),document.getElementById('method'),document.getElementById('qualifications')];
+ validatedFields.forEach(field=>field.addEventListener('input',()=>field.setAttribute('aria-invalid','false')));
  const counters=[['bio','bioCount',1200],['method','methodCount',300],['qualifications','qualCount',1500]];
  counters.forEach(([fieldId,countId,max])=>{
    const field=document.getElementById(fieldId), count=document.getElementById(countId);
@@ -87,11 +90,13 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
    const issues=[];
    [name,subjects,exp,method,qual].forEach(el=>el.setAttribute('aria-invalid','false'));
    if(name.value.trim().length<2||name.value.trim().length>120){issues.push('Ism va familiya 2–120 belgi bo‘lishi kerak.');name.setAttribute('aria-invalid','true');}
-   if(subjectList.length<1||subjectList.length>20||subjects.value.length>1600){issues.push('1–20 ta fan kiriting; jami 1600 belgidan oshmasin.');subjects.setAttribute('aria-invalid','true');}
+   const normalizedSubjects=subjectList.map(x=>x.toLocaleLowerCase('uz'));
+   const hasDuplicateSubjects=new Set(normalizedSubjects).size!==normalizedSubjects.length;
+   if(subjectList.length<1||subjectList.length>20||subjects.value.length>1600||hasDuplicateSubjects){issues.push(hasDuplicateSubjects?'Fanlar ro‘yxatida takroriy nom bor. Har bir fanni faqat bir marta kiriting.':'1–20 ta fan kiriting; jami 1600 belgidan oshmasin.');subjects.setAttribute('aria-invalid','true');}
    if(!Number.isInteger(Number(exp.value))||Number(exp.value)<0||Number(exp.value)>60||exp.value===''){issues.push('Tajriba 0–60 oralig‘idagi butun son bo‘lishi kerak.');exp.setAttribute('aria-invalid','true');}
    if(method.value.trim().length<2||method.value.length>300){issues.push('Dars berish usuli 2–300 belgi bo‘lishi kerak.');method.setAttribute('aria-invalid','true');}
    if(qual.value.trim().length<2||qual.value.length>1500){issues.push('Malaka tavsifi 2–1500 belgi bo‘lishi kerak.');qual.setAttribute('aria-invalid','true');}
-   if(issues.length){result.classList.add('show','error');result.textContent=issues.join(' ');return;}
+   if(issues.length){result.classList.add('show','error');result.textContent=issues.join(' ');const firstInvalid=form.querySelector('[aria-invalid="true"]');if(firstInvalid)firstInvalid.focus();return;}
    result.classList.add('show','ok');
    result.textContent='Maydonlar dastlabki tekshiruvdan o‘tdi. Hech narsa saqlanmadi yoki yuborilmadi. Haqiqiy saqlash staging tekshiruvlaridan keyin ulanadi.';
  });
