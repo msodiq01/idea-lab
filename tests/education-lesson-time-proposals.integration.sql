@@ -330,8 +330,10 @@ begin
    raise exception 'Teacher must be able to propose new times after cancellation';
  end if;
  rows:=public.idea_lab_list_teacher_education_lesson_requests();
- if rows->0->'scheduled_session'->>'status'<>'cancelled'
-   or rows->0->'schedule_proposal'->>'status'<>'pending' then
+ if not exists(select 1 from jsonb_array_elements(rows) x
+   where x.value->>'request_id'='d2000000-0000-4000-8000-000000000011'
+     and x.value->'scheduled_session'->>'status'='cancelled'
+     and x.value->'schedule_proposal'->>'status'='pending') then
    raise exception 'Teacher view must retain cancelled session while showing the new proposal';
  end if;
 end $;
@@ -354,7 +356,16 @@ begin
  if rows->0->'scheduled_session'->>'status'<>'scheduled' then
    raise exception 'Replacement session must be the latest visible session';
  end if;
- -- Learner is also allowed to cancel a future session.
+end $;
+
+-- The learner side may also cancel its own future scheduled lesson.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000014',true);
+do $
+declare rows jsonb; session_id uuid; cancelled jsonb;
+begin
+ rows:=public.idea_lab_list_my_education_lesson_requests();
+ session_id:=(rows->0->'scheduled_session'->>'session_id')::uuid;
  cancelled:=public.idea_lab_cancel_education_lesson_session(session_id,'O‘quvchi jadvali o‘zgardi');
  if cancelled->>'status'<>'cancelled' then raise exception 'Learner cancellation did not complete'; end if;
  if (select count(*) from idea_app.education_lesson_sessions
@@ -362,8 +373,12 @@ begin
    raise exception 'Cancellation and rescheduling must preserve both session records';
  end if;
  if (select count(*) from idea_app.education_lesson_session_cancellation_events
-     where request_id='d2000000-0000-4000-8000-000000000011')<>2 then
-   raise exception 'Both cancellation events must be audited';
+     where request_id='d2000000-0000-4000-8000-000000000011')<>1 then
+   raise exception 'Teacher cancellation event must be audited';
+ end if;
+ if (select count(*) from idea_app.education_lesson_session_cancellation_events
+     where request_id='d2000000-0000-4000-8000-000000000014')<>1 then
+   raise exception 'Learner cancellation event must be audited';
  end if;
 end $;
 
