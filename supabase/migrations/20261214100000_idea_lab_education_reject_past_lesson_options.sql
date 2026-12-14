@@ -43,13 +43,19 @@ begin
 
   -- A proposal can remain pending after its offered start time. Never create
   -- a newly scheduled session for a time that has already begun or passed.
-  if v_option.starts_at <= pg_catalog.now() then
+  if v_option.starts_at <= pg_catalog.clock_timestamp() then
     raise exception using errcode='22023',message='This time option has already started or passed';
   end if;
 
   -- Same participant-scoped lock order as proposal creation.
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(least(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(greatest(v_proposal.teacher_user_id::text,v_proposal.learner_user_id::text),0));
+
+  -- Locks can wait. Re-check against wall-clock time after acquiring them,
+  -- because now() is fixed at transaction start and may be stale here.
+  if v_option.starts_at <= pg_catalog.clock_timestamp() then
+    raise exception using errcode='22023',message='This time option has already started or passed';
+  end if;
 
   if exists (
     select 1 from idea_app.education_lesson_sessions s
