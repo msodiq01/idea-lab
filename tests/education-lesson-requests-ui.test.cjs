@@ -113,14 +113,14 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(migration, /education_lesson_sessions/);
   assert.match(migration, /p_options jsonb/);
   const proposalRevalidation = read("supabase/migrations/20261214110000_idea_lab_education_revalidate_teacher_time_proposals.sql");
-  assert.match(proposalRevalidation, /v_start < pg_catalog\\.clock_timestamp\\(\\)\\+interval '30 minutes'/);
-  assert.match(proposalRevalidation, /v_start > pg_catalog\\.clock_timestamp\\(\\)\\+interval '90 days'/);
+  assert.match(proposalRevalidation, /v_start < pg_catalog\.clock_timestamp\\(\\)\\+interval '30 minutes'/);
+  assert.match(proposalRevalidation, /v_start > pg_catalog\.clock_timestamp\\(\\)\\+interval '90 days'/);
   const proposalLockIndex = proposalRevalidation.indexOf("pg_advisory_xact_lock(pg_catalog.hashtextextended(greatest(v_request.");
   const proposalRecheckIndex = proposalRevalidation.indexOf("from unnest(v_starts) as candidate(starts_at)", proposalLockIndex);
   const proposalInsertIndex = proposalRevalidation.indexOf("insert into idea_app.education_lesson_schedule_proposals(", proposalLockIndex);
   assert.ok(proposalLockIndex >= 0 && proposalRecheckIndex > proposalLockIndex && proposalInsertIndex > proposalRecheckIndex,
     "teacher time options must be revalidated after participant locks and before persistence");
-  assert.match(proposalRevalidation, /revoke all on function public\\.idea_lab_teacher_propose_education_lesson_times\\(uuid,text,jsonb\\) from public,anon,authenticated/i);
+  assert.match(proposalRevalidation, /revoke all on function public\.idea_lab_teacher_propose_education_lesson_times\\(uuid,text,jsonb\\) from public,anon,authenticated/i);
   assert.match(migration, /status='selected',selected_at=now\(\)/);
   assert.match(migration, /auth\.uid\(\)/);
   assert.match(migration, /hashtextextended\(least\(v_request\.teacher_user_id::text,v_request\.learner_user_id::text\),0\)/);
