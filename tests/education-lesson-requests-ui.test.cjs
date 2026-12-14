@@ -117,7 +117,12 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(migration, /hashtextextended\(greatest\(v_proposal\.teacher_user_id::text,v_proposal\.learner_user_id::text\),0\)/);
   assert.doesNotMatch(migration, /wallet|idea_coin|meeting_url|livekit/i);
   const expiryGuard = read("supabase/migrations/20261214100000_idea_lab_education_reject_past_lesson_options.sql");
-  assert.match(expiryGuard, /v_option\.starts_at <= pg_catalog\.now\(\)/);
+  assert.match(expiryGuard, /v_option\.starts_at <= pg_catalog\.clock_timestamp\(\)/);
+  const lockIndex = expiryGuard.indexOf("pg_advisory_xact_lock(pg_catalog.hashtextextended(greatest(");
+  const postLockGuardIndex = expiryGuard.indexOf("if v_option.starts_at <= pg_catalog.clock_timestamp()", lockIndex);
+  const sessionInsertIndex = expiryGuard.indexOf("insert into idea_app.education_lesson_sessions", lockIndex);
+  assert.ok(lockIndex >= 0 && postLockGuardIndex > lockIndex && sessionInsertIndex > postLockGuardIndex,
+    "time option expiry must be checked again after lock acquisition and before session creation");
   assert.match(expiryGuard, /This time option has already started or passed/);
   assert.match(expiryGuard, /revoke all on function public\.idea_lab_choose_education_lesson_time\(uuid\) from public,anon,authenticated/i);
 });
