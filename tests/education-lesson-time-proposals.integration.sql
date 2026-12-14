@@ -127,6 +127,81 @@ begin
    raise exception 'Malformed time options must not create a proposal';
  end if;
 
+ -- Invalid timezone identifiers must be rejected before any proposal is stored.
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+    'd2000000-0000-4000-8000-000000000014','Not/A_Real_Zone',
+    jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '4 days'),
+     jsonb_build_object('starts_at',now()+interval '5 days')
+    )
+   );
+   raise exception 'Invalid IANA timezone unexpectedly passed validation';
+ exception when sqlstate '22023' then null;
+ end;
+
+ -- The API accepts exactly two through five candidate options.
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+    'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
+    jsonb_build_array(jsonb_build_object('starts_at',now()+interval '4 days'))
+   );
+   raise exception 'A single candidate option unexpectedly passed validation';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+    'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
+    jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '4 days'),
+     jsonb_build_object('starts_at',now()+interval '5 days'),
+     jsonb_build_object('starts_at',now()+interval '6 days'),
+     jsonb_build_object('starts_at',now()+interval '7 days'),
+     jsonb_build_object('starts_at',now()+interval '8 days'),
+     jsonb_build_object('starts_at',now()+interval '9 days')
+    )
+   );
+   raise exception 'Six candidate options unexpectedly passed validation';
+ exception when sqlstate '22023' then null;
+ end;
+
+ -- Each candidate must meet the 30-minute to 90-day window.
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+    'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
+    jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '10 minutes'),
+     jsonb_build_object('starts_at',now()+interval '4 days')
+    )
+   );
+   raise exception 'A candidate inside the 30-minute cutoff unexpectedly passed';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+    'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
+    jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '4 days'),
+     jsonb_build_object('starts_at',now()+interval '91 days')
+    )
+   );
+   raise exception 'A candidate beyond 90 days unexpectedly passed';
+ exception when sqlstate '22023' then null;
+ end;
+
+ -- Candidate intervals must not overlap one another.
+ begin
+   perform public.idea_lab_teacher_propose_education_lesson_times(
+    'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
+    jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '4 days'),
+     jsonb_build_object('starts_at',now()+interval '4 days 15 minutes')
+    )
+   );
+   raise exception 'Overlapping candidate options unexpectedly passed validation';
+ exception when sqlstate '22023' then null;
+ end;
+
  -- A second request may receive the same candidate while no session exists yet.
  -- Final learner selection must re-check conflicts and keep the alternate option usable.
  perform public.idea_lab_teacher_propose_education_lesson_times(
