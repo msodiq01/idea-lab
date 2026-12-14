@@ -17,13 +17,23 @@ main{padding:28px 0 64px}.notice{padding:13px 15px;border:1px solid rgba(255,198
 .progress{display:flex;gap:7px;margin:20px 0}.progress span{height:4px;flex:1;border-radius:9px;background:rgba(255,255,255,.1)}.progress span:first-child{background:var(--purple)}
 form{display:grid;gap:15px}.panel{border:1px solid var(--line);background:rgba(17,22,41,.92);border-radius:17px;padding:20px}.panel h2{font-size:15px;margin:0 0 4px}.hint{color:var(--muted);font-size:11px;margin:0 0 17px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px;min-width:0}.field.full{grid-column:1/-1}label{font-size:11px;font-weight:700;color:#e2e4f1}label small{color:var(--muted);font-weight:500}.required{color:#c2aaff}.field input,.field textarea,.field select{width:100%;min-height:43px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#0d1222;color:var(--text);padding:10px 12px;font:12px Inter;outline:none}.field textarea{min-height:100px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(150,103,255,.12)}.field input[aria-invalid=true],.field textarea[aria-invalid=true]{border-color:#e08b8b}.help{font-size:10px;color:var(--muted)}.counter{font-size:10px;color:var(--muted);text-align:right}.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);font-size:11px;font-weight:600}.checks input{accent-color:var(--purple)}.locked{padding:13px;border:1px dashed rgba(255,255,255,.16);border-radius:11px;color:var(--muted);font-size:11px}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px}.actions p{font-size:10px;color:var(--muted);margin:0;max-width:450px}.actions button{min-height:42px;padding:0 17px;border:1px solid rgba(150,103,255,.35);border-radius:10px;background:rgba(150,103,255,.12);color:#d7c8ff;font:700 11px Inter}.result{display:none;padding:12px 14px;border-radius:11px;font-size:11px}.result.show{display:block}.result.error{border:1px solid rgba(224,139,139,.3);background:rgba(224,139,139,.07);color:#f1baba}.result.ok{border:1px solid rgba(101,216,232,.25);background:rgba(101,216,232,.07);color:#a8e6ed}
 footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:10px}
+
+/* Keep this prototype aligned with the dark Education workspace despite shared shell defaults. */
+.teacher-profile-page>header:not(#il-global):not(.il-legacy-nav-shell){background:rgba(8,11,22,.92)!important;color:var(--text)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;width:100%!important;margin:0!important;box-shadow:none!important}
+.teacher-profile-page .teacher-profile-wrap{width:min(900px,calc(100% - 32px))!important;max-width:900px!important}
+.teacher-profile-page .hero{background:radial-gradient(circle at 90% 5%,rgba(150,103,255,.15),transparent 40%),linear-gradient(145deg,#171b34,#0e1325)!important;border:1px solid rgba(150,103,255,.24)!important;border-radius:18px!important;padding:22px!important;box-shadow:none!important;color:var(--text)!important}
+.teacher-profile-page .hero h1{color:var(--text)!important}
+.teacher-profile-page .hero p{color:var(--muted)!important}
+.teacher-profile-page .panel{background:rgba(17,22,41,.92)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:17px!important;box-shadow:none!important}
+.teacher-profile-page .panel h2{color:var(--text)!important}
+
 @media(max-width:620px){.wrap{width:calc(100% - 24px)}.top{height:60px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:15px}.actions{align-items:stretch;flex-direction:column}.actions button{width:100%}.back{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="teacher-profile-page">
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="teacher-cabinet.html">← O‘qituvchi kabineti</a></div></header>
-<main class="wrap">
+<main class="wrap teacher-profile-wrap">
 <div class="notice" role="status"><strong>Ko‘rib chiqish prototipi.</strong> Kiritilgan ma’lumotlar serverga yuborilmaydi va sahifadan chiqilganda saqlanmaydi. Haqiqiy saqlash staging xavfsizlik tekshiruvidan keyin ulanadi.</div>
 <section class="hero"><div class="eyebrow">O‘QITUVCHI KABINETI · PROFIL</div><h1>O‘zingiz haqingizda</h1><p>O‘quvchilarga sizni va dars berish yo‘nalishingizni tushunishga yordam beradigan ma’lumotlarni kiriting. Maxfiy malaka ma’lumotlari ommaviy profilga avtomatik chiqarilmaydi.</p></section>
 <div class="progress" aria-label="Profil to‘ldirish bosqichi: 1"><span></span><span></span><span></span><span></span></div>
