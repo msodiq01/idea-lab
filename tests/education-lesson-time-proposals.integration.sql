@@ -388,6 +388,60 @@ begin
 end $cancel_audit$;
 
 
+-- Fully expired pending proposals must be retired automatically so the teacher can resend times.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
+do $expire_setup$
+declare proposal jsonb; proposal_id uuid;
+begin
+ proposal:=public.idea_lab_teacher_propose_education_lesson_times(
+   'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
+   jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '15 days'),
+     jsonb_build_object('starts_at',now()+interval '16 days')
+   )
+ );
+ proposal_id:=(proposal->>'proposal_id')::uuid;
+ perform set_config('test.expired_proposal_id',proposal_id::text,true);
+end $expire_setup$;
+
+reset role;
+update idea_app.education_lesson_schedule_options
+set starts_at=pg_catalog.clock_timestamp()-interval '2 days',
+    ends_at=pg_catalog.clock_timestamp()-interval '2 days'+interval '45 minutes'
+where proposal_id=current_setting('test.expired_proposal_id')::uuid;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
+do $expire_replace$
+declare proposal jsonb; old_status text; rows jsonb;
+begin
+ proposal:=public.idea_lab_teacher_propose_education_lesson_times(
+   'd2000000-0000-4000-8000-000000000014','Asia/Tashkent',
+   jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '20 days'),
+     jsonb_build_object('starts_at',now()+interval '21 days')
+   )
+ );
+ select status into strict old_status
+ from idea_app.education_lesson_schedule_proposals
+ where id=current_setting('test.expired_proposal_id')::uuid;
+ if old_status<>'cancelled' then
+   raise exception 'A fully expired proposal must be retained as cancelled history';
+ end if;
+ if proposal->>'status'<>'pending' or jsonb_array_length(proposal->'options')<>2 then
+   raise exception 'Teacher must be able to send fresh options after all previous options expire';
+ end if;
+ rows:=public.idea_lab_list_teacher_education_lesson_requests();
+ if not exists(select 1 from jsonb_array_elements(rows) x
+   where x.value->>'request_id'='d2000000-0000-4000-8000-000000000014'
+     and x.value->'schedule_proposal'->>'status'='pending') then
+   raise exception 'Teacher inbox must show the replacement proposal';
+ end if;
+end $expire_replace$;
+
+reset role;
+
 -- A different teacher cannot propose times for another teacher's accepted request.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000015',true);
