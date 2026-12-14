@@ -299,6 +299,75 @@ begin
 end $$;
 
 
+
+-- Either participant may cancel a future scheduled lesson; history remains and
+-- the teacher may propose a fresh set of times for the same accepted request.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000011',true);
+do $
+declare rows jsonb; session_id uuid; cancelled jsonb; proposal jsonb;
+begin
+ rows:=public.idea_lab_list_teacher_education_lesson_requests();
+ session_id:=(select (x.value->'scheduled_session'->>'session_id')::uuid
+   from jsonb_array_elements(rows) x
+   where x.value->>'request_id'='d2000000-0000-4000-8000-000000000011');
+ if session_id is null then raise exception 'Teacher must see the confirmed session'; end if;
+ cancelled:=public.idea_lab_cancel_education_lesson_session(session_id,'Ustoz jadvali o‘zgardi');
+ if cancelled->>'status'<>'cancelled' then raise exception 'Teacher cancellation did not complete'; end if;
+ begin
+   perform public.idea_lab_cancel_education_lesson_session(session_id,'Takroriy bekor qilish');
+   raise exception 'A cancelled session must not be cancelled twice';
+ exception when sqlstate '55000' then null;
+ end;
+ proposal:=public.idea_lab_teacher_propose_education_lesson_times(
+   'd2000000-0000-4000-8000-000000000011','Asia/Tashkent',
+   jsonb_build_array(
+     jsonb_build_object('starts_at',now()+interval '8 days'),
+     jsonb_build_object('starts_at',now()+interval '9 days')
+   )
+ );
+ if proposal->>'status'<>'pending' or jsonb_array_length(proposal->'options')<>2 then
+   raise exception 'Teacher must be able to propose new times after cancellation';
+ end if;
+ rows:=public.idea_lab_list_teacher_education_lesson_requests();
+ if rows->0->'scheduled_session'->>'status'<>'cancelled'
+   or rows->0->'schedule_proposal'->>'status'<>'pending' then
+   raise exception 'Teacher view must retain cancelled session while showing the new proposal';
+ end if;
+end $;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000012',true);
+do $
+declare rows jsonb; option_id uuid; chosen jsonb; session_id uuid; cancelled jsonb;
+begin
+ rows:=public.idea_lab_list_my_education_lesson_requests();
+ if rows->0->'scheduled_session'->>'status'<>'cancelled'
+   or rows->0->'schedule_proposal'->>'status'<>'pending' then
+   raise exception 'Learner must see cancellation and replacement proposal';
+ end if;
+ option_id:=(rows->0->'schedule_proposal'->'options'->0->>'option_id')::uuid;
+ chosen:=public.idea_lab_choose_education_lesson_time(option_id);
+ if chosen->>'status'<>'scheduled' then raise exception 'Learner could not confirm replacement time'; end if;
+ rows:=public.idea_lab_list_my_education_lesson_requests();
+ session_id:=(rows->0->'scheduled_session'->>'session_id')::uuid;
+ if rows->0->'scheduled_session'->>'status'<>'scheduled' then
+   raise exception 'Replacement session must be the latest visible session';
+ end if;
+ -- Learner is also allowed to cancel a future session.
+ cancelled:=public.idea_lab_cancel_education_lesson_session(session_id,'O‘quvchi jadvali o‘zgardi');
+ if cancelled->>'status'<>'cancelled' then raise exception 'Learner cancellation did not complete'; end if;
+ if (select count(*) from idea_app.education_lesson_sessions
+     where request_id='d2000000-0000-4000-8000-000000000011')<>2 then
+   raise exception 'Cancellation and rescheduling must preserve both session records';
+ end if;
+ if (select count(*) from idea_app.education_lesson_session_cancellation_events
+     where request_id='d2000000-0000-4000-8000-000000000011')<>2 then
+   raise exception 'Both cancellation events must be audited';
+ end if;
+end $;
+
+
 -- A different teacher cannot propose times for another teacher's accepted request.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000015',true);
