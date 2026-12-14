@@ -181,7 +181,8 @@ begin
       ) order by o.starts_at) from idea_app.education_lesson_schedule_options o where o.proposal_id=sp.id),'[]'::jsonb)
     ) end,
     'scheduled_session',case when ss.id is null then null else jsonb_build_object(
-      'session_id',ss.id,'starts_at',ss.starts_at,'ends_at',ss.ends_at,'timezone',ss.timezone,\n      'status',ss.status,'cancelled_at',ss.cancelled_at,'cancelled_by',ss.cancelled_by,'cancellation_reason',ss.cancellation_reason
+      'session_id',ss.id,'starts_at',ss.starts_at,'ends_at',ss.ends_at,'timezone',ss.timezone,
+      'status',ss.status,'cancelled_at',ss.cancelled_at,'cancelled_by',ss.cancelled_by,'cancellation_reason',ss.cancellation_reason
     ) end
   ) order by r.created_at desc),'[]'::jsonb)
   into v_result
