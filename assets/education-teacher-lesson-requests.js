@@ -232,7 +232,13 @@
         } else if (proposal && proposal.status === "pending") {
           card.append(make("p", "", "Vaqt takliflari yuborildi. O‘quvchi tanlashi kutilmoqda."));
           (Array.isArray(proposal.options) ? proposal.options : []).forEach((option) => {
-            card.append(make("small", "", formatTime(option.starts_at, proposal.timezone) + (proposal.timezone ? " (" + proposal.timezone + ")" : "")));
+            const optionDate = new Date(option.starts_at);
+            const expired = Number.isNaN(optionDate.getTime()) || optionDate.getTime() <= Date.now();
+            const stateLabel = option.status === "selected" ? " — tanlangan"
+              : option.status === "not_selected" ? " — tanlanmagan"
+                : expired ? " — vaqt o‘tgan" : " — o‘quvchi tanlashi kutilmoqda";
+            card.append(make("small", "", formatTime(option.starts_at, proposal.timezone)
+              + (proposal.timezone ? " (" + proposal.timezone + ")" : "") + stateLabel));
           });
         }
         if (request.status === "accepted" && !proposal) {
