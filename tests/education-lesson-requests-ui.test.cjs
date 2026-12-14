@@ -105,6 +105,9 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.doesNotMatch(teacher, /Masalan: 2026-12-14T15:00/);
   assert.match(student, /idea_lab_choose_education_lesson_time/);
   assert.match(student, /Tanlash:/);
+  assert.match(student, /optionStart\.getTime\(\) <= Date\.now\(\)/);
+  assert.match(student, /Bu vaqt o‘tgan yoki yaroqsiz — tanlab bo‘lmaydi/);
+  assert.match(student, /Vaqt o‘tgan — tanlab bo‘lmaydi/);
   assert.match(migration, /education_lesson_schedule_proposals/);
   assert.match(migration, /education_lesson_schedule_options/);
   assert.match(migration, /education_lesson_sessions/);
