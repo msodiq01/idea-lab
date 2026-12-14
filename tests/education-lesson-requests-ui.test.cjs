@@ -166,3 +166,29 @@ test("teacher cabinet loads the local datetime resolver before lesson request co
   assert.match(teacher, /IDEALAB_LOCAL_TIME\?\.resolve\(value\)/);
   assert.match(teacher, /vaqt mintaqasida ikki marta uchraydi/);
 });
+
+test("both cabinets receive the same persisted scheduled session after learner selection", () => {
+  const migration = read("supabase/migrations/20261211130000_idea_lab_education_lesson_time_proposals.sql");
+  const student = read("assets/education-student-lesson-requests.js");
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  const learnerList = migration.slice(
+    migration.indexOf("create or replace function public.idea_lab_list_my_education_lesson_requests()"),
+    migration.indexOf("create or replace function public.idea_lab_list_teacher_education_lesson_requests()")
+  );
+  const teacherList = migration.slice(
+    migration.indexOf("create or replace function public.idea_lab_list_teacher_education_lesson_requests()"),
+    migration.indexOf("create or replace function public.idea_lab_choose_education_lesson_time(")
+  );
+  for (const listing of [learnerList, teacherList]) {
+    assert.match(listing, /'scheduled_session',case when ss\.id is null then null else jsonb_build_object\(/);
+    assert.match(listing, /'starts_at',ss\.starts_at/);
+    assert.match(listing, /'ends_at',ss\.ends_at/);
+    assert.match(listing, /'timezone',ss\.timezone/);
+    assert.match(listing, /left join idea_app\.education_lesson_sessions ss on ss\.request_id=r\.id/);
+  }
+  assert.match(student, /if \(session\) \{[\s\S]*?"Dars jadvali:"/);
+  assert.match(teacher, /if \(session\) \{[\s\S]*?"Dars jadvali:"/);
+  assert.match(student, /await load\(\);[\s\S]*?finally \{ busy = false; \}/);
+  assert.match(teacher, /await load\(\);[\s\S]*?status\.textContent = result\.data\.length/);
+  assert.match(migration, /set status='selected',selected_at=now\(\)/);
+});
