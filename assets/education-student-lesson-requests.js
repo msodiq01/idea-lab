@@ -100,11 +100,26 @@
         } else if (proposal && proposal.status === "pending") {
           card.append(make("p", "", "Ustoz taklif qilgan vaqtlar — bittasini tanlang:"));
           (Array.isArray(proposal.options) ? proposal.options : []).filter((option) => option.status === "offered").forEach((option) => {
+            const optionStart = new Date(option.starts_at);
+            const expired = Number.isNaN(optionStart.getTime()) || optionStart.getTime() <= Date.now();
+            if (expired) {
+              card.append(make("small", "student-lesson-option-expired",
+                "Bu vaqt o‘tgan yoki yaroqsiz — tanlab bo‘lmaydi: " +
+                formatTime(option.starts_at, proposal.timezone)));
+              return;
+            }
             const choose = make("button", "student-lesson-request-button", "Tanlash: " + formatTime(option.starts_at, proposal.timezone) + (proposal.timezone ? " (" + proposal.timezone + ")" : ""));
             choose.type = "button";
             choose.setAttribute("data-time-choice", "");
             choose.addEventListener("click", async () => {
-              if (busy || !window.confirm("Shu vaqtni tanlab dars jadvalini yaratamizmi?")) return;
+              if (busy) return;
+              if (optionStart.getTime() <= Date.now()) {
+                choose.disabled = true;
+                choose.textContent = "Vaqt o‘tgan — tanlab bo‘lmaydi";
+                status.textContent = "Bu vaqt boshlanib bo‘lgan. Yaroqli vaqtni tanlang yoki ustozdan yangi taklif so‘rang.";
+                return;
+              }
+              if (!window.confirm("Shu vaqtni tanlab dars jadvalini yaratamizmi?")) return;
               busy = true;
               const choiceButtons = Array.from(card.querySelectorAll("[data-time-choice]"));
               const originalLabels = choiceButtons.map((item) => item.textContent);
