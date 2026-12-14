@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);padding:17px 0;color:#7f879f;font-size:1
  const form=document.getElementById('profileForm');
  const result=document.getElementById('formResult');
 
- const validatedFields=[document.getElementById('displayName'),document.getElementById('subjects'),document.getElementById('experience'),document.getElementById('method'),document.getElementById('qualifications')];
+ const validatedFields=[document.getElementById('displayName'),document.getElementById('subjectOptions'),document.getElementById('experience'),document.getElementById('method'),document.getElementById('qualifications')];
  validatedFields.forEach(field=>field.addEventListener('input',()=>field.setAttribute('aria-invalid','false')));
  const counters=[['bio','bioCount',600],['method','methodCount',300],['qualifications','qualCount',1500]];
  counters.forEach(([fieldId,countId,max])=>{
