@@ -35,7 +35,7 @@ test("teacher cabinet preview is responsive and accessible", () => {
   assert.match(html, /prefers-reduced-motion/);
 });
 
-test("teacher cabinet links the profile section and next-step action to the non-persistent form preview", () => {
+test("teacher cabinet routes learners to the separate teacher profile form", () => {
   assert.match(html, /href="teacher-profile\.html"/);
   assert.match(html, /Mening profilim · ko‘rib chiqish/);
   assert.match(html, /Profil formasini ko‘rish/);
