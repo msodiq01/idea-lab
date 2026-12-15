@@ -1,10 +1,26 @@
 /* IDEA LAB public browser configuration.
- * Publishable key is intentionally public. Live backend uses only the public Supabase key; all private tables are protected by RLS.
+ * Vercel preview deployments use the isolated staging project.
+ * The production domain keeps its existing production project configuration.
  * Two-account isolation is the next required acceptance test.
+ * Publishable keys are public by design.
  * Never place service_role, database passwords, JWT secrets, or provider secrets here.
  */
-window.IDEALAB_CONFIG = Object.freeze({
-  mode: "supabase",
-  url: "https://hfxkiudvlmibpffrppzc.supabase.co",
-  anonKey: "sb_publishable_KoLvG97lhYOuDGxTZH9D4A_Slz3gGjJ"
-});
+(function () {
+  "use strict";
+  const host = window.location && window.location.hostname ? window.location.hostname : "";
+  const isIdeaLabPreview = /^idea-lab-preview-[a-z0-9-]+\.vercel\.app$/i.test(host);
+  const production = {
+    mode: "supabase",
+    environment: "production",
+    url: "https://hfxkiudvlmibpffrppzc.supabase.co",
+    anonKey: "sb_publishable_KoLvG97lhYOuDGxTZH9D4A_Slz3gGjJ"
+  };
+  const staging = {
+    mode: "supabase",
+    environment: "staging",
+    url: "https://qyvoukgucxazdqxndptg.supabase.co",
+    anonKey: "sb_publishable_tevEcZrpUFnKxgr_TdbIoQ_Wa_o-qPB"
+  };
+  window.IDEALAB_ENVIRONMENT = isIdeaLabPreview ? "staging" : "production";
+  window.IDEALAB_CONFIG = Object.freeze(isIdeaLabPreview ? staging : production);
+})();

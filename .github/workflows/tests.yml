@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Check career and shared data adapter JavaScript syntax
-        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js
+        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js && node --check assets/education-teacher-profile.js
       - name: Run regression tests
         run: node --test tests/*.test.cjs
 
@@ -62,18 +62,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Apply education taxonomy migration to disposable database
+      - name: Apply education taxonomy and profile migrations to disposable database
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE SCHEMA idea_app; CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \$\$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid \$\$;"
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE SCHEMA idea_app; CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS 'SELECT nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';"
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208120000_idea_app_education_profiles.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208200000_idea_app_education_subject_catalog.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261208230000_idea_app_education_teacher_public_projection.sql
-      - name: Verify public catalogue and teacher projection RLS and grants
+      - name: Verify public catalogue and teacher profile RLS and grants
         env:
           PGPASSWORD: postgres
         run: |
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-private-profile.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-subject-catalog.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-public-projection.integration.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-profile-privileges.integration.sql

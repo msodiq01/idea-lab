@@ -34,3 +34,15 @@ test("teacher cabinet preview is responsive and accessible", () => {
   assert.match(html, /@media\(max-width:420px\)/);
   assert.match(html, /prefers-reduced-motion/);
 });
+
+test("teacher cabinet routes learners to the separate teacher profile form", () => {
+  assert.match(html, /href="teacher-profile\.html"/);
+  assert.match(html, /Mening profilim · ko‘rib chiqish/);
+  assert.match(html, /Profil formasini ko‘rish/);
+});
+ 
+test("teacher cabinet shell assets are separated by real HTML line breaks", () => {
+  assert.equal(html.includes("\\n"), false);
+  assert.ok(html.includes("assets/idea-shell.css"));
+  assert.ok(html.includes("assets/idea-shell.js"));
+});
