@@ -49,7 +49,7 @@ test("teacher and learner trial history errors expose a real retry control", () 
 
 
 test("public teacher profile keeps its content available when optional RPCs fail", () => {
-  const source = read("education-teacher-profile.js");
+  const source = read("education-teacher-public-detail.js");
   assert.match(source, /async function loadIntroVideo\(client, teacherId\)[\s\S]*?try\s*\{[\s\S]*?catch\s*\(_\)[\s\S]*?return;/);
   assert.match(source, /function showTrialSlotsError\(client, teacherId\)[\s\S]*?retry\.addEventListener\("click"/);
   assert.match(source, /async function loadTrialSlots\(client, teacherId\)[\s\S]*?try\s*\{[\s\S]*?catch\s*\(_\)[\s\S]*?showTrialSlotsError\(client, teacherId\)/);
