@@ -90,9 +90,17 @@ begin
  );
  request_id:=(first_request->>'request_id')::uuid;
  if first_request->>'status'<>'pending' then raise exception 'New learner request must be pending'; end if;
+
+ -- The request must keep the teacher name as it appeared when the learner submitted it.
+ reset role;
+ update idea_app.education_teacher_public_profiles
+ set display_name='Renamed Public Teacher'
+ where user_id='a1000000-0000-4000-8000-000000000011';
+ set local role authenticated;
+
  rows:=public.idea_lab_list_my_education_lesson_requests();
  if jsonb_array_length(rows)<>1 or rows->0->>'teacher_display_name'<>'Request Workflow Teacher' then
-   raise exception 'Learner cannot read their request projection';
+   raise exception 'Learner request history must preserve the original teacher display-name snapshot';
  end if;
  begin
   perform public.idea_lab_submit_education_lesson_request(
