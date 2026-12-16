@@ -37,7 +37,7 @@ test("foundation includes global timezone and localization contracts", () => {
 
 const directoryPage = fs.readFileSync(path.join(__dirname, "..", "education-teachers.html"), "utf8");
 const teacherProfilePage = fs.readFileSync(path.join(__dirname, "..", "education-teacher.html"), "utf8");
-const teacherProfileScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-profile.js"), "utf8");
+const teacherProfileScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-public-detail.js"), "utf8");
 const teacherCabinet = fs.readFileSync(path.join(__dirname, "..", "teacher-cabinet.html"), "utf8");
 const teacherFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-free-trials.js"), "utf8");
 const studentCabinet = fs.readFileSync(path.join(__dirname, "..", "student-cabinet.html"), "utf8");
@@ -89,7 +89,7 @@ test("teacher directory database fixture covers verified publication and private
 });
 
 test("public teacher detail page uses only the safe profile RPC", () => {
-  assert.match(teacherProfilePage, /education-teacher-profile\.js/);
+  assert.match(teacherProfilePage, /education-teacher-public-detail\.js/);
   assert.match(teacherProfilePage, /teacherProfile/);
   assert.match(teacherProfileScript, /idea_lab_get_public_education_teacher/);
   assert.match(teacherProfileScript, /p_teacher_public_id: teacherId/);
