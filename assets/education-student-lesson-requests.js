@@ -243,6 +243,9 @@
           });
           card.append(withdraw);
         }
+        if (window.IDEALAB_EDUCATION_CHAT?.attach) {
+          window.IDEALAB_EDUCATION_CHAT.attach(card, client, {...request, role:"student"});
+        }
         list.append(card);
       });
       applyFilters();
