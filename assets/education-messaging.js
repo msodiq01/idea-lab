@@ -86,6 +86,7 @@
         if (!readOnly) {
           const marked = await client.rpc("idea_lab_mark_education_lesson_messages_read",{p_request_id:request.request_id});
           if (marked?.error) throw marked.error;
+          window.dispatchEvent(new Event("idea:education-messages-read"));
         }
         status.textContent = readOnly ? "Suhbat tarixi. Yangi xabar yuborish yopiq." : "Faqat shu dars so‘rovi ishtirokchilari ko‘ra oladi.";
       } catch (_) {
