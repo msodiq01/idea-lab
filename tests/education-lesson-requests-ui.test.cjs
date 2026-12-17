@@ -86,7 +86,7 @@ test("request migration enforces owner-derived authorization, history, and no pa
 test("teacher offers multiple time options and learner chooses one before a session is created", () => {
   const teacher = read("assets/education-teacher-lesson-requests.js");
   const student = read("assets/education-student-lesson-requests.js");
-  const migration = read("supabase/migrations/20261211130000_idea_lab_education_lesson_time_proposals.sql");
+  const migration = read("supabase/migrations/20261211130100_idea_lab_education_lesson_time_proposals.sql");
   assert.match(teacher, /idea_lab_teacher_propose_education_lesson_times/);
   assert.match(teacher, /type = "datetime-local"/);
   assert.match(teacher, /Vaqt mintaqasi:/);
