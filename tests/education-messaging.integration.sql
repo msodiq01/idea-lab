@@ -57,14 +57,16 @@ declare
  send_oid oid:='public.idea_lab_send_education_lesson_message(uuid,text)'::regprocedure;
  read_oid oid:='public.idea_lab_mark_education_lesson_messages_read(uuid)'::regprocedure;
  notification_oid oid:='public.idea_lab_list_my_education_message_notifications()'::regprocedure;
+ count_oid oid:='public.idea_lab_count_my_education_unread_messages()'::regprocedure;
 begin
- if not (select bool_and(prosecdef) from pg_proc where oid in(list_oid,send_oid,read_oid,notification_oid)) then
+ if not (select bool_and(prosecdef) from pg_proc where oid in(list_oid,send_oid,read_oid,notification_oid,count_oid)) then
   raise exception 'Messaging RPCs must be SECURITY DEFINER';
  end if;
  if has_function_privilege('anon',list_oid,'EXECUTE')
   or has_function_privilege('anon',send_oid,'EXECUTE')
   or has_function_privilege('anon',read_oid,'EXECUTE')
-  or has_function_privilege('anon',notification_oid,'EXECUTE') then
+  or has_function_privilege('anon',notification_oid,'EXECUTE')
+  or has_function_privilege('anon',count_oid,'EXECUTE') then
   raise exception 'Anonymous role must not execute messaging RPCs';
  end if;
  if has_table_privilege('authenticated','idea_app.education_lesson_messages','SELECT')
@@ -103,6 +105,9 @@ begin
  end if;
  own_read:=public.idea_lab_mark_education_lesson_messages_read('d3000000-0000-4000-8000-000000000031');
  if own_read<>0 then raise exception 'Sender must not mark their own message as read'; end if;
+ if public.idea_lab_count_my_education_unread_messages()<>0 then
+  raise exception 'Sender must not count their own message as unread';
+ end if;
  notices:=public.idea_lab_list_my_education_message_notifications();
  if jsonb_array_length(notices)<>0 then raise exception 'Sender must not receive a notification for their own message'; end if;
  begin
@@ -129,8 +134,14 @@ begin
  if jsonb_array_length(notices)<>1 or notices->0->>'sender_display_name'<>'Message Learner' then
   raise exception 'Teacher notification must show only the incoming learner message';
  end if;
+ if public.idea_lab_count_my_education_unread_messages()<>1 then
+  raise exception 'Teacher unread count must include the incoming learner message';
+ end if;
  marked:=public.idea_lab_mark_education_lesson_messages_read('d3000000-0000-4000-8000-000000000031');
  if marked<>1 then raise exception 'Teacher must mark the learner message as read'; end if;
+ if public.idea_lab_count_my_education_unread_messages()<>0 then
+  raise exception 'Teacher unread count must clear after reading';
+ end if;
  notices:=public.idea_lab_list_my_education_message_notifications();
  if notices->0->>'read_at' is null then raise exception 'Read notification must expose read receipt'; end if;
  perform public.idea_lab_send_education_lesson_message(
@@ -151,6 +162,9 @@ begin
  if jsonb_array_length(notices)<>1 or notices->0->>'sender_display_name'<>'Message Teacher' then
   raise exception 'Learner must receive teacher reply notification';
  end if;
+ if public.idea_lab_count_my_education_unread_messages()<>1 then
+  raise exception 'Learner unread count must include the teacher reply';
+ end if;
 end $$;
 
 select set_config('request.jwt.claim.sub','a3000000-0000-4000-8000-000000000033',true);
@@ -159,6 +173,9 @@ declare notices jsonb;
 begin
  notices:=public.idea_lab_list_my_education_message_notifications();
  if jsonb_array_length(notices)<>0 then raise exception 'Unrelated learner received another learner notification'; end if;
+ if public.idea_lab_count_my_education_unread_messages()<>0 then
+  raise exception 'Unrelated learner received another learner unread count';
+ end if;
  begin
   perform public.idea_lab_list_education_lesson_messages('d3000000-0000-4000-8000-000000000031');
   raise exception 'Unrelated learner read another conversation';
