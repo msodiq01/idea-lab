@@ -841,6 +841,9 @@
     listMyEducationMessageNotifications() {
       return runPublicCommand("idea_lab_list_my_education_message_notifications", {});
     },
+    countMyEducationUnreadMessages() {
+      return runPublicCommand("idea_lab_count_my_education_unread_messages", {});
+    },
     markEducationLessonMessagesRead(requestId) {
       if (!isUuid(requestId)) return Promise.resolve(fail("INVALID_EDUCATION_REQUEST_ID", "Dars so‘rovi identifikatori noto‘g‘ri."));
       return runPublicCommand("idea_lab_mark_education_lesson_messages_read", { p_request_id: requestId });
