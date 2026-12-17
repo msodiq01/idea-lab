@@ -103,10 +103,10 @@ begin
   end if;
 
   insert into idea_app.education_lesson_messages(
-    request_id,lesson_id,teacher_user_id,learner_user_id,sender_user_id,body
+    request_id,lesson_id,teacher_user_id,learner_user_id,sender_user_id,body,created_at
   ) values (
     v_request.id,v_request.lesson_id,v_request.teacher_user_id,
-    v_request.learner_user_id,v_user,btrim(p_body)
+    v_request.learner_user_id,v_user,btrim(p_body),pg_catalog.clock_timestamp()
   ) returning id into v_id;
   return v_id;
 end;
