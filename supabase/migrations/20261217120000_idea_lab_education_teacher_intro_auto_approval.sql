@@ -50,6 +50,16 @@ set search_path=''
 as $function$
 begin
   if new.status='pending' then
+    if exists (
+      select 1
+      from idea_app.education_teacher_intro_media m
+      where m.teacher_user_id=new.teacher_user_id
+        and m.id is distinct from new.id
+        and m.status in ('pending','approved','auto_approved')
+    ) then
+      raise exception using errcode='22023',
+        message='An introductory video is already awaiting review or published; archive it before replacing';
+    end if;
     new.status='auto_approved';
     new.reviewed_at=null;
     new.reviewed_by=null;
@@ -68,6 +78,37 @@ create trigger education_teacher_intro_video_auto_approve
 before insert or update of status on idea_app.education_teacher_intro_media
 for each row
 execute function idea_private.auto_approve_education_teacher_intro_video();
+
+
+-- Extend the existing owner-only archive operation to include auto-approved videos.
+create or replace function idea_private.archive_my_education_teacher_intro_video(
+  p_video_id uuid
+)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path=''
+as $function$
+declare
+  v_teacher_id uuid:=auth.uid();
+  v_count integer;
+begin
+  if v_teacher_id is null then
+    raise exception using errcode='28000',message='Authentication required';
+  end if;
+  update idea_app.education_teacher_intro_media
+  set status='archived',updated_at=now()
+  where id=p_video_id
+    and teacher_user_id=v_teacher_id
+    and status in ('pending','approved','auto_approved');
+  get diagnostics v_count=row_count;
+  if v_count=0 then
+    raise exception using errcode='P0002',message='Active introductory video not found';
+  end if;
+  return true;
+end;
+$function$;
 
 create or replace function idea_private.get_public_education_teacher_intro_video(
   p_teacher_public_id uuid
