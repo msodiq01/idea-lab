@@ -7,7 +7,12 @@ body{background:#f4f7fc;color:#17243a;font-family:Inter,Arial,sans-serif}.op-wra
  <div class="op-row"><h2>Server bildirishnomalari</h2><span class="op-pill" id="serverActivityStatus">Tekshirilmoqda</span></div>
  <p class="op-muted">Ish beruvchi va ish izlovchi o‘rtasidagi arizalar bo‘yicha xabarlar Supabase’dan olinadi. Bu ma’lumotlar shaxsiy akkauntga tegishli.</p>
  <div id="serverActivityList" class="op-list"><div class="op-empty">Server bildirishnomalari yuklanmoqda…</div></div>
-</section></main>
+</section><section class="op-panel" id="educationMessageNotifications">
+ <div class="op-row"><h2>Ta’lim — yangi xabarlar</h2><span class="op-pill" id="educationMessageStatus">Tekshirilmoqda</span></div>
+ <p class="op-muted">O‘qituvchi va o‘quvchi o‘rtasidagi dars so‘rovlariga bog‘langan shaxsiy xabarlar.</p>
+ <div id="educationMessageList" class="op-list"><div class="op-empty">Ta’lim xabarlari yuklanmoqda…</div></div>
+</section>
+</main>
 <script src="assets/idea-core.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
 <script src="assets/idea-config.js"></script>
@@ -56,4 +61,47 @@ body{background:#f4f7fc;color:#17243a;font-family:Inter,Arial,sans-serif}.op-wra
  }
  load();
 })();
-</script><script src="assets/idea-shell.js" defer></script></body></html>
+</script><script>
+(()=>{"use strict";
+ const root=document.getElementById("educationMessageList"),status=document.getElementById("educationMessageStatus");
+ const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=String(value);return el;};
+ const empty=message=>root.replaceChildren(node("div","op-empty",message));
+ async function load(){
+  try{
+   const auth=window.IDEALAB_AUTH,api=window.IDEALAB_DATA;
+   if(!auth||!api||!window.IDEALAB_CONFIG||!window.supabase){status.textContent="Ulanish tayyor emas";empty("Server modullari yuklanmadi. Sahifani yangilang.");return;}
+   const configured=auth.getStatus()?.configured?{ok:true}:auth.configure(window.IDEALAB_CONFIG,window.supabase);
+   if(!configured.ok){status.textContent="Backend xatosi";empty("Supabase konfiguratsiyasi tekshirilishi kerak.");return;}
+   const session=await auth.getSession();
+   if(!session?.ok||!session.data?.session?.user){status.textContent="Kirish kerak";empty("Ta’lim xabarlarini ko‘rish uchun akkauntingizga kiring.");return;}
+   const result=await api.listMyEducationMessageNotifications();
+   if(!result?.ok){status.textContent="Server xatosi";empty("Ta’lim xabarlari olinmadi. Keyinroq qayta urinib ko‘ring.");return;}
+   const rows=Array.isArray(result.data)?result.data:[];
+   const unread=rows.filter(item=>!item.read_at).length;
+   status.textContent=rows.length+" ta xabar · "+unread+" ta o‘qilmagan";
+   root.replaceChildren();
+   if(!rows.length){empty("Hozircha ta’lim bo‘yicha yangi xabarlar yo‘q.");return;}
+   rows.slice(0,50).forEach(item=>{
+    const card=node("article","op-item"),row=node("div","op-row");
+    row.append(node("b","",item.sender_display_name||"Yangi xabar"),node("span","op-pill",item.read_at?"O‘qilgan":"Yangi"));
+    const lesson=node("p","",(item.lesson_title||"Dars")+" · "+(item.body||""));
+    const date=node("small","op-muted",item.created_at?new Date(item.created_at).toLocaleString("uz-UZ"):"Sana ko‘rsatilmagan");
+    card.append(row,lesson,date);
+    if(!item.read_at){
+     const btn=node("button","op-btn alt","Suhbat xabarlarini o‘qilgan deb belgilash");btn.type="button";
+     btn.addEventListener("click",async()=>{
+      btn.disabled=true;
+      const saved=await api.markEducationLessonMessagesRead(item.request_id);
+      if(saved?.ok){await load();}
+      else{btn.disabled=false;btn.textContent="Qayta urinib ko‘ring";}
+     });
+     card.append(btn);
+    }
+    root.append(card);
+   });
+  }catch(_){status.textContent="Ulanish xatosi";empty("Ta’lim xabarlarini yuklashda xatolik yuz berdi.");}
+ }
+ load();
+})();
+</script>
+<script src="assets/idea-shell.js" defer></script></body></html>
