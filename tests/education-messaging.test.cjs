@@ -61,18 +61,18 @@ test("teacher and learner cabinets show a refreshed, participant-scoped unread m
   const badge = read("assets/education-message-notifications.js");
   const migration = read("supabase/migrations/20261217110000_idea_lab_education_unread_message_count.sql");
   const integration = read("tests/education-messaging.integration.sql");
-  assert.match(student, /data-education-messages-nav/);
-  assert.match(teacher, /data-education-messages-nav/);
-  assert.match(student, /assets\\/education-message-notifications\\.js/);
-  assert.match(teacher, /assets\\/education-message-notifications\\.js/);
-  assert.match(adapter, /countMyEducationUnreadMessages\\(\\)/);
-  assert.match(badge, /countMyEducationUnreadMessages\\(\\)/);
-  assert.match(badge, /setInterval/);
-  assert.match(badge, /idea:education-messages-read/);
+  assert.ok(student.includes("data-education-messages-nav"));
+  assert.ok(teacher.includes("data-education-messages-nav"));
+  assert.ok(student.includes('assets/education-message-notifications.js'));
+  assert.ok(teacher.includes('assets/education-message-notifications.js'));
+  assert.ok(adapter.includes("countMyEducationUnreadMessages()"));
+  assert.ok(badge.includes("countMyEducationUnreadMessages()"));
+  assert.ok(badge.includes("setInterval"));
+  assert.ok(badge.includes("idea:education-messages-read"));
   assert.match(migration, /security definer/i);
-  assert.match(migration, /revoke all on function public\\.idea_lab_count_my_education_unread_messages\\(\\) from public,anon,authenticated/i);
-  assert.match(integration, /Teacher unread count must include the incoming learner message/);
-  assert.match(integration, /Learner unread count must include the teacher reply/);
+  assert.ok(migration.includes("revoke all on function public.idea_lab_count_my_education_unread_messages() from public,anon,authenticated"));
+  assert.ok(integration.includes("Teacher unread count must include the incoming learner message"));
+  assert.ok(integration.includes("Learner unread count must include the teacher reply"));
 });
 
 test("notifications centre loads participant-scoped Education message alerts", () => {
