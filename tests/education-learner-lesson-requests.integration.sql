@@ -82,26 +82,31 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000012',true);
 do $$
-declare first_request jsonb; request_id uuid; rows jsonb; second_request jsonb;
+declare first_request jsonb;
 begin
  first_request:=public.idea_lab_submit_education_lesson_request(
   (select id from idea_app.education_teacher_lessons where title='Algebra request lesson'),
   'I want to improve my algebra skills.'
  );
- request_id:=(first_request->>'request_id')::uuid;
  if first_request->>'status'<>'pending' then raise exception 'New learner request must be pending'; end if;
+end $$;
 
- -- The request must keep the teacher name as it appeared when the learner submitted it.
- reset role;
- update idea_app.education_teacher_public_profiles
- set display_name='Renamed Public Teacher'
- where user_id='a1000000-0000-4000-8000-000000000011';
- set local role authenticated;
+-- Simulate a later public-profile rename as the database owner, outside the authenticated RPC call.
+reset role;
+update idea_app.education_teacher_public_profiles
+set display_name='Renamed Public Teacher'
+where user_id='a1000000-0000-4000-8000-000000000011';
 
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000012',true);
+do $$
+declare rows jsonb; request_id uuid; second_request jsonb;
+begin
  rows:=public.idea_lab_list_my_education_lesson_requests();
  if jsonb_array_length(rows)<>1 or rows->0->>'teacher_display_name'<>'Request Workflow Teacher' then
    raise exception 'Learner request history must preserve the original teacher display-name snapshot';
  end if;
+ request_id:=(rows->0->>'request_id')::uuid;
  begin
   perform public.idea_lab_submit_education_lesson_request(
    (select id from idea_app.education_teacher_lessons where title='Algebra request lesson'),'Duplicate'
