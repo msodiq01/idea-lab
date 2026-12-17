@@ -189,7 +189,7 @@ test("teacher cabinet loads the local datetime resolver before lesson request co
 });
 
 test("both cabinets receive the same persisted scheduled session after learner selection", () => {
-  const migration = read("supabase/migrations/20261211130000_idea_lab_education_lesson_time_proposals.sql");
+  const migration = read("supabase/migrations/20261211130100_idea_lab_education_lesson_time_proposals.sql");
   const student = read("assets/education-student-lesson-requests.js");
   const teacher = read("assets/education-teacher-lesson-requests.js");
   const learnerList = migration.slice(
