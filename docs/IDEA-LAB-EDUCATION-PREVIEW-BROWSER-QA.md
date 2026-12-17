@@ -2,17 +2,19 @@
 
 Use this checklist only against a Vercel Preview built from the exact feature-branch commit and the staging Supabase project. Do not use the production domain or production database for these checks.
 
-## Staging schema preflight — currently blocked
+## Staging schema preflight — applied
 
-Before applying this feature stack, verify the staging migration history and schema. The read-only staging check on 2026-12-17 found these prerequisites absent:
+The five previously missing Education migrations were applied successfully to the staging project `idea-lab-staging` (`qyvoukgucxazdqxndptg`) on 2026-12-17, in dependency order:
 
-- [ ] `20261213100000_idea_lab_education_request_teacher_name_snapshot.sql` and the `teacher_display_name_snapshot` column.
-- [ ] `20261214130000_idea_lab_education_expire_stale_time_proposals.sql`.
-- [ ] `20261217100000_idea_lab_education_private_messaging.sql` and `idea_app.education_lesson_messages`.
-- [ ] `20261217110000_idea_lab_education_unread_message_count.sql` and its unread-count RPC.
-- [ ] `20261217120000_idea_lab_education_teacher_intro_auto_approval.sql`.
+- [x] `20261213100000_idea_lab_education_request_teacher_name_snapshot.sql` — teacher display-name snapshot column and request-history projection.
+- [x] `20261214130000_idea_lab_education_expire_stale_time_proposals.sql` — retire fully expired time proposals while preserving history.
+- [x] `20261217100000_idea_lab_education_private_messaging.sql` — private teacher/learner messaging, participant checks, rate limit, and RLS.
+- [x] `20261217110000_idea_lab_education_unread_message_count.sql` — authenticated unread-message count RPC.
+- [x] `20261217120000_idea_lab_education_teacher_intro_auto_approval.sql` — temporary video auto-approval while preserving teacher consent and public-profile publication gates.
 
-The teacher proposal RPC exists in staging, but this does not establish that the dependent request-history schema and later replacements are present. Apply migrations only in dependency order, after separate explicit authorization; then rerun schema, grants, RLS, and integration checks. No migration was applied during this preflight.
+Read-only verification confirmed the new column, message table, RPCs, trigger, RLS/FORCE RLS, and expected grants. Anonymous execution of the messaging send and unread-count RPCs is denied; authenticated execution is granted.
+
+This preflight applies to staging only. Do not apply these migrations to production until the release checks below are complete and the production release is explicitly authorized.
 
 ## Before testing
 
