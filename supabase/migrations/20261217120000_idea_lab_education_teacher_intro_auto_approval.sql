@@ -208,7 +208,73 @@ begin
         v_provider:='youtube';
         v_video_id:=v_match[2];
       else
-        v_match:=regexp_match(v_url,'^https://(www\.)?vimeo\.com/([0-9]{6,12}),'i');
+        v_match:=regexp_match(v_url,'^https://(www\.)?vimeo\.com/([0-9]{6,12})
+        if v_match is not null then
+          v_provider:='vimeo';
+          v_video_id:=v_match[2];
+        end if;
+      end if;
+    end if;
+  end if;
+
+  if v_provider is null or v_video_id is null then
+    raise exception using errcode='22023',message='Only valid HTTPS YouTube or Vimeo video links are accepted';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_teacher_id::text,1));
+  if exists (
+    select 1 from idea_app.education_teacher_intro_media m
+    where m.teacher_user_id=v_teacher_id and m.status in ('pending','approved','auto_approved')
+  ) then
+    raise exception using errcode='22023',message='An introductory video is already active or published; archive it before replacing';
+  end if;
+
+  select m.id,m.status into v_existing_id,v_existing_status
+  from idea_app.education_teacher_intro_media m
+  where m.teacher_user_id=v_teacher_id and m.status='rejected'
+  order by m.created_at desc limit 1
+  for update;
+
+  if v_existing_id is not null then
+    update idea_app.education_teacher_intro_media
+    set provider=v_provider,
+        source_video_id=v_video_id,
+        title=trim(p_title),
+        description=trim(coalesce(p_description,'')),
+        status='pending',
+        teacher_consent_at=now(),
+        submitted_at=now(),
+        reviewed_at=null,
+        reviewed_by=null,
+        published_at=null,
+        moderation_note='',
+        updated_at=now()
+    where id=v_existing_id
+    returning jsonb_build_object(
+      'video_id',id,'provider',provider,'title',title,'status',status,
+      'submitted_at',submitted_at
+    ) into v_result;
+  else
+    insert into idea_app.education_teacher_intro_media(
+      teacher_user_id,teacher_role,provider,source_video_id,title,description,
+      status,teacher_consent_at,submitted_at
+    ) values (
+      v_teacher_id,'teacher',v_provider,v_video_id,trim(p_title),
+      trim(coalesce(p_description,'')),'pending',now(),now()
+    )
+    returning jsonb_build_object(
+      'video_id',id,'provider',provider,'title',title,'status',status,
+      'submitted_at',submitted_at
+    ) into v_result;
+  end if;
+
+  return v_result;
+end;
+$function$;
+
+
+commit;
+,'i');
         if v_match is not null then
           v_provider:='vimeo';
           v_video_id:=v_match[2];
