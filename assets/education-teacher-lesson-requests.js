@@ -27,7 +27,7 @@
   function ensureFilters() {
     if (filterBar || !list.parentElement) return;
     filterBar = make("div", "teacher-request-filters");
-    filterBar.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.42fr);gap:9px;margin:0 0 12px";
+    filterBar.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px;margin:0 0 12px";
     filterSearch = make("input", "teacher-request-search");
     filterSearch.type = "search";
     filterSearch.maxLength = 100;
