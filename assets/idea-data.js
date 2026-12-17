@@ -838,6 +838,13 @@
       if (!isUuid(activityId)) return Promise.resolve(fail("INVALID_ACTIVITY_ID", "Bildirishnoma identifikatori noto‘g‘ri."));
       return runPublicCommand("idea_lab_mark_job_activity_read", { p_activity_id: activityId });
     },
+    listMyEducationMessageNotifications() {
+      return runPublicCommand("idea_lab_list_my_education_message_notifications", {});
+    },
+    markEducationLessonMessagesRead(requestId) {
+      if (!isUuid(requestId)) return Promise.resolve(fail("INVALID_EDUCATION_REQUEST_ID", "Dars so‘rovi identifikatori noto‘g‘ri."));
+      return runPublicCommand("idea_lab_mark_education_lesson_messages_read", { p_request_id: requestId });
+    },
     withdrawJobApplication(applicationId) {
       if (!isUuid(applicationId)) return Promise.resolve(fail("INVALID_APPLICATION_ID", "Ariza identifikatori noto‘g‘ri."));
       return runPublicCommand("idea_lab_withdraw_job_application", { p_application_id: applicationId });
