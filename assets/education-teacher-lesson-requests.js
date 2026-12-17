@@ -20,6 +20,54 @@
   };
   let client = null;
   let busy = false;
+  let filterBar = null;
+  let filterSearch = null;
+  let filterStatus = null;
+
+  function ensureFilters() {
+    if (filterBar || !list.parentElement) return;
+    filterBar = make("div", "teacher-request-filters");
+    filterBar.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.42fr);gap:9px;margin:0 0 12px";
+    filterSearch = make("input", "teacher-request-search");
+    filterSearch.type = "search";
+    filterSearch.maxLength = 100;
+    filterSearch.placeholder = "O‘quvchi yoki dars nomi bo‘yicha qidirish…";
+    filterSearch.setAttribute("aria-label", "O‘quvchi yoki dars nomi bo‘yicha qidirish");
+    filterSearch.style.cssText = "width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter";
+    filterStatus = make("select", "teacher-request-status-filter");
+    filterStatus.setAttribute("aria-label", "So‘rov holati bo‘yicha saralash");
+    filterStatus.style.cssText = filterSearch.style.cssText;
+    [["", "Barcha holatlar"], ["pending", "Javob kutilmoqda"], ["accepted", "Qabul qilingan"], ["declined", "Rad etilgan"], ["withdrawn", "Bekor qilingan"]].forEach(([value, label]) => {
+      const option = make("option", "", label);
+      option.value = value;
+      filterStatus.append(option);
+    });
+    filterSearch.addEventListener("input", applyFilters);
+    filterStatus.addEventListener("change", applyFilters);
+    filterBar.append(filterSearch, filterStatus);
+    list.parentElement.insertBefore(filterBar, list);
+  }
+
+  function applyFilters() {
+    if (!filterSearch || !filterStatus) return;
+    const query = filterSearch.value.trim().toLocaleLowerCase("uz");
+    const state = filterStatus.value;
+    const cards = Array.from(list.querySelectorAll("article.intro-moderation-card"));
+    list.querySelector(".teacher-request-filter-empty")?.remove();
+    let visible = 0;
+    cards.forEach((card) => {
+      const matches = (!state || card.dataset.status === state)
+        && (!query || card.textContent.toLocaleLowerCase("uz").includes(query));
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (cards.length && !visible) {
+      list.append(make("div", "empty teacher-request-filter-empty", "Bu qidiruv bo‘yicha so‘rov topilmadi. Filtrlarni o‘zgartirib ko‘ring."));
+    }
+    status.textContent = cards.length
+      ? visible + " / " + cards.length + " ta so‘rov ko‘rsatilmoqda."
+      : status.textContent;
+  }
 
   function showError(message) {
     status.textContent = message;
@@ -198,6 +246,7 @@
         showError("So‘rovlar yuklanmadi. Ulanishni tekshirib, qayta urinib ko‘ring.");
         return;
       }
+      ensureFilters();
       list.replaceChildren();
       if (!result.data.length) {
         list.append(make("div", "empty", "Hozircha darslaringizga so‘rov kelmagan."));
@@ -206,6 +255,7 @@
       }
       result.data.forEach((request) => {
         const card = make("article", "intro-moderation-card");
+        card.dataset.status = request.status || "unknown";
         card.append(make("b", "", request.lesson_title || "Dars"));
         card.append(make("p", "", "O‘quvchi: " + (request.learner_display_name || "O‘quvchi")));
         card.append(make("p", "", "Holat: " + (labels[request.status] || request.status)));
@@ -296,7 +346,7 @@
         }
         list.append(card);
       });
-      status.textContent = result.data.length + " ta so‘rov ko‘rsatilmoqda.";
+      applyFilters();
     } catch (_) {
       showError("Server bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring.");
     }
