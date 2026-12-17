@@ -74,6 +74,11 @@
     try {
       const result = await client.rpc("idea_lab_withdraw_my_education_teacher_public_profile");
       if (result.error) throw result.error;
+      if (result.data !== true) {
+        await load();
+        status.textContent = "Ommaviy profil holati o‘zgarmadi. Joriy holat qayta yuklandi.";
+        return;
+      }
       await load();
       status.textContent = "Rozilik bekor qilindi. Ommaviy profil yashirildi.";
     } catch (_) {
