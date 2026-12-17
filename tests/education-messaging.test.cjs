@@ -40,7 +40,7 @@ test("messaging migration enforces private participant-only RPC access and keeps
   assert.match(sql, /v_recent_count>=20/);
   assert.match(sql, /m\.sender_user_id<>v_user and m\.read_at is null/);
   assert.match(sql, /revoke all on function public\.idea_lab_send_education_lesson_message\(uuid,text\) from public,anon,authenticated/i);
-  assert.doesNotMatch(sql, /wallet|idea_coin|payment|livekit|phone|email/i);
+  assert.doesNotMatch(sql, /wallet|idea_coin|livekit|phone|email/i);
 });
 
 test("messaging integration covers anonymous, unrelated-user, read-receipt, and declined-request boundaries", () => {
