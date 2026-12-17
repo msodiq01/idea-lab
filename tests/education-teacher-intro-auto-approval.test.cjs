@@ -15,6 +15,9 @@ test("teacher intro videos are automatically approved without impersonating a mo
   assert.match(migration, /published_at=now\(\)/);
   assert.match(migration, /where status='pending'/);
   assert.match(migration, /m\.status in \('approved','auto_approved'\)/);
+  assert.match(migration, /archive_my_education_teacher_intro_video/);
+  assert.match(migration, /status in \('pending','approved','auto_approved'\)/);
+  assert.match(migration, /archive it before replacing/);
 });
 
 test("automatic approval preserves URL and teacher-consent checks in the existing submit RPC", () => {
