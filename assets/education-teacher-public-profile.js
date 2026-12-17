@@ -49,12 +49,46 @@
       const result = await client.rpc("idea_lab_submit_my_education_teacher_public_profile", {
         p_public_consent: true
       });
-      if (result.error) throw result.error;
-      await load();
+      if (result.error) {
+        const message = String(result.error.message || "");
+        if (message.includes("Teacher lesson format settings are required") ||
+            message.includes("At least one lesson format is required")) {
+          throw new Error("SETTINGS_REQUIRED");
+        }
+        if (message.includes("Teacher subjects must all be active catalogue entries")) {
+          throw new Error("SUBJECTS_INVALID");
+        }
+        if (message.includes("Teacher languages must be valid")) {
+          throw new Error("LANGUAGES_INVALID");
+        }
+        if (message.includes("already under review or published")) {
+          throw new Error("ALREADY_SUBMITTED");
+        }
+        if (message.includes("Teacher profile required")) {
+          throw new Error("PROFILE_REQUIRED");
+        }
+        throw new Error("SUBMIT_FAILED");
+      }
       consent.checked = false;
+      currentState = result.data && result.data.publication_state || "submitted";
+      render({ ...(currentProfile || {}), publication_state: currentState, moderation_note: "" });
       status.textContent = "Profil moderator tekshiruviga yuborildi. Ommaviy ko‘rinish hali yoqilmadi.";
-    } catch (_) {
-      status.textContent = "Profilni yuborib bo‘lmadi. Profilingiz, fanlar, dars formati va internet aloqasini tekshirib, qayta urinib ko‘ring.";
+      try {
+        await load();
+      } catch (_) {
+        status.textContent = "Profil yuborildi, ammo joriy holatni qayta yuklab bo‘lmadi. Sahifani yangilab tekshiring.";
+      }
+    } catch (error) {
+      const messages = {
+        SETTINGS_REQUIRED: "Avval Dars sozlamalari bo‘limida dars formati va haftalik jadvalni saqlang, so‘ng qayta yuboring.",
+        SUBJECTS_INVALID: "Tanlangan fanlar katalogda faol emas. Fanlarni qayta tanlab, profilingizni saqlang.",
+        LANGUAGES_INVALID: "Muloqot tillarini tekshiring. Faqat qo‘llab-quvvatlanadigan tillarni tanlang.",
+        ALREADY_SUBMITTED: "Profil allaqachon tekshiruvda yoki e’lon qilingan. Joriy holatni yangilang.",
+        PROFILE_REQUIRED: "O‘qituvchi profilingiz serverda topilmadi. Avval shaxsiy profilingizni saqlang.",
+        SUBMIT_FAILED: "Server profilni qabul qilmadi. Ruxsatlar va backend migratsiyalarini tekshirish kerak."
+      };
+      status.textContent = messages[error && error.message] ||
+        "Profilni yuborib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.";
     } finally {
       busy = false;
       renderStateAfterAction();
