@@ -15,6 +15,7 @@ test("teacher cabinet exposes explicit public-profile consent and withdrawal con
   assert.match(html, /id="teacher-public-withdraw"/);
   assert.match(html, /assets\/education-teacher-public-profile\.js/);
   assert.doesNotMatch(html, /Tekshiruv holati serverdan olinmagan/);
+  assert.match(html, /Dars sozlamalari.*haftalik jadvalni alohida saqlang/);
 });
 test("teacher public-profile controls use guarded server RPCs", () => {
   assert.match(script, /idea_lab_get_my_education_teacher_public_profile/);
