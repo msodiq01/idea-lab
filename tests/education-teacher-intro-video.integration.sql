@@ -121,9 +121,8 @@ begin
  public_video:=public.idea_lab_get_public_education_teacher_intro_video(
   'a4000000-0000-4000-8000-000000000001'
  );
- if public_video is null
-   or public_video->>'embed_url'<>'https://www.youtube-nocookie.com/embed/AbCdEfGhI12?rel=0' then
-   raise exception 'Automatically approved intro video was not immediately public';
+ if public_video is not null then
+   raise exception 'Pending intro video must not be publicly visible';
  end if;
 end $$;
 reset role;
