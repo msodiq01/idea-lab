@@ -77,3 +77,10 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-private-profile.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-subject-catalog.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-public-projection.integration.sql
+      - name: Verify moderator preflight with absent and synthetic role table
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/verification/education-moderator-role-preflight.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -c "CREATE TABLE public.user_roles (user_id uuid NOT NULL, role text NOT NULL); INSERT INTO public.user_roles VALUES ('00000000-0000-4000-8000-000000000001', 'admin'), ('00000000-0000-4000-8000-000000000002', 'moderator'); ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;"
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/verification/education-moderator-role-preflight.sql
