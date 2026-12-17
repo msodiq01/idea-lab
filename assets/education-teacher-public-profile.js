@@ -19,11 +19,13 @@
   };
   let client = null;
   let currentState = "private";
+  let currentProfile = null;
   let busy = false;
 
   function render(profile) {
-    currentState = profile && profile.publication_state || "private";
-    const note = profile && profile.moderation_note ? " Moderator izohi: " + profile.moderation_note : "";
+    currentProfile = profile || null;
+    currentState = currentProfile && currentProfile.publication_state || "private";
+    const note = currentProfile && currentProfile.moderation_note ? " Moderator izohi: " + currentProfile.moderation_note : "";
     status.textContent = (labels[currentState] || "Profil holati aniqlanmadi.") + note;
     withdraw.hidden = !["submitted", "needs_changes", "approved", "published"].includes(currentState);
     submit.textContent = currentState === "needs_changes" ? "Tuzatib, qayta yuborish" : "Tekshiruvga yuborish";
@@ -37,7 +39,7 @@
     render(result.data || null);
   }
 
-  consent.addEventListener("change", () => render({ publication_state: currentState }));
+  consent.addEventListener("change", () => render(currentProfile));
   submit.addEventListener("click", async () => {
     if (!consent.checked || busy) return;
     busy = true;
@@ -83,6 +85,24 @@
     }
   });
 
+  function showRetry(message) {
+    status.replaceChildren(document.createTextNode(message + " "));
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "profile-secondary";
+    retry.textContent = "Qayta yuklash";
+    retry.addEventListener("click", async () => {
+      retry.disabled = true;
+      status.textContent = "Ommaviy profil holati qayta yuklanmoqda…";
+      try {
+        await load();
+      } catch (_) {
+        showRetry("Ommaviy profil holatini yuklab bo‘lmadi.");
+      }
+    });
+    status.append(retry);
+  }
+
   async function init() {
     const auth = window.IDEALAB_AUTH;
     client = auth && typeof auth.getClient === "function" ? auth.getClient() : null;
@@ -94,8 +114,8 @@
     try {
       await load();
     } catch (_) {
-      status.textContent = "Ommaviy profil holatini yuklab bo‘lmadi. Qayta urinib ko‘ring.";
       submit.disabled = true;
+      showRetry("Ommaviy profil holatini yuklab bo‘lmadi.");
     }
   }
 
