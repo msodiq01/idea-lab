@@ -194,6 +194,7 @@ $function$;
 revoke all on function public.idea_lab_list_education_lesson_messages(uuid) from public,anon,authenticated;
 revoke all on function public.idea_lab_send_education_lesson_message(uuid,text) from public,anon,authenticated;
 revoke all on function public.idea_lab_mark_education_lesson_messages_read(uuid) from public,anon,authenticated;
+revoke all on function public.idea_lab_list_my_education_message_notifications() from public,anon,authenticated;
 grant execute on function public.idea_lab_list_education_lesson_messages(uuid) to authenticated;
 grant execute on function public.idea_lab_list_my_education_message_notifications() to authenticated;
 grant execute on function public.idea_lab_send_education_lesson_message(uuid,text) to authenticated;
