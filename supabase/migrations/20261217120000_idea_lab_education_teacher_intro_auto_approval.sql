@@ -193,22 +193,22 @@ begin
     raise exception using errcode='22023',message='Invalid introductory video details';
   end if;
 
-  v_match:=regexp_match(v_url,'^https://(www\.)?youtube\.com/watch\?v=([A-Za-z0-9_-]{11})(?:&[A-Za-z0-9_=&%-]*)?,'i');
+  v_match:=regexp_match(v_url,'^https://(www\.)?youtube\.com/watch\?v=([A-Za-z0-9_-]{11})(?:&[A-Za-z0-9_=&%-]*)?$','i');
   if v_match is not null then
     v_provider:='youtube';
     v_video_id:=v_match[2];
   else
-    v_match:=regexp_match(v_url,'^https://youtu\.be/([A-Za-z0-9_-]{11})(?:\?[A-Za-z0-9_=&%-]*)?,'i');
+    v_match:=regexp_match(v_url,'^https://youtu\.be/([A-Za-z0-9_-]{11})(?:\?[A-Za-z0-9_=&%-]*)?$','i');
     if v_match is not null then
       v_provider:='youtube';
       v_video_id:=v_match[1];
     else
-      v_match:=regexp_match(v_url,'^https://(www\.)?youtube\.com/shorts/([A-Za-z0-9_-]{11})(?:\?[A-Za-z0-9_=&%-]*)?,'i');
+      v_match:=regexp_match(v_url,'^https://(www\.)?youtube\.com/shorts/([A-Za-z0-9_-]{11})(?:\?[A-Za-z0-9_=&%-]*)?$','i');
       if v_match is not null then
         v_provider:='youtube';
         v_video_id:=v_match[2];
       else
-        v_match:=regexp_match(v_url,'^https://(www\.)?vimeo\.com/([0-9]{6,12})
+        v_match:=regexp_match(v_url,'^https://(www\.)?vimeo\.com/([0-9]{6,12})$','i');
         if v_match is not null then
           v_provider:='vimeo';
           v_video_id:=v_match[2];
