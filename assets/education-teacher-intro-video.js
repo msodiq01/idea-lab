@@ -31,8 +31,9 @@
     ? window.IDEALAB_AUTH.getClient() : null;
 
   const statusLabels = {
-    pending: "Moderator tekshiruvida",
+    pending: "Tekshiruv kutilmoqda",
     approved: "Tasdiqlangan va ochiq profilda",
+    auto_approved: "Avtomatik tasdiqlangan va ochiq profilda",
     rejected: "Tuzatish talab qilinadi",
     archived: "Arxivlangan"
   };
@@ -46,7 +47,7 @@
     if (!video) {
       current.append(node("div", "empty", "Hali tanishuv videosi yuborilmagan."));
       setFormEnabled(true);
-      status.textContent = "YouTube yoki Vimeo havolasini yuborib, moderator tekshiruviga jo‘nating.";
+      status.textContent = "YouTube yoki Vimeo havolasini yuboring. Talablar bajarilsa, video avtomatik tasdiqlanadi.";
       return;
     }
 
@@ -68,9 +69,9 @@
     if (video.description) card.append(node("p", "subject-hint", video.description));
     if (video.moderation_note) card.append(node("p", "intro-video-note", "Moderator izohi: " + video.moderation_note));
 
-    if (video.status === "pending" || video.status === "approved") {
+    if (video.status === "pending" || video.status === "approved" || video.status === "auto_approved") {
       setFormEnabled(false);
-      const archive = node("button", "profile-primary", video.status === "approved" ? "Videoni profildan olib tashlash" : "Tekshiruvdan qaytarish");
+      const archive = node("button", "profile-primary", video.status === "pending" ? "Yuborishni bekor qilish" : "Videoni profildan olib tashlash");
       archive.type = "button";
       archive.addEventListener("click", async () => {
         const client = getClient();
@@ -102,8 +103,8 @@
     current.append(card);
     if (video.status === "pending") {
       status.textContent = "Video moderator tekshiruvini kutmoqda. Tekshiruv tugamaguncha uni almashtirib bo‘lmaydi.";
-    } else if (video.status === "approved") {
-      status.textContent = "Video tasdiqlangan va ommaviy profilingizda ko‘rinadi. Almashtirish uchun avval arxivlang.";
+    } else if (video.status === "approved" || video.status === "auto_approved") {
+      status.textContent = "Video avtomatik tasdiqlangan va ommaviy profilingizda ko‘rinadi. Almashtirish uchun avval arxivlang.";
     } else if (video.status === "rejected") {
       status.textContent = "Video rad etilgan. Moderator izohini ko‘rib, tuzatib qayta yuborishingiz mumkin.";
     } else {
@@ -151,7 +152,7 @@
     }
 
     submitButton.disabled = true;
-    status.textContent = "Video moderatsiyaga yuborilmoqda…";
+    status.textContent = "Video tekshirilmoqda va avtomatik tasdiqlanmoqda…";
     try {
       const result = await client.rpc("idea_lab_submit_my_education_teacher_intro_video", {
         p_video_url: url,
@@ -162,13 +163,13 @@
       if (result.error) {
         const message = String(result.error.message || "");
         if (message.includes("Only valid HTTPS")) status.textContent = "Faqat haqiqiy HTTPS YouTube yoki Vimeo video havolasi qabul qilinadi.";
-        else if (message.includes("already awaiting review or published")) status.textContent = "Sizda allaqachon tekshiruvdagi yoki tasdiqlangan video bor.";
+        else if (message.includes("already awaiting review or published")) status.textContent = "Sizda allaqachon faol tanishuv videosi bor. Avval uni arxivlang.";
         else if (message.includes("permission to share")) status.textContent = "Videoni ulashish huquqingizni tasdiqlashingiz kerak.";
         else status.textContent = "Videoni yuborib bo‘lmadi. Ma’lumotlarni tekshiring.";
         return;
       }
       form.reset();
-      status.textContent = "Video moderatsiya navbatiga yuborildi.";
+      status.textContent = "Video avtomatik tasdiqlandi. Profilingiz yangilanmoqda.";
       await load();
     } catch (_) {
       status.textContent = "Server bilan bog‘lanishda xatolik yuz berdi.";
