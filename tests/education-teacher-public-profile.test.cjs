@@ -14,6 +14,7 @@ test("teacher cabinet exposes explicit public-profile consent and withdrawal con
   assert.match(html, /id="teacher-public-submit"/);
   assert.match(html, /id="teacher-public-withdraw"/);
   assert.match(html, /assets\/education-teacher-public-profile\.js/);
+  assert.doesNotMatch(html, /Tekshiruv holati serverdan olinmagan/);
 });
 test("teacher public-profile controls use guarded server RPCs", () => {
   assert.match(script, /idea_lab_get_my_education_teacher_public_profile/);
@@ -22,6 +23,10 @@ test("teacher public-profile controls use guarded server RPCs", () => {
   assert.match(script, /if \(result\.data !== true\)/);
   assert.match(script, /Ommaviy profil holati o‘zgarmadi/);
   assert.match(script, /p_public_consent:\s*true/);
+  assert.match(script, /SETTINGS_REQUIRED/);
+  assert.match(script, /SUBJECTS_INVALID/);
+  assert.match(script, /Profil yuborildi, ammo joriy holatni qayta yuklab bo‘lmadi/);
+  assert.match(script, /currentState = result.data && result.data.publication_state \|\| "submitted"/);
   assert.match(script, /consent\.checked/);
   assert.match(script, /window\.confirm/);
   assert.match(script, /function showRetry\(message\)/);
