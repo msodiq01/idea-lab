@@ -344,6 +344,9 @@
           actions.append(accept, decline);
           card.append(actions);
         }
+        if (window.IDEALAB_EDUCATION_CHAT?.attach) {
+          window.IDEALAB_EDUCATION_CHAT.attach(card, client, {...request, role:"teacher"});
+        }
         list.append(card);
       });
       applyFilters();
