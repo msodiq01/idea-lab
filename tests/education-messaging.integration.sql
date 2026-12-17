@@ -144,17 +144,17 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','a3000000-0000-4000-8000-000000000032',true);
-do $
+do $$
 declare notices jsonb;
 begin
  notices:=public.idea_lab_list_my_education_message_notifications();
  if jsonb_array_length(notices)<>1 or notices->0->>'sender_display_name'<>'Message Teacher' then
   raise exception 'Learner must receive teacher reply notification';
  end if;
-end $;
+end $$;
 
 select set_config('request.jwt.claim.sub','a3000000-0000-4000-8000-000000000033',true);
-do $
+do $$
 declare notices jsonb;
 begin
  notices:=public.idea_lab_list_my_education_message_notifications();
