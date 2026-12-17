@@ -2,6 +2,7 @@
  * Vercel Preview deployments use the isolated staging Supabase project.
  * Production hosts retain the production Supabase project.
  * Publishable keys are public by design; private tables remain protected by RLS and scoped RPCs.
+ * Two-account isolation is the next required acceptance test.
  * Never place service_role, database passwords, JWT secrets, or provider secrets here.
  */
 (function () {
