@@ -261,3 +261,19 @@ test("teacher lesson request inbox supports keyword search and status filtering"
   assert.match(teacher, /card\.hidden = !matches/);
   assert.match(teacher, /grid-template-columns:repeat\(auto-fit/);
 });
+
+
+test("learner lesson request history supports keyword search and status filtering", () => {
+  const student = read("assets/education-student-lesson-requests.js");
+  assert.match(student, /student-request-search/);
+  assert.match(student, /student-request-status-filter/);
+  assert.match(student, /Ustoz yoki dars nomi bo‘yicha qidirish/);
+  assert.match(student, /\[\["", "Barcha holatlar"\], \["pending"/);
+  assert.match(student, /\["accepted", "Ustoz qabul qilgan"\]/);
+  assert.match(student, /\["declined", "Ustoz rad etgan"\]/);
+  assert.match(student, /\["withdrawn", "Bekor qilingan"\]/);
+  assert.match(student, /card\.dataset\.status = request\.status/);
+  assert.match(student, /card\.textContent\.toLocaleLowerCase\("uz"\)\.includes\(query\)/);
+  assert.match(student, /card\.hidden = !matches/);
+  assert.match(student, /grid-template-columns:repeat\(auto-fit/);
+});
