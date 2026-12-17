@@ -53,3 +53,17 @@ test("messaging integration covers anonymous, unrelated-user, read-receipt, and 
   assert.match(sql, /Declined request accepted a new message/);
   assert.match(sql, /rollback;/i);
 });
+
+test("notifications centre loads participant-scoped Education message alerts", () => {
+  const adapter = read("assets/idea-data.js");
+  const page = read("notifications.html");
+  const migration = read("supabase/migrations/20261217100000_idea_lab_education_private_messaging.sql");
+  assert.match(adapter, /listMyEducationMessageNotifications\(\)/);
+  assert.match(adapter, /markEducationLessonMessagesRead\(requestId\)/);
+  assert.match(page, /educationMessageNotifications/);
+  assert.match(page, /listMyEducationMessageNotifications\(\)/);
+  assert.match(page, /markEducationLessonMessagesRead\(item\.request_id\)/);
+  assert.match(page, /sender_display_name/);
+  assert.match(migration, /idea_lab_list_my_education_message_notifications/);
+  assert.match(migration, /m\.sender_user_id<>v_user/);
+});
