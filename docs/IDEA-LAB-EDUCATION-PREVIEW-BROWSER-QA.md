@@ -2,6 +2,18 @@
 
 Use this checklist only against a Vercel Preview built from the exact feature-branch commit and the staging Supabase project. Do not use the production domain or production database for these checks.
 
+## Staging schema preflight — currently blocked
+
+Before applying this feature stack, verify the staging migration history and schema. The read-only staging check on 2026-12-17 found these prerequisites absent:
+
+- [ ] `20261213100000_idea_lab_education_request_teacher_name_snapshot.sql` and the `teacher_display_name_snapshot` column.
+- [ ] `20261214130000_idea_lab_education_expire_stale_time_proposals.sql`.
+- [ ] `20261217100000_idea_lab_education_private_messaging.sql` and `idea_app.education_lesson_messages`.
+- [ ] `20261217110000_idea_lab_education_unread_message_count.sql` and its unread-count RPC.
+- [ ] `20261217120000_idea_lab_education_teacher_intro_auto_approval.sql`.
+
+The teacher proposal RPC exists in staging, but this does not establish that the dependent request-history schema and later replacements are present. Apply migrations only in dependency order, after separate explicit authorization; then rerun schema, grants, RLS, and integration checks. No migration was applied during this preflight.
+
 ## Before testing
 
 - [ ] Confirm the Preview deployment commit SHA matches the branch head.
@@ -19,16 +31,17 @@ Use this checklist only against a Vercel Preview built from the exact feature-br
 - [ ] Confirm the public directory shows only profiles meeting verification, approval, consent, and publication requirements.
 - [ ] Open the teacher public profile and confirm private account identifiers and contact details are not exposed.
 
-## Introductory video
+## Introductory video — temporary automatic approval
 
 - [ ] Submit a valid HTTPS YouTube or Vimeo link and confirm the permission/ownership acknowledgement.
-- [ ] Confirm the submission is pending and is not visible on the public profile.
-- [ ] Confirm invalid hosts and malformed video links are rejected.
-- [ ] As the teacher, confirm there is no action that approves the teacher's own video.
-- [ ] As an authorized moderator, approve the pending video.
-- [ ] Confirm only the approved video appears on the public teacher profile.
-- [ ] Test rejection and resubmission; confirm rejected media stays private.
-- [ ] Simulate a network failure during load/archive/review; confirm a useful error is shown and controls can be retried.
+- [ ] Confirm the saved status is `auto_approved`, with no moderator identity or review timestamp recorded.
+- [ ] Confirm the public video projection appears only when the teacher profile is already verified, moderator-approved, consented, and published.
+- [ ] Confirm invalid hosts, malformed video links, and missing teacher consent are rejected.
+- [ ] Confirm a teacher cannot replace an active video until archiving it; after archive, a replacement can be submitted.
+- [ ] Confirm the video uses the privacy-enhanced YouTube embed or Vimeo Do Not Track embed.
+- [ ] Confirm auto-approved videos do not appear in the manual moderator queue.
+- [ ] Simulate a network failure during load/archive; confirm useful error feedback and retryable controls.
+- [ ] Treat the user's own video as unverified until the signed-in teacher account confirms its saved status and the public profile is checked in a separate signed-out browser session.
 
 ## Free trial scheduling and booking
 
