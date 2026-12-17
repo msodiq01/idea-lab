@@ -13,8 +13,8 @@ create table if not exists idea_app.education_lesson_messages (
   created_at timestamptz not null default pg_catalog.now(),
   read_at timestamptz,
   constraint education_lesson_messages_request_fk
-    foreign key (request_id,lesson_id,teacher_user_id,learner_user_id)
-    references idea_app.education_lesson_requests(id,lesson_id,teacher_user_id,learner_user_id)
+    foreign key (request_id)
+    references idea_app.education_lesson_requests(id)
     on delete cascade,
   constraint education_lesson_messages_sender_participant
     check (sender_user_id in (teacher_user_id,learner_user_id))
