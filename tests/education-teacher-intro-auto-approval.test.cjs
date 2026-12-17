@@ -29,8 +29,8 @@ test("automatic approval preserves URL and teacher-consent checks in the existin
 });
 
 test("teacher cabinet clearly displays automatic approval and keeps archive controls", () => {
-  assert.match(ui, /auto_approved: "Avtomatik tasdiqlangan va ochiq profilda"/);
+  assert.match(ui, /auto_approved: "Avtomatik tasdiqlangan; profil e’lon qilingach ko‘rinadi"/);
   assert.match(ui, /video\.status === "auto_approved"/);
-  assert.match(ui, /Video avtomatik tasdiqlangan va ommaviy profilingizda ko‘rinadi/);
+  assert.match(ui, /Video avtomatik tasdiqlandi\. Ommaviy profilda faqat profilingiz tekshirilib, tasdiqlanib va e’lon qilingandan keyin ko‘rinadi/);
   assert.match(ui, /idea_lab_archive_my_education_teacher_intro_video/);
 });
