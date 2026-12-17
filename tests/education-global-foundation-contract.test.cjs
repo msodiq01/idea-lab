@@ -43,7 +43,7 @@ const teacherFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "asset
 const studentCabinet = fs.readFileSync(path.join(__dirname, "..", "student-cabinet.html"), "utf8");
 const studentFreeTrialScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-student-free-trials.js"), "utf8");
 const teacherIntroMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210210000_idea_lab_education_teacher_intro_video.sql"), "utf8");
-const teacherIntroAutoApprovalMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261217120000_idea_lab_education_teacher_intro_auto_approval.sql"), "utf8");
+const teacherIntroRestoreMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261218100000_idea_lab_education_restore_teacher_intro_moderation.sql"), "utf8");
 const teacherIntroScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-intro-video.js"), "utf8");
 const teacherIntroModerationScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-intro-moderation.js"), "utf8");
 const trialMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210203000_idea_lab_education_free_trial_scheduling.sql"), "utf8");
@@ -178,7 +178,7 @@ test("teacher intro video submission is allowlisted and consented with automatic
   assert.match(teacherIntroMigration, /status='approved'/);
   assert.match(teacherIntroAutoApprovalMigration, /status='auto_approved'/);
   assert.match(teacherIntroAutoApprovalMigration, /published_at=now\(\)/);
-  assert.match(teacherIntroAutoApprovalMigration, /m\.status in \('approved','auto_approved'\)/);
+  assert.match(teacherIntroMigration, /m\.status='approved'/);
   assert.match(teacherIntroMigration, /www\.youtube-nocookie\.com\/embed/);
   assert.match(teacherIntroMigration, /player\.vimeo\.com\/video/);
   assert.match(teacherIntroMigration, /revoke all on table idea_app\.education_teacher_intro_media/);
@@ -206,14 +206,17 @@ test("public teacher profile embeds only an approved allowlisted intro video", (
   assert.doesNotMatch(teacherProfileScript, /service_role|access_token|refresh_token|phone|email/i);
 });
 
-test("teacher intro video integration fixture covers automatic approval, consent and public visibility", () => {
+test("teacher intro video integration fixture enforces moderator approval, consent and public visibility", () => {
   const integration = fs.readFileSync(path.join(__dirname, "education-teacher-intro-video.integration.sql"), "utf8");
   assert.match(integration, /Unapproved video host was accepted/);
   assert.match(integration, /No consent video/);
-  assert.match(integration, /auto_approved/);
-  assert.match(integration, /immediately public/);
-  assert.match(integration, /unexpectedly entered the moderator queue/);
-  assert.match(integration, /Approved YouTube video was not exposed through safe embed projection/);
+  assert.match(integration, /submitted as pending/);
+  assert.match(integration, /Pending intro video must not be publicly visible/);
+  assert.match(integration, /missing from the moderator queue/);
+  assert.match(integration, /Moderator-approved YouTube video was not exposed through safe embed projection/);
+  assert.match(teacherIntroRestoreMigration, /drop trigger if exists education_teacher_intro_video_auto_approve/);
+  assert.match(teacherIntroRestoreMigration, /where status='auto_approved'/);
+  assert.match(teacherIntroRestoreMigration, /m.status='approved'/);
 });
 
 test("education trial and intro-video actions recover from network failures", () => {
