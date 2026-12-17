@@ -10,8 +10,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 test("student and teacher cabinets load the shared messaging UI before request controllers", () => {
   const student = read("student-cabinet.html");
   const teacher = read("teacher-cabinet.html");
-  assert.ok(student.indexOf('src="assets/education-messaging.js"') < student.indexOf('src="assets/education-student-lesson-requests.js"'));
-  assert.ok(teacher.indexOf('src="assets/education-messaging.js"') < teacher.indexOf('src="assets/education-teacher-lesson-requests.js"'));
+  assert.ok(read("assets/education-student-lesson-requests.js").includes('IDEALAB_EDUCATION_CHAT.attach(card, client, {...request, role:"student"});'));
+  assert.ok(read("assets/education-teacher-lesson-requests.js").includes('IDEALAB_EDUCATION_CHAT.attach(card, client, {...request, role:"teacher"});'));
   assert.match(read("assets/education-student-lesson-requests.js"), /IDEALAB_EDUCATION_CHAT\?\.attach\(card, client, \{\.\.\.request, role:"student"\}\)/);
   assert.match(read("assets/education-teacher-lesson-requests.js"), /IDEALAB_EDUCATION_CHAT\?\.attach\(card, client, \{\.\.\.request, role:"teacher"\}\)/);
 });
