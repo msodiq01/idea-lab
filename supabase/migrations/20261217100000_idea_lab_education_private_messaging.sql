@@ -141,10 +141,53 @@ begin
 end;
 $function$;
 
+create or replace function public.idea_lab_list_my_education_message_notifications()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path=''
+as $function$
+declare
+  v_user uuid:=auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null then
+    raise exception using errcode='28000',message='Authentication required';
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'message_id',m.id,
+    'request_id',r.id,
+    'lesson_id',r.lesson_id,
+    'lesson_title',l.title,
+    'sender_id',m.sender_user_id,
+    'sender_display_name',case
+      when r.teacher_user_id=v_user then coalesce((
+        select p.display_name from idea_app.education_profiles p
+        where p.user_id=r.learner_user_id and p.role='student'
+      ),'O‘quvchi')
+      else coalesce(nullif(r.teacher_display_name_snapshot,''),'Ustoz')
+    end,
+    'body',m.body,
+    'created_at',m.created_at,
+    'read_at',m.read_at
+  ) order by m.created_at desc,m.id desc),'[]'::jsonb)
+  into v_result
+  from idea_app.education_lesson_messages m
+  join idea_app.education_lesson_requests r on r.id=m.request_id
+  join idea_app.education_teacher_lessons l on l.id=r.lesson_id
+  where v_user in (r.teacher_user_id,r.learner_user_id)
+    and m.sender_user_id<>v_user;
+  return v_result;
+end;
+$function$;
+
 revoke all on function public.idea_lab_list_education_lesson_messages(uuid) from public,anon,authenticated;
 revoke all on function public.idea_lab_send_education_lesson_message(uuid,text) from public,anon,authenticated;
 revoke all on function public.idea_lab_mark_education_lesson_messages_read(uuid) from public,anon,authenticated;
 grant execute on function public.idea_lab_list_education_lesson_messages(uuid) to authenticated;
+grant execute on function public.idea_lab_list_my_education_message_notifications() to authenticated;
 grant execute on function public.idea_lab_send_education_lesson_message(uuid,text) to authenticated;
 grant execute on function public.idea_lab_mark_education_lesson_messages_read(uuid) to authenticated;
 
