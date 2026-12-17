@@ -56,6 +56,8 @@ LiveKit zanjiri alohida saqlanadi; hozircha asosiy Education integratsiyasiga qo
 | #155 | Takroriy vakansiya yuborishni to‘xtatish va draft | career-vacancy-draft-guard-20261127 | Ochiq |
 | #156 | Vakansiya formasi validatsiyasi | career-vacancy-field-validation-20261127 | Ochiq |
 | #157 | Ish beruvchi vakansiyasini tahrirlash RPC | career-employer-edit-vacancy-20261127 | Ochiq |
+| #163 | Vakansiya moderation safety checklist | moderation-vacancy-checklist-20261127 | Draft |
+| #164 | Moderator UI vakansiya checklisti | moderator-vacancy-checklist-ui-20261127 | Draft |
 | #168 | Ish beruvchi vakansiya yaratish ruxsatlari | fix-job-post-column-insert-grants-20261127 | Draft |
 | #193 | Ish beruvchi va ish izlovchi UX redesign | redesign/career-employer-seeker-premium | Draft |
 | #205 | Ishga ariza xatolarini ko‘rsatish | fix/job-application-error-feedback | Ochiq |
