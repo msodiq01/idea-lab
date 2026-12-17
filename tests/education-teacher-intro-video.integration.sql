@@ -85,13 +85,13 @@ begin
   'Dars uslubim va o‘quvchilar bilan ishlash yondashuvim.',
   true
  );
- if submitted->>'status'<>'pending' then
-   raise exception 'Teacher intro video was not submitted for moderation';
+ if submitted->>'status'<>'auto_approved' then
+   raise exception 'Teacher intro video was not automatically approved';
  end if;
  mine:=public.idea_lab_get_my_education_teacher_intro_video();
- if mine->>'status'<>'pending'
+ if mine->>'status'<>'auto_approved'
    or mine->>'video_url'<>'https://www.youtube.com/watch?v=AbCdEfGhI12' then
-   raise exception 'Teacher did not receive their own pending intro video status';
+   raise exception 'Teacher did not receive their automatically approved intro video status';
  end if;
  begin
    perform public.idea_lab_submit_my_education_teacher_intro_video(
@@ -121,8 +121,9 @@ begin
  public_video:=public.idea_lab_get_public_education_teacher_intro_video(
   'a4000000-0000-4000-8000-000000000001'
  );
- if public_video is not null then
-   raise exception 'Pending intro video appeared on public teacher profile';
+ if public_video is null
+   or public_video->>'embed_url'<>'https://www.youtube-nocookie.com/embed/AbCdEfGhI12?rel=0' then
+   raise exception 'Automatically approved intro video was not immediately public';
  end if;
 end $$;
 reset role;
@@ -135,18 +136,8 @@ declare
  reviewed jsonb;
 begin
  pending:=public.idea_lab_list_pending_education_teacher_intro_videos();
- if jsonb_array_length(pending)<>1
-   or pending->0->>'teacher_name'<>'Intro Video Teacher' then
-   raise exception 'Moderator queue did not return the pending teacher intro video';
- end if;
- if pending->0 ? 'teacher_user_id' or pending->0 ? 'email' or pending->0 ? 'phone' then
-   raise exception 'Moderator queue projection exposed private teacher contact or owner fields';
- end if;
- reviewed:=public.idea_lab_review_education_teacher_intro_video(
-  (pending->0->>'video_id')::uuid,'approved',''
- );
- if reviewed->>'status'<>'approved' then
-   raise exception 'Moderator could not approve intro video';
+ if jsonb_array_length(pending)<>0 then
+   raise exception 'Automatically approved video unexpectedly entered the moderator queue';
  end if;
 end $$;
 reset role;
@@ -193,8 +184,8 @@ begin
   'Yangi qisqa tanishuv.',
   true
  );
- if second_video->>'status'<>'pending' then
-   raise exception 'Teacher could not submit a replacement video after archiving';
+ if second_video->>'status'<>'auto_approved' then
+   raise exception 'Replacement intro video was not automatically approved after archiving';
  end if;
 end $$;
 reset role;
@@ -205,22 +196,8 @@ do $$
 declare pending jsonb;
 begin
  pending:=public.idea_lab_list_pending_education_teacher_intro_videos();
- if jsonb_array_length(pending)<>1 or pending->0->>'provider'<>'vimeo' then
-   raise exception 'Replacement Vimeo video did not enter moderator queue';
- end if;
- perform public.idea_lab_review_education_teacher_intro_video(
-  (pending->0->>'video_id')::uuid,'rejected','Please improve the introduction and resubmit.'
- );
-end $$;
-reset role;
-
-set local role anon;
-do $$
-begin
- if public.idea_lab_get_public_education_teacher_intro_video(
-   'a4000000-0000-4000-8000-000000000001'
- ) is not null then
-   raise exception 'Rejected intro video remained public';
+ if jsonb_array_length(pending)<>0 then
+   raise exception 'Replacement Vimeo video unexpectedly entered moderator queue';
  end if;
 end $$;
 reset role;
