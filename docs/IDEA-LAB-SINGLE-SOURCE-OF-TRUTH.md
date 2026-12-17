@@ -9,24 +9,24 @@ Bu hujjat IDEA LAB bo‘yicha qaysi versiya asosiy, qaysi branch faol va nimalar
 | Maqsad | Manba | Holat |
 |---|---|---|
 | Ishlab turgan asosiy kod | `main` — `e0303aad355007b29738bce40f0d18ec55185909` | Production manbasi; GitHub Pages workflow muvaffaqiyatli. 2026-12-08 holati |
-| Faol integratsiya nomzodi | `feat/idea-lab-global-foundation` — `32a667af046141a4b6fc299aa7e21369b23812e6` | Education bo‘yicha yagona faol ish yo‘nalishi |
+| Faol integratsiya nomzodi | `feat/idea-lab-global-foundation` — oxirgi commit `1d3b2026a270949c4636cde39fd44c505c0aea6d` (PR inventari yangilangan) | Education bo‘yicha yagona faol ish yo‘nalishi |
 | Faol integratsiya PR | [#272](https://github.com/msodiq01/idea-lab/pull/272) | Draft; hali main’ga qo‘shilmagan |
 | Alohida teacher profile preview | [#273](https://github.com/msodiq01/idea-lab/pull/273) | Park qilingan; yangi parallel ish boshlash uchun ishlatilmaydi |
 
 ## 2. Faol integratsiya nomzodi tekshiruvi
 
-- CI run: [50025398187](https://github.com/msodiq01/idea-lab/actions/runs/50025398187)
+- Kod sinovlari CI: [50025398187](https://github.com/msodiq01/idea-lab/actions/runs/50025398187) — uchala job PASS. Nazorat hujjati commitidan keyingi CI: [50026733066](https://github.com/msodiq01/idea-lab/actions/runs/50026733066) — uchala job PASS.
 - Node regression tests: PASS
 - Disposable PostgreSQL integration: PASS
 - Edge Function type-check: PASS
-- Vercel Preview: [ochish](https://idea-lab-preview-cg3wbbcmq-msodiq01.vercel.app)
-- Preview commit: `32a667af046141a4b6fc299aa7e21369b23812e6`
+- So‘nggi tekshirilgan Vercel Preview: [ochish](https://idea-lab-preview-fceltc0ij-msodiq01.vercel.app)
+- Preview commit: `244d34769df99d886587f7d459a4b8dfc44bfc0c`. Keyingi hujjat yangilanishlari uchun yangi preview CI tugagach tasdiqlanadi.
 
 CI natijalari branch commitiga tegishli. Bu production yoki staging migratsiyalari bajarilganini, login bilan browser QA o‘tkazilganini yoki foydalanuvchi profili ommaga chiqarilganini anglatmaydi.
 
 ## 3. Ochiq ishlar inventari
 
-GitHub inventarizatsiyasida 68 ta ochiq PR aniqlandi.
+GitHub inventarizatsiyasida 68 ta ochiq PR aniqlandi. To‘liq 68 ta PR, base/head branch va vazifa ro‘yxati: [IDEA-LAB-OPEN-PR-INVENTORY.md](IDEA-LAB-OPEN-PR-INVENTORY.md).
 
 - Education asosiy zanjiri: #254–#272. Bular bir-biriga bog‘langan; mustaqil tartibda merge qilinmaydi.
 - Teacher profile preview: #273. #272 bilan bir xil integratsiya zanjirida emas; hozircha alohida saqlanadi.
