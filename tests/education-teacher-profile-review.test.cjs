@@ -30,7 +30,9 @@ test("verification submission remains disabled and publication consent is separa
   assert.match(html, /id="teacher-public-consent"/);
   assert.match(html, /id="teacher-public-submit"/);
   assert.match(html, /id="teacher-public-withdraw"/);
-  assert.match(html, /Tekshiruv holati serverdan olinmagan/);
+  assert.doesNotMatch(html, /Tekshiruv holati serverdan olinmagan/);
+  assert.match(html, /id="teacher-public-status"/);
+  assert.match(html, /Dars sozlamalari.*haftalik jadvalni alohida saqlang/);
   assert.match(html, /alohida rozilik/);
   assert.match(html, /languages.length>8/);
   assert.match(html, /publicFormats.length===2\?"both"/);
