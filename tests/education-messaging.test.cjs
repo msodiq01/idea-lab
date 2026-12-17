@@ -1,0 +1,55 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+test("student and teacher cabinets load the shared messaging UI before request controllers", () => {
+  const student = read("student-cabinet.html");
+  const teacher = read("teacher-cabinet.html");
+  assert.ok(student.indexOf('src="assets/education-messaging.js"') < student.indexOf('src="assets/education-student-lesson-requests.js"'));
+  assert.ok(teacher.indexOf('src="assets/education-messaging.js"') < teacher.indexOf('src="assets/education-teacher-lesson-requests.js"'));
+  assert.match(read("assets/education-student-lesson-requests.js"), /IDEALAB_EDUCATION_CHAT\?\.attach\(card, client, \{\.\.\.request, role:"student"\}\)/);
+  assert.match(read("assets/education-teacher-lesson-requests.js"), /IDEALAB_EDUCATION_CHAT\?\.attach\(card, client, \{\.\.\.request, role:"teacher"\}\)/);
+});
+
+test("messaging UI uses participant-scoped RPCs, read receipts, and safe text rendering", () => {
+  const chat = read("assets/education-messaging.js");
+  assert.match(chat, /idea_lab_list_education_lesson_messages/);
+  assert.match(chat, /idea_lab_send_education_lesson_message/);
+  assert.match(chat, /idea_lab_mark_education_lesson_messages_read/);
+  assert.match(chat, /input\.maxLength = 2000/);
+  assert.match(chat, /message\.read_at/);
+  assert.match(chat, /· O‘qildi/);
+  assert.match(chat, /textContent/);
+  assert.doesNotMatch(chat, /innerHTML|insertAdjacentHTML|document\.write/);
+  assert.match(chat, /const readOnly = !\["pending","accepted"\]\.includes\(request\.status\)/);
+});
+
+test("messaging migration enforces private participant-only RPC access and keeps wallet/payment separate", () => {
+  const sql = read("supabase/migrations/20261217100000_idea_lab_education_private_messaging.sql");
+  assert.match(sql, /enable row level security/i);
+  assert.match(sql, /force row level security/i);
+  assert.match(sql, /revoke all on table idea_app\.education_lesson_messages from public,anon,authenticated/i);
+  assert.match(sql, /v_user in \(r\.teacher_user_id,r\.learner_user_id\)/);
+  assert.match(sql, /v_request\.status not in \('pending','accepted'\)/);
+  assert.match(sql, /char_length\(btrim\(p_body\)\) not between 1 and 2000/);
+  assert.match(sql, /v_recent_count>=20/);
+  assert.match(sql, /m\.sender_user_id<>v_user and m\.read_at is null/);
+  assert.match(sql, /revoke all on function public\.idea_lab_send_education_lesson_message\(uuid,text\) from public,anon,authenticated/i);
+  assert.doesNotMatch(sql, /wallet|idea_coin|payment|livekit|phone|email/i);
+});
+
+test("messaging integration covers anonymous, unrelated-user, read-receipt, and declined-request boundaries", () => {
+  const sql = read("tests/education-messaging.integration.sql");
+  assert.match(sql, /Anonymous messaging unexpectedly succeeded/);
+  assert.match(sql, /Unrelated learner read another conversation/);
+  assert.match(sql, /Unrelated learner sent a message/);
+  assert.match(sql, /Sender must not mark their own message as read/);
+  assert.match(sql, /Teacher must mark the learner message as read/);
+  assert.match(sql, /Declined request accepted a new message/);
+  assert.match(sql, /rollback;/i);
+});
