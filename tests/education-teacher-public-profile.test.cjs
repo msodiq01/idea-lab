@@ -19,6 +19,8 @@ test("teacher public-profile controls use guarded server RPCs", () => {
   assert.match(script, /idea_lab_get_my_education_teacher_public_profile/);
   assert.match(script, /idea_lab_submit_my_education_teacher_public_profile/);
   assert.match(script, /idea_lab_withdraw_my_education_teacher_public_profile/);
+  assert.match(script, /if \(result\.data !== true\)/);
+  assert.match(script, /Ommaviy profil holati o‘zgarmadi/);
   assert.match(script, /p_public_consent:\s*true/);
   assert.match(script, /consent\.checked/);
   assert.match(script, /window\.confirm/);
