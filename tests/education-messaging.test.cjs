@@ -39,7 +39,7 @@ test("messaging migration enforces private participant-only RPC access and keeps
   assert.match(sql, /char_length\(btrim\(p_body\)\) not between 1 and 2000/);
   assert.match(sql, /v_recent_count>=20/);
   assert.match(sql, /m\.sender_user_id<>v_user and m\.read_at is null/);
-  assert.match(migration, /revoke all on function public\.idea_lab_list_my_education_message_notifications\(\) from public,anon,authenticated/i);
+  assert.match(sql, /revoke all on function public\.idea_lab_list_my_education_message_notifications\(\) from public,anon,authenticated/i);
   assert.doesNotMatch(sql, /wallet|idea_coin|livekit|phone|email/i);
 });
 
@@ -65,6 +65,6 @@ test("notifications centre loads participant-scoped Education message alerts", (
   assert.match(page, /markEducationLessonMessagesRead\(item\.request_id\)/);
   assert.match(page, /sender_display_name/);
   assert.match(migration, /idea_lab_list_my_education_message_notifications/);
-  assert.match(migration, /revoke all on function public\\.idea_lab_list_my_education_message_notifications\\(\\) from public,anon,authenticated/i);
+  assert.match(migration, /revoke all on function public\.idea_lab_list_my_education_message_notifications\(\) from public,anon,authenticated/i);
   assert.match(migration, /m\.sender_user_id<>v_user/);
 });
