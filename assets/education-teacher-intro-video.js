@@ -33,7 +33,7 @@
   const statusLabels = {
     pending: "Tekshiruv kutilmoqda",
     approved: "Tasdiqlangan va ochiq profilda",
-    auto_approved: "Avtomatik tasdiqlangan va ochiq profilda",
+    auto_approved: "Avtomatik tasdiqlangan; profil e’lon qilingach ko‘rinadi",
     rejected: "Tuzatish talab qilinadi",
     archived: "Arxivlangan"
   };
@@ -104,7 +104,7 @@
     if (video.status === "pending") {
       status.textContent = "Video moderator tekshiruvini kutmoqda. Tekshiruv tugamaguncha uni almashtirib bo‘lmaydi.";
     } else if (video.status === "approved" || video.status === "auto_approved") {
-      status.textContent = "Video avtomatik tasdiqlangan va ommaviy profilingizda ko‘rinadi. Almashtirish uchun avval arxivlang.";
+      status.textContent = "Video avtomatik tasdiqlandi. Ommaviy profilda faqat profilingiz tekshirilib, tasdiqlanib va e’lon qilingandan keyin ko‘rinadi. Almashtirish uchun avval arxivlang.";
     } else if (video.status === "rejected") {
       status.textContent = "Video rad etilgan. Moderator izohini ko‘rib, tuzatib qayta yuborishingiz mumkin.";
     } else {
