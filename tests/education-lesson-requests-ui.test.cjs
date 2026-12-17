@@ -210,7 +210,7 @@ test("both cabinets receive the same persisted scheduled session after learner s
   assert.match(student, /if \(session && session\.status === "scheduled"\) \{[\s\S]*?Dars jadvali:/);
   assert.match(teacher, /if \(session && session\.status === "scheduled"\) \{[\s\S]*?Dars jadvali:/);
   assert.match(student, /await load\(\);[\s\S]*?finally \{ busy = false; \}/);
-  assert.match(teacher, /await load\(\);[\s\S]*?status\.textContent = result\.data\.length/);
+  assert.match(teacher, /await load\(\);[\s\S]*?applyFilters\(\);/);
   assert.match(migration, /set status='selected',selected_at=now\(\)/);
 });
 
@@ -244,4 +244,20 @@ test("teacher can replace a pending proposal after every offered time has expire
   assert.match(migration, /o\.status='offered'[\s\S]*?o\.starts_at > pg_catalog\.clock_timestamp\(\)/);
   assert.match(migration, /p\.status in \('pending','selected'\)/);
   assert.match(migration, /grant execute on function public\.idea_lab_teacher_propose_education_lesson_times/);
+});
+
+
+test("teacher lesson request inbox supports keyword search and status filtering", () => {
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  assert.match(teacher, /teacher-request-search/);
+  assert.match(teacher, /teacher-request-status-filter/);
+  assert.match(teacher, /O‘quvchi yoki dars nomi bo‘yicha qidirish/);
+  assert.match(teacher, /\[\["", "Barcha holatlar"\], \["pending"/);
+  assert.match(teacher, /\["accepted", "Qabul qilingan"\]/);
+  assert.match(teacher, /\["declined", "Rad etilgan"\]/);
+  assert.match(teacher, /\["withdrawn", "Bekor qilingan"\]/);
+  assert.match(teacher, /card\.dataset\.status = request\.status/);
+  assert.match(teacher, /card\.textContent\.toLocaleLowerCase\("uz"\)\.includes\(query\)/);
+  assert.match(teacher, /card\.hidden = !matches/);
+  assert.match(teacher, /grid-template-columns:repeat\(auto-fit/);
 });
