@@ -65,5 +65,6 @@ test("notifications centre loads participant-scoped Education message alerts", (
   assert.match(page, /markEducationLessonMessagesRead\(item\.request_id\)/);
   assert.match(page, /sender_display_name/);
   assert.match(migration, /idea_lab_list_my_education_message_notifications/);
+  assert.match(migration, /revoke all on function public\\.idea_lab_list_my_education_message_notifications\\(\\) from public,anon,authenticated/i);
   assert.match(migration, /m\.sender_user_id<>v_user/);
 });
