@@ -171,13 +171,13 @@ test("learner booking history integration fixture checks owner isolation and can
   assert.match(integration, /Learner booking history did not retain cancellation state/);
 });
 
-test("teacher intro video submission is allowlisted and consented with automatic approval", () => {
+test("teacher intro video submission is allowlisted and requires moderator approval", () => {
   assert.match(teacherIntroMigration, /provider in \('youtube','vimeo'\)/);
   assert.match(teacherIntroMigration, /regexp_match/);
   assert.match(teacherIntroMigration, /public\.user_roles/);
   assert.match(teacherIntroMigration, /status='approved'/);
-  assert.match(teacherIntroAutoApprovalMigration, /status='auto_approved'/);
-  assert.match(teacherIntroAutoApprovalMigration, /published_at=now\(\)/);
+  assert.match(teacherIntroRestoreMigration, /status in \('pending','approved','rejected','archived'\)/);
+  assert.match(teacherIntroRestoreMigration, /m\.status='approved'/);
   assert.match(teacherIntroMigration, /m\.status='approved'/);
   assert.match(teacherIntroMigration, /www\.youtube-nocookie\.com\/embed/);
   assert.match(teacherIntroMigration, /player\.vimeo\.com\/video/);
@@ -202,7 +202,7 @@ test("public teacher profile embeds only an approved allowlisted intro video", (
   assert.match(teacherProfileScript, /idea_lab_get_public_education_teacher_intro_video/);
   assert.match(teacherProfileScript, /www\.youtube-nocookie\.com/);
   assert.match(teacherProfileScript, /player\.vimeo\.com/);
-  assert.match(teacherIntroAutoApprovalMigration, /m\.status in \('approved','auto_approved'\)/);
+  assert.match(teacherIntroRestoreMigration, /m\.status='approved'/);
   assert.doesNotMatch(teacherProfileScript, /service_role|access_token|refresh_token|phone|email/i);
 });
 
