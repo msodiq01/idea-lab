@@ -1,10 +1,9 @@
-/* IDEA LAB public browser configuration.
- * Publishable key is intentionally public. Live backend uses only the public Supabase key; all private tables are protected by RLS.
- * Two-account isolation is the next required acceptance test.
- * Never place service_role, database passwords, JWT secrets, or provider secrets here.
+/* IDEA LAB public browser configuration — isolated LiveKit staging preview.
+ * This branch is for test accounts only. Do not merge this config into production.
+ * Publishable key is public; private provider secrets remain in Supabase Edge Function secrets.
  */
 window.IDEALAB_CONFIG = Object.freeze({
   mode: "supabase",
-  url: "https://hfxkiudvlmibpffrppzc.supabase.co",
-  anonKey: "sb_publishable_KoLvG97lhYOuDGxTZH9D4A_Slz3gGjJ"
+  url: "https://qyvoukgucxazdqxndptg.supabase.co",
+  anonKey: "sb_publishable_tevEcZrpUFnKxgr_TdbIoQ_Wa_o-qPB"
 });
