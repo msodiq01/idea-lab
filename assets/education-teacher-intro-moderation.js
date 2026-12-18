@@ -36,6 +36,8 @@
       button.textContent = "Tekshirilmoqda…";
       try {
         await retryAction();
+      } catch (_) {
+        showRetry("Qayta yuklashda xatolik yuz berdi. Yana bir bor urinib ko‘ring.", retryAction);
       } finally {
         button.disabled = false;
         button.textContent = "Qayta yuklash";
