@@ -25,11 +25,31 @@
     }
   };
 
+  function showRetry(message, retryAction = loadQueue) {
+    status.textContent = message;
+    const wrap = node("div", "empty");
+    const text = node("p", "", "Ulanish tiklangach, qayta urinib ko‘ring.");
+    const button = node("button", "profile-primary", "Qayta yuklash");
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "Tekshirilmoqda…";
+      try {
+        await retryAction();
+      } finally {
+        button.disabled = false;
+        button.textContent = "Qayta yuklash";
+      }
+    });
+    wrap.append(text, button);
+    list.replaceChildren(wrap);
+  }
+
   async function loadQueue() {
     const client = window.IDEALAB_AUTH && window.IDEALAB_AUTH.getClient
       ? window.IDEALAB_AUTH.getClient() : null;
     if (!client) {
-      status.textContent = "Moderator xizmati ulanmagan.";
+      showRetry("Moderator xizmati ulanmagan. Sahifani yangilang yoki qayta urinib ko‘ring.");
       return;
     }
     status.textContent = "Tanishuv videolari tekshiruv navbati yuklanmoqda…";
@@ -37,13 +57,11 @@
     try {
       result = await client.rpc("idea_lab_list_pending_education_teacher_intro_videos");
     } catch (_) {
-      status.textContent = "Server bilan bog‘lanib bo‘lmadi. Tekshiruv navbatini keyinroq qayta yuklang.";
-      list.replaceChildren(node("div", "empty", "Tarmoq xatosi sabab navbat vaqtincha ko‘rinmayapti."));
+      showRetry("Server bilan bog‘lanib bo‘lmadi. Tekshiruv navbatini qayta yuklang.");
       return;
     }
     if (result.error) {
-      status.textContent = "Video tekshiruv navbatini olish uchun moderator ruxsati kerak.";
-      list.replaceChildren(node("div", "empty", "Moderator navbati mavjud emas."));
+      showRetry("Video tekshiruv navbatini olish muvaffaqiyatsiz. Moderator ruxsati va ulanishni tekshirib, qayta urinib ko‘ring.");
       return;
     }
 
@@ -146,14 +164,31 @@
   }
 
   async function init() {
-    if (!window.IDEALAB_DATA || typeof window.IDEALAB_DATA.isEducationModerator !== "function") return;
-    const access = await window.IDEALAB_DATA.isEducationModerator();
-    if (!access.ok || access.data !== true) return;
+    if (!window.IDEALAB_DATA || typeof window.IDEALAB_DATA.isEducationModerator !== "function") {
+      panel.hidden = false;
+      showRetry("Moderator ruxsatini tekshiruvchi xizmat ulanmagan.", init);
+      return;
+    }
+    let access;
+    try {
+      access = await window.IDEALAB_DATA.isEducationModerator();
+    } catch (_) {
+      panel.hidden = false;
+      showRetry("Moderator ruxsatini serverdan tekshirib bo‘lmadi.", init);
+      return;
+    }
+    if (!access || !access.ok) {
+      panel.hidden = false;
+      showRetry("Moderator ruxsatini tekshirishda xatolik yuz berdi.", init);
+      return;
+    }
+    if (access.data !== true) return;
     panel.hidden = false;
     await loadQueue();
   }
 
   init().catch(() => {
-    status.textContent = "Video moderatsiya navbatini yuklashda xatolik yuz berdi.";
+    panel.hidden = false;
+    showRetry("Video moderatsiya navbatini yuklashda xatolik yuz berdi.", init);
   });
 })();
