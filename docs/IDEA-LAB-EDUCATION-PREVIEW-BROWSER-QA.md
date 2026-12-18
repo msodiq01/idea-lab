@@ -10,18 +10,19 @@ The five previously missing Education migrations were applied successfully to th
 - [x] `20261214130000_idea_lab_education_expire_stale_time_proposals.sql` — retire fully expired time proposals while preserving history.
 - [x] `20261217100000_idea_lab_education_private_messaging.sql` — private teacher/learner messaging, participant checks, rate limit, and RLS.
 - [x] `20261217110000_idea_lab_education_unread_message_count.sql` — authenticated unread-message count RPC.
-- [x] `20261217120000_idea_lab_education_teacher_intro_auto_approval.sql` — temporary video auto-approval while preserving teacher consent and public-profile publication gates.
+- [x] `20261217120000_idea_lab_education_teacher_intro_auto_approval.sql` — historical migration, subsequently reversed by the corrective moderation migration below.
+- [x] `20261218100000_idea_lab_education_restore_teacher_intro_moderation.sql` — removes auto-approval, restores moderator review states, and resets any `auto_approved` records to `pending`.
 
-Read-only verification confirmed the new column, message table, RPCs, trigger, RLS/FORCE RLS, and expected grants. Anonymous execution of the messaging send and unread-count RPCs is denied; authenticated execution is granted.
+Read-only verification confirmed the new column, message table, RPCs, RLS/FORCE RLS, and expected grants. The temporary auto-approval trigger is absent; `auto_approved` rows = 0; pending videos remain private and only moderator-approved videos are returned by the public projection. Anonymous execution of messaging send and unread-count RPCs is denied; authenticated execution is granted.
 
 This preflight applies to staging only. Do not apply these migrations to production until the release checks below are complete and the production release is explicitly authorized.
 
 ## Before testing
 
-- [ ] Confirm the Preview deployment commit SHA matches the branch head.
+- [ ] Confirm the Preview deployment commit SHA matches the branch head. Latest verified preview for the tested code commit: `e6abb9c9e3e5c3ba48713bd4a4297588093b6f88` at `https://idea-lab-preview-15mttvh7v-msodiq01.vercel.app` (recheck SHA after any later commit).
 - [ ] Confirm the Preview environment points only to the staging Supabase project.
 - [ ] Use two separate test accounts: one teacher and one learner.
-- [ ] Confirm a moderator account has been explicitly assigned and has the intended moderator role before testing moderation. If no moderator is assigned, skip moderation actions and record that dependency.
+- [ ] Confirm a moderator account has been explicitly assigned and has the intended moderator role before testing moderation. Staging currently has no moderator assignment; do not grant roles as part of QA without separate authorization. If no moderator is assigned, test the pending/private behavior and mark approval/rejection steps Blocked.
 - [ ] Do not enter real payment details, request real withdrawals, or create real-money transactions.
 
 ## Teacher profile and lesson prerequisites
@@ -33,17 +34,19 @@ This preflight applies to staging only. Do not apply these migrations to product
 - [ ] Confirm the public directory shows only profiles meeting verification, approval, consent, and publication requirements.
 - [ ] Open the teacher public profile and confirm private account identifiers and contact details are not exposed.
 
-## Introductory video — temporary automatic approval
+## Introductory video — moderator approval required
 
 - [ ] Submit a valid HTTPS YouTube or Vimeo link and confirm the permission/ownership acknowledgement.
-- [ ] Confirm the saved status is `auto_approved`, with no moderator identity or review timestamp recorded.
-- [ ] Confirm the public video projection appears only when the teacher profile is already verified, moderator-approved, consented, and published.
+- [ ] Confirm the saved status is `pending` and the interface says the video is awaiting moderator review.
+- [ ] Confirm the pending video is present in the moderator queue and is not returned by the public video projection.
+- [ ] With an explicitly authorized moderator account, approve the pending video and confirm it becomes publicly visible only when the teacher profile is also verified, consented, moderator-approved, and published.
+- [ ] Reject a separate pending video with a 5–1000 character reason; confirm the teacher sees the rejection status and note, and that the rejected video is not public.
 - [ ] Confirm invalid hosts, malformed video links, and missing teacher consent are rejected.
-- [ ] Confirm a teacher cannot replace an active video until archiving it; after archive, a replacement can be submitted.
+- [ ] Confirm a teacher cannot replace an active pending or approved video until archiving it; after archive, a replacement is submitted as `pending` again.
 - [ ] Confirm the video uses the privacy-enhanced YouTube embed or Vimeo Do Not Track embed.
-- [ ] Confirm auto-approved videos do not appear in the manual moderator queue.
-- [ ] Simulate a network failure during load/archive; confirm useful error feedback and retryable controls.
-- [ ] Treat the user's own video as unverified until the signed-in teacher account confirms its saved status and the public profile is checked in a separate signed-out browser session.
+- [ ] Confirm pending videos appear in the manual moderator queue and are never auto-approved.
+- [ ] Simulate a network failure during submit/load/archive; confirm useful error feedback and retryable controls.
+- [ ] Treat the user's own video as unverified until the signed-in teacher account confirms its pending status and the public profile is checked in a separate signed-out browser session.
 
 ## Free trial scheduling and booking
 
