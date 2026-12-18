@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="IDEA LAB ta’lim katalogida o‘qituvchilarni fan, til va tajriba bo‘yicha toping.">
+  <title>O‘qituvchilar katalogi | IDEA LAB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090b16;--panel:#111629;--panel2:#171d35;--line:rgba(255,255,255,.09);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--violet:#6f45df;--cyan:#65d8e8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0%,rgba(112,69,223,.17),transparent 31%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin-inline:auto}
+    .top{border-bottom:1px solid var(--line);background:rgba(8,11,22,.88);backdrop-filter:blur(15px)}.top-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:19px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--purple)}.back{font-size:12px;color:#c7b2ff;font-weight:750}
+    .hero{padding:55px 0 26px}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#c4a9ff;font-weight:850}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-2px;margin:10px 0}.hero p{max-width:720px;color:var(--muted);font-size:14px;margin:0}
+    .filters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(190px,.6fr) auto;gap:10px;padding:15px;border:1px solid var(--line);border-radius:17px;background:rgba(17,22,41,.9);margin:18px 0 20px}.field label{display:block;font-size:10px;color:var(--muted);font-weight:750;margin:0 0 6px}.field input,.field select{width:100%;height:43px;border:1px solid var(--line);border-radius:10px;background:#0c1122;color:var(--text);padding:0 12px;font:inherit;font-size:12px;outline:none}.field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(150,103,255,.13)}.filter-actions{display:flex;align-items:end;gap:8px}.btn{height:43px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:11px;font-weight:800;cursor:pointer}.btn.primary{background:linear-gradient(115deg,var(--violet),var(--purple));border-color:transparent}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}.results-head h2{font-size:16px;margin:0}.results-head p{font-size:11px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.teacher{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(23,29,53,.97),rgba(15,20,38,.97));padding:18px;min-width:0}.teacher-top{display:flex;align-items:center;gap:12px;margin-bottom:13px}.avatar{width:46px;height:46px;flex:0 0 46px;border-radius:15px;background:linear-gradient(140deg,#986bff,#5834bd);display:grid;place-items:center;font-size:18px;font-weight:900;color:#fff;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.teacher h3{font-size:14px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere}.meta{font-size:10px;color:var(--muted)}.trust{display:inline-flex;margin:0 0 10px;padding:4px 8px;border-radius:30px;background:rgba(101,216,232,.08);color:#8fe1eb;font-size:9px;font-weight:800}.teacher p{font-size:11px;color:#c2c7d8;margin:0 0 12px;overflow-wrap:anywhere}.chips{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}.chip{font-size:9px;padding:4px 7px;border-radius:20px;background:rgba(255,255,255,.06);color:#d7d9e5}.teacher-foot{border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}.profile-link{display:inline-flex;margin-top:13px;color:#c4a9ff;font-size:10px;font-weight:850}.profile-link:hover{color:#fff;text-decoration:underline}.empty{grid-column:1/-1;text-align:center;padding:35px 18px;border:1px dashed rgba(150,103,255,.35);border-radius:16px;color:var(--muted);font-size:12px}.status{font-size:11px;color:var(--muted);min-height:20px;margin:8px 0 14px}.pagination{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 0 45px}.page-label{font-size:11px;color:var(--muted)}.note{margin:0 0 30px;padding:13px 15px;border-left:3px solid var(--purple);border-radius:8px;background:rgba(150,103,255,.06);color:var(--muted);font-size:10px}.footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:10px}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.hero{padding:38px 0 18px}.hero h1{letter-spacing:-1.2px}.filters{grid-template-columns:1fr}.filter-actions{align-items:stretch}.filter-actions .btn{flex:1}.grid{grid-template-columns:1fr}.results-head{display:block}.results-head p{margin-top:4px}.pagination{padding-bottom:30px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body data-module="education">
+  <header class="top"><div class="wrap top-inner"><a class="brand" href="education.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
+  <main class="wrap" id="il-main-content">
+    <section class="hero">
+      <div class="eyebrow">IDEA LAB · USTOZLAR MAYDONI</div>
+      <h1>O‘zingizga mos <span style="color:#b99aff">ustozni toping.</span></h1>
+      <p>Fan, til va tajriba bo‘yicha qidiring. Katalogda faqat shaxsi tekshirilgan, ochiq profili moderator tomonidan tasdiqlangan va kamida bitta darsi nashr qilingan o‘qituvchilar ko‘rsatiladi.</p>
+    </section>
+    <form class="filters" id="teacherFilters">
+      <div class="field"><label for="teacherSearch">Qidiruv</label><input id="teacherSearch" type="search" maxlength="80" placeholder="Ism, fan, til yoki kalit so‘z…"></div>
+      <div class="field"><label for="subjectFilter">Fan yo‘nalishi</label><select id="subjectFilter"><option value="">Barcha fanlar</option></select></div>
+      <div class="filter-actions"><button class="btn primary" type="submit">Qidirish</button><button class="btn" type="button" id="resetFilters">Tozalash</button></div>
+    </form>
+    <div class="results-head"><h2>O‘qituvchilar</h2><p id="resultCount" aria-live="polite">Katalog tekshirilmoqda…</p></div>
+    <p class="status" id="directoryStatus" role="status" aria-live="polite">O‘qituvchilar katalogi yuklanmoqda…</p>
+    <section class="grid" id="teacherGrid" aria-label="O‘qituvchilar ro‘yxati"><div class="empty">Ma’lumotlar yuklanmoqda…</div></section>
+    <nav class="pagination" aria-label="Katalog sahifalari"><button class="btn" id="previousPage" type="button" disabled>← Oldingi</button><span class="page-label" id="pageLabel">1-sahifa</span><button class="btn" id="nextPage" type="button" disabled>Keyingi →</button></nav>
+    <p class="note">Eslatma: katalogga chiqish uchun o‘qituvchi profili tekshiruvdan o‘tishi, ommaviy ko‘rsatishga rozilik berishi va kamida bitta darsi moderator tomonidan nashrga tasdiqlanishi shart. Reyting va sharhlar faqat tasdiqlangan darslarda qatnashish hamda haqiqiy fikr-mulohaza tizimi ishga tushgandan keyin ko‘rsatiladi.</p>
+  </main>
+  <footer class="footer"><div class="wrap">IDEA LAB · Ta’lim va ilm-fan · G‘oyalardan natijalargacha</div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
+  <script src="assets/idea-config.js" defer></script>
+  <script src="assets/education-teacher-directory.js" defer></script>
+  <script src="assets/idea-shell.js" defer></script>
+</body>
+</html>

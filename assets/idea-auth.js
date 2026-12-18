@@ -17,6 +17,8 @@
 
   let client = null;
   let status = OFFLINE;
+  let configuredUrl = null;
+  let configuredAnonKey = null;
 
   function resultError(code, message) {
     return { ok: false, error: { code, message } };
@@ -46,14 +48,21 @@
       status = OFFLINE;
       return { ok: false, status, error: { code: "SUPABASE_SDK_MISSING", message: "Supabase brauzer SDK yuklanmagan." } };
     }
+    if (client && status.configured && configuredUrl === config.url && configuredAnonKey === config.anonKey) {
+      return { ok: true, status };
+    }
     try {
       client = provider.createClient(config.url, config.anonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
+      configuredUrl = config.url;
+      configuredAnonKey = config.anonKey;
       status = Object.freeze({ mode: "supabase", configured: true, authenticated: false, reason: null });
       return { ok: true, status };
     } catch (_) {
       client = null;
+      configuredUrl = null;
+      configuredAnonKey = null;
       status = OFFLINE;
       return resultError("SUPABASE_INIT_FAILED", "Supabase mijozini ishga tushirib bo'lmadi.");
     }
@@ -75,8 +84,24 @@
         if (code === "invalid_credentials") {
           return resultError("INVALID_CREDENTIALS", "Email yoki parol noto‘g‘ri. Email yozilishini tekshiring.");
         }
+        const message = String(authError.message || "").toLowerCase();
         if (code === "email_not_confirmed") {
           return resultError("EMAIL_NOT_CONFIRMED", "Avval emailingizga yuborilgan tasdiqlash havolasini oching.");
+        }
+        if (code === "email_address_invalid" || code === "invalid_email" || message.includes("email address") && (message.includes("invalid") || message.includes("not valid"))) {
+          return resultError("INVALID_EMAIL", "Email manzili Supabase Auth tomonidan qabul qilinmadi. Manzil yozilishini tekshiring; vaqtinchalik yoki noto‘g‘ri domen bo‘lishi mumkin.");
+        }
+        if (code === "email_exists" || code === "user_already_exists" || message.includes("already registered")) {
+          return resultError("EMAIL_ALREADY_REGISTERED", "Bu email bilan akkaunt avval yaratilgan. Ro‘yxatdan o‘tish o‘rniga «Kirish» yoki «Parolni unutdingizmi?» bo‘limidan foydalaning.");
+        }
+        if (code === "weak_password" || message.includes("password") && (message.includes("weak") || message.includes("characters"))) {
+          return resultError("WEAK_PASSWORD", "Parol talabga javob bermaydi. Kamida 8 belgidan iborat yangi parol kiriting.");
+        }
+        if (code === "validation_failed") {
+          return resultError("AUTH_VALIDATION_FAILED", "Supabase Auth kiritilgan ma’lumotlarni qabul qilmadi. Email va parol maydonlarini tekshiring.");
+        }
+        if (message.includes("smtp") || message.includes("email provider") || message.includes("sending email")) {
+          return resultError("EMAIL_DELIVERY_CONFIG", "Email yuborish xizmati sozlamasida muammo bor. Auth email provayderi va SMTP sozlamalarini tekshirish kerak.");
         }
         return resultError("AUTH_REQUEST_FAILED", "Kirish yoki ro‘yxatdan o‘tish so‘rovi bajarilmadi. Kiritilgan ma’lumotlarni tekshiring.");
       }

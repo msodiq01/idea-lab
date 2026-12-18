@@ -2,7 +2,7 @@
 (()=>{
  "use strict";
  if(document.getElementById("il-global")) return;
- const primary=[["Core","core.html"],["Bosh sahifa","index.html"],["Loyihalar","projects.html"],["Global bozor","marketplace.html"],["Jamoalar","teams.html"],["Ish va karyera","career.html"],["Qidiruv","search.html"]];
+ const primary=[["Core","core.html"],["Bosh sahifa","index.html"],["Loyihalar","projects.html"],["Global bozor","marketplace.html"],["Jamoalar","teams.html"],["Ish va karyera","career.html"],["Ta’lim va ilm-fan","education.html"],["Qidiruv","search.html"]];
  const groups=[
   ["Kabinet va boshqaruv",[["Shaxsiy kabinet","profile.html"],["Boshqaruv paneli","dashboard.html"],["Arizalar markazi","applications.html"],["Bildirishnomalar","notifications.html"],["Faoliyatlar tarixi","activity.html"],["Tashkilotlar","organizations.html"],["Boshqaruv markazi","management.html"],["Moliya markazi","finance.html"],["IDEA COIN hamyoni","wallet.html"],["Analitika va hisobotlar","analytics.html"],["Rollar va ruxsatlar","access.html"],["Ma’lumotlar zaxirasi","backup.html"],["Mening to‘plamim","collection.html"]]],
   ["G‘oya va loyihalar",[["Kelajak loyihalari","portfolio.html"],["Loyiha xarajatlari","project-expenses.html"],["Tadbirlar","events.html"],["Yo‘l xaritasi","roadmap.html"]]],
@@ -25,7 +25,7 @@
  const renderProfile=()=>{let profile=null;try{profile=JSON.parse(localStorage.getItem("userProfile")||"null")}catch(_){}const name=profile&&typeof profile.fullName==="string"?profile.fullName.trim():"";const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(v=>v[0].toLocaleUpperCase("uz-UZ")).join("")||"IL";const photo=profile&&typeof profile.avatarData==="string"&&/^data:image\/(jpeg|png|webp);base64,/i.test(profile.avatarData)?profile.avatarData:"";avatar.replaceChildren();if(photo){const img=document.createElement("img");img.src=photo;img.alt="";img.width=36;img.height=36;avatar.appendChild(img)}else avatar.textContent=initials;nameNode.textContent=name||"Kabinet";profileLink.setAttribute("aria-label",name?"Shaxsiy kabinet: "+name:"Shaxsiy kabinet");profileLink.title=name||"Shaxsiy kabinet"};
  renderProfile();window.addEventListener("storage",event=>{if(event.key==="userProfile")renderProfile()});window.addEventListener("ideaLab:profile-updated",renderProfile);
  // Require a valid Supabase session before showing any internal module.
- const accessGate=document.createElement("script");accessGate.src="assets/idea-access.js?v=20261204-account-status-1";accessGate.defer=true;document.head.appendChild(accessGate);
+ const accessGate=document.createElement("script");accessGate.src="assets/idea-access.js?v=20261209-auth-gate-2";accessGate.defer=true;document.head.appendChild(accessGate);
  const systemStatus=root.querySelector("#il-system-status");
  const renderSystemStatus=()=>{const auth=window.IDEALAB_AUTH;let configured=false;try{configured=Boolean(auth&&typeof auth.getStatus==="function"&&auth.getStatus().configured)}catch(_){}systemStatus.dataset.state=configured?"partial":"demo";systemStatus.querySelector(".il-status-label").textContent=configured?"Server ulangan · ayrim bo‘limlar demo":"Demo rejim";systemStatus.title=configured?"Supabase ulanishi sozlangan. Barcha modullar hali serverga ko‘chirilmagan.":"Bu sahifada server ulanishi tasdiqlanmadi; demo ma’lumotlar brauzerda saqlanishi mumkin."};
  renderSystemStatus();

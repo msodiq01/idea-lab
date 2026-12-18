@@ -82,21 +82,24 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  const message=document.getElementById("authMessage");
  const params=new URLSearchParams(location.search);
  const requestedNext=params.get("next")||"";
- function safeNext(){if(!requestedNext||requestedNext.startsWith("//"))return "";try{const target=new URL(requestedNext,location.origin);if(target.origin!==location.origin||target.pathname.endsWith("/auth.html")||target.pathname.endsWith("/index.html"))return "";return target.pathname+target.search+target.hash}catch(_){return ""}}
+ const educationReferrer=(()=>{try{const ref=new URL(document.referrer);return ref.origin===location.origin&&(/\/education(?:-role)?\.html$/.test(ref.pathname))}catch(_){return false}})();
+ function safeNext(){if(requestedNext&&!requestedNext.startsWith("//")){try{const target=new URL(requestedNext,location.origin);if(target.origin===location.origin&&!target.pathname.endsWith("/auth.html")&&!target.pathname.endsWith("/index.html"))return target.pathname+target.search+target.hash}catch(_){}}return educationReferrer?"/education-role.html":""}
  const nextPath=safeNext();
  function continueToRequestedPage(session){if(session&&session.user&&session.user.id&&nextPath){location.replace(nextPath);return true}return false}
  const identityPreview=document.getElementById("identityPreview");
  const signOutButton=document.getElementById("signOutButton");
  const profileLink=document.getElementById("profileLink");
+ if(educationReferrer&&!requestedNext)profileLink.href="/education-role.html";
  function updateSessionControls(session){
   const active=Boolean(session&&session.user&&session.user.id);
   signOutButton.disabled=!configured||!active;
   profileLink.setAttribute("aria-disabled",String(!active));
   profileLink.tabIndex=active?0:-1;
  }
- async function refreshIdentityPreview(){
-  const sessionResult=auth.getStatus().configured?await auth.getSession():null;
-  const session=sessionResult&&sessionResult.ok&&sessionResult.data?sessionResult.data.session:null;
+ async function refreshIdentityPreview(sessionOverride){
+  const hasSessionOverride=arguments.length>0;
+  const sessionResult=!hasSessionOverride&&auth.getStatus().configured?await auth.getSession():null;
+  const session=hasSessionOverride?sessionOverride:(sessionResult&&sessionResult.ok&&sessionResult.data?sessionResult.data.session:null);
   updateSessionControls(session);
   const result=window.IDEALAB_PROFILE_BRIDGE.inspect({readLegacyProfile:()=>window.IDEALAB.legacy.read("userProfile",null),readSession:()=>session});
   if(!result.ok){identityPreview.textContent="Profil holatini hozircha tekshirib bo‘lmadi.";return}
@@ -154,7 +157,7 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  const phoneTab=document.querySelector('[data-channel="phone"]');if(phoneTab)phoneTab.hidden=true;
  if(configured){
   status.classList.add("ready");status.textContent="Auth provayderi sozlangan. Akkaunt amallaridan foydalanishingiz mumkin.";setEnabled(true);
-  const listener=auth.onAuthStateChange(({session})=>{updateSessionControls(session);refreshIdentityPreview();if(session&&session.user){if(!continueToRequestedPage(session))showMessage("Akkaunt sessiyasi faol. Shaxsiy kabinetingizga o‘tishingiz mumkin.","success")}});
+  const listener=auth.onAuthStateChange(({session})=>{updateSessionControls(session);refreshIdentityPreview(session);if(session&&session.user){if(!continueToRequestedPage(session))showMessage("Akkaunt sessiyasi faol. Shaxsiy kabinetingizga o‘tishingiz mumkin.","success")}});
   auth.getSession().then(result=>{const session=result.ok&&result.data?result.data.session:null;updateSessionControls(session);if(session){if(!continueToRequestedPage(session))showMessage("Siz tizimga kirgansiz. Shaxsiy kabinetga o‘tishingiz mumkin.","success")}refreshIdentityPreview()});
  }else{
   status.textContent="Backend hali ulanmagan. Hozircha kirish va ro‘yxatdan o‘tish o‘chirilgan; hech qanday parol yuborilmaydi.";
@@ -166,7 +169,7 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  document.querySelectorAll("[data-channel]").forEach(btn=>btn.addEventListener("click",()=>switchChannel(btn.dataset.channel)));
  document.getElementById("forgotButton").addEventListener("click",()=>switchMode("reset"));
  document.getElementById("backToLogin").addEventListener("click",()=>switchMode("login"));
- forms.login.addEventListener("submit",event=>{event.preventDefault();const button=document.getElementById("loginSubmit");withSubmitLock(button,async()=>{const email=document.getElementById("loginEmail").value;const issue=emailIssue(email);if(issue){showMessage(issue,"error");return}const result=await auth.signIn(email,document.getElementById("loginPassword").value);if(!result.ok){showMessage(formatAuthError(result.error),"error");return}const sessionResult=await auth.getSession();const session=sessionResult.ok&&sessionResult.data?sessionResult.data.session:null;if(!continueToRequestedPage(session))showMessage("Kirish muvaffaqiyatli. IDEA LAB’dan foydalanishingiz mumkin.","success")})});
+ forms.login.addEventListener("submit",event=>{event.preventDefault();const button=document.getElementById("loginSubmit");withSubmitLock(button,async()=>{const email=document.getElementById("loginEmail").value;const issue=emailIssue(email);if(issue){showMessage(issue,"error");return}const result=await auth.signIn(email,document.getElementById("loginPassword").value);if(!result.ok){showMessage(formatAuthError(result.error),"error");return}const session=result.data&&result.data.session?result.data.session:null;if(!continueToRequestedPage(session)){if(session&&session.user)showMessage("Kirish muvaffaqiyatli. IDEA LAB’dan foydalanishingiz mumkin.","success");else showMessage("Kirish so‘rovi qabul qilindi, ammo faol sessiya qaytmadi. Sahifani yangilab qayta urinib ko‘ring.","error")}})});
  forms.signup.addEventListener("submit",event=>{event.preventDefault();const button=document.getElementById("signupSubmit");withSubmitLock(button,async()=>{const fullName=document.getElementById("signupFullName").value.trim();if(fullName.length<2){showMessage("Ism va familiyangizni kiriting.","error");return}const email=document.getElementById("signupEmail").value;const issue=emailIssue(email);if(issue){showMessage(issue,"error");return}const password=document.getElementById("signupPassword").value;if(password!==document.getElementById("signupPasswordConfirm").value){showMessage("Parollar bir xil emas.","error");return}const result=await auth.signUp(email,password,{data:{full_name:fullName},emailRedirectTo:new URL("auth.html"+(nextPath?"?next="+encodeURIComponent(nextPath):""),window.location.href).toString()});if(!result.ok){showMessage(formatAuthError(result.error),"error");return}const hasSession=Boolean(result.data&&result.data.session);if(hasSession&&result.data.session){if(!continueToRequestedPage(result.data.session))showMessage("Akkaunt yaratildi va tizimga kirildi.","success")}else{showMessage("Ro‘yxatdan o‘tish so‘rovi qabul qilindi. Email tasdiqlash xatini tekshiring. Tasdiqlagach tanlagan bo‘limingizga qaytasiz.","success")}})});
  forms.reset.addEventListener("submit",event=>{event.preventDefault();const button=document.getElementById("resetSubmit");withSubmitLock(button,async()=>{const email=document.getElementById("resetEmail").value;const issue=emailIssue(email);if(issue){showMessage(issue,"error");return}const result=await auth.resetPassword(email,new URL("auth.html",window.location.href).toString());showMessage(result.ok?"Agar ushbu email akkauntga tegishli bo‘lsa, tiklash xati yuboriladi.":formatAuthError(result.error),result.ok?"success":"error")})});
  forms.phone.addEventListener("submit",async event=>{event.preventDefault();if(!configured)return;const phone=document.getElementById("phoneNumber").value.trim();const button=document.getElementById("phoneSubmit");button.disabled=true;if(!phoneOtpSent){const result=mode==="signup"?await auth.sendPhoneSignupOtp(phone):await auth.sendPhoneLoginOtp(phone);if(result.ok){phoneOtpSent=true;document.getElementById("phoneCodeField").classList.remove("hidden");document.getElementById("phoneCode").disabled=false;button.textContent="Kodni tasdiqlash";showMessage("SMS so‘rovi yuborildi. Telefoningizga kelgan kodni kiriting.","success")}else{showMessage(formatAuthError(result.error),"error")}}else{const result=await auth.verifyPhoneOtp(phone,document.getElementById("phoneCode").value);if(result.ok){showMessage("Telefon tasdiqlandi. Akkaunt sessiyasi yangilandi.","success");updateSessionControls(result.data&&result.data.session);refreshIdentityPreview()}else{showMessage(formatAuthError(result.error),"error")}}button.disabled=false});

@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="IDEA LAB o‘qituvchi kabineti interfeysining dastlabki ko‘rinishi.">
+  <title>O‘qituvchi kabineti | IDEA LAB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090b16;--panel:#111629;--panel2:#171d35;--line:rgba(255,255,255,.09);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--cyan:#65d8e8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,rgba(112,69,223,.18),transparent 30%),var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+    header{position:sticky;top:0;z-index:5;background:rgba(8,11,22,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:19px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--purple)}.back{color:var(--muted);font-size:12px;font-weight:700}
+    main{padding:30px 0 70px}.notice{padding:13px 16px;border:1px solid rgba(255,198,109,.28);background:rgba(255,198,109,.07);border-radius:13px;color:#e9d2a2;font-size:12px;margin-bottom:22px}.notice strong{color:#fff}
+    .welcome{padding:28px;border:1px solid rgba(150,103,255,.24);border-radius:22px;background:radial-gradient(circle at 90% 5%,rgba(150,103,255,.17),transparent 38%),linear-gradient(145deg,#171b34,#0e1325);display:flex;justify-content:space-between;align-items:center;gap:24px}.eyebrow{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#c2aaff;font-weight:800}.welcome h1{font-size:clamp(27px,4vw,40px);line-height:1.12;letter-spacing:-1.5px;margin:8px 0}.welcome p{color:var(--muted);font-size:13px;max-width:650px;margin:0}.mark{width:76px;height:76px;flex:none;border-radius:22px;background:linear-gradient(140deg,#986bff,#5834bd);display:grid;place-items:center;font-size:30px;box-shadow:0 0 50px rgba(150,103,255,.25)}
+    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;margin-top:20px}.side,.content-card{border:1px solid var(--line);border-radius:18px;background:rgba(17,22,41,.92)}.side{padding:15px;height:max-content}.side-label{padding:4px 10px 10px;color:#818aa5;font-size:9px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}.nav{display:grid;gap:5px}.nav a,.nav button{display:flex;align-items:center;gap:10px;min-height:43px;padding:9px 11px;border-radius:10px;border:1px solid transparent;background:transparent;color:#c9cce0;font:600 11px Inter;text-align:left}.nav a[aria-current=page]{background:rgba(150,103,255,.13);border-color:rgba(150,103,255,.24);color:#e3d7ff}.nav button:disabled{opacity:.45;cursor:not-allowed}.nav [hidden]{display:none}.nav .ico{width:20px;text-align:center;font-size:15px}
+    .content{display:grid;gap:15px}.content-card{padding:20px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.card-head h2{font-size:16px;margin:0;letter-spacing:-.4px}.tag{padding:5px 9px;border-radius:30px;background:rgba(255,255,255,.06);color:#aeb4ca;font-size:9px;font-weight:700}
+    .status{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid rgba(101,216,232,.2);background:rgba(101,216,232,.055);border-radius:13px}.status-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(101,216,232,.12);font-size:18px}.status h3{font-size:13px;margin:0 0 4px}.status p{font-size:11px;color:var(--muted);margin:0}.state-pill{display:inline-block;margin-top:9px;padding:4px 8px;border-radius:30px;background:rgba(255,198,109,.09);color:#e9d2a2;font-size:9px;font-weight:800}
+    .next{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px;border:1px solid rgba(150,103,255,.22);background:linear-gradient(110deg,rgba(111,69,223,.13),rgba(101,216,232,.035));border-radius:13px}.next b{display:block;font-size:12px}.next span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.next button{min-height:39px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#22243c;color:#8f94a9;font:700 10px Inter;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);min-height:112px}.tile .ico{font-size:19px}.tile b{display:block;font-size:11px;margin:7px 0 3px}.tile span{font-size:9px;color:var(--muted)}.empty{padding:20px;border:1px dashed rgba(255,255,255,.14);border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
+    .profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .profile-field{min-width:0}
+    .profile-field-wide{grid-column:1/-1}
+    .profile-field label{display:block;color:#d9dced;font-size:11px;font-weight:700;margin-bottom:6px}
+    .profile-field input,.profile-field textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px/1.5 Inter;resize:vertical}
+    .profile-field input:focus-visible,.profile-field textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .profile-field small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+    .profile-actions{display:flex;justify-content:flex-end;margin-top:12px}
+    .profile-primary,.profile-secondary{min-height:42px;padding:10px 15px;border:1px solid rgba(150,103,255,.45);border-radius:10px;background:linear-gradient(120deg,#7048cf,#50339b);color:white;font:700 11px Inter;cursor:pointer}
+    .profile-secondary{margin-top:12px;background:#20243a;border-color:var(--line);color:#a4a9bd;cursor:not-allowed}
+    .profile-preview{margin-top:20px;padding:16px;border:1px solid rgba(101,216,232,.22);border-radius:13px;background:rgba(101,216,232,.035)}
+    .profile-preview h3{font-size:14px;margin:0}.preview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .preview-columns>div{padding:13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}
+    .preview-columns h4{font-size:11px;margin:0 0 9px;color:#dcd5ff}
+    .profile-preview-list{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+    .profile-preview-list dt{font-size:9px;color:var(--muted)}
+    .profile-preview-list dd{margin:2px 0 0;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .free-trial-slots{display:grid;gap:9px;margin-top:12px}
+    .free-trial-slot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    .free-trial-slot b{display:block;font-size:11px}.free-trial-slot small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+    .free-trial-slot button{min-height:34px;padding:7px 10px;border:1px solid rgba(255,130,145,.25);border-radius:9px;background:rgba(255,130,145,.08);color:#ffb0bb;font:700 10px Inter;cursor:pointer}
+    .free-trial-slot button:disabled{opacity:.45;cursor:not-allowed}
+    .free-trial-state{font-size:9px;padding:5px 8px;border-radius:20px;background:rgba(101,216,232,.08);color:#a7edf2;white-space:nowrap}
+    .intro-video-current{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    .intro-video-current b{display:block;font-size:12px}.intro-video-current small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .intro-video-note{padding:10px 12px;border-left:3px solid var(--purple);border-radius:8px;background:rgba(150,103,255,.06);font-size:10px;color:#d7c9ff;margin-top:10px}
+    .intro-moderation-card{padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);margin-top:10px}
+    .intro-moderation-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin:10px 0}
+
+    @media(max-width:600px){.free-trial-slot{align-items:flex-start;flex-direction:column}.free-trial-slot button{width:100%}}
+
+    .privacy-note{margin-top:12px;padding:12px;border:1px solid rgba(255,198,109,.2);border-radius:10px;background:rgba(255,198,109,.045)}
+    .privacy-note b{font-size:10px;color:#f1d49c}.privacy-note p{margin:4px 0 0;font-size:10px;color:var(--muted)}
+    @media(max-width:760px){.profile-form-grid,.preview-columns{grid-template-columns:1fr}.profile-field-wide{grid-column:auto}.profile-actions .profile-primary,.profile-secondary{width:100%}}
+    .subject-hint{color:var(--muted);font-size:11px;margin:0 0 12px}
+    .subject-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.55fr);gap:9px}
+    .subject-tools input,.subject-tools select{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter}
+    .subject-count{font-size:10px;color:#c2aaff;font-weight:800;margin:12px 0 8px}
+    .selected-subjects{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+    .selected-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 7px 5px 10px;border:1px solid rgba(150,103,255,.3);border-radius:30px;background:rgba(150,103,255,.1);color:#e8dcff;font-size:10px}
+    .remove-subject{width:20px;height:20px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:14px;cursor:pointer}
+    .subject-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+    .subject-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:#d8d9e8;font:600 11px Inter;text-align:left;cursor:pointer}
+    .subject-choice[aria-pressed="true"]{border-color:rgba(150,103,255,.55);background:rgba(150,103,255,.13);color:#eee5ff}
+    .subject-choice:disabled{opacity:.45;cursor:not-allowed}
+    .subject-choice:focus-visible,.remove-subject:focus-visible,.language-choice:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .timezone-note{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:12px 0;border:1px solid rgba(101,216,232,.2);border-radius:11px;background:rgba(101,216,232,.05);color:#d9f8fb}
+    .timezone-note>b,.timezone-note b{display:block;font-size:11px}
+    .timezone-note small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+    .availability-days{display:grid;gap:9px;margin-top:14px}
+    .availability-day{padding:12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}
+    .availability-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .availability-day-head h3{font-size:11px;margin:0}
+    .availability-day-head button,.availability-remove{min-height:32px;padding:6px 10px;border:1px solid rgba(150,103,255,.28);border-radius:9px;background:rgba(150,103,255,.1);color:#e4d8ff;font:700 10px Inter;cursor:pointer}
+    .availability-slots{display:grid;gap:7px;margin-top:9px}
+    .availability-slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px}
+    .availability-slot label{display:block;color:#c9cce0;font-size:9px;font-weight:700;margin-bottom:4px}
+    .availability-slot input{width:100%;min-height:38px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#0c1121;color:var(--text);font:11px Inter}
+    .availability-slot input[aria-invalid="true"]{border-color:#e58b8b}
+    .availability-slot input:focus-visible,.availability-day-head button:focus-visible,.availability-remove:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .availability-remove{border-color:var(--line);background:rgba(255,255,255,.05);color:#cdd1e1}
+    .availability-empty{font-size:9px;color:var(--muted);margin:8px 0 0}
+    @media(max-width:760px){.availability-slot{grid-template-columns:1fr 1fr}.availability-remove{grid-column:1/-1;width:100%}}
+    .format-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .format-option{display:flex;align-items:flex-start;gap:9px;min-height:105px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:#d8d9e8;text-align:left;cursor:pointer;font:inherit}
+    .format-option[aria-pressed="true"]{border-color:rgba(150,103,255,.6);background:rgba(150,103,255,.13)}
+    .format-option:focus-visible,.format-field select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .format-symbol{font-size:16px;color:#c2aaff;white-space:nowrap;padding-top:1px}
+    .format-option b{display:block;font-size:11px;color:#f2edff}
+    .format-option small{display:block;color:var(--muted);font-size:9px;line-height:1.5;margin-top:5px}
+    .format-check{margin-left:auto;color:#c2aaff;font-size:15px}
+    .format-count{font-size:10px;color:#c2aaff;font-weight:800;margin:12px 0}
+    .format-settings{display:grid;gap:10px}
+    .format-setting{padding:14px;border:1px solid rgba(150,103,255,.22);border-radius:12px;background:rgba(255,255,255,.02)}
+    .format-setting h3{font-size:12px;margin:0 0 10px}
+    .format-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .format-field label{display:block;color:#c9cce0;font-size:10px;font-weight:700;margin-bottom:5px}
+    .format-field select{width:100%;min-height:40px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#0c1121;color:var(--text);font:11px Inter}
+    .format-note{font-size:9px;color:var(--muted);margin:9px 0 0}
+    @media(max-width:760px){.format-options{grid-template-columns:1fr}.format-option{min-height:76px}.format-fields{grid-template-columns:1fr}}
+    .language-search-label{display:block;color:#c9cce0;font-size:11px;font-weight:700;margin:10px 0 6px}
+    #language-search{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter}
+    .language-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+    .language-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:#d8d9e8;font:600 11px Inter;text-align:left;cursor:pointer}
+    .language-choice[aria-pressed="true"]{border-color:rgba(150,103,255,.55);background:rgba(150,103,255,.13);color:#eee5ff}
+    .language-choice:disabled{opacity:.45;cursor:not-allowed}
+    .language-choice:focus-visible,#language-search:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    @media(max-width:760px){.language-list{grid-template-columns:repeat(2,minmax(0,1fr))}.subject-tools{grid-template-columns:1fr}.subject-list{grid-template-columns:1fr}}
+    footer{padding:18px 0;border-top:1px solid var(--line);color:#7f879f;font-size:10px}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.side{padding:11px}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav a,.nav button{flex:none;min-width:max-content}.side-label{padding-bottom:7px}.welcome{padding:22px}.mark{width:58px;height:58px;border-radius:17px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:420px){.wrap{width:calc(100% - 24px)}.top{height:62px}.back{font-size:10px}.welcome{align-items:flex-start}.mark{display:none}.content-card{padding:15px}.next{align-items:flex-start;flex-direction:column}.next button{width:100%}.grid{grid-template-columns:1fr 1fr}.tile{padding:11px;min-height:106px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
+<main class="wrap">
+  <div class="notice" role="status"><strong>Ta’lim bo‘limi.</strong> Profil, dars sozlamalari va darslar serverda saqlanadi. Darsni ommaga chiqarishdan oldin moderator tekshiruvi talab qilinadi. O‘quvchilar tasdiqlangan ustoz profilingizdagi ochiq bepul sinov darslariga yozilishlari mumkin.</div>
+  <section class="welcome" aria-labelledby="page-title">
+    <div><div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div><h1 id="page-title">O‘qituvchi kabineti</h1><p>Profilingiz, dars faoliyatingiz va o‘quvchilar bilan ishlash jarayonlari uchun yagona boshqaruv maydoni.</p></div>
+    <div class="mark" aria-hidden="true">✦</div>
+  </section>
+  <div class="layout">
+    <aside class="side" aria-label="Kabinet navigatsiyasi">
+      <div class="side-label">ISH MAYDONI</div>
+      <nav class="nav">
+        <a href="#overview" aria-current="page"><span class="ico">⌂</span>Umumiy ko‘rinish</a>
+        <a href="#profile-review-panel" id="profileReviewNav"><span class="ico">◎</span>Mening profilim</a>
+        <a href="#subjects-panel" id="subjectsNav"><span class="ico">▦</span>Fanlar</a>
+        <a href="#languages-panel" id="languagesNav"><span class="ico">文</span>Tillar</a>
+        <a href="#lesson-formats-panel" id="lessonFormatsNav"><span class="ico">▤</span>Dars formatlari</a>
+        <a href="#availability-panel" id="availabilityNav"><span class="ico">◷</span>Dars jadvali</a>
+        <a href="#free-trial-panel" id="freeTrialNav"><span class="ico">◉</span>Bepul sinov darslari</a>
+        <a href="#teacher-intro-video-panel"><span class="ico">▷</span>Tanishuv videosi</a>
+        <a href="#teacher-lessons-panel" id="teacherLessonsNav"><span class="ico">▶</span>Darslarim</a>
+        <a href="#teacher-lesson-requests-panel"><span class="ico">✉</span>O‘quvchi so‘rovlari</a>
+        <a href="#teacher-moderation-panel" id="teacherModerationNav" hidden><span class="ico">✓</span>Darslar tekshiruvi</a>
+        <a href="#teacher-lesson-requests-panel" data-education-messages-nav><span class="ico">✉</span>Xabarlar</a>
+        <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
+        <button type="button" disabled><span class="ico">↗</span>Ommaviy profil · keyingi bosqich</button>
+      </nav>
+    </aside>
+    <section class="content" id="overview" aria-label="Kabinet umumiy ko‘rinishi">
+      <article class="content-card">
+        <div class="card-head"><h2>Profil holati</h2><span class="tag">Server orqali</span></div>
+        <div class="status"><div class="status-icon" aria-hidden="true">◌</div><div><h3>Profil ma’lumotlari tekshirilmoqda</h3><p>Asosiy profil autentifikatsiyalangan server funksiyasi orqali yuklanadi. Moderator tasdig‘i va ommaviy e’lon holati bundan alohida.</p><span class="state-pill">Holat profil so‘rovi natijasiga bog‘liq</span></div></div>
+      </article>
+
+      <article class="content-card" id="profile-review-panel" aria-labelledby="profile-review-title">
+        <div class="card-head"><h2 id="profile-review-title">O‘qituvchi profilim</h2><span class="tag">Profil ma’lumotlari</span></div>
+        <p class="subject-hint">Asosiy ma’lumotlaringizni kiriting. Keyin yakuniy ko‘rib chiqishda qaysi ma’lumotlar ommaviy profil uchun nomzod, qaysilari esa maxfiy ekanini ajratib ko‘rasiz.</p>
+        <form id="teacher-profile-review-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field profile-field-wide"><label for="teacher-display-name">Ism va familiya *</label><input id="teacher-display-name" name="display_name" type="text" minlength="2" maxlength="100" autocomplete="name" required placeholder="Ism Familiya"><small>2–100 belgi (ommaviy profil chegarasi).</small></div>
+            <div class="profile-field"><label for="teacher-experience">Tajriba (yil) *</label><input id="teacher-experience" name="experience_years" type="number" min="0" max="60" step="1" required value="0"><small>0–60 yil.</small></div>
+            <div class="profile-field"><label for="teacher-method">O‘qitish uslubim *</label><input id="teacher-method" name="teaching_method" type="text" minlength="2" maxlength="300" required placeholder="Masalan, amaliy mashqlar va muhokama"><small>2–300 belgi.</small></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-bio">Qisqacha tanishtiruv</label><textarea id="teacher-bio" name="bio" maxlength="600" rows="4" placeholder="O‘quvchilarga qanday yordam berishingiz haqida..."></textarea><small>Majburiy emas, 600 belgigacha (ommaviy profil chegarasi).</small></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-qualifications">Malaka va ta’lim haqida ma’lumot *</label><textarea id="teacher-qualifications" name="qualifications" minlength="2" maxlength="1500" rows="4" required placeholder="Ta’limingiz, malakangiz va tegishli tajribangiz..."></textarea><small>2–1 500 belgi. Bu ma’lumot maxfiy ko‘rib chiqish uchun mo‘ljallangan.</small></div>
+          </div>
+          <p id="profile-form-status" class="subject-hint" role="status" aria-live="polite">Profil ma’lumotlari serverdan tekshirilmoqda…</p>
+          <div class="profile-actions"><button type="submit" class="profile-primary">Saqlash va ko‘rib chiqish</button></div>
+        </form>
+        <section id="teacher-profile-preview" class="profile-preview" hidden aria-labelledby="teacher-preview-title">
+          <div class="card-head"><h3 id="teacher-preview-title">Yakuniy ko‘rib chiqish</h3><span class="tag">Mahalliy ko‘rinish</span></div>
+          <p class="subject-hint">Bu tasdiqlangan yoki e’lon qilingan profil emas. Quyidagi ma’lumotlar faqat sizga ko‘rinadigan tekshiruv nusxasi.</p>
+          <div class="preview-columns">
+            <div><h4>Ommaviy profil uchun nomzod</h4><dl id="teacher-public-preview" class="profile-preview-list"></dl></div>
+            <div><h4>Maxfiy ma’lumotlar</h4><dl id="teacher-private-preview" class="profile-preview-list"></dl></div>
+          </div>
+          <div class="privacy-note"><b>Maxfiylik kafolati</b><p>Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi. Ommaviy profil uchun alohida rozilik, tekshiruv va moderator tasdig‘i talab qilinadi.</p></div>
+          <section class="privacy-note" id="teacher-publication-controls" aria-labelledby="teacher-publication-title">
+            <b id="teacher-publication-title">Ommaviy profilni tekshiruvga yuborish</b>
+            <p>Faqat ism, tanishtiruv, tanlangan fanlar, tillar, tajriba va dars formati ommaviy profil nomzodiga kiradi. Malaka matni va hujjatlar ommaga chiqarilmaydi.</p>
+            <p class="subject-hint">Yuborishdan oldin yuqoridagi “Dars sozlamalari” bo‘limida dars formatlari va haftalik jadvalni alohida saqlang. Bu tanlovlar ommaviy profil tekshiruviga serverdan olinadi.</p>
+            <label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px;color:#f1f0ff;font-size:11px">
+              <input id="teacher-public-consent" type="checkbox" style="margin-top:3px">
+              <span>Ommaviy profil ma’lumotlarimni ko‘rsatishga roziman. Roziligimni keyin bekor qilishim mumkin.</span>
+            </label>
+            <div class="profile-actions" style="justify-content:flex-start;gap:9px;flex-wrap:wrap">
+              <button type="button" class="profile-primary" id="teacher-public-submit" disabled>Tekshiruvga yuborish</button>
+              <button type="button" class="profile-secondary" id="teacher-public-withdraw" hidden>Ommaviy profildan qaytarib olish</button>
+            </div>
+            <p class="subject-hint" id="teacher-public-status" role="status" aria-live="polite">Ommaviy profil holati serverdan olinmoqda…</p>
+          </section>
+        </section>
+      </article>
+
+      <article class="content-card" id="subjects-panel" aria-labelledby="subjects-title">
+        <div class="card-head"><h2 id="subjects-title">O‘qitadigan fanlarim</h2><span class="tag">Katalogdan tanlash</span></div>
+        <p class="subject-hint">O‘zingiz dars bera oladigan fanlarni tanlang. Tanlov asosiy o‘qituvchi profilini saqlash tugmasi bosilganda serverga yoziladi.</p>
+        <div id="subject-status" class="empty" role="status" aria-live="polite">Fanlar katalogi yuklanmoqda…</div>
+        <div id="subject-controls" hidden>
+          <div class="subject-tools">
+            <input id="subject-search" type="search" placeholder="Fan nomini qidiring…" aria-label="Fan nomini qidiring">
+            <select id="subject-category" aria-label="Fan kategoriyasini tanlang"><option value="">Barcha kategoriyalar</option></select>
+          </div>
+          <p class="subject-count" id="subject-count">0 / 20 ta fan tanlandi</p>
+          <div class="selected-subjects" id="selected-subjects" aria-label="Tanlangan fanlar"></div>
+          <div class="subject-list" id="subject-list" aria-label="Fanlar ro‘yxati"></div>
+          <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 20 ta fan tanlash mumkin. Tanlov asosiy profil bilan birga serverga saqlanadi.</p>
+        </div>
+      </article>
+      <article class="content-card" id="languages-panel" aria-labelledby="languages-title">
+        <div class="card-head"><h2 id="languages-title">Biladigan tillarim</h2><span class="tag">Ro‘yxatdan tanlash</span></div>
+        <p class="subject-hint">Muloqot qila oladigan tillaringizni belgilang. Tanlov asosiy profilni saqlash tugmasi bilan serverga yoziladi.</p>
+        <label class="language-search-label" for="language-search">Tilni qidiring</label>
+        <input id="language-search" type="search" placeholder="Masalan, ingliz tili…" autocomplete="off">
+        <p class="subject-count" id="language-count" aria-live="polite">0 / 8 ta til tanlandi</p>
+        <div class="selected-subjects" id="selected-languages" aria-label="Tanlangan tillar"></div>
+        <div class="language-list" id="language-list" aria-label="Tillar ro‘yxati"></div>
+        <p class="subject-hint">Kamida 1 ta, ko‘pi bilan 8 ta til tanlash mumkin. Til darajasi va sertifikatlar alohida bosqichda ko‘rib chiqiladi.</p>
+        <p class="subject-hint" id="language-save-note" role="status">Til tanlovi asosiy profil bilan birga serverga saqlanadi.</p>
+      </article>
+      <article class="content-card" id="lesson-formats-panel" aria-labelledby="lesson-formats-title">
+        <div class="card-head"><h2 id="lesson-formats-title">Qanday dars o‘taman?</h2><span class="tag">Format tanlash</span></div>
+        <p class="subject-hint">Taklif qiladigan dars formatlaringizni belgilang. Har bir format uchun davomiylik, o‘tkazish usuli va qatnashchilar sonini alohida sozlang.</p>
+        <div class="format-options" id="lesson-format-options" role="group" aria-label="Dars formatini tanlang">
+          <button type="button" class="format-option" data-format="individual" aria-pressed="false"><span class="format-symbol" aria-hidden="true">◉</span><span><b>Individual dars</b><small>Bir o‘quvchi bilan alohida mashg‘ulot</small></span><span class="format-check" aria-hidden="true">＋</span></button>
+          <button type="button" class="format-option" data-format="group" aria-pressed="false"><span class="format-symbol" aria-hidden="true">◉◉</span><span><b>Guruhli dars</b><small>Bir vaqtda bir nechta o‘quvchi</small></span><span class="format-check" aria-hidden="true">＋</span></button>
+          <button type="button" class="format-option" data-format="open" aria-pressed="false"><span class="format-symbol" aria-hidden="true">◎</span><span><b>Ochiq dars</b><small>Ochiq qatnashuvli namoyish yoki mahorat darsi</small></span><span class="format-check" aria-hidden="true">＋</span></button>
+        </div>
+        <p class="format-count" id="format-count" aria-live="polite">0 ta format tanlandi</p>
+        <div id="format-settings" class="format-settings" aria-live="polite"><div class="empty">Boshlash uchun yuqoridan kamida bitta dars formatini tanlang.</div></div>
+        <p class="subject-hint" id="format-save-note" role="status">Dars formatlari va haftalik jadvalni pastdagi alohida tugma orqali saqlang.</p>
+      </article>
+      <article class="content-card" id="availability-panel" aria-labelledby="availability-title">
+        <div class="card-head"><h2 id="availability-title">Haftalik bo‘sh vaqtlarim</h2><span class="tag">Jadval sozlash</span></div>
+        <p class="subject-hint">Dars o‘tishingiz mumkin bo‘lgan vaqt oralig‘ini haftaning har bir kuni uchun belgilang. Bu takrorlanadigan haftalik mavjudlik jadvali, hali band qilingan darslar jadvali emas.</p>
+        <div class="timezone-note"><span aria-hidden="true">◷</span><span><b>Vaqt mintaqasi: Asia/Tashkent</b><small>UTC+05:00 · Barcha vaqtlar Toshkent vaqti bilan ko‘rsatiladi.</small></span></div>
+        <div id="availability-days" class="availability-days"></div>
+        <p id="availability-summary" class="format-count" aria-live="polite">Hozircha bo‘sh vaqt belgilanmagan</p>
+        <p id="availability-status" class="subject-hint" role="status">Vaqt oralig‘ini kiriting. Bir kunda vaqtlar ustma-ust tushmasligi kerak.</p>
+        <p class="subject-hint">Bu takrorlanuvchi haftalik bo‘sh vaqt jadvali. Band qilingan darslar va o‘quvchi jadvali alohida funksiyalarda yuritiladi.</p>
+        <div class="profile-actions"><button type="button" class="profile-primary" id="save-teacher-settings">Dars sozlamalarini saqlash</button></div>
+        <p class="subject-hint" id="teacher-settings-status" role="status" aria-live="polite">Dars sozlamalari serverdan tekshirilmoqda…</p>
+      </article>
+      <article class="content-card" id="free-trial-panel" aria-labelledby="free-trial-title">
+        <div class="card-head"><h2 id="free-trial-title">Bepul jonli sinov darslari</h2><span class="tag">Aniq sana va vaqt</span></div>
+        <p class="subject-hint">O‘quvchilar band qilishi mumkin bo‘lgan aniq vaqtlarni oching. Bu bo‘lim haftalik takrorlanuvchi jadvaldan alohida ishlaydi. Faqat tekshiruvdan o‘tgan va ommaviy profili tasdiqlangan ustozlar slot ochishi mumkin.</p>
+        <form id="free-trial-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field"><label for="free-trial-start">Boshlanish vaqti *</label><input id="free-trial-start" type="datetime-local" required></div>
+            <div class="profile-field"><label for="free-trial-duration">Dars davomiyligi *</label><select id="free-trial-duration"><option value="20">20 daqiqa</option><option value="15">15 daqiqa</option><option value="30">30 daqiqa</option></select></div>
+            <div class="profile-field profile-field-wide"><label for="free-trial-timezone">Vaqt mintaqasi</label><input id="free-trial-timezone" type="text" readonly aria-readonly="true"><small>Brauzeringizning IANA vaqt mintaqasi aniqlanadi. Masalan: Asia/Tashkent.</small></div>
+          </div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="free-trial-create">Bo‘sh sinov vaqtini ochish</button></div>
+        </form>
+        <p class="subject-hint" id="free-trial-status" role="status" aria-live="polite">Sinov darslari jadvali serverdan tekshirilmoqda…</p>
+        <div id="free-trial-slots" class="free-trial-slots" aria-live="polite"><div class="empty">Jadval yuklanmoqda…</div></div>
+        <p class="subject-hint">Xavfsizlik: o‘quvchilarning telefon raqami yoki email manzili bu yerda ko‘rsatilmaydi. Uchrashuv tafsilotlari keyingi bosqichda IDEA LAB ichidagi himoyalangan dars xonasiga ulanadi.</p>
+      </article>
+      <article class="content-card" id="teacher-intro-video-panel" aria-labelledby="teacher-intro-video-title">
+        <div class="card-head"><h2 id="teacher-intro-video-title">Tanishuv videosi</h2><span class="tag">Moderator tekshiruvi</span></div>
+        <p class="subject-hint">O‘quvchilar siz haqingizda dastlabki tasavvur olishi uchun qisqa tanishuv videosi yuboring. Hozircha YouTube yoki Vimeo havolasi qabul qilinadi. Video faqat moderator tasdiqlagandan keyin ochiq profilingizda ko‘rinadi.</p>
+        <form id="teacher-intro-video-form" novalidate>
+          <div class="profile-form-grid">
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-title-input">Video sarlavhasi *</label><input id="teacher-intro-video-title-input" type="text" minlength="5" maxlength="100" required placeholder="Masalan, Algebra darslarim bilan tanishing"></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-url">YouTube yoki Vimeo havolasi *</label><input id="teacher-intro-video-url" type="url" maxlength="500" required placeholder="https://www.youtube.com/watch?v=..."></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-intro-video-description">Qisqa izoh</label><textarea id="teacher-intro-video-description" maxlength="500" rows="3" placeholder="Video mazmuni haqida qisqacha..."></textarea></div>
+            <div class="profile-field profile-field-wide">
+              <label class="subject-hint" style="display:flex;align-items:flex-start;gap:9px"><input id="teacher-intro-video-consent" type="checkbox" required style="width:17px;height:17px;flex:none;margin-top:2px"> Men ushbu videoning muallifiman yoki uni IDEA LAB’da ulashish uchun ruxsatim borligini tasdiqlayman.</label>
+            </div>
+          </div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="teacher-intro-video-submit">Moderator tekshiruviga yuborish</button></div>
+        </form>
+        <p class="subject-hint" id="teacher-intro-video-status" role="status" aria-live="polite">Tanishuv videosi holati serverdan yuklanmoqda…</p>
+        <div id="teacher-intro-video-current" class="content" aria-live="polite"><div class="empty">Video ma’lumoti yuklanmoqda…</div></div>
+        <p class="subject-hint">Xavfsizlik: faqat ruxsat etilgan YouTube/Vimeo manzillari qabul qilinadi. Ommaviy sahifada shaxsiy telefon yoki email ko‘rsatilmaydi.</p>
+      </article>
+      <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
+        <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
+        <p class="subject-hint">Darsni saqlang va moderator tekshiruviga yuboring. Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
+        <form id="teacher-lesson-form" novalidate>
+          <input type="hidden" id="teacher-lesson-id">
+          <div class="profile-form-grid">
+            <div class="profile-field profile-field-wide"><label for="teacher-lesson-title">Dars nomi *</label><input id="teacher-lesson-title" type="text" minlength="5" maxlength="120" required placeholder="Masalan, Algebra asoslari"></div>
+            <div class="profile-field"><label for="teacher-lesson-subject">Fan *</label><select id="teacher-lesson-subject" required><option value="">Avval fan tanlang</option></select></div>
+            <div class="profile-field"><label for="teacher-lesson-level">Daraja</label><select id="teacher-lesson-level"><option value="all">Barcha darajalar</option><option value="beginner">Boshlang‘ich</option><option value="intermediate">O‘rta</option><option value="advanced">Yuqori</option></select></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-lesson-summary">Qisqa mazmun *</label><input id="teacher-lesson-summary" type="text" minlength="10" maxlength="240" required placeholder="Darsda nimalar o‘rganiladi?"></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-lesson-description">Batafsil tavsif *</label><textarea id="teacher-lesson-description" minlength="30" maxlength="4000" rows="5" required placeholder="Dars rejasi, mavzular va natijalar haqida..."></textarea></div>
+            <div class="profile-field"><label for="teacher-lesson-format">Dars formati *</label><select id="teacher-lesson-format"><option value="individual">Individual</option><option value="group">Guruhli</option><option value="open">Ochiq dars</option></select></div>
+            <div class="profile-field"><label for="teacher-lesson-delivery">O‘tkazish usuli *</label><select id="teacher-lesson-delivery"><option value="online">Onlayn</option><option value="offline">Oflayn</option><option value="hybrid">Onlayn va oflayn</option></select></div>
+            <div class="profile-field"><label for="teacher-lesson-duration">Davomiyligi *</label><select id="teacher-lesson-duration"></select></div>
+            <div class="profile-field" id="teacher-lesson-capacity-wrap"><label for="teacher-lesson-capacity">Qatnashchilar soni *</label><input id="teacher-lesson-capacity" type="number" min="2" max="100" step="1" value="5"></div>
+          </div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="teacher-lesson-save">Qoralamani saqlash</button></div>
+          <p class="subject-hint" id="teacher-lesson-status" role="status" aria-live="polite">Darslar serverdan yuklanmoqda…</p>
+        </form>
+        <div id="teacher-lesson-list" class="content" aria-live="polite"><div class="empty">Darslar yuklanmoqda…</div></div>
+      </article>
+      <article class="content-card" id="teacher-lesson-requests-panel" aria-labelledby="teacher-lesson-requests-title">
+        <div class="card-head"><h2 id="teacher-lesson-requests-title">O‘quvchi so‘rovlari</h2><span class="tag">Darslarimga kelgan</span></div>
+        <p class="subject-hint">O‘quvchi so‘rovi dars joyini band qilmaydi. So‘rovni qabul qilganingizdan keyin 2–5 ta vaqt taklif qiling; o‘quvchi bittasini tanlagach, dars jadvali tasdiqlanadi. Bu bosqichda to‘lov yoki IDEA COIN harakati bajarilmaydi.</p>
+        <p class="subject-hint" id="teacher-lesson-requests-status" role="status" aria-live="polite">So‘rovlar yuklanmoqda…</p>
+        <div id="teacher-lesson-requests-list" class="content" aria-live="polite"><div class="empty">So‘rovlar yuklanmoqda…</div></div>
+      </article>
+      <article class="content-card" id="teacher-moderation-panel" hidden aria-labelledby="teacher-moderation-title">
+        <div class="card-head"><h2 id="teacher-moderation-title">Darslar tekshiruvi</h2><span class="tag">Moderatorlar uchun</span></div>
+        <p class="subject-hint">Faqat vakolatli moderatorlar tekshiruvga yuborilgan darslarni ko‘radi. Tasdiqlangan darslar ochiq katalogda avtomatik ko‘rinadi.</p>
+        <p class="subject-hint" id="teacher-moderation-status" role="status" aria-live="polite">Tekshiruv navbati yuklanmoqda…</p>
+        <div id="teacher-moderation-list" class="content" aria-live="polite"><div class="empty">Tekshiruv navbati yuklanmoqda…</div></div>
+        <div class="divider" style="margin:18px 0"></div>
+        <div class="card-head"><h3>O‘qituvchi ommaviy profillari</h3><span class="tag">Profil moderatsiyasi</span></div>
+        <p class="subject-hint" id="teacher-profile-moderation-status" role="status" aria-live="polite">Profil tekshiruv navbati yuklanmoqda…</p>
+        <div id="teacher-profile-moderation-list" class="content" aria-live="polite"><div class="empty">Profil tekshiruv navbati yuklanmoqda…</div></div>
+        <div class="divider" style="margin:18px 0"></div>
+        <div class="card-head"><h3>Tanishuv videolari tekshiruvi</h3><span class="tag">Video moderatsiyasi</span></div>
+        <p class="subject-hint" id="intro-video-moderation-status" role="status" aria-live="polite">Video tekshiruv navbati yuklanmoqda…</p>
+        <div id="intro-video-moderation-list" class="content" aria-live="polite"><div class="empty">Video tekshiruv navbati yuklanmoqda…</div></div>
+      </article>
+      <article class="content-card">
+        <div class="card-head"><h2>Ochiq katalog</h2><span class="tag">Faol</span></div>
+        <div class="next"><div><b>Tasdiqlangan darslarni ko‘rish</b><span>Moderator tasdiqlagan darslar ochiq katalogda ko‘rinadi. O‘quvchi ustozga so‘rov yuborishi mumkin; bu so‘rov hali jadval bandi yoki to‘lov emas.</span></div><a class="profile-primary" href="education.html#katalog">Katalogni ochish</a></div>
+      </article>
+      <article class="content-card">
+        <div class="card-head"><h2>Kabinet bo‘limlari</h2><span class="tag">Rejalashtirilgan tuzilma</span></div>
+        <div class="grid">
+          <div class="tile"><span class="ico">◎</span><b>Shaxsiy profil</b><span>Ma’lumot va malaka</span></div>
+          <div class="tile"><span class="ico">▦</span><b>Fanlar</b><span>O‘qitiladigan yo‘nalishlar</span></div>
+          <div class="tile"><span class="ico">◷</span><b>Jadval</b><span>Bo‘sh vaqt va darslar</span></div>
+          <div class="tile"><span class="ico">▶</span><b>Darslar</b><span>Individual va guruhli</span></div>
+          <div class="tile"><span class="ico">✉</span><b>Xabarlar</b><span>O‘quvchilar bilan aloqa</span></div>
+          <div class="tile"><span class="ico">♧</span><b>Bildirishnomalar</b><span>Muhim yangilanishlar</span></div>
+        </div>
+      </article>
+      <article class="content-card">
+        <div class="card-head"><h2>Faoliyat</h2><span class="tag">Haqiqiy yozuvlar yo‘q</span></div>
+        <div class="empty">Faoliyat tarixi hali mavjud emas. Tizimga haqiqiy yozuvlar ulanmaguncha namunaviy darslar yoki o‘quvchilar ko‘rsatilmaydi.</div>
+      </article>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap footer"><span>IDEA LAB · G‘oyalardan natijalargacha</span><span>Bu ko‘rinish ishlab chiqarish funksiyasi emas.</span></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="assets/idea-config.js"></script>
+<script src="assets/idea-auth.js"></script>
+<script src="assets/idea-data.js"></script>
+<script>
+"use strict";
+(()=>{
+  const byId=id=>document.getElementById(id);
+  const status=byId("subject-status");
+  const controls=byId("subject-controls");
+  const search=byId("subject-search");
+  const category=byId("subject-category");
+  const list=byId("subject-list");
+  const selectedBox=byId("selected-subjects");
+  const count=byId("subject-count");
+  const selected=new Map();
+  let catalog=[];
+  const setStatus=(message)=>{status.hidden=false;status.textContent=message;};
+  const localeLabel=(row,prefix)=>row[prefix+"_name_uz"]||row[prefix+"_name_en"]||row[prefix+"_slug"];
+  function render(){
+    const term=search.value.trim().toLocaleLowerCase("uz");
+    const group=category.value;
+    const filtered=catalog.filter(row=>(!group||row.category_slug===group)&&
+      (localeLabel(row,"subject").toLocaleLowerCase("uz").includes(term)||
+       localeLabel(row,"category").toLocaleLowerCase("uz").includes(term)));
+    list.replaceChildren();
+    if(!filtered.length){
+      const empty=document.createElement("div");
+      empty.className="empty";empty.textContent="Bu qidiruv bo‘yicha fan topilmadi.";
+      list.append(empty);
+    }else{
+      filtered.forEach(row=>{
+        const button=document.createElement("button");
+        button.type="button";button.className="subject-choice";
+        const active=selected.has(row.subject_slug);
+        button.setAttribute("aria-pressed",String(active));
+        button.disabled=!active&&selected.size>=20;
+        const label=document.createElement("span");
+        label.textContent=localeLabel(row,"subject");
+        const marker=document.createElement("span");
+        marker.className="check";marker.textContent=active?"✓":"＋";
+        button.append(label,marker);
+        button.addEventListener("click",()=>{
+          if(selected.has(row.subject_slug))selected.delete(row.subject_slug);
+          else if(selected.size<20)selected.set(row.subject_slug,row);
+          render();
+        });
+        list.append(button);
+      });
+    }
+    selectedBox.replaceChildren();
+    selected.forEach((row,slug)=>{
+      const chip=document.createElement("span");chip.className="selected-chip";
+      const label=document.createElement("span");label.textContent=localeLabel(row,"subject");
+      const remove=document.createElement("button");remove.type="button";
+      remove.className="remove-subject";remove.setAttribute("aria-label",localeLabel(row,"subject")+" fanini olib tashlash");
+      remove.textContent="×";remove.addEventListener("click",()=>{selected.delete(slug);render();});
+      chip.dataset.subjectSlug=slug;chip.append(label,remove);selectedBox.append(chip);
+    });
+    count.textContent=selected.size+" / 20 ta fan tanlandi";
+  }
+  async function init(){
+    const config=window.IDEALAB_CONFIG;
+    const setup=window.IDEALAB_AUTH&&window.IDEALAB_AUTH.configure(config,window.supabase);
+    if(!setup||!setup.ok||!window.IDEALAB_DATA){
+      window.IDEALAB_TEACHER_AUTH_FAILED=true;
+      window.dispatchEvent(new Event("idea:teacher-auth-ready"));
+      setStatus("Katalogga ulanish hozircha mavjud emas. Backend konfiguratsiyasi yoki Supabase SDK yuklanmagan.");
+      return;
+    }
+    const sessionResult=await window.IDEALAB_AUTH.getSession();
+    if(!sessionResult.ok){
+      window.IDEALAB_TEACHER_AUTH_FAILED=true;
+      window.dispatchEvent(new Event("idea:teacher-auth-ready"));
+      setStatus("Akkaunt holatini tekshirib bo‘lmadi. Internet aloqasini tekshirib, sahifani yangilang.");
+      return;
+    }
+    const session=sessionResult.data&&sessionResult.data.session;
+    if(!session||!session.user||!session.user.id){
+      window.IDEALAB_TEACHER_AUTH_FAILED=true;
+      window.dispatchEvent(new Event("idea:teacher-auth-ready"));
+      location.replace("auth.html?next="+encodeURIComponent("teacher-cabinet.html"));
+      return;
+    }
+    window.IDEALAB_TEACHER_AUTH_READY=true;
+    window.dispatchEvent(new Event("idea:teacher-auth-ready"));
+    const result=await window.IDEALAB_DATA.listEducationSubjectCatalog();
+    if(!result.ok){
+      setStatus("Fanlar katalogini yuklab bo‘lmadi. Migratsiya va API ruxsatlari tekshirilishi kerak. Keyinroq qayta urinib ko‘ring.");
+      return;
+    }
+    catalog=result.data;
+    if(!catalog.length){setStatus("Hozircha faol fanlar katalogi bo‘sh.");return;}
+    const categories=[...new Map(catalog.map(row=>[row.category_slug,{slug:row.category_slug,label:localeLabel(row,"category"),sort:row.category_sort_order}])).values()]
+      .sort((a,b)=>a.sort-b.sort);
+    categories.forEach(item=>{const option=document.createElement("option");option.value=item.slug;option.textContent=item.label;category.append(option);});
+    status.hidden=true;controls.hidden=false;render();
+    window.IDEALAB_TEACHER_CATALOG_READY=true;
+    window.IDEALAB_TEACHER_SELECT_SUBJECTS=slugs=>{
+      selected.clear();
+      (Array.isArray(slugs)?slugs:[]).forEach(slug=>{const row=catalog.find(item=>item.subject_slug===slug);if(row&&selected.size<20)selected.set(slug,row);});
+      render();
+    };
+    window.dispatchEvent(new Event("idea:teacher-catalog-ready"));
+  }
+  search.addEventListener("input",render);
+  category.addEventListener("change",render);
+  init();
+})();
+</script>
+
+<script>
+"use strict";
+(()=>{
+  const options=[
+    ["uz","O‘zbek tili"],["ru","Rus tili"],["en","Ingliz tili"],["tr","Turk tili"],
+    ["ar","Arab tili"],["zh","Xitoy tili"],["fr","Fransuz tili"],["de","Nemis tili"],
+    ["es","Ispan tili"],["ko","Koreys tili"],["ja","Yapon tili"],["it","Italyan tili"],
+    ["pt","Portugal tili"],["hi","Hind tili"],["fa","Fors tili"]
+  ];
+  const byId=id=>document.getElementById(id);
+  const search=byId("language-search"),list=byId("language-list");
+  const selectedBox=byId("selected-languages"),count=byId("language-count");
+  const selected=new Map();
+  function render(){
+    const term=search.value.trim().toLocaleLowerCase("uz");
+    const filtered=options.filter(item=>item[1].toLocaleLowerCase("uz").includes(term));
+    list.replaceChildren();
+    if(!filtered.length){
+      const empty=document.createElement("div");empty.className="empty";
+      empty.textContent="Bu nom bo‘yicha til topilmadi.";list.append(empty);
+    }else filtered.forEach(([code,label])=>{
+      const button=document.createElement("button");button.type="button";
+      button.className="language-choice";button.setAttribute("aria-pressed",String(selected.has(code)));
+      button.disabled=!selected.has(code)&&selected.size>=8;
+      const name=document.createElement("span");name.textContent=label;
+      const mark=document.createElement("span");mark.setAttribute("aria-hidden","true");
+      mark.textContent=selected.has(code)?"✓":"＋";button.append(name,mark);
+      button.addEventListener("click",()=>{
+        if(selected.has(code))selected.delete(code);
+        else if(selected.size<8)selected.set(code,label);
+        render();
+      });
+      list.append(button);
+    });
+    selectedBox.replaceChildren();
+    selected.forEach((label,code)=>{
+      const chip=document.createElement("span");chip.className="selected-chip";
+      const name=document.createElement("span");name.textContent=label;
+      const remove=document.createElement("button");remove.type="button";remove.className="remove-subject";
+      remove.textContent="×";remove.setAttribute("aria-label",label+" ni olib tashlash");
+      remove.addEventListener("click",()=>{selected.delete(code);render();});
+      chip.dataset.languageCode=code;chip.append(name,remove);selectedBox.append(chip);
+    });
+    count.textContent=selected.size+" / 8 ta til tanlandi";
+    window.IDEALAB_TEACHER_SELECT_LANGUAGES=codes=>{
+      selected.clear();
+      (Array.isArray(codes)?codes:[]).forEach(code=>{const item=options.find(option=>option[0]===code);if(item&&selected.size<8)selected.set(code,item[1]);});
+      render();
+    };
+  }
+  if(search&&list&&selectedBox&&count){search.addEventListener("input",render);render();}
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const root=document.getElementById("lesson-formats-panel");
+  if(!root)return;
+  const optionBox=root.querySelector("#lesson-format-options");
+  const settings=root.querySelector("#format-settings");
+  const count=root.querySelector("#format-count");
+  const definitions={
+    individual:{title:"Individual dars",note:"Individual dars bitta o‘quvchi uchun mo‘ljallangan.",durations:[30,45,60,90],delivery:["online","offline","hybrid"],capacity:null},
+    group:{title:"Guruhli dars",note:"Guruhdagi qatnashchilar soni belgilangan xavfsiz chegaralar ichida sozlanadi.",durations:[45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:2,max:30,initial:5}},
+    open:{title:"Ochiq dars",note:"Ochiq dars uchun qatnashchilar sig‘imini alohida belgilang.",durations:[30,45,60,90,120],delivery:["online","offline","hybrid"],capacity:{min:5,max:100,initial:20}}
+  };
+  const labels={online:"Onlayn",offline:"Oflayn",hybrid:"Onlayn va oflayn"};
+  const selected=new Map();
+  window.IDEALAB_TEACHER_GET_FORMATS=()=>Object.fromEntries(Array.from(selected.entries()).map(([key,value])=>[key,{...value}]));
+  window.IDEALAB_TEACHER_SET_FORMATS=values=>{
+    selected.clear();
+    Object.entries(values||{}).forEach(([key,value])=>{
+      const def=definitions[key];
+      if(!def||!value||!def.durations.includes(value.duration)||!["online","offline","hybrid"].includes(value.delivery))return;
+      if(def.capacity ? !Number.isInteger(value.capacity)||value.capacity<def.capacity.min||value.capacity>def.capacity.max : value.capacity!==null)return;
+      selected.set(key,{duration:value.duration,delivery:value.delivery,capacity:value.capacity});
+    });
+    optionBox.querySelectorAll("[data-format]").forEach(button=>{const active=selected.has(button.dataset.format);button.setAttribute("aria-pressed",String(active));button.querySelector(".format-check").textContent=active?"✓":"＋";});
+    render();
+  };
+  const makeSelect=(label,id,values,selectedValue)=>{
+    const wrap=document.createElement("div");wrap.className="format-field";
+    const title=document.createElement("label");title.htmlFor=id;title.textContent=label;
+    const select=document.createElement("select");select.id=id;
+    values.forEach(value=>{
+      const option=document.createElement("option");
+      option.value=String(value);option.textContent=typeof value==="number"?value+" daqiqa":labels[value];
+      select.append(option);
+    });
+    select.value=String(selectedValue);wrap.append(title,select);return {wrap,select};
+  };
+  function render(){
+    count.textContent=selected.size+" ta format tanlandi";
+    settings.replaceChildren();
+    if(!selected.size){const empty=document.createElement("div");empty.className="empty";empty.textContent="Boshlash uchun yuqoridan kamida bitta dars formatini tanlang.";settings.append(empty);return;}
+    selected.forEach((config,key)=>{
+      const def=definitions[key],panel=document.createElement("section");
+      panel.className="format-setting";panel.setAttribute("aria-labelledby","format-title-"+key);
+      const heading=document.createElement("h3");heading.id="format-title-"+key;heading.textContent=def.title;panel.append(heading);
+      const fields=document.createElement("div");fields.className="format-fields";
+      const duration=makeSelect("Dars davomiyligi","duration-"+key,def.durations,config.duration);
+      const delivery=makeSelect("O‘tkazish usuli","delivery-"+key,def.delivery,config.delivery);
+      fields.append(duration.wrap,delivery.wrap);
+      duration.select.addEventListener("change",()=>{config.duration=Number(duration.select.value);});
+      delivery.select.addEventListener("change",()=>{config.delivery=delivery.select.value;});
+      if(def.capacity){
+        const capacity=makeSelect(key==="group"?"Guruhdagi o‘quvchilar soni":"Ochiq dars sig‘imi","capacity-"+key,
+          Array.from({length:def.capacity.max-def.capacity.min+1},(_,i)=>i+def.capacity.min),config.capacity);
+        fields.append(capacity.wrap);
+        capacity.select.addEventListener("change",()=>{config.capacity=Number(capacity.select.value);});
+      }
+      const note=document.createElement("p");note.className="format-note";note.textContent=def.note;
+      panel.append(fields,note);settings.append(panel);
+    });
+  }
+  optionBox.querySelectorAll("[data-format]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const key=button.dataset.format;
+      if(selected.has(key))selected.delete(key);
+      else{
+        const def=definitions[key];
+        selected.set(key,{duration:def.durations[0],delivery:"online",capacity:def.capacity?def.capacity.initial:null});
+      }
+      optionBox.querySelectorAll("[data-format]").forEach(item=>{
+        const active=selected.has(item.dataset.format);
+        item.setAttribute("aria-pressed",String(active));
+        item.querySelector(".format-check").textContent=active?"✓":"＋";
+      });
+      render();
+    });
+  });
+  render();
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const days=[
+    ["mon","Dushanba"],["tue","Seshanba"],["wed","Chorshanba"],
+    ["thu","Payshanba"],["fri","Juma"],["sat","Shanba"],["sun","Yakshanba"]
+  ];
+  const root=document.getElementById("availability-days");
+  const summary=document.getElementById("availability-summary");
+  const status=document.getElementById("availability-status");
+  if(!root||!summary||!status)return;
+  const schedule=new Map(days.map(([key])=>[key,[]]));
+  let nextId=1;
+  window.IDEALAB_TEACHER_GET_AVAILABILITY=()=>Object.fromEntries(days.map(([key])=>[key,schedule.get(key).map(({start,end})=>({start,end}))]));
+  window.IDEALAB_TEACHER_SET_AVAILABILITY=values=>{days.forEach(([key])=>schedule.set(key,Array.isArray(values?.[key])?values[key].map(slot=>({id:nextId++,start:slot.start,end:slot.end})):[]));render();};
+  const toMinutes=value=>{
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))return null;
+    const [hour,minute]=value.split(":").map(Number);return hour*60+minute;
+  };
+  function validate(dayKey,slot){
+    const start=toMinutes(slot.start),end=toMinutes(slot.end);
+    if(start===null||end===null)return {ok:false,message:"Boshlanish va tugash vaqtini kiriting."};
+    if(end<=start)return {ok:false,message:"Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak."};
+    const overlap=schedule.get(dayKey).some(other=>other.id!==slot.id&&
+      toMinutes(other.start)!==null&&toMinutes(other.end)!==null&&
+      start<toMinutes(other.end)&&end>toMinutes(other.start));
+    if(overlap)return {ok:false,message:"Bu vaqt boshqa oraliq bilan ustma-ust tushmoqda."};
+    return {ok:true,message:"Vaqt oralig‘i to‘g‘ri."};
+  }
+  function render(){
+    root.replaceChildren();
+    days.forEach(([key,label])=>{
+      const slots=schedule.get(key);
+      const card=document.createElement("section");card.className="availability-day";
+      const head=document.createElement("div");head.className="availability-day-head";
+      const title=document.createElement("h3");title.textContent=label;
+      const add=document.createElement("button");add.type="button";add.textContent=slots.length?"＋ Vaqt qo‘shish":"＋ Bo‘sh vaqt belgilash";
+      add.disabled=slots.length>=6||slots.some(slot=>!validate(key,slot).ok);
+      add.addEventListener("click",()=>{
+        if(slots.length>=6)return;
+        if(slots.some(slot=>!validate(key,slot).ok)){
+          status.textContent="Yangi vaqt qo‘shishdan oldin mavjud oraliqlarni to‘liq va to‘g‘ri kiriting.";return;
+        }
+        slots.push({id:nextId++,start:"",end:""});render();
+      });
+      head.append(title,add);card.append(head);
+      const slotList=document.createElement("div");slotList.className="availability-slots";
+      if(!slots.length){const empty=document.createElement("p");empty.className="availability-empty";empty.textContent="Bu kun uchun vaqt belgilanmagan.";slotList.append(empty);}
+      slots.forEach(slot=>{
+        const row=document.createElement("div");row.className="availability-slot";
+        const startWrap=document.createElement("div"),endWrap=document.createElement("div");
+        const startId="availability-"+key+"-"+slot.id+"-start",endId="availability-"+key+"-"+slot.id+"-end";
+        const startLabel=document.createElement("label");startLabel.htmlFor=startId;startLabel.textContent="Boshlanishi";
+        const endLabel=document.createElement("label");endLabel.htmlFor=endId;endLabel.textContent="Tugashi";
+        const start=document.createElement("input");start.type="time";start.id=startId;start.value=slot.start;start.required=true;start.setAttribute("aria-label",label+" boshlanish vaqti");
+        const end=document.createElement("input");end.type="time";end.id=endId;end.value=slot.end;end.required=true;end.setAttribute("aria-label",label+" tugash vaqti");
+        const remove=document.createElement("button");remove.type="button";remove.className="availability-remove";remove.textContent="Olib tashlash";
+        const update=()=>{
+          slot.start=start.value;slot.end=end.value;
+          const result=validate(key,slot);
+          start.setAttribute("aria-invalid",String(start.value!==""&&!result.ok));
+          end.setAttribute("aria-invalid",String(end.value!==""&&!result.ok));
+          status.textContent=result.message;
+          updateSummary();
+          add.disabled=slots.length>=6||slots.some(item=>!validate(key,item).ok);
+        };
+        start.addEventListener("change",update);end.addEventListener("change",update);
+        remove.addEventListener("click",()=>{schedule.set(key,slots.filter(item=>item.id!==slot.id));status.textContent=label+" uchun vaqt oralig‘i olib tashlandi.";render();});
+        startWrap.append(startLabel,start);endWrap.append(endLabel,end);row.append(startWrap,endWrap,remove);slotList.append(row);
+      });
+      card.append(slotList);root.append(card);
+    });
+    updateSummary();
+  }
+  function updateSummary(){
+    const validByDay=days.map(([key])=>schedule.get(key).filter(slot=>validate(key,slot).ok));
+    const daysCount=validByDay.filter(slots=>slots.length>0).length;
+    const slotsCount=validByDay.reduce((sum,slots)=>sum+slots.length,0);
+    summary.textContent=slotsCount?daysCount+" kun · "+slotsCount+" ta to‘g‘ri vaqt oralig‘i belgilandi":"Hozircha tasdiqlangan bo‘sh vaqt belgilanmagan";
+  }
+  render();
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const saveButton=document.getElementById("save-teacher-settings");
+  const status=document.getElementById("teacher-settings-status");
+  if(!saveButton||!status)return;
+  const waitForAuth=async()=>{
+    if(!window.IDEALAB_TEACHER_AUTH_READY&&!window.IDEALAB_TEACHER_AUTH_FAILED)
+      await new Promise(resolve=>window.addEventListener("idea:teacher-auth-ready",resolve,{once:true}));
+    return !window.IDEALAB_TEACHER_AUTH_FAILED;
+  };
+  const applySettings=value=>{
+    if(!value)return;
+    window.IDEALAB_TEACHER_SET_FORMATS?.(value.formats||{});
+    window.IDEALAB_TEACHER_SET_AVAILABILITY?.(value.weekly_availability||{});
+  };
+  async function load(){
+    if(!await waitForAuth())return;
+    if(!window.IDEALAB_DATA?.getEducationTeacherSettings){status.textContent="Dars sozlamalari server xizmati hali ulanmagan.";return;}
+    const result=await window.IDEALAB_DATA.getEducationTeacherSettings();
+    if(!result.ok){status.textContent=result.error?.message||"Dars sozlamalarini yuklab bo‘lmadi. Staging migratsiyasi hali qo‘llanmagan bo‘lishi mumkin.";return;}
+    if(result.data){applySettings(result.data);status.textContent="Saqlangan dars formatlari va haftalik jadval serverdan yuklandi.";}
+    else status.textContent="Hali saqlangan dars sozlamalari yo‘q. Tanlovlarni kiriting va saqlang.";
+  }
+  saveButton.addEventListener("click",async()=>{
+    if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
+    const formats=window.IDEALAB_TEACHER_GET_FORMATS?.()||{};
+    const weeklyAvailability=window.IDEALAB_TEACHER_GET_AVAILABILITY?.()||{};
+    saveButton.disabled=true;status.textContent="Dars sozlamalari serverga saqlanmoqda…";
+    try{
+      const result=await window.IDEALAB_DATA.saveEducationTeacherSettings({formats,weeklyAvailability});
+      if(!result.ok){status.textContent=result.error?.message||"Dars sozlamalari saqlanmadi. Staging migratsiyasi qo‘llanganini tekshiring.";return;}
+      applySettings(result.data);status.textContent="Dars formatlari va haftalik jadval serverga saqlandi.";
+    }catch(error){status.textContent="Saqlash vaqtida xatolik yuz berdi. Qayta urinib ko‘ring.";}
+    finally{saveButton.disabled=false;}
+  });
+  load();
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const byId=id=>document.getElementById(id);
+  const form=byId("teacher-lesson-form"),status=byId("teacher-lesson-status"),list=byId("teacher-lesson-list");
+  const subject=byId("teacher-lesson-subject"),format=byId("teacher-lesson-format"),duration=byId("teacher-lesson-duration");
+  const capacityWrap=byId("teacher-lesson-capacity-wrap"),capacity=byId("teacher-lesson-capacity");
+  if(!form||!status||!list)return;
+  const days={individual:[30,45,60,90],group:[45,60,90,120],open:[30,45,60,90,120]};
+  const waitForAuth=async()=>{
+    if(!window.IDEALAB_TEACHER_AUTH_READY&&!window.IDEALAB_TEACHER_AUTH_FAILED)
+      await new Promise(resolve=>window.addEventListener("idea:teacher-auth-ready",resolve,{once:true}));
+    return !window.IDEALAB_TEACHER_AUTH_FAILED;
+  };
+  const addOption=(select,value,label)=>{const option=document.createElement("option");option.value=String(value);option.textContent=label;select.append(option);};
+  function renderDurations(selected){
+    duration.replaceChildren();
+    days[format.value].forEach(value=>addOption(duration,value,value+" daqiqa"));
+    if(selected&&days[format.value].includes(Number(selected)))duration.value=String(selected);
+    capacityWrap.hidden=format.value==="individual";
+    capacity.required=format.value!=="individual";
+    capacity.min=format.value==="open"?"5":"2";
+    capacity.max=format.value==="open"?"100":"30";
+    if(format.value==="open"&&Number(capacity.value)<5)capacity.value="20";
+    if(format.value==="group"&&Number(capacity.value)>30)capacity.value="5";
+  }
+  format.addEventListener("change",()=>renderDurations());
+  renderDurations();
+  const moderationPanel=byId("teacher-moderation-panel");
+  const moderationStatus=byId("teacher-moderation-status");
+  const moderationList=byId("teacher-moderation-list");
+  const moderationNav=byId("teacherModerationNav");
+  const editableStatuses=new Set(["draft","needs_changes"]);
+  const statusLabels={draft:"Qoralama",submitted:"Tekshiruvda",needs_changes:"Tahrir talab qilinadi",published:"Tasdiqlangan",archived:"Arxivlangan"};
+  function card(lesson){
+    const panel=document.createElement("article");panel.className="content-card";
+    const head=document.createElement("div");head.className="card-head";
+    const title=document.createElement("h2");title.textContent=lesson.title;
+    const tag=document.createElement("span");tag.className="tag";tag.textContent=statusLabels[lesson.status]||"Holati noma’lum";
+    head.append(title,tag);
+    const info=document.createElement("p");info.className="subject-hint";
+    info.textContent=[lesson.subject_slug,lesson.format,lesson.delivery,lesson.duration_minutes+" daqiqa",lesson.capacity===null?"Individual":lesson.capacity+" kishi"].join(" · ");
+    const summary=document.createElement("p");summary.textContent=lesson.summary;
+    panel.append(head,info,summary);
+    if(lesson.status==="needs_changes"&&lesson.moderation_note){
+      const note=document.createElement("p");note.className="notice";note.textContent="Moderator izohi: "+lesson.moderation_note;panel.append(note);
+    }
+    if(editableStatuses.has(lesson.status)){
+      const actions=document.createElement("div");actions.className="profile-actions";
+      const edit=document.createElement("button");edit.type="button";edit.className="profile-primary";edit.textContent="Tahrirlash";
+      edit.addEventListener("click",()=>{
+        byId("teacher-lesson-id").value=lesson.id;
+        byId("teacher-lesson-title").value=lesson.title;
+        subject.value=lesson.subject_slug;
+        byId("teacher-lesson-level").value=lesson.level;
+        byId("teacher-lesson-summary").value=lesson.summary;
+        byId("teacher-lesson-description").value=lesson.description;
+        format.value=lesson.format;renderDurations(lesson.duration_minutes);
+        byId("teacher-lesson-delivery").value=lesson.delivery;
+        if(lesson.capacity!==null)capacity.value=String(lesson.capacity);
+        byId("teacher-lesson-save").textContent="O‘zgarishlarni saqlash";
+        status.textContent="Dars tahrirlash uchun ochildi.";
+        form.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="Tekshiruvga yuborish";
+      submit.addEventListener("click",async()=>{
+        submit.disabled=true;status.textContent="Dars moderator tekshiruviga yuborilmoqda…";
+        try{
+          const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
+          status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
+        }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
+        finally{submit.disabled=false;}
+      });
+      const archive=document.createElement("button");archive.type="button";archive.className="profile-primary";archive.textContent="Arxivlash";
+      archive.addEventListener("click",async()=>{
+        archive.disabled=true;status.textContent="Dars arxivlanmoqda…";
+        try{
+          const result=await window.IDEALAB_DATA.archiveEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars arxivlanmadi.";return;}
+          status.textContent="Dars arxivlandi.";await loadLessons();
+        }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
+        finally{archive.disabled=false;}
+      });
+      actions.append(edit,submit,archive);panel.append(actions);
+    }else if(lesson.status==="submitted"){
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tekshiruvida. Istasangiz, tekshiruvdan oldin arizani qaytarib olib tahrirlashingiz mumkin.";panel.append(note);
+      const actions=document.createElement("div");actions.className="profile-actions";
+      const withdraw=document.createElement("button");withdraw.type="button";withdraw.className="profile-primary";withdraw.textContent="Tekshiruvdan qaytarib olish";
+      withdraw.addEventListener("click",async()=>{
+        if(!window.confirm("Darsni tekshiruvdan qaytarib, qoralamaga o‘tkazmoqchimisiz?"))return;
+        withdraw.disabled=true;status.textContent="Dars tekshiruvdan qaytarilmoqda…";
+        try{
+          const result=await window.IDEALAB_DATA.withdrawEducationTeacherLesson(lesson.id);
+          if(!result.ok){status.textContent=result.error?.message||"Dars qaytarilmadi.";return;}
+          status.textContent="Dars qoralamaga qaytarildi. Endi uni tahrirlab qayta yuborishingiz mumkin.";
+          await loadLessons();await loadModeratorQueue();
+        }catch(_){status.textContent="Tarmoq xatosi. Holatni yangilab qayta urinib ko‘ring.";}
+        finally{withdraw.disabled=false;}
+      });
+      actions.append(withdraw);panel.append(actions);
+    }else if(lesson.status==="published"){
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tomonidan tasdiqlangan. Ommaviy katalogda faqat o‘qituvchi profilingiz ham tasdiqlanib, nashr qilingan bo‘lsa ko‘rinadi.";panel.append(note);
+    }
+    return panel;
+  }
+  function moderationCard(lesson){
+    const panel=document.createElement("article");panel.className="content-card";
+    const title=document.createElement("h3");title.textContent=lesson.title;
+    const meta=document.createElement("p");meta.className="subject-hint";
+    meta.textContent=[lesson.subject_slug,lesson.lesson_format,lesson.delivery,lesson.duration_minutes+" daqiqa",lesson.capacity===null?"Individual":lesson.capacity+" kishi","O‘qituvchi ID: "+lesson.teacher_user_id].join(" · ");
+    const summary=document.createElement("p");summary.textContent=lesson.summary;
+    const description=document.createElement("p");description.textContent=lesson.description;
+    const noteWrap=document.createElement("div");noteWrap.className="profile-field";
+    const label=document.createElement("label");label.textContent="Qayta ishlash izohi (rad etishda majburiy)";
+    const note=document.createElement("textarea");note.rows=3;note.minLength=5;note.maxLength=1000;note.placeholder="Nimalarni to‘g‘rilash kerak?";
+    noteWrap.append(label,note);
+    const actions=document.createElement("div");actions.className="profile-actions";
+    const approve=document.createElement("button");approve.type="button";approve.className="profile-primary";approve.textContent="Tasdiqlash";
+    const revise=document.createElement("button");revise.type="button";revise.className="profile-primary";revise.textContent="Tuzatishga qaytarish";
+    const decide=async(approved)=>{
+      if(!approved&&note.value.trim().length<5){moderationStatus.textContent="Qaytarish izohi kamida 5 belgidan iborat bo‘lishi kerak.";note.focus();return;}
+      approve.disabled=true;revise.disabled=true;moderationStatus.textContent="Moderator qarori saqlanmoqda…";
+      try{
+        const result=await window.IDEALAB_DATA.reviewEducationTeacherLesson({lessonId:lesson.lesson_id,approve:approved,note:note.value});
+        if(!result.ok){moderationStatus.textContent=result.error?.message||"Moderator qarori saqlanmadi.";return;}
+        moderationStatus.textContent=approved?"Dars tasdiqlandi.":"Dars o‘qituvchiga tuzatish uchun qaytarildi.";
+        await loadModeratorQueue();
+      }catch(_){moderationStatus.textContent="Tarmoq xatosi. Tekshiruv navbatini yangilab qayta urinib ko‘ring.";}
+      finally{approve.disabled=false;revise.disabled=false;}
+    };
+    approve.addEventListener("click",()=>decide(true));
+    revise.addEventListener("click",()=>decide(false));
+    actions.append(approve,revise);
+    panel.append(title,meta,summary,description,noteWrap,actions);
+    return panel;
+  }
+  let subjectsReady=false;
+  async function loadSubjects(){
+    const [catalogResult,profileResult]=await Promise.all([
+      window.IDEALAB_DATA.listEducationSubjectCatalog(),window.IDEALAB_DATA.getEducationTeacherProfile()
+    ]);
+    if(!catalogResult.ok||!profileResult.ok||!profileResult.data){status.textContent="Dars yaratish uchun avval o‘qituvchi profilini va kamida bitta fanni saqlang.";return false;}
+    const selected=new Set(profileResult.data.subjects||[]);
+    subject.replaceChildren();
+    catalogResult.data.filter(row=>selected.has(row.subject_slug)).forEach(row=>{
+      addOption(subject,row.subject_slug,row.subject_name_uz||row.subject_name_en||row.subject_slug);
+    });
+    subjectsReady=subject.options.length>0;
+    if(!subjectsReady)status.textContent="Profilingizda faol fan tanlanmagan. Avval profil bo‘limida fan tanlang.";
+    return subjectsReady;
+  }
+  async function loadLessons(){
+    try{
+      const result=await window.IDEALAB_DATA.getEducationTeacherLessons();
+      if(!result.ok){list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=result.error?.message||"Darslarni yuklab bo‘lmadi. Qayta urinib ko‘ring.";list.append(empty);return;}
+      list.replaceChildren();
+      if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha darslar yo‘q. Birinchi darsingizni yarating.";list.append(empty);return;}
+      result.data.forEach(lesson=>list.append(card(lesson)));
+    }catch(_){
+      list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent="Tarmoq xatosi: darslar yuklanmadi. Sahifani yangilab qayta urinib ko‘ring.";list.append(empty);
+    }
+  }
+  async function loadModeratorQueue(){
+    if(!moderationPanel||!moderationStatus||!moderationList)return;
+    try{
+      const access=await window.IDEALAB_DATA.isEducationModerator();
+      if(!access.ok||access.data!==true){moderationPanel.hidden=true;if(moderationNav)moderationNav.hidden=true;return;}
+      moderationPanel.hidden=false;if(moderationNav)moderationNav.hidden=false;
+      const result=await window.IDEALAB_DATA.listPendingEducationTeacherLessons();
+      if(!result.ok){moderationStatus.textContent=result.error?.message||"Tekshiruv navbatini yuklab bo‘lmadi. Qayta urinib ko‘ring.";return;}
+      moderationList.replaceChildren();
+      if(!result.data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Hozircha tekshiruvga yuborilgan dars yo‘q.";moderationList.append(empty);}
+      else result.data.forEach(lesson=>moderationList.append(moderationCard(lesson)));
+      moderationStatus.textContent=result.data.length+" ta dars moderator tekshiruvida.";
+    }catch(_){moderationStatus.textContent="Tarmoq xatosi: tekshiruv navbati yuklanmadi. Sahifani yangilab qayta urinib ko‘ring.";}
+  }
+  async function loadLessonsAndSubjects(){
+    if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
+    subjectsReady=await loadSubjects();
+    await Promise.all([loadLessons(),loadModeratorQueue()]);
+    if(subjectsReady)status.textContent="Darslaringiz serverdan yuklandi. Qoralama yaratish yoki tekshiruvga yuborish mumkin.";
+  }
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!subjectsReady){status.textContent="Avval o‘qituvchi profilingizni saqlang va fan tanlang.";return;}
+    const title=byId("teacher-lesson-title").value.trim();
+    const summary=byId("teacher-lesson-summary").value.trim();
+    const description=byId("teacher-lesson-description").value.trim();
+    const kind=format.value,mins=Number(duration.value);
+    const cap=kind==="individual"?null:Number(capacity.value);
+    if(title.length<5||title.length>120||summary.length<10||summary.length>240||description.length<30||description.length>4000){
+      status.textContent="Nom 5–120, qisqa mazmun 10–240, batafsil tavsif 30–4000 belgi bo‘lishi kerak.";return;
+    }
+    if(kind==="individual"?![30,45,60,90].includes(mins):kind==="group"?(![45,60,90,120].includes(mins)||!Number.isInteger(cap)||cap<2||cap>30):(![30,45,60,90,120].includes(mins)||!Number.isInteger(cap)||cap<5||cap>100)){
+      status.textContent="Dars davomiyligi yoki qatnashchilar soni tanlangan formatga mos emas.";return;
+    }
+    const button=byId("teacher-lesson-save");button.disabled=true;status.textContent="Dars qoralamasi serverga saqlanmoqda…";
+    try{
+      const result=await window.IDEALAB_DATA.saveEducationTeacherLesson({
+        lessonId:byId("teacher-lesson-id").value||null,title,subjectSlug:subject.value,summary,description,
+        level:byId("teacher-lesson-level").value,format:kind,delivery:byId("teacher-lesson-delivery").value,
+        durationMinutes:mins,capacity:cap
+      });
+      if(!result.ok){status.textContent=result.error?.message||"Dars qoralamasi saqlanmadi.";return;}
+      form.reset();byId("teacher-lesson-id").value="";renderDurations();
+      button.textContent="Qoralamani saqlash";
+      status.textContent="Dars qoralamasi saqlandi.";await loadLessons();
+    }catch(_){status.textContent="Saqlash vaqtida xatolik yuz berdi. Qayta urinib ko‘ring.";}
+    finally{button.disabled=false;}
+  });
+  loadLessonsAndSubjects();
+})();
+</script>
+<script>
+"use strict";
+(()=>{
+  const form=document.getElementById("teacher-profile-review-form");
+  const preview=document.getElementById("teacher-profile-preview");
+  const publicBox=document.getElementById("teacher-public-preview");
+  const privateBox=document.getElementById("teacher-private-preview");
+  const status=document.getElementById("profile-form-status");
+  if(!form||!preview||!publicBox||!privateBox||!status)return;
+  const fields={
+    name:form.elements.display_name,bio:form.elements.bio,experience:form.elements.experience_years,
+    method:form.elements.teaching_method,qualifications:form.elements.qualifications
+  };
+  const clean=value=>String(value||"").trim();
+  function addPair(target,label,value){
+    const dt=document.createElement("dt");dt.textContent=label;
+    const dd=document.createElement("dd");dd.textContent=value||"Kiritilmagan";target.append(dt,dd);
+  }
+  function selectedValues(id,attribute){
+    const box=document.getElementById(id);
+    return box?Array.from(box.children).map(node=>node.dataset[attribute]).filter(Boolean):[];
+  }
+  function selectedLabels(id){
+    const box=document.getElementById(id);
+    return box?Array.from(box.children).map(node=>node.textContent.replace(/[×✕＋]/g,"").trim()).filter(Boolean):[];
+  }
+  function showValidation(message,field){
+    status.textContent=message;
+    if(field){field.focus();field.setAttribute("aria-invalid","true");}
+  }
+  async function loadProfile(){
+    if(!window.IDEALAB_DATA||typeof window.IDEALAB_DATA.getEducationTeacherProfile!=="function"){
+      status.textContent="Profil server xizmatiga ulanmagan. Sahifani yangilang yoki keyinroq urinib ko‘ring.";return;
+    }
+    if(!window.IDEALAB_TEACHER_AUTH_READY&&!window.IDEALAB_TEACHER_AUTH_FAILED){
+      await new Promise(resolve=>window.addEventListener("idea:teacher-auth-ready",resolve,{once:true}));
+    }
+    if(window.IDEALAB_TEACHER_AUTH_FAILED)return;
+    const result=await window.IDEALAB_DATA.getEducationTeacherProfile();
+    if(!result.ok){status.textContent=result.error?.message||"Profilni serverdan yuklab bo‘lmadi.";return;}
+    const profile=result.data;
+    if(!profile){status.textContent="Hozircha saqlangan profil yo‘q. Ma’lumotlarni kiriting va saqlang.";return;}
+    fields.name.value=profile.display_name||"";fields.bio.value=profile.bio||"";
+    fields.experience.value=String(profile.experience_years??0);
+    fields.method.value=profile.teaching_method||"";fields.qualifications.value=profile.qualifications||"";
+    if(window.IDEALAB_TEACHER_CATALOG_READY){
+      window.IDEALAB_TEACHER_SELECT_SUBJECTS?.(profile.subjects||[]);
+    }else{
+      status.textContent="Profil serverdan yuklandi, ammo fanlar katalogi hozircha ochilmadi. Fanlar katalogi tiklangach tanlovni qayta belgilang.";
+    }
+    const languages=(profile.languages||"").split(",").map(x=>x.trim()).filter(Boolean);
+    window.IDEALAB_TEACHER_SELECT_LANGUAGES?.(languages);
+    if(window.IDEALAB_TEACHER_CATALOG_READY)status.textContent="Saqlangan profil serverdan yuklandi. O‘zgartirib qayta saqlashingiz mumkin.";
+  }
+  Object.values(fields).forEach(field=>field.addEventListener("input",()=>field.removeAttribute("aria-invalid")));
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const name=clean(fields.name.value),bio=clean(fields.bio.value),experience=fields.experience.value;
+    const method=clean(fields.method.value),qualifications=clean(fields.qualifications.value);
+    if(name.length<2||name.length>100)return showValidation("Ism va familiya 2–100 belgi bo‘lishi kerak.",fields.name);
+    if(experience===""||!Number.isInteger(Number(experience))||Number(experience)<0||Number(experience)>60)
+      return showValidation("Tajriba 0–60 oralig‘idagi butun son bo‘lishi kerak.",fields.experience);
+    if(method.length<2||method.length>300)return showValidation("O‘qitish uslubi 2–300 belgi bo‘lishi kerak.",fields.method);
+    if(bio.length>600)return showValidation("Tanishtiruv 600 belgidan oshmasligi kerak.",fields.bio);
+    if(qualifications.length<2||qualifications.length>1500)return showValidation("Malaka va ta’lim ma’lumoti 2–1 500 belgi bo‘lishi kerak.",fields.qualifications);
+    const subjects=selectedValues("selected-subjects","subjectSlug");
+    if(!subjects.length){status.textContent="Avval kamida bitta fan tanlang. Fanlar bo‘limiga qayting.";document.getElementById("subjectsNav")?.focus();return;}
+    const languages=selectedValues("selected-languages","languageCode");
+    if(languages.length>8){status.textContent="Ko‘pi bilan 8 ta til tanlang.";document.getElementById("languagesNav")?.focus();return;}
+    const formatKeys=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]")).map(button=>button.dataset.format);
+    const publicFormats=formatKeys.filter(key=>key==="individual"||key==="group");
+    if(!publicFormats.length){status.textContent="Ko‘rib chiqish uchun individual yoki guruhli dars formatidan kamida bittasini tanlang.";document.getElementById("lessonFormatsNav")?.focus();return;}
+    const saveButton=form.querySelector('button[type="submit"]');
+    saveButton.disabled=true;
+    status.textContent="Profil serverga xavfsiz saqlanmoqda…";
+    try{
+      const saved=await window.IDEALAB_DATA.saveEducationTeacherProfile({
+        displayName:name,subjects,experienceYears:Number(experience),teachingMethod:method,
+        qualifications,bio,languages:languages.join(", ")
+      });
+      if(!saved.ok){status.textContent=saved.error?.message||"Profil saqlanmadi. Kiritilgan ma’lumotlarni tekshiring.";return;}
+      const publicLessonFormat=publicFormats.length===2?"both":publicFormats[0];
+      publicBox.replaceChildren();privateBox.replaceChildren();
+      addPair(publicBox,"Ism va familiya",name);addPair(publicBox,"Tanishtiruv",bio);
+      addPair(publicBox,"O‘qitiladigan fanlar",selectedLabels("selected-subjects").join(", "));
+      addPair(publicBox,"Muloqot tillari",selectedLabels("selected-languages").join(", "));
+      addPair(publicBox,"Tajriba",Number(experience)+" yil");
+      addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
+      addPair(privateBox,"O‘qitish uslubi (maxfiy)",method);
+      addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications);
+      addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
+      addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
+      preview.hidden=false;
+      status.textContent="Profil serverga saqlandi. Bu moderator tasdig‘i yoki ommaviy e’lon emas.";
+      preview.scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(error){
+      status.textContent="Profilni saqlashda tarmoq yoki server xatosi yuz berdi. Aloqani tekshirib, qayta urinib ko‘ring.";
+    }finally{
+      saveButton.disabled=false;
+    }
+  });
+  loadProfile();
+})();
+</script>
+<script src="assets/education-teacher-free-trials.js" defer></script>
+<script src="assets/education-local-time.js" defer></script>
+<script src="assets/education-messaging.js" defer></script>
+<script src="assets/education-message-notifications.js" defer></script>
+<script src="assets/education-teacher-lesson-requests.js" defer></script>
+<script src="assets/education-teacher-intro-video.js" defer></script>
+<script src="assets/education-teacher-intro-moderation.js" defer></script>
+<script src="assets/education-teacher-public-profile.js" defer></script>
+<script src="assets/education-teacher-profile-moderation.js" defer></script>
+<script src="assets/idea-shell.js" defer></script>
+</body>
+</html>
