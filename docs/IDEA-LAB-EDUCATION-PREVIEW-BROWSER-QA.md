@@ -19,8 +19,9 @@ This preflight applies to staging only. Do not apply these migrations to product
 
 ## Before testing
 
-- [ ] Confirm the Preview deployment commit SHA matches the branch head. Latest verified preview for the tested code commit: `e6abb9c9e3e5c3ba48713bd4a4297588093b6f88` at `https://idea-lab-preview-15mttvh7v-msodiq01.vercel.app` (recheck SHA after any later commit).
-- [ ] Confirm the Preview environment points only to the staging Supabase project.
+- [ ] Confirm the Preview deployment commit SHA matches the branch head. Latest verified Preview at this runbook revision: `4382568c066565105ea07a7af5d35169a8caf79a` at `https://idea-lab-preview-qco4he6kj-msodiq01.vercel.app` (recheck SHA after any later commit).
+- [ ] Confirm the Preview host matches the staging-only selector in `assets/idea-config.js`. The static frontend selects the staging Supabase URL and publishable key when the hostname matches `idea-lab-preview-*.vercel.app`; it does not read `.env.example` or Vercel project environment variables. Confirm the project ID is `qyvoukgucxazdqxndptg` without exposing or copying any secret key. Do not use a generic Vercel domain or production host for staging QA.
+- [ ] Confirm the deployment's SSO access is available to the authorized QA testers before starting browser checks.
 - [ ] Use two separate test accounts: one teacher and one learner.
 - [ ] Confirm a moderator account has been explicitly assigned and has the intended moderator role before testing moderation. Staging currently has no moderator assignment; do not grant roles as part of QA without separate authorization. If no moderator is assigned, test the pending/private behavior and mark approval/rejection steps Blocked.
 - [ ] Do not enter real payment details, request real withdrawals, or create real-money transactions.
