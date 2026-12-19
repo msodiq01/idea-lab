@@ -216,7 +216,8 @@
           <div class="gate-field full"><button class="btn primary" id="createEducationSession" type="submit">Mashg‘ulot qoralamasini saqlash</button><p id="teacherSessionsMessage" class="gate-message" role="status"></p></div>
         </form>
       </div>
-      <h3>Rejalashtirilgan mashg‘ulotlar</h3>
+      <h3>Mashg‘ulotlarim va darslar tarixi</h3>
+      <p class="notice">Ochiq, bekor qilingan va yakunlangan darslaringiz shu ro‘yxatda saqlanadi.</p>
       <div id="teacherSessionsList" class="cards"><div class="edu-empty">Mashg‘ulotlar yuklanmoqda…</div></div>
     </section>
     <section class="wrap edu-workspace-section" id="ustoz-oquvchilar" data-teacher-section hidden data-education-page="teacher-students">
@@ -266,7 +267,8 @@
     </section>
     <section class="wrap edu-workspace-section" id="xabarlar" data-education-page="messages">
       <div class="section-head"><div><div class="eyebrow">TA’LIM ALOQASI</div><h2>Xabarlar va bildirishnomalar</h2><p>Darslar, jadval o‘zgarishlari va ta’limga oid muhim xabarlar.</p></div></div>
-      <div class="edu-empty">Hozircha yangi xabarlar yo‘q. Xabar almashish moduli xavfsiz ruxsatlar va moderatsiya bilan alohida ulanadi.</div>
+      <p id="educationNotificationsCount" class="open-session-count" aria-live="polite">Bildirishnomalar yuklanmoqda…</p>
+      <div id="educationNotificationsList" class="cards" aria-live="polite"><div class="edu-empty">Bildirishnomalar yuklanmoqda…</div></div>
     </section>
     <section class="wrap" id="rollar" data-education-page="home">
       <div class="section-head"><div><div class="eyebrow">BIR PLATFORMADA IKKI TOMON</div><h2>Bugun o‘rganing, ertaga o‘rgating</h2><p>Har bir foydalanuvchi ham o‘quvchi, ham ta’lim yaratuvchisi bo‘lishi mumkin.</p></div></div>
@@ -573,6 +575,7 @@
   <script src="assets/education-sessions.js" defer></script>
   <script src="assets/education-live-classroom.js" defer></script>
   <script src="assets/education-live-chat.js" defer></script>
+  <script src="assets/education-notifications.js" defer></script>
   <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
