@@ -65,6 +65,7 @@ begin
     'status', v_session.status,
     'live_started_at', v_session.live_started_at,
     'live_ended_at', v_session.live_ended_at,
+    'teacher_verified', idea_private.education_teacher_is_public(v_session.teacher_user_id),
     'actor_role', case when v_session.teacher_user_id = v_user then 'teacher' else 'student' end
   );
 end;
@@ -99,6 +100,9 @@ begin
   end if;
   if v_session.status <> 'scheduled' or v_session.live_ended_at is not null then
     raise exception using errcode = '55000', message = 'This lesson room is no longer available';
+  end if;
+  if not idea_private.education_teacher_is_public(v_user) then
+    raise exception using errcode = '42501', message = 'Teacher verification is no longer active';
   end if;
   if v_now < v_session.starts_at - interval '15 minutes'
      or v_now > v_session.ends_at + interval '15 minutes' then
