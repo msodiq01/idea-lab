@@ -270,6 +270,9 @@
       attemptRoom.on(RoomEvent.Disconnected, () => {
         if (room !== attemptRoom || attempt !== joinGeneration) return;
         room = null;
+        window.dispatchEvent(new CustomEvent("idea:classroom-disconnected", { detail: { sessionId: activeSessionId } }));
+        activeSessionId = null;
+        activeRole = null;
         clearClassroomMedia();
         status("Sinfxonadan uzildingiz. Qayta kirish uchun darsni qayta oching.", true);
         try { attemptRoom.removeAllListeners(); } catch (_) {}
