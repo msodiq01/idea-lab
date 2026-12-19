@@ -8,6 +8,7 @@ const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 
 const migration = read("supabase/migrations/20261219193000_idea_lab_education_livekit_existing_sessions.sql");
 const gateway = read("supabase/functions/education-livekit-token/index.ts");
+const supabaseConfig = read("supabase/config.toml");
 const classroom = read("assets/education-live-classroom.js");
 const chat = read("assets/education-live-chat.js");
 const teacherPage = read("teacher-cabinet.html");
@@ -39,7 +40,7 @@ test("LiveKit gateway verifies the user, the existing session, timing, teacher v
   assert.match(gateway, /teacher_verified !== true/);
   assert.match(gateway, /live_started_at/);
   assert.match(gateway, /canPublish: role === "teacher"/);
-  assert.match(gateway, /verify_jwt/);
+  assert.match(supabaseConfig, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt = true/);
   assert.doesNotMatch(gateway, /SERVICE_ROLE|service_role/i);
 });
 
