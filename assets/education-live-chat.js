@@ -9,6 +9,7 @@
   let activeLoad = null;
   let lastMessageId = null;
   let lifecycle = 0;
+  let endedSessionId = null;
 
   function stop() {
     lifecycle += 1;
@@ -174,6 +175,9 @@
     if (!client || !detail?.sessionId || !["teacher", "student"].includes(detail.role)) return;
     sessionId = detail.sessionId;
     role = detail.role;
+    endedSessionId = null;
+    if ($("icChatInput")) $("icChatInput").disabled = false;
+    if ($("icChatForm")?.querySelector("button")) $("icChatForm").querySelector("button").disabled = false;
     ensurePanel();
     hint("Chat yuklanmoqda…");
     await loadMessages();
@@ -181,6 +185,23 @@
     pollHandle = window.setInterval(loadMessages, 5000);
   }
 
+  function markEnded(detail) {
+    if (!detail?.sessionId || detail.sessionId !== sessionId) return;
+    endedSessionId = detail.sessionId;
+    stop();
+    if ($("icChatInput")) $("icChatInput").disabled = true;
+    const send = $("icChatForm")?.querySelector("button");
+    if (send) send.disabled = true;
+    if ($("icChatList")) {
+      const notice = document.createElement("p");
+      notice.className = "ic-chat-hint";
+      notice.textContent = "Ustoz darsni yakunladi. Ushbu dars chati yopildi.";
+      $("icChatList").append(notice);
+      $("icChatList").scrollTop = $("icChatList").scrollHeight;
+    }
+    hint("Dars yakunlangan. Xabar yuborish yopildi.");
+  }
   window.addEventListener("idea:classroom-connected", (event) => { start(event.detail); });
+  window.addEventListener("idea:classroom-ended", (event) => markEnded(event.detail));
   window.addEventListener("idea:classroom-disconnected", stop);
 })();
