@@ -7,6 +7,7 @@
   let client = null;
   let userId = null;
   let requestVersion = 0;
+  let refreshTimer = null;
 
   function node(tag, className, value) {
     const el = document.createElement(tag);
@@ -90,6 +91,13 @@
     }
     userId = session.data.session.user.id;
     await load();
+    if (!refreshTimer) {
+      refreshTimer = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          load().catch(() => showEmpty("Bildirishnomalarni yangilashda xatolik yuz berdi."));
+        }
+      }, 15000);
+    }
   }
 
   document.addEventListener("idea:education-workspace-ready", init);
