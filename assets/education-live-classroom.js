@@ -187,6 +187,15 @@
     }
     joining = true;
     const attempt = ++joinGeneration;
+    // End the previous chat lifecycle before switching sessions, including when
+    // the next room fails to connect. This prevents stale chat polling/UI.
+    if (activeSessionId) {
+      window.dispatchEvent(new CustomEvent("idea:classroom-disconnected", {
+        detail: { sessionId: activeSessionId }
+      }));
+    }
+    activeSessionId = null;
+    activeRole = null;
     const previousRoom = room;
     room = null;
     if (previousRoom) {
