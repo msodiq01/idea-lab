@@ -46,7 +46,7 @@
     const count = $("educationNotificationsCount");
     if (count) count.textContent = unread ? unread + " ta o‘qilmagan xabar" : "Barcha xabarlar o‘qilgan";
     if (!rows.length) {
-      showEmpty("Hozircha bildirishnoma yo‘q. Dars jadvalida o‘zgarish bo‘lsa, xabar shu yerda ko‘rinadi.");
+      showEmpty("Hozircha bildirishnoma yo‘q. Darsga yozilish javobi yoki jadvaldagi o‘zgarishlar shu yerda ko‘rinadi.");
       return;
     }
     root.replaceChildren(...rows.map((row) => {
