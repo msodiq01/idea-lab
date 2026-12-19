@@ -8,8 +8,10 @@
   let pollHandle = null;
   let loading = false;
   let lastMessageId = null;
+  let lifecycle = 0;
 
   function stop() {
+    lifecycle += 1;
     if (pollHandle) window.clearInterval(pollHandle);
     pollHandle = null;
     sessionId = null;
@@ -151,6 +153,7 @@
 
   async function start(detail) {
     stop();
+    const currentLifecycle = lifecycle;
     const auth = window.IDEALAB_AUTH;
     client = auth?.getClient?.() || null;
     if (!client || !detail?.sessionId || !["teacher", "student"].includes(detail.role)) return;
@@ -159,6 +162,7 @@
     ensurePanel();
     hint("Chat yuklanmoqda…");
     await loadMessages();
+    if (currentLifecycle !== lifecycle || !sessionId) return;
     pollHandle = window.setInterval(loadMessages, 5000);
   }
 
