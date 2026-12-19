@@ -9,6 +9,7 @@
   let livekit = null;
   let joining = false;
   let joinGeneration = 0;
+  let lastSessionId = null;
 
   function ensureDialog() {
     if ($("ideaClassroomDialog")) return;
@@ -39,7 +40,7 @@
       <header class="ic-head"><div><h2 id="icTitle">Jonli sinfxona</h2><p id="icSubtitle">Xavfsiz ulanish tayyorlanmoqda…</p></div><button class="ic-close" id="icClose" type="button">Chiqish</button></header>
       <div class="ic-layout"><section class="ic-stage"><div class="ic-videos" id="icVideos"><div class="ic-tile"><span class="ic-avatar">◎</span><span class="ic-name">Ulanish kutilmoqda</span></div></div>
       <div class="ic-status" id="icStatus" role="status" aria-live="polite"></div><div class="ic-controls" id="icControls">
-        <button id="icMic" type="button" aria-pressed="false" hidden>Mikrofon</button><button id="icCamera" type="button" aria-pressed="false" hidden>Kamera</button><button id="icShare" type="button" aria-pressed="false" hidden>Ekranni ulashish</button>
+        <button id="icMic" type="button" aria-pressed="false" hidden>Mikrofon</button><button id="icCamera" type="button" aria-pressed="false" hidden>Kamera</button><button id="icShare" type="button" aria-pressed="false" hidden>Ekranni ulashish</button><button id="icReconnect" type="button" hidden>Qayta ulanish</button>
       </div></section><aside class="ic-side"><h3>Ishtirokchilar</h3><div id="icParticipants"></div><p style="font-size:10px;color:#8f9ab5;margin-top:14px">Dars davomida ustoz ko‘rsatmalariga amal qiling. Ushbu xona yozib olinmaydi.</p></aside></div>`;
     document.body.append(dialog);
     $("icClose").addEventListener("click", closeRoom);
@@ -47,6 +48,9 @@
     $("icMic").addEventListener("click", () => toggleTrack("mic"));
     $("icCamera").addEventListener("click", () => toggleTrack("camera"));
     $("icShare").addEventListener("click", () => toggleTrack("share"));
+    $("icReconnect").addEventListener("click", () => {
+      if (lastSessionId) openRoom(lastSessionId);
+    });
   }
 
   function status(text, error = false) {
@@ -170,6 +174,7 @@
     if (activeSessionId) window.dispatchEvent(new CustomEvent("idea:classroom-disconnected", { detail: { sessionId: activeSessionId } }));
     activeSessionId = null;
     activeRole = null;
+    lastSessionId = null;
     if ($("ideaClassroomDialog")?.open) $("ideaClassroomDialog").close();
     clearClassroomMedia();
     status("");
@@ -186,6 +191,8 @@
       return;
     }
     joining = true;
+    lastSessionId = sessionId;
+    if ($("icReconnect")) $("icReconnect").hidden = true;
     const attempt = ++joinGeneration;
     // End the previous chat lifecycle before switching sessions, including when
     // the next room fails to connect. This prevents stale chat polling/UI.
@@ -283,7 +290,8 @@
         activeSessionId = null;
         activeRole = null;
         clearClassroomMedia();
-        status("Sinfxonadan uzildingiz. Qayta kirish uchun darsni qayta oching.", true);
+        if ($("icReconnect")) $("icReconnect").hidden = false;
+        status("Sinfxona bilan aloqa uzildi. Darsga qayta ulanishga urinib ko‘ring.", true);
         try { attemptRoom.removeAllListeners(); } catch (_) {}
       });
       await attemptRoom.connect(data.url, data.token);
@@ -294,6 +302,7 @@
         return;
       }
       refreshParticipants();
+      if ($("icReconnect")) $("icReconnect").hidden = true;
       window.dispatchEvent(new CustomEvent("idea:classroom-connected", { detail: { sessionId, role: activeRole } }));
       if (activeRole === "teacher") {
         $("icMic").hidden = false; $("icCamera").hidden = false; $("icShare").hidden = false;
@@ -310,6 +319,7 @@
           try { attemptRoom.removeAllListeners(); } catch (_) {}
         }
         clearClassroomMedia();
+        if ($("icReconnect")) $("icReconnect").hidden = false;
       }
     } finally {
       if (attempt === joinGeneration) joining = false;
