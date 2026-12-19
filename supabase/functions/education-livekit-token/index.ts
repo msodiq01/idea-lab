@@ -14,10 +14,11 @@ function isAllowedOrigin(origin: string | null): boolean {
   if (allowedOrigins.has(origin)) return true;
   try {
     const url = new URL(origin);
-    return url.protocol === "https:" &&
-      !url.port &&
-      url.hostname.startsWith("idea-lab-preview-") &&
+    const securePreview = url.protocol === "https:" && !url.port;
+    const vercelPreview = url.hostname.startsWith("idea-lab-preview-") &&
       url.hostname.endsWith("-msodiq01.vercel.app");
+    const netlifyDeployPreview = /^deploy-preview-\\d+--idea-lab-9kpi\\.netlify\\.app$/.test(url.hostname);
+    return securePreview && (vercelPreview || netlifyDeployPreview);
   } catch {
     return false;
   }
