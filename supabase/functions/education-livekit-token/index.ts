@@ -143,8 +143,23 @@ Deno.serve(async (req: Request) => {
 
     const role = isTeacher ? "teacher" : "student";
     const roomName = "idea-education-" + session.id;
+    const identityKey = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(livekitApiSecret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+    const identityPayload = new TextEncoder().encode(`${session.id}:${user.id}:${role}`);
+    const identitySignature = new Uint8Array(
+      await crypto.subtle.sign("HMAC", identityKey, identityPayload),
+    );
+    const participantIdentity = "p-" + Array.from(identitySignature, (byte) =>
+      byte.toString(16).padStart(2, "0")
+    ).join("");
+
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
-      identity: crypto.randomUUID(),
+      identity: participantIdentity,
       name: isTeacher ? "O‘qituvchi" : "O‘quvchi",
       ttl: "10m",
     });
