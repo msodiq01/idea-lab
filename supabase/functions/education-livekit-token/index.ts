@@ -9,6 +9,20 @@ const allowedOrigins = new Set([
   "http://127.0.0.1:5500",
 ]);
 
+function isAllowedOrigin(origin: string | null): boolean {
+  if (!origin) return true;
+  if (allowedOrigins.has(origin)) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" &&
+      !url.port &&
+      url.hostname.startsWith("idea-lab-preview-") &&
+      url.hostname.endsWith("-msodiq01.vercel.app");
+  } catch {
+    return false;
+  }
+}
+
 function response(req: Request, data: Record<string, unknown>, status = 200) {
   const origin = req.headers.get("origin");
   const headers = new Headers({
@@ -16,7 +30,7 @@ function response(req: Request, data: Record<string, unknown>, status = 200) {
     "Cache-Control": "no-store",
     "Vary": "Origin",
   });
-  if (origin && allowedOrigins.has(origin)) {
+  if (origin && isAllowedOrigin(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type, x-client-info");
     headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -31,7 +45,7 @@ function isUuid(value: unknown): value is string {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
-  if (origin && !allowedOrigins.has(origin)) {
+  if (!isAllowedOrigin(origin)) {
     return new Response("Origin ruxsat etilmagan", { status: 403 });
   }
   if (req.method === "OPTIONS") return response(req, { ok: true });
