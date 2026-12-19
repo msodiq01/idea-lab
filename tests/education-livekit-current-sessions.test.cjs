@@ -9,6 +9,7 @@ const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 const migration = read("supabase/migrations/20261219193000_idea_lab_education_livekit_existing_sessions.sql");
 const gateway = read("supabase/functions/education-livekit-token/index.ts");
 const supabaseConfig = read("supabase/config.toml");
+const browserConfig = read("assets/idea-config.js");
 const classroom = read("assets/education-live-classroom.js");
 const chat = read("assets/education-live-chat.js");
 const teacherPage = read("teacher-cabinet.html");
@@ -22,6 +23,13 @@ test("LiveKit extends the existing scheduled lesson model without creating a par
   assert.match(migration, /live_ended_at timestamptz/i);
   assert.doesNotMatch(migration, /create table(?: if not exists)? idea_app\.education_sessions/i);
   assert.doesNotMatch(gateway, /from\(["']education_sessions["']\)/);
+});
+
+test("Vercel and exact Netlify deploy previews use staging Supabase, never production", () => {
+  assert.match(browserConfig, /idea-lab-preview-\[a-z0-9-\].*vercel/);
+  assert.match(browserConfig, /deploy-preview-\\\\d\+--idea-lab-9kpi.*netlify/);
+  assert.match(browserConfig, /environment: "staging"/);
+  assert.match(browserConfig, /environment: "production"/);
 });
 
 test("Live-session database access is participant-scoped and keeps direct table grants closed", () => {
