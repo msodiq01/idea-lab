@@ -96,6 +96,17 @@
       node("h3", "", session ? session.title : "Mashg‘ulot"),
       node("p", "", session ? session.subject + " · " + formatDate(session.starts_at, session.timezone) + " · " + session.duration_minutes + " daqiqa" : "Mashg‘ulot ma’lumoti")
     );
+    if (session?.teacher_display_name) {
+      card.append(node("p", "", "Ustoz: " + session.teacher_display_name));
+    }
+    if (session?.description) card.append(node("p", "", session.description));
+    if (row.status === "pending") {
+      card.append(node("p", "", "Arizangiz ustoz ko‘rib chiqishida. Javob kelganda bildirishnomalar bo‘limida xabar olasiz."));
+    } else if (row.status === "rejected") {
+      card.append(node("p", "", "Ustoz ushbu so‘rovni rad etdi. Boshqa ochiq mashg‘ulotlarni tanlashingiz mumkin."));
+    } else if (row.status === "confirmed") {
+      card.append(node("p", "", "Ustoz darsga yozilishingizni tasdiqladi."));
+    }
     if (row.status === "confirmed" && session?.status === "published") {
       const join = node("button", "smallbtn hot", "Jonli darsga kirish");
       join.type = "button";
@@ -494,7 +505,7 @@
     let sessionRows = [];
     if (sessionIds.length) {
       const sessionsResult = await db(client).from("education_sessions")
-        .select("id,title,subject,session_type,starts_at,duration_minutes,timezone,status")
+        .select("id,title,subject,description,teacher_display_name,session_type,starts_at,duration_minutes,timezone,status")
         .in("id", sessionIds);
       if (sessionsResult.error) throw sessionsResult.error;
       sessionRows = sessionsResult.data || [];
