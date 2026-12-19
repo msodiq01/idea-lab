@@ -6,7 +6,7 @@
   let sessionId = null;
   let role = null;
   let pollHandle = null;
-  let loading = false;
+  let activeLoad = null;
   let lastMessageId = null;
   let lifecycle = 0;
 
@@ -110,11 +110,14 @@
   }
 
   async function loadMessages() {
-    if (!client || !sessionId || loading) return;
-    loading = true;
+    if (!client || !sessionId) return;
     const requestLifecycle = lifecycle;
     const requestSessionId = sessionId;
     const requestClient = client;
+    if (activeLoad && activeLoad.lifecycle === requestLifecycle &&
+        activeLoad.sessionId === requestSessionId) return;
+    const request = { lifecycle: requestLifecycle, sessionId: requestSessionId };
+    activeLoad = request;
     try {
       const result = await requestClient.schema("idea_app").from("education_session_messages")
         .select("id,sender_id,sender_display_name,body,created_at")
@@ -130,7 +133,7 @@
         hint("Chat xabarlarini yuklab bo‘lmadi. Aloqani tekshiring.", true);
       }
     } finally {
-      loading = false;
+      if (activeLoad === request) activeLoad = null;
     }
   }
 
