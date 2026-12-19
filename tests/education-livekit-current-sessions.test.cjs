@@ -27,7 +27,7 @@ test("LiveKit extends the existing scheduled lesson model without creating a par
 
 test("Vercel and exact Netlify deploy previews use staging Supabase, never production", () => {
   assert.match(browserConfig, /idea-lab-preview-\[a-z0-9-\].*vercel/);
-  assert.match(browserConfig, /deploy-preview-\\\\d\+--idea-lab-9kpi.*netlify/);
+  assert.match(browserConfig, /deploy-preview-\d+--idea-lab-9kpi.*netlify/);
   assert.match(browserConfig, /environment: "staging"/);
   assert.match(browserConfig, /environment: "production"/);
 });
