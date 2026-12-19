@@ -1,0 +1,54 @@
+begin;
+create or replace function idea_app.guard_education_session()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, idea_app
+as $$
+declare
+  v_name text;
+  v_verification text;
+begin
+  if (select auth.uid()) is null then return new; end if;
+  if tg_op = 'INSERT' then
+    if new.starts_at <= now() then raise exception 'A lesson must be scheduled for a future time'; end if;
+    if new.teacher_id <> (select auth.uid()) then raise exception 'A teacher can create only their own session'; end if;
+    select p.display_name, p.teacher_verification_status into v_name, v_verification
+      from idea_app.education_profiles p where p.user_id = (select auth.uid()) and p.role = 'teacher';
+    if not found then raise exception 'An education teacher profile is required'; end if;
+    new.teacher_display_name := v_name; new.status := 'draft'; return new;
+  end if;
+  if new.teacher_id <> old.teacher_id or new.teacher_display_name <> old.teacher_display_name then
+    raise exception 'Session ownership and teacher identity cannot be changed';
+  end if;
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'education_moderator', 'false') = 'true'
+     and old.status = 'pending_review' then
+    if new.status not in ('published', 'rejected') then raise exception 'Moderators may publish or reject sessions awaiting review only'; end if;
+    if new.title is distinct from old.title or new.subject is distinct from old.subject
+       or new.description is distinct from old.description or new.session_type is distinct from old.session_type
+       or new.starts_at is distinct from old.starts_at or new.duration_minutes is distinct from old.duration_minutes
+       or new.timezone is distinct from old.timezone or new.max_students is distinct from old.max_students then
+      raise exception 'Moderators may change moderation status only';
+    end if;
+    if new.status = 'published' and new.starts_at <= now() then raise exception 'A past session cannot be published'; end if;
+    new.updated_at := now(); return new;
+  end if;
+  if old.status = 'published' and new.status = 'completed' and old.teacher_id = (select auth.uid()) then
+    if new.title is distinct from old.title or new.subject is distinct from old.subject
+       or new.description is distinct from old.description or new.session_type is distinct from old.session_type
+       or new.starts_at is distinct from old.starts_at or new.duration_minutes is distinct from old.duration_minutes
+       or new.timezone is distinct from old.timezone or new.max_students is distinct from old.max_students then
+      raise exception 'Teachers may only finish a session, not alter its details';
+    end if;
+    new.updated_at := now(); return new;
+  end if;
+  if new.starts_at <= now() then raise exception 'A lesson must be scheduled for a future time'; end if;
+  if new.status is distinct from old.status then
+    if old.status <> 'draft' or new.status <> 'pending_review' then raise exception 'Teachers may submit a draft for review only'; end if;
+    select p.teacher_verification_status into v_verification
+      from idea_app.education_profiles p where p.user_id = (select auth.uid()) and p.role = 'teacher';
+    if v_verification is distinct from 'verified' then raise exception 'Teacher verification is required before submitting a session'; end if;
+  end if;
+  new.updated_at := now(); return new;
+end;
+$$;
+commit;
