@@ -40,6 +40,7 @@ test("LiveKit gateway verifies the user, the existing session, timing, teacher v
   assert.match(gateway, /teacher_verified !== true/);
   assert.match(gateway, /live_started_at/);
   assert.match(gateway, /canPublish: role === "teacher"/);
+  assert.match(gateway, /deploy-preview-\\d\+--idea-lab-9kpi\\\\\.netlify\\\\\.app/);
   assert.match(supabaseConfig, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt = true/);
   assert.doesNotMatch(gateway, /SERVICE_ROLE|service_role/i);
 });
