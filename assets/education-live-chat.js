@@ -112,17 +112,23 @@
   async function loadMessages() {
     if (!client || !sessionId || loading) return;
     loading = true;
+    const requestLifecycle = lifecycle;
+    const requestSessionId = sessionId;
+    const requestClient = client;
     try {
-      const result = await client.schema("idea_app").from("education_session_messages")
+      const result = await requestClient.schema("idea_app").from("education_session_messages")
         .select("id,sender_id,sender_display_name,body,created_at")
-        .eq("session_id", sessionId)
+        .eq("session_id", requestSessionId)
         .order("created_at", { ascending: true })
         .limit(100);
+      if (requestLifecycle !== lifecycle || requestSessionId !== sessionId) return;
       if (result.error) throw result.error;
       render(result.data || []);
       if ($("icChatHint")?.textContent?.startsWith("Chat")) hint("");
     } catch (_) {
-      hint("Chat xabarlarini yuklab bo‘lmadi. Aloqani tekshiring.", true);
+      if (requestLifecycle === lifecycle && requestSessionId === sessionId) {
+        hint("Chat xabarlarini yuklab bo‘lmadi. Aloqani tekshiring.", true);
+      }
     } finally {
       loading = false;
     }
@@ -135,19 +141,25 @@
     const body = (input?.value || "").trim();
     if (!body || !sessionId || !client) return;
     if (body.length > 2000) { hint("Xabar 2000 belgidan oshmasligi kerak.", true); return; }
+    const requestLifecycle = lifecycle;
+    const requestSessionId = sessionId;
+    const requestClient = client;
     if (button) button.disabled = true;
     try {
-      const result = await client.schema("idea_app").from("education_session_messages")
-        .insert({ session_id: sessionId, body });
+      const result = await requestClient.schema("idea_app").from("education_session_messages")
+        .insert({ session_id: requestSessionId, body });
+      if (requestLifecycle !== lifecycle || requestSessionId !== sessionId) return;
       if (result.error) throw result.error;
       input.value = "";
       hint("Xabar yuborildi.");
       await loadMessages();
     } catch (error) {
-      hint(error?.message || "Xabar yuborilmadi. Darsga kirish huquqini tekshiring.", true);
+      if (requestLifecycle === lifecycle && requestSessionId === sessionId) {
+        hint(error?.message || "Xabar yuborilmadi. Darsga kirish huquqini tekshiring.", true);
+      }
     } finally {
-      if (button) button.disabled = false;
-      input?.focus();
+      if (requestLifecycle === lifecycle && button) button.disabled = false;
+      if (requestLifecycle === lifecycle) input?.focus();
     }
   }
 
