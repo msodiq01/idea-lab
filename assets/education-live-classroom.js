@@ -260,8 +260,20 @@
           if (tile) tile.remove();
         }
       });
-      attemptRoom.on(RoomEvent.ParticipantConnected, () => { if (room === attemptRoom) refreshParticipants(); });
-      attemptRoom.on(RoomEvent.ParticipantDisconnected, (participant) => { if (room === attemptRoom) removeParticipant(participant); });
+      attemptRoom.on(RoomEvent.ParticipantConnected, (participant) => {
+        if (room !== attemptRoom || attempt !== joinGeneration) return;
+        refreshParticipants();
+        if (activeRole === "student" && participant?.name === "O‘qituvchi") {
+          status("O‘qituvchi qayta ulandi. Dars davom etmoqda.");
+        }
+      });
+      attemptRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
+        if (room !== attemptRoom || attempt !== joinGeneration) return;
+        removeParticipant(participant);
+        if (activeRole === "student" && participant?.name === "O‘qituvchi") {
+          status("O‘qituvchi sinfxonadan chiqdi. Dars holati aniqlashtirilmoqda.");
+        }
+      });
       attemptRoom.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
         const track = publication.track;
         if (track && room === attemptRoom) attachTrack(track, participant, publication);
