@@ -90,6 +90,7 @@
     const head = node("div", "course-top", "");
     head.append(node("span", "tag", session?.session_type === "group" ? "Guruh mashg‘uloti" : "Individual dars"));
     head.append(statusTag(row.status));
+    if (session && session.status !== "published") head.append(statusTag(session.status));
     card.append(head);
     card.append(
       node("h3", "", session ? session.title : "Mashg‘ulot"),
@@ -479,7 +480,9 @@
     applyStudentLessonFilters();
 
     const confirmed = mine.filter((row) => row.status === "confirmed")
-      .map((row) => byId.get(row.session_id)).filter(Boolean)
+      .map((row) => byId.get(row.session_id)).filter((row) =>
+        row && row.status === "published" && new Date(row.starts_at) > new Date()
+      )
       .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
     const upcoming = confirmed.filter((row) => new Date(row.starts_at) > new Date());
     document.dispatchEvent(new CustomEvent("idea:education-student-summary", {
