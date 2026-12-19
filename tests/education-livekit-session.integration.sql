@@ -1,3 +1,4 @@
+begin;
 -- Integration contract for LiveKit access to the existing one-to-one lesson sessions.
 do $$
 declare
@@ -56,3 +57,5 @@ begin
 end
 $$;
 reset role;
+
+commit;
