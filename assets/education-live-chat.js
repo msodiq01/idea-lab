@@ -96,7 +96,7 @@
       meta.className = "ic-chat-meta";
       const date = new Date(row.created_at);
       const time = Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("uz-UZ", { hour: "2-digit", minute: "2-digit" }).format(date);
-      meta.textContent = (row.sender_display_name || (row.sender_id === client.auth.getUser?.()?.id ? "Siz" : "Ishtirokchi")) + (time ? " · " + time : "");
+      meta.textContent = (row.sender_display_name || "Ishtirokchi") + (time ? " · " + time : "");
       const body = document.createElement("span");
       body.textContent = row.body;
       item.append(meta, body);
