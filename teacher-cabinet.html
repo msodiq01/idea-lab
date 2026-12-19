@@ -527,13 +527,13 @@
     optionBox.querySelectorAll("[data-format]").forEach(button=>{const active=selected.has(button.dataset.format);button.setAttribute("aria-pressed",String(active));button.querySelector(".format-check").textContent=active?"✓":"＋";});
     render();
   };
-  const makeSelect=(label,id,values,selectedValue)=>{
+  const makeSelect=(label,id,values,selectedValue,formatValue=value=>typeof value==="number"?value+" daqiqa":labels[value])=>{
     const wrap=document.createElement("div");wrap.className="format-field";
     const title=document.createElement("label");title.htmlFor=id;title.textContent=label;
     const select=document.createElement("select");select.id=id;
     values.forEach(value=>{
       const option=document.createElement("option");
-      option.value=String(value);option.textContent=typeof value==="number"?value+" daqiqa":labels[value];
+      option.value=String(value);option.textContent=formatValue(value);
       select.append(option);
     });
     select.value=String(selectedValue);wrap.append(title,select);return {wrap,select};
@@ -554,7 +554,7 @@
       delivery.select.addEventListener("change",()=>{config.delivery=delivery.select.value;});
       if(def.capacity){
         const capacity=makeSelect(key==="group"?"Guruhdagi o‘quvchilar soni":"Ochiq dars sig‘imi","capacity-"+key,
-          Array.from({length:def.capacity.max-def.capacity.min+1},(_,i)=>i+def.capacity.min),config.capacity);
+          Array.from({length:def.capacity.max-def.capacity.min+1},(_,i)=>i+def.capacity.min),config.capacity,value=>value+" kishi");
         fields.append(capacity.wrap);
         capacity.select.addEventListener("change",()=>{config.capacity=Number(capacity.select.value);});
       }
@@ -595,6 +595,10 @@
   const schedule=new Map(days.map(([key])=>[key,[]]));
   let nextId=1;
   window.IDEALAB_TEACHER_GET_AVAILABILITY=()=>Object.fromEntries(days.map(([key])=>[key,schedule.get(key).map(({start,end})=>({start,end}))]));
+  window.IDEALAB_TEACHER_VALIDATE_AVAILABILITY=()=>{
+    for(const [key,label] of days){for(const slot of schedule.get(key)){const result=validate(key,slot);if(!result.ok)return {ok:false,message:label+": "+result.message};}}
+    return {ok:true,message:"Barcha vaqt oraliqlari to‘g‘ri."};
+  };
   window.IDEALAB_TEACHER_SET_AVAILABILITY=values=>{days.forEach(([key])=>schedule.set(key,Array.isArray(values?.[key])?values[key].map(slot=>({id:nextId++,start:slot.start,end:slot.end})):[]));render();};
   const toMinutes=value=>{
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))return null;
@@ -656,10 +660,12 @@
     updateSummary();
   }
   function updateSummary(){
+    const allSlots=days.flatMap(([key])=>schedule.get(key).map(slot=>({key,slot})));
     const validByDay=days.map(([key])=>schedule.get(key).filter(slot=>validate(key,slot).ok));
     const daysCount=validByDay.filter(slots=>slots.length>0).length;
     const slotsCount=validByDay.reduce((sum,slots)=>sum+slots.length,0);
-    summary.textContent=slotsCount?daysCount+" kun · "+slotsCount+" ta to‘g‘ri vaqt oralig‘i belgilandi":"Hozircha tasdiqlangan bo‘sh vaqt belgilanmagan";
+    const invalidCount=allSlots.length-slotsCount;
+    summary.textContent=(slotsCount?daysCount+" kun · "+slotsCount+" ta to‘g‘ri vaqt oralig‘i belgilandi":"Hozircha tasdiqlangan bo‘sh vaqt belgilanmagan")+(invalidCount?" · "+invalidCount+" ta vaqt oralig‘i to‘liq kiritilmagan yoki xato":"");
   }
   render();
 })();
@@ -692,6 +698,8 @@
     if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
     const formats=window.IDEALAB_TEACHER_GET_FORMATS?.()||{};
     const weeklyAvailability=window.IDEALAB_TEACHER_GET_AVAILABILITY?.()||{};
+    const availabilityCheck=window.IDEALAB_TEACHER_VALIDATE_AVAILABILITY?.();
+    if(availabilityCheck&&!availabilityCheck.ok){status.textContent=availabilityCheck.message;return;}
     saveButton.disabled=true;status.textContent="Dars sozlamalari serverga saqlanmoqda…";
     try{
       const result=await window.IDEALAB_DATA.saveEducationTeacherSettings({formats,weeklyAvailability});
