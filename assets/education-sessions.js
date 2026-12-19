@@ -189,6 +189,32 @@
         else message("teacherSessionsMessage", "Jonli sinfxona moduli yuklanmadi.", true);
       });
       card.append(join);
+
+      if (new Date(row.starts_at) > new Date()) {
+        const cancel = node("button", "smallbtn", "Darsni bekor qilish");
+        cancel.type = "button";
+        cancel.addEventListener("click", async () => {
+          if (!window.confirm("Ushbu kelajakdagi darsni bekor qilmoqchimisiz? O‘quvchilarga dars bekor qilingani ko‘rinadi.")) return;
+          cancel.disabled = true;
+          try {
+            const result = await db(client).from("education_sessions")
+              .update({ status: "cancelled" })
+              .eq("id", row.id)
+              .eq("teacher_id", user.id)
+              .eq("status", "published")
+              .gt("starts_at", new Date().toISOString())
+              .select("id")
+              .single();
+            if (result.error) throw result.error;
+            message("teacherSessionsMessage", "Dars bekor qilindi. O‘quvchi kabinetida holat yangilanadi.");
+            await loadTeacher();
+          } catch (error) {
+            message("teacherSessionsMessage", error.message || "Darsni bekor qilib bo‘lmadi.", true);
+            cancel.disabled = false;
+          }
+        });
+        card.append(cancel);
+      }
     }
 
     if (mode === "teacher" && row.status === "draft") {
