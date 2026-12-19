@@ -10,6 +10,8 @@
   let joining = false;
   let joinGeneration = 0;
   let lastSessionId = null;
+  let sessionStatusPoll = null;
+  let endingSession = false;
 
   function ensureDialog() {
     if ($("ideaClassroomDialog")) return;
@@ -40,7 +42,7 @@
       <header class="ic-head"><div><h2 id="icTitle">Jonli sinfxona</h2><p id="icSubtitle">Xavfsiz ulanish tayyorlanmoqda…</p></div><button class="ic-close" id="icClose" type="button">Chiqish</button></header>
       <div class="ic-layout"><section class="ic-stage"><div class="ic-videos" id="icVideos"><div class="ic-tile"><span class="ic-avatar">◎</span><span class="ic-name">Ulanish kutilmoqda</span></div></div>
       <div class="ic-status" id="icStatus" role="status" aria-live="polite"></div><div class="ic-controls" id="icControls">
-        <button id="icMic" type="button" aria-pressed="false" hidden>Mikrofon</button><button id="icCamera" type="button" aria-pressed="false" hidden>Kamera</button><button id="icShare" type="button" aria-pressed="false" hidden>Ekranni ulashish</button><button id="icReconnect" type="button" hidden>Qayta ulanish</button>
+        <button id="icMic" type="button" aria-pressed="false" hidden>Mikrofon</button><button id="icCamera" type="button" aria-pressed="false" hidden>Kamera</button><button id="icShare" type="button" aria-pressed="false" hidden>Ekranni ulashish</button><button id="icReconnect" type="button" hidden>Qayta ulanish</button><button id="icEnd" type="button" hidden>Darsni yakunlash</button>
       </div></section><aside class="ic-side"><h3>Ishtirokchilar</h3><div id="icParticipants"></div><p style="font-size:10px;color:#8f9ab5;margin-top:14px">Dars davomida ustoz ko‘rsatmalariga amal qiling. Ushbu xona yozib olinmaydi.</p></aside></div>`;
     document.body.append(dialog);
     $("icClose").addEventListener("click", closeRoom);
@@ -51,6 +53,7 @@
     $("icReconnect").addEventListener("click", () => {
       if (lastSessionId) openRoom(lastSessionId);
     });
+    $("icEnd").addEventListener("click", endSession);
   }
 
   function status(text, error = false) {
@@ -150,6 +153,7 @@
   }
 
   function resetControls() {
+    if ($("icEnd")) { $("icEnd").hidden = true; $("icEnd").disabled = false; }
     ["icMic", "icCamera", "icShare"].forEach((id) => {
       const button = $(id);
       if (!button) return;
@@ -168,6 +172,8 @@
 
   async function closeRoom() {
     joinGeneration += 1;
+    if (sessionStatusPoll) window.clearInterval(sessionStatusPoll);
+    sessionStatusPoll = null;
     joining = false;
     const closingRoom = room;
     room = null;
@@ -175,6 +181,7 @@
     activeSessionId = null;
     activeRole = null;
     lastSessionId = null;
+    endingSession = false;
     if ($("ideaClassroomDialog")?.open) $("ideaClassroomDialog").close();
     clearClassroomMedia();
     status("");
@@ -184,6 +191,46 @@
     }
   }
 
+  async function endSession() {
+    if (!room || activeRole !== "teacher" || !activeSessionId || endingSession) return;
+    if (!window.confirm("Darsni yakunlaysizmi? O‘quvchilar uchun jonli sinfxona va chat yopiladi.")) return;
+    const sessionId = activeSessionId;
+    const button = $("icEnd");
+    endingSession = true;
+    if (button) button.disabled = true;
+    status("Dars yakunlanmoqda…");
+    try {
+      const client = window.IDEALAB_AUTH?.getClient?.();
+      if (!client) throw new Error("Akkaunt xizmati ulanmagan.");
+      const userResult = await client.auth.getUser();
+      const userId = userResult?.data?.user?.id;
+      if (userResult.error || !userId) throw new Error("Akkauntni tasdiqlab bo‘lmadi. Qayta kiring.");
+      const result = await client.schema("idea_app").from("education_sessions").update({ status: "completed" })
+        .eq("id", sessionId).eq("teacher_id", userId).eq("status", "published").select("id").single();
+      if (result.error || !result.data?.id) throw result.error || new Error("Dars holati yangilanmadi.");
+      window.dispatchEvent(new CustomEvent("idea:classroom-ended", { detail: { sessionId } }));
+      await closeRoom();
+    } catch (error) {
+      endingSession = false;
+      if (button) button.disabled = false;
+      status(error?.message || "Darsni yakunlab bo‘lmadi. Qayta urinib ko‘ring.", true);
+    }
+  }
+
+  async function checkSessionStatus(sessionId, attempt) {
+    if (attempt !== joinGeneration || !activeSessionId || activeSessionId !== sessionId) return;
+    const client = window.IDEALAB_AUTH?.getClient?.();
+    if (!client) return;
+    try {
+      const result = await client.schema("idea_app").from("education_sessions").select("status").eq("id", sessionId).maybeSingle();
+      if (attempt !== joinGeneration || activeSessionId !== sessionId) return;
+      if (!result.error && result.data?.status === "completed") {
+        window.dispatchEvent(new CustomEvent("idea:classroom-ended", { detail: { sessionId } }));
+        status("O‘qituvchi darsni yakunladi.");
+        await closeRoom();
+      }
+    } catch (_) {}
+  }
   async function openRoom(sessionId) {
     if (joining) return;
     if (typeof sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(sessionId)) {
@@ -191,6 +238,9 @@
       return;
     }
     joining = true;
+    endingSession = false;
+    if (sessionStatusPoll) window.clearInterval(sessionStatusPoll);
+    sessionStatusPoll = null;
     lastSessionId = sessionId;
     if ($("icReconnect")) $("icReconnect").hidden = true;
     const attempt = ++joinGeneration;
@@ -298,6 +348,8 @@
       attemptRoom.on(RoomEvent.Disconnected, () => {
         if (room !== attemptRoom || attempt !== joinGeneration) return;
         room = null;
+        if (sessionStatusPoll) window.clearInterval(sessionStatusPoll);
+        sessionStatusPoll = null;
         window.dispatchEvent(new CustomEvent("idea:classroom-disconnected", { detail: { sessionId: activeSessionId } }));
         activeSessionId = null;
         activeRole = null;
@@ -317,10 +369,12 @@
       if ($("icReconnect")) $("icReconnect").hidden = true;
       window.dispatchEvent(new CustomEvent("idea:classroom-connected", { detail: { sessionId, role: activeRole } }));
       if (activeRole === "teacher") {
+        $("icEnd").hidden = false;
         $("icMic").hidden = false; $("icCamera").hidden = false; $("icShare").hidden = false;
         status("Ulandingiz. Mikrofon va kamerani kerak bo‘lganda yoqing.");
       } else {
         status("Darsga ulandingiz. Siz tomosha qilish rejimidasiz.");
+        sessionStatusPoll = window.setInterval(() => checkSessionStatus(sessionId, attempt), 4000);
       }
     } catch (error) {
       if (attempt === joinGeneration) {
