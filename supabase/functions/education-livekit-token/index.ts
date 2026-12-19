@@ -102,6 +102,9 @@ Deno.serve(async (req: Request) => {
     if (session.status !== "scheduled" || session.live_ended_at) {
       return response(req, { error: "Bu darsning jonli sinfxonasi yopilgan yoki bekor qilingan." }, 403);
     }
+    if (session.teacher_verified !== true) {
+      return response(req, { error: "O‘qituvchi tasdig‘i faol emas. Darsxonaga kirish vaqtincha yopildi." }, 403);
+    }
 
     const role = session.actor_role;
     if (role !== "teacher" && role !== "student") {
