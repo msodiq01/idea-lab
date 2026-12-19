@@ -171,9 +171,11 @@
         setHint("Xabar yuborilmadi. Dars suhbatiga kirish huquqini tekshiring.", true);
       }
     } finally {
-      sending = false;
-      if (requestLifecycle === lifecycle && button) button.disabled = false;
-      if (requestLifecycle === lifecycle) input?.focus();
+      if (requestLifecycle === lifecycle) {
+        sending = false;
+        if (button) button.disabled = false;
+        input?.focus();
+      }
     }
   }
 
@@ -187,6 +189,7 @@
     client = null;
     loading = false;
     sending = false;
+    setComposerEnabled(false);
   }
 
   async function start(detail) {
