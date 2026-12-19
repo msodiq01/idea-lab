@@ -16,6 +16,8 @@
   let scheduleAnchor = new Date();
   let teacherStudentRows = [];
   let teacherSessionsById = new Map();
+  let refreshTimer = null;
+  let refreshInProgress = false;
 
   const labels = {
     draft: "Qoralama",
@@ -534,6 +536,23 @@
     renderScheduleCalendar();
   }
 
+  function startAutoRefresh(role) {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(async () => {
+      if (document.visibilityState !== "visible" || refreshInProgress) return;
+      refreshInProgress = true;
+      try {
+        if (role === "teacher") await loadTeacher();
+        else await loadStudent();
+      } catch (error) {
+        const target = role === "teacher" ? "teacherSessionsMessage" : "openSessionsMessage";
+        message(target, error.message || "Ma’lumotlarni yangilashda xatolik yuz berdi.", true);
+      } finally {
+        refreshInProgress = false;
+      }
+    }, 20000);
+  }
+
   async function init(role) {
     try {
       const profile = await getContext(role);
@@ -599,6 +618,7 @@
       } else {
         await loadStudent();
       }
+      startAutoRefresh(role);
     } catch (error) {
       const target = role === "teacher" ? "teacherSessionsMessage" : "openSessionsMessage";
       message(target, error.message || "Mashg‘ulotlar yuklanmadi.", true);
