@@ -167,6 +167,7 @@
     joining = false;
     const closingRoom = room;
     room = null;
+    if (activeSessionId) window.dispatchEvent(new CustomEvent("idea:classroom-disconnected", { detail: { sessionId: activeSessionId } }));
     activeSessionId = null;
     activeRole = null;
     if ($("ideaClassroomDialog")?.open) $("ideaClassroomDialog").close();
@@ -281,6 +282,7 @@
         return;
       }
       refreshParticipants();
+      window.dispatchEvent(new CustomEvent("idea:classroom-connected", { detail: { sessionId, role: activeRole } }));
       if (activeRole === "teacher") {
         $("icMic").hidden = false; $("icCamera").hidden = false; $("icShare").hidden = false;
         status("Ulandingiz. Mikrofon va kamerani kerak bo‘lganda yoqing.");
