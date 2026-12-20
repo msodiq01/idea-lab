@@ -257,7 +257,7 @@
         const value = result.data;
         const dayKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
         const allowedDurations = { individual: [30, 45, 60, 90], group: [45, 60, 90, 120], open: [30, 45, 60, 90, 120] };
-        const validTime = time => typeof time === "string" && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+        const validTime = time => typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
         const formatsValid = value?.formats && typeof value.formats === "object" && !Array.isArray(value.formats) &&
           Object.keys(value.formats).length >= 1 && Object.keys(value.formats).length <= 3 &&
           Object.entries(value.formats).every(([key, cfg]) => allowedDurations[key] && cfg &&
@@ -282,7 +282,7 @@
       const availability = input.weeklyAvailability;
       const allowedDurations = { individual: [30, 45, 60, 90], group: [45, 60, 90, 120], open: [30, 45, 60, 90, 120] };
       const allowedDays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-      const validTime = time => typeof time === "string" && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+      const validTime = time => typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
       if (!formats || typeof formats !== "object" || Array.isArray(formats) ||
           Object.keys(formats).length < 1 || Object.keys(formats).length > 3 ||
           Object.entries(formats).some(([key, cfg]) => !allowedDurations[key] || !cfg ||
