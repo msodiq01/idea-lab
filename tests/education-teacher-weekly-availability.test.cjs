@@ -63,3 +63,20 @@ test("all inline scripts in the teacher cabinet parse successfully", () => {
     assert.doesNotThrow(() => new vm.Script(source, { filename: "teacher-cabinet.html#inline-" + index }));
   });
 });
+
+const dataGateway = fs.readFileSync(path.join(root, "assets", "idea-data.js"), "utf8");
+
+test("shared teacher settings gateway accepts valid HH:MM times and rejects malformed values", () => {
+  const validators = Array.from(
+    dataGateway.matchAll(/const validTime = time => typeof time === "string" && \/[^;]+?\/.test\(time\);/g),
+    match => match[0].replace(/^const validTime = /, "").replace(/;$/, "")
+  );
+  assert.equal(validators.length, 2, "both settings read and save validators must be covered");
+  const checks = validators.map(source => vm.runInNewContext("(" + source + ")"));
+  for (const valid of ["00:00", "09:30", "23:59"]) {
+    checks.forEach(check => assert.equal(check(valid), true, "expected valid time: " + valid));
+  }
+  for (const invalid of ["24:00", "9:30", "12:60", "ab:cd", "09:3a"]) {
+    checks.forEach(check => assert.equal(check(invalid), false, "expected invalid time: " + invalid));
+  }
+});
