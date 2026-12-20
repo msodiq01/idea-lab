@@ -1641,3 +1641,21 @@ body.career-page #resume-section .resume-field-help{
 @media(max-width:480px){
   body.career-page #resume-section .resume-optional{font-size:9px;padding:2px 6px}
 }
+
+
+/* IDEA MATCH: show candidate-listed and not-yet-listed requirements separately. */
+body.career-page .career-match-skill-check{
+  margin-top:14px;padding:14px;border:1px solid rgba(167,139,250,.18);
+  border-radius:14px;background:rgba(255,255,255,.025);
+}
+body.career-page .career-match-skill-check>strong{display:block;color:#f1edff;font-size:13px}
+body.career-page .career-match-skill-check>p{margin:5px 0 11px;color:#aaa4c2;font-size:11px;line-height:1.5}
+body.career-page .career-match-skill-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.career-page .career-match-skill-group{min-width:0;padding:10px;border-radius:11px;background:rgba(255,255,255,.035)}
+body.career-page .career-match-skill-group .career-match-caption{display:block;margin-bottom:7px;font-size:11px;font-weight:750}
+body.career-page .career-match-skill-group ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+body.career-page .career-match-skill-group li{max-width:100%;padding:5px 8px;border-radius:999px;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+body.career-page .career-match-skill-group.is-matched li{color:#b8f5d3;background:rgba(47,190,125,.12);border:1px solid rgba(47,190,125,.2)}
+body.career-page .career-match-skill-group.is-unlisted li{color:#f4d6a1;background:rgba(230,163,68,.09);border:1px solid rgba(230,163,68,.18)}
+body.career-page .career-match-skill-group li.is-empty{border:0;background:transparent;color:#aaa4c2;padding:2px}
+@media(max-width:560px){body.career-page .career-match-skill-groups{grid-template-columns:1fr}}

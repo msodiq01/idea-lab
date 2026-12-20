@@ -2175,7 +2175,7 @@
     const actions = document.createElement("div");
     actions.className = "il-vacancy-actions";
     const contacts = Array.isArray(job.contacts) ? job.contacts : [];
-    if (contacts.length) {
+    if (job.contact_public_consent === true && contacts.length) {
       contacts.forEach(phone => {
         const link = document.createElement("a");
         link.className = "il-vacancy-call";
@@ -2183,7 +2183,7 @@
         link.textContent = "Qo‘ng‘iroq qilish · " + phone;
         actions.append(link);
       });
-    } else if (job.telegram) {
+    } else if (job.contact_public_consent === true && job.telegram) {
       const link = document.createElement("a");
       link.className = "il-vacancy-call";
       link.href = "https://t.me/" + encodeURIComponent(job.telegram);
@@ -2192,7 +2192,7 @@
       link.textContent = "Telegram orqali bog‘lanish";
       actions.append(link);
     } else {
-      addText(actions,"span","Ochiq aloqa ma’lumoti yo‘q","il-vacancy-no-contact");
+      addText(actions,"span","Aloqa uchun asl manbaga o‘ting; kontakt ma’lumoti manbadan ko‘chirilmagan","il-vacancy-no-contact");
     }
 
     const source = document.createElement("a");
