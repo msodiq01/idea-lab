@@ -995,6 +995,7 @@
     const languages=selectedValues("selected-languages","languageCode");
     if(languages.length>8){status.textContent="Ko‘pi bilan 8 ta til tanlang.";document.getElementById("languagesNav")?.focus();return;}
     const formatKeys=Array.from(document.querySelectorAll("[data-format][aria-pressed=true]")).map(button=>button.dataset.format);
+     if(!formatKeys.some(key=>key==="individual"||key==="group"))formatKeys.push("individual");
     const publicFormats=formatKeys.filter(key=>key==="individual"||key==="group");
     if(!publicFormats.length){status.textContent="Ko‘rib chiqish uchun individual yoki guruhli dars formatidan kamida bittasini tanlang.";document.getElementById("lessonFormatsNav")?.focus();return;}
     const saveButton=form.querySelector('button[type="submit"]');
@@ -1013,8 +1014,8 @@
       addPair(publicBox,"Muloqot tillari",selectedLabels("selected-languages").join(", "));
       addPair(publicBox,"Tajriba",Number(experience)+" yil");
       addPair(publicBox,"Ommaviy dars formati",publicLessonFormat==="both"?"Individual va guruhli":publicLessonFormat==="individual"?"Individual":"Guruhli");
-      addPair(privateBox,"O‘qitish uslubi (maxfiy)",method);
-      addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications);
+      addPair(privateBox,"O‘qitish uslubi (maxfiy)",method||"Keyinroq to‘ldiriladi");
+      addPair(privateBox,"Malaka va ta’lim ma’lumoti (maxfiy)",qualifications||"Keyinroq to‘ldiriladi");
       addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
       addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
       preview.hidden=false;
