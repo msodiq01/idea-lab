@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <title>Ta’lim boshqaruv oynasi | IDEA LAB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/idea-lab-logo.svg">
+  <link rel="stylesheet" href="assets/idea-shell.css">
+  <style>
+    :root{color-scheme:dark;--bg:#090b16;--panel:#111629;--line:rgba(255,255,255,.1);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--cyan:#65d8e8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,rgba(112,69,223,.2),transparent 34%),var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1040px,calc(100% - 32px));margin:auto}
+    header{border-bottom:1px solid var(--line);background:rgba(8,11,22,.9)}.top{height:66px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;font-size:19px}.brand span{color:var(--purple)}.back{font-size:12px;color:var(--muted)}
+    main{padding:38px 0 70px}.eyebrow{font-size:10px;letter-spacing:1.8px;color:#c2aaff;font-weight:800}.hero{padding:28px;border:1px solid rgba(150,103,255,.25);border-radius:22px;background:linear-gradient(135deg,rgba(111,69,223,.18),rgba(17,22,41,.95) 58%)}h1{font-size:clamp(27px,5vw,42px);line-height:1.1;letter-spacing:-1.5px;margin:9px 0}.lead{max-width:680px;color:var(--muted);margin:0}
+    .status{margin:18px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
+    .card{padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(17,22,41,.94);display:flex;flex-direction:column;min-height:240px}.card h2{font-size:18px;margin:10px 0 6px}.card p{font-size:12px;color:var(--muted);margin:0 0 18px}.symbol{width:44px;height:44px;border-radius:13px;background:rgba(150,103,255,.16);display:grid;place-items:center;color:#e5d9ff;font-size:21px}.card.student .symbol{background:rgba(101,216,232,.12);color:#c9f6fa}
+    .actions{display:grid;gap:8px;margin-top:auto}.action{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:linear-gradient(110deg,#7048cf,#50339b);font-size:11px;font-weight:800}.student .action{background:linear-gradient(110deg,#237d91,#21627b)}.secondary{background:#1c2238;border:1px solid var(--line)}
+    .live{margin-top:18px;padding:21px;border:1px solid rgba(101,216,232,.2);border-radius:17px;background:linear-gradient(110deg,rgba(101,216,232,.08),rgba(17,22,41,.94))}.live h2{font-size:17px;margin:0 0 5px}.live p{font-size:11px;color:var(--muted);margin:0 0 13px}.live-link{display:inline-flex;padding:11px 14px;border-radius:10px;background:#1d2941;border:1px solid rgba(101,216,232,.24);font-size:11px;font-weight:800}
+    .hidden{display:none!important}@media(max-width:650px){main{padding-top:22px}.hero{padding:21px}.cards{grid-template-columns:1fr}.card{min-height:205px}}
+  </style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
+<main class="wrap">
+  <section class="hero"><div class="eyebrow">IDEA LAB · TA’LIM MAYDONI</div><h1 id="welcome-title">Ta’lim boshqaruv oynasi</h1><p class="lead">Profilingiz tayyor. Endi darslar, o‘quvchilar va jonli mashg‘ulotlarni bitta joydan boshqaring.</p></section>
+  <p class="status" id="dashboard-status" role="status" aria-live="polite">Akkaunt tekshirilmoqda…</p>
+  <section class="cards hidden" id="dashboard-cards">
+    <article class="card teacher" id="teacher-card"><span class="symbol">✦</span><h2>O‘qituvchi maydoni</h2><p>O‘quvchi so‘rovlari, dars jadvali, bepul sinov mashg‘ulotlari va darslaringizni boshqaring.</p><div class="actions"><a class="action" href="teacher-cabinet.html#teacher-lesson-requests-panel">Jonli darslarim va so‘rovlar <span>→</span></a><a class="action secondary" href="teacher-cabinet.html#free-trial-panel">Yangi sinov darsi vaqtini ochish <span>→</span></a></div></article>
+    <article class="card student" id="student-card"><span class="symbol">◎</span><h2>O‘quvchi maydoni</h2><p>Ochiq darslarni toping, ustozga so‘rov yuboring va tasdiqlangan mashg‘ulotlaringizga qo‘shiling.</p><div class="actions"><a class="action" href="student-cabinet.html#student-lesson-requests-panel">Jonli darslarim va so‘rovlar <span>→</span></a><a class="action secondary" href="student-cabinet.html#student-lessons-panel">Ochiq darslarni ko‘rish <span>→</span></a></div></article>
+  </section>
+  <section class="live hidden" id="live-info"><h2>Jonli dars qanday ochiladi?</h2><p>Ustoz avval dars vaqtini ochadi. O‘quvchi so‘rov yuboradi, ustoz vaqtni tasdiqlaydi. Tasdiqlangan dars kartasida jonli sinfxonaga kirish tugmasi paydo bo‘ladi.</p><a class="live-link" id="live-primary" href="teacher-cabinet.html#teacher-lesson-requests-panel">Jonli darslar oynasiga o‘tish →</a></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="assets/idea-config.js"></script>
+<script src="assets/idea-auth.js"></script>
+<script>
+"use strict";
+(async()=>{
+ const status=document.getElementById("dashboard-status"),cards=document.getElementById("dashboard-cards");
+ const params=new URLSearchParams(location.search),requested=params.get("role");
+ const setup=window.IDEALAB_AUTH&&window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);
+ if(!setup||!setup.ok){status.textContent="Akkaunt xizmati hozircha ulanmagan. Keyinroq qayta urinib ko‘ring.";return;}
+ const result=await window.IDEALAB_AUTH.getSession(),session=result?.data?.session;
+ if(!result.ok||!session?.user?.id){location.replace("auth.html?next="+encodeURIComponent("education-dashboard.html"+(requested?"?role="+requested:"")));return;}
+ const role=requested==="teacher"||requested==="student"?requested:"teacher";
+ document.getElementById("welcome-title").textContent=role==="teacher"?"O‘qituvchi boshqaruv oynasi":"O‘quvchi boshqaruv oynasi";
+ document.getElementById("teacher-card").classList.toggle("hidden",role!=="teacher");
+ document.getElementById("student-card").classList.toggle("hidden",role!=="student");
+ document.getElementById("live-primary").href=role==="teacher"?"teacher-cabinet.html#teacher-lesson-requests-panel":"student-cabinet.html#student-lesson-requests-panel";
+ document.getElementById("live-primary").textContent=role==="teacher"?"Jonli darslarimga o‘tish →":"Jonli darsga qo‘shilish →";
+ document.getElementById("live-info").classList.remove("hidden");
+ cards.classList.remove("hidden");
+ status.textContent="Akkaunt tasdiqlandi. Ta’lim boshqaruv oynasi tayyor.";
+})().catch(()=>{document.getElementById("dashboard-status").textContent="Akkauntni tekshirishda xatolik yuz berdi. Sahifani yangilang.";});
+</script>
+<script src="assets/idea-shell.js"></script>
+</body>
+</html>
