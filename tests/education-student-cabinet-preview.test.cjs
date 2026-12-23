@@ -19,7 +19,9 @@ test("student form uses only fields in the existing student profile contract", (
   }
   assert.match(html, /name="display_name"[^>]*minlength="2" maxlength="120"[^>]*required/);
   assert.match(html, /name="learning_level"[^>]*required/);
-  assert.match(html, /name="learning_goal"[^>]*minlength="2" maxlength="500"[^>]*required/);
+  assert.match(html, /name="learning_goal"[^>]*maxlength="500"/);
+  assert.doesNotMatch(html.match(/<textarea[^>]*name="learning_goal"[^>]*>/)?.[0]||"", /required/);
+  assert.match(html, /Maqsadimni keyinroq aniqlashtiraman/);
   assert.match(html, /name="bio"[^>]*maxlength="1200"/);
   for (const forbidden of ["experience_years", "teaching_method", "qualifications", "resume_storage_path", "teacher_verification_status", "user_id"]) {
     assert.doesNotMatch(html, new RegExp(forbidden));
