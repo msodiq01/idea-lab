@@ -16,9 +16,11 @@ test("teacher profile review is reachable from the cabinet navigation", () => {
 test("teacher profile fields follow the private profile schema limits", () => {
   assert.match(html, /name="display_name"[^>]*minlength="2" maxlength="100"[^>]*required/);
   assert.match(html, /name="experience_years"[^>]*min="0" max="60" step="1"[^>]*required/);
-  assert.match(html, /name="teaching_method"[^>]*minlength="2" maxlength="300"[^>]*required/);
+  assert.match(html, /name="teaching_method"[^>]*maxlength="300"/);
+  assert.doesNotMatch(html.match(/<input[^>]*name="teaching_method"[^>]*>/)?.[0]||"", /required/);
   assert.match(html, /name="bio"[^>]*maxlength="600"/);
-  assert.match(html, /name="qualifications"[^>]*minlength="2" maxlength="1500"[^>]*required/);
+  assert.match(html, /name="qualifications"[^>]*maxlength="1500"/);
+  assert.doesNotMatch(html.match(/<textarea[^>]*name="qualifications"[^>]*>/)?.[0]||"", /required/);
 });
 test("review separates public-candidate information from private qualifications", () => {
   assert.match(html, /id="teacher-public-preview"/);
