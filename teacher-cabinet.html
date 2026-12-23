@@ -780,7 +780,7 @@
         submit.disabled=true;status.textContent="Dars avtomatik tasdiqlanmoqda…";
         try{
           const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
-          if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
+          if(!result.ok){status.textContent=result.error?.message||"Dars e’lon qilinmadi.";return;}
           status.textContent="Dars avtomatik tasdiqlandi va e’lon qilindi. Ommaviy katalogda ko‘rinishi o‘qituvchi profilingiz holatiga ham bog‘liq.";await loadLessons();await loadModeratorQueue();
         }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
         finally{submit.disabled=false;}
