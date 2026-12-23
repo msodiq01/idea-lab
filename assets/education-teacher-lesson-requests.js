@@ -283,6 +283,17 @@
         };
         if (session && session.status === "scheduled") {
           card.append(make("p", "teacher-schedule-confirmed", "Dars jadvali: " + formatTime(session.starts_at, session.timezone) + (session.timezone ? " (" + session.timezone + ")" : "")));
+          const joinLive = make("button", "profile-primary", "Jonli darsga kirish");
+          joinLive.type = "button";
+          joinLive.addEventListener("click", () => {
+            const classroom = window.IDEA_EDU_CLASSROOM;
+            if (!classroom?.open) {
+              status.textContent = "Jonli sinfxona moduli yuklanmagan. Sahifani yangilang.";
+              return;
+            }
+            void classroom.open(session.session_id, request.request_id);
+          });
+          card.append(joinLive);
           const cancelSession = make("button", "profile-secondary", "Darsni bekor qilish");
           cancelSession.type = "button";
           cancelSession.addEventListener("click", async () => {
