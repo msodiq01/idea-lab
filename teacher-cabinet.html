@@ -775,13 +775,13 @@
         status.textContent="Dars tahrirlash uchun ochildi.";
         form.scrollIntoView({behavior:"smooth",block:"start"});
       });
-      const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="Tekshiruvga yuborish";
+      const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="E’lon qilish";
       submit.addEventListener("click",async()=>{
-        submit.disabled=true;status.textContent="Dars moderator tekshiruviga yuborilmoqda…";
+        submit.disabled=true;status.textContent="Dars avtomatik tasdiqlanmoqda…";
         try{
           const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
           if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
-          status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
+          status.textContent="Dars avtomatik tasdiqlandi va e’lon qilindi. Ommaviy katalogda ko‘rinishi o‘qituvchi profilingiz holatiga ham bog‘liq.";await loadLessons();await loadModeratorQueue();
         }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
         finally{submit.disabled=false;}
       });
