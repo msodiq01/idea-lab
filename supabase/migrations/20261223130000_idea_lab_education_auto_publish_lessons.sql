@@ -81,6 +81,15 @@ begin
     return new;
   end if;
 
+  if old.teacher_user_id=v_actor and old.status='submitted' and new.status='draft' then
+    if new.submitted_at is not null or new.reviewed_at is not null
+      or new.reviewed_by is not null or new.published_at is not null
+      or new.moderation_note<>'' then
+      raise exception using errcode='22023',message='Invalid withdrawn lesson state';
+    end if;
+    return new;
+  end if;
+
   if old.teacher_user_id <> v_actor or old.status not in ('draft','needs_changes')
     or new.status not in ('draft','submitted','archived') then
     raise exception using errcode='42501',message='Teacher cannot make this lesson status transition';
