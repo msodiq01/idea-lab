@@ -32,6 +32,12 @@ test("teacher public-profile controls use guarded server RPCs", () => {
   assert.match(script, /window\.confirm/);
   assert.match(script, /function showRetry\(message\)/);
   assert.match(script, /const note = currentProfile && currentProfile.moderation_note/);
+  assert.match(script, /checkReadiness\(\)/);
+  assert.match(script, /getEducationTeacherProfile\(\)/);
+  assert.match(script, /getEducationTeacherSettings\(\)/);
+  assert.match(script, /kamida bitta fan tanlab/);
+  assert.match(script, /kamida bitta dars formatini tanlab/);
+  assert.match(script, /!readiness\.ok/);
 });
 test("teacher status and moderator feedback are rendered as text, not HTML", () => {
   assert.match(script, /status\.textContent/);
