@@ -204,7 +204,7 @@ $function$;
 create or replace function idea_private.guard_organization_activation()
 returns trigger
 language plpgsql
-set search_path='pg_catalog','public'
+set search_path = pg_catalog, public
 as $function$
 declare v_owner boolean;
 begin
@@ -242,7 +242,7 @@ where o.status='pending_review' and o.visibility='public'
 create or replace function idea_private.guard_job_publication()
 returns trigger
 language plpgsql
-set search_path='pg_catalog','public'
+set search_path = pg_catalog, public
 as $function$
 declare v_is_owner boolean; v_is_moderator boolean;
 begin
@@ -389,7 +389,7 @@ commit;
 create or replace function idea_private.guard_job_publication()
 returns trigger
 language plpgsql
-set search_path='pg_catalog','public'
+set search_path = pg_catalog, public
 as $function$
 declare v_is_owner boolean; v_is_moderator boolean;
 begin
