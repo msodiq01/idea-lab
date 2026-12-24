@@ -40,7 +40,7 @@ test("teacher cabinet preview includes the agreed workspace navigation in order"
 });
 
 test("teacher cabinet preview has honest unknown and empty states, no fake counters", () => {
-  assert.match(html, /Profil ma’lumotlari tekshirilmoqda/);
+  assert.match(html, /Profil ma’lumotlari serverdan yuklanmoqda/);
   assert.match(html, /Faoliyat tarixi hali mavjud emas/);
   assert.doesNotMatch(html, /\b\d+\s*(o‘quvchi|dars|reyting|so‘m)\b/i);
 });
