@@ -237,7 +237,8 @@ where o.status='pending_review' and o.visibility='public'
   and char_length(trim(o.name)) between 2 and 120
   and char_length(coalesce(o.description,''))<=2400
   and char_length(coalesce(o.location_label,''))<=120
-  and (o.website_url is null or o.website_url ~ '^https://[^[:space:]]+
+  and (o.website_url is null or o.website_url ~ '^https://[^[:space:]]+$');
+
 -- and active public organization ownership checks.
 create or replace function idea_private.guard_job_publication()
 returns trigger
