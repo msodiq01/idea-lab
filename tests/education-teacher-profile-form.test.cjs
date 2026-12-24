@@ -23,7 +23,7 @@ test("teacher profile form saves through the authenticated server RPC before sho
   assert.match(profileMigration, /auth\.uid\(\)/);
   assert.match(profileMigration, /teaching_method/);
   assert.match(profileMigration, /qualifications/);
-  assert.match(cabinet, /Profil serverga saqlandi\. Bu moderator tasdig‘i yoki ommaviy e’lon emas\./);
+  assert.match(cabinet, /Profil serverga saqlandi\. Bu shaxsni tasdiqlash yoki ommaviy nashr emas\./);
   assert.match(cabinet, /education-dashboard\.html\?role=teacher/);
   assert.match(cabinet, /id="teacher-public-consent"/);
   assert.match(cabinet, /id="teacher-public-submit"/);
