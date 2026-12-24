@@ -32,5 +32,7 @@ test("teacher cabinet describes automatic publishing rather than human moderatio
   const page = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
   assert.match(page, /submit\.textContent\s*=\s*"E’lon qilish"/);
   assert.match(page, /Dars avtomatik tasdiqlandi va e’lon qilindi/);
+  assert.match(page, /Darsni qoralama sifatida saqlang yoki avtomatik e’lon qiling/);
+  assert.doesNotMatch(page, /Darsni saqlang va moderator tekshiruviga yuboring/);
   assert.doesNotMatch(page, /Dars moderator tekshiruviga yuborildi/);
 });
