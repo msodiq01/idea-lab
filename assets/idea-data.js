@@ -216,6 +216,15 @@
         return { ok: true, data: result.data, error: null };
       });
     },
+    getEducationTeacherAccountVerificationStatus() {
+      return runPublicCommand("idea_lab_get_my_education_teacher_account_verification_status", {}).then(result => {
+        if (!result.ok) return result;
+        if (!["pending", "verified"].includes(result.data)) {
+          return fail("INVALID_TEACHER_ACCOUNT_VERIFICATION_STATUS", "Akkaunt tasdig‘i holati serverdan noto‘g‘ri formatda keldi.");
+        }
+        return { ok: true, data: result.data, error: null };
+      });
+    },
     getEducationTeacherProfile() {
       return runPublicCommand("idea_lab_get_my_education_teacher_profile", {}).then(result => {
         if (!result.ok) return result;
