@@ -31,7 +31,7 @@
     ? window.IDEALAB_AUTH.getClient() : null;
 
   const statusLabels = {
-    pending: "Tekshiruv kutilmoqda",
+    pending: "Avtomatik tekshiruv talab qilinadi",
     approved: "Tasdiqlangan va ochiq profilda",
     auto_approved: "Avtomatik tasdiqlangan",
     rejected: "Tuzatish talab qilinadi",
@@ -102,11 +102,11 @@
     }
     current.append(card);
     if (video.status === "pending") {
-      status.textContent = "Video moderator tekshiruvini kutmoqda. Tekshiruv tugamaguncha uni almashtirib bo‘lmaydi.";
+      status.textContent = "Video avtomatik tekshiruvdan o‘tmadi yoki eski navbatda qolgan. Uni arxivlab, ulashish huquqini tasdiqlab qayta yuboring.";
     } else if (video.status === "approved" || video.status === "auto_approved") {
       status.textContent = "Video avtomatik tekshiruvdan o‘tdi. Ommaviy profilda profilingiz e’lon qilingach ko‘rinadi. Almashtirish uchun avval arxivlang.";
     } else if (video.status === "rejected") {
-      status.textContent = "Video rad etilgan. Moderator izohini ko‘rib, tuzatib qayta yuborishingiz mumkin.";
+      status.textContent = "Video tekshiruv talablariga mos kelmadi. Izohni ko‘rib, tuzatib qayta yuborishingiz mumkin.";
     } else {
       status.textContent = "Video arxivlangan. Yangi tanishuv videosini yuborishingiz mumkin.";
     }
