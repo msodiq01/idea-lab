@@ -49,15 +49,26 @@
     }
   }
 
+  function friendlyCommandError(error) {
+    const message = String(error?.message || error?.details || "");
+    if (/Teacher profile required/i.test(message)) return "Avval o‘qituvchi profilingizni saqlang.";
+    if (/Lesson subject must be selected in teacher profile/i.test(message)) return "Bu fanni o‘qituvchi profilingizdagi fanlar ro‘yxatiga qo‘shing.";
+    if (/Invalid lesson content/i.test(message)) return "Dars nomi, mazmuni yoki tavsifini tekshiring.";
+    if (/Invalid lesson duration or capacity/i.test(message)) return "Dars davomiyligi yoki qatnashchilar sonini tekshiring.";
+    if (/Invalid moderator lesson transition/i.test(message)) return "Dars holatini o‘zgartirishda ruxsat xatosi yuz berdi. Sahifani yangilang va qayta urinib ko‘ring.";
+    if (/permission denied|row-level security/i.test(message)) return "Bu amal uchun server ruxsati yetarli emas. Qayta urinib ko‘ring; muammo davom etsa, texnik yordamga xabar bering.";
+    return "Amal bajarilmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.";
+  }
+
   async function runPublicCommand(name, args) {
     const client = getClient();
     if (!client || typeof client.rpc !== "function") return fail("BACKEND_NOT_CONFIGURED", "Backend hali ulanmagan yoki Auth sessiyasi tayyor emas.");
     try {
       const response = await client.rpc(name, args);
-      if (response && response.error) return fail("COMMAND_FAILED", "Amal bajarilmadi. Ruxsatlar va backend migratsiyalarini tekshirish kerak.");
+      if (response && response.error) return fail("COMMAND_FAILED", friendlyCommandError(response.error));
       return { ok: true, data: response ? response.data : null, error: null };
-    } catch (_) {
-      return fail("COMMAND_FAILED", "Backend amali bajarilmadi.");
+    } catch (error) {
+      return fail("COMMAND_FAILED", friendlyCommandError(error));
     }
   }
 
