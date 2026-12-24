@@ -10,9 +10,9 @@
 
   const labels = {
     private: "Ommaviy profil hali yuborilmagan.",
-    submitted: "Profil moderator ko‘rib chiqishini kutmoqda. Moderator qarori va shaxs tasdig‘i alohida bosqichlar.",
+    submitted: "Profil avtomatik tekshiruvni kutmoqda. Talablar bajarilgach nashr qilinadi.",
     needs_changes: "Moderator izohiga ko‘ra profil ma’lumotlarini yangilang va qayta yuboring.",
-    approved: "Profil moderator tomonidan ma’qullangan. Ommaviy nashr uchun shaxs tasdig‘i va dars talablari ham bajarilishi kerak.",
+    approved: "Profil avtomatik tasdiqlangan. Nashr holatini yangilang.",
     published: "Ommaviy profilingiz e’lon qilingan.",
     suspended: "Ommaviy profil vaqtincha yashirilgan. Qo‘llab-quvvatlash xizmatiga murojaat qiling.",
     withdrawn: "Ommaviy profil siz tomondan qaytarib olingan."
@@ -53,12 +53,10 @@
       Array.isArray(profileResult.data.subjects) && profileResult.data.subjects.length > 0);
     readiness.settings = Boolean(settingsResult && settingsResult.ok && settingsResult.data &&
       settingsResult.data.formats && Object.keys(settingsResult.data.formats).length > 0);
-    // Profile review submission must not be blocked by identity verification.
-    // Identity verification remains a separate publication/live-lesson gate.
-    readiness.ok = readiness.profile && readiness.settings;
+    readiness.ok = readiness.profile && readiness.settings && verificationResult && verificationResult.ok && verificationResult.data === "verified";
     readiness.verification = verificationResult && verificationResult.ok ? verificationResult.data : "unknown";
     const verificationMessages = {
-      unverified: "Shaxs tasdiqlanmagan. Profilni moderatorga yuborishingiz mumkin, ammo jonli sinov vaqtini ochish uchun shaxs tasdig‘i va ommaviy profil nashri talab qilinadi.",
+      unverified: "Shaxs hali tasdiqlanmagan. Ommaviy profilni nashr qilishdan oldin shaxsingizni ishonchli tartibda tasdiqlang.",
       pending: "Shaxsni tasdiqlash tekshiruvi kutilmoqda. Yakuniy tasdiq bo‘lmaguncha jonli sinov vaqti ochilmaydi.",
       verified: "Shaxs tasdiqlangan. Jonli sinov vaqti uchun ommaviy profil nashri va kamida bitta e’lon qilingan dars ham talab qilinadi.",
       rejected: "Shaxsni tasdiqlash rad etilgan. Jonli sinov vaqti ochilmaydi; moderator bilan aniqlashtirish zarur.",
@@ -69,10 +67,8 @@
     if (!readiness.profile) missing.push("kamida bitta fan tanlab, «O‘qituvchi profilim»ni saqlang");
     if (!readiness.settings) missing.push("kamida bitta dars formatini tanlab, «Dars sozlamalarini saqlash» tugmasini bosing");
     readiness.message = readiness.ok
-      ? (readiness.verification === "verified"
-          ? "Profil va dars sozlamalari saqlangan. Profilni moderator ko‘rib chiqishiga yuborishingiz mumkin; ommaviy nashr uchun kamida bitta e’lon qilingan dars ham talab qilinadi."
-          : "Profil va dars sozlamalari saqlangan. Endi moderator ko‘rib chiqishiga yuborishingiz mumkin. Haqiqiy shaxs tasdig‘i ommaviy nashr va jonli sinov darslari uchun alohida talab qilinadi.")
-      : "Yuborish uchun avval " + missing.join("; ") + ".";
+      ? "Tayyor: shaxs tasdiqlangan, fan va dars formatlari saqlangan. Kamida bitta e’lon qilingan dars bo‘lsa, profil avtomatik nashr qilinadi."
+      : "Yuborish uchun avval " + missing.concat(readiness.verification !== "verified" ? ["shaxsni ishonchli tartibda tasdiqlang"] : []).join("; ") + ".";
     render(currentProfile);
     return readiness;
   }
