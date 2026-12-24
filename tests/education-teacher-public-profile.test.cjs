@@ -55,7 +55,7 @@ test("teacher identity status is read through an owner-only data adapter", () =>
 test("live trial errors explain all required publication and identity gates", () => {
   assert.match(trialScript, /Shaxsingiz hali tasdiqlanmagan/);
   assert.match(trialScript, /Ommaviy profilingiz hali nashr qilinmagan/);
-  assert.match(trialScript, /kamida bitta dars e’lon qilingan/);
+  assert.match(trialScript, /kamida bitta e’lon qilingan dars/);
 });
 test("teacher status and moderator feedback are rendered as text, not HTML", () => {
   assert.match(script, /status\.textContent/);
