@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261224210000_idea_lab_student_account_confirmation.sql"), "utf8");
 const integration = fs.readFileSync(path.join(root, "tests/education-student-account-verification.integration.sql"), "utf8");
 const html = fs.readFileSync(path.join(root, "student-cabinet.html"), "utf8");
-const inlineScript = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(match => match[1]).join("\\n");
+const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).filter(Boolean);
 
 test("student account status delegates to the shared Auth confirmation RPC", () => {
   assert.match(migration, /idea_lab_get_my_education_teacher_account_verification_status/);
@@ -18,7 +18,7 @@ test("student account status delegates to the shared Auth confirmation RPC", () 
 });
 
 test("student account confirmation never upgrades legal identity verification", () => {
-  assert.doesNotMatch(migration, /teacher_verification_status\\s*=/i);
+  assert.doesNotMatch(migration, /teacher_verification_status\s*=/i);
   assert.match(migration, /not government identity verification/i);
 });
 
@@ -31,12 +31,14 @@ test("student cabinet displays verified and pending account states", () => {
 });
 
 test("student cabinet inline scripts parse", () => {
-  assert.ok(inlineScript.length > 0);
-  assert.doesNotThrow(() => new vm.Script(inlineScript, { filename: "student-cabinet-inline.js" }));
+  assert.ok(inlineScripts.length > 0);
+  for (const script of inlineScripts) {
+    assert.doesNotThrow(() => new vm.Script(script, { filename: "student-cabinet-inline.js" }));
+  }
 });
 
 test("student account integration test checks authenticated-only execution", () => {
-  assert.match(integration, /has_function_privilege\\(\x27anon\x27/i);
-  assert.match(integration, /has_function_privilege\\(\x27authenticated\x27/i);
+  assert.match(integration, /has_function_privilege\('anon'/i);
+  assert.match(integration, /has_function_privilege\('authenticated'/i);
   assert.match(integration, /email must return verified/i);
 });
