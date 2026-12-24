@@ -6,7 +6,7 @@ const path=require("node:path");
 const vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
 const read=(p)=>fs.readFileSync(path.join(root,p),"utf8");
-const education=read("supabase/migrations/20261224180000_idea_lab_systemwide_auto_approval.sql");
+const education=read("supabase/migrations/20261224180500_idea_lab_systemwide_auto_approval.sql");
 const career=read("supabase/migrations/20261224181000_idea_lab_career_auto_approval.sql");
 const profile=read("assets/education-teacher-public-profile.js");
 const intro=read("assets/education-teacher-intro-video.js");
@@ -28,8 +28,11 @@ test("career organizations and vacancies auto-publish only after ownership and f
   assert.match(career,/Organization failed automatic publication checks/);
   assert.match(career,/o\.owner_id=\(select auth\.uid\(\)\)/);
   assert.match(career,/Invalid job post fields or contact details/);
-  assert.match(career,/status='published',now\(\)/);
+  assert.match(career,/btrim\(p_district_label\),'published',now\(\)/);
   assert.match(career,/job_posts_insert_owner_org/);
+  assert.match(career,/idea_coin_create_paid_vacancy/);
+  assert.match(career,/idea_lab_update_organization/);
+  assert.match(career,/status='published',published_at=now\(\)/);
 });
 test("teacher-facing profile and video interfaces no longer promise moderator review",()=>{
   assert.match(profile,/avtomatik nashr qilinadi/);
