@@ -20,9 +20,9 @@ test("teacher cabinet shows the staged server-backed profile and settings state"
   assert.match(html, /submitEducationTeacherLesson/);
   assert.match(html, /teacher-moderation-panel/);
   assert.match(html, /reviewEducationTeacherLesson/);
-  assert.match(html, /Tekshiruvga yuborish/);
+  assert.match(html, /E’lon qilish/);
   assert.match(html, /Tuzatishga qaytarish/);
-  assert.match(html, /Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi/);
+  assert.match(html, /E’lon qilingan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi/);
   assert.match(html, /id="teacherModerationNav" hidden/);
   assert.match(html, /moderationNav\.hidden=false/);
   assert.match(html, /education\.html#katalog/);

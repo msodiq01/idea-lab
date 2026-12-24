@@ -119,7 +119,7 @@
 <body>
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
 <main class="wrap">
-  <div class="notice" role="status"><strong>Ta’lim bo‘limi.</strong> Profil, dars sozlamalari va darslar serverda saqlanadi. Darsni ommaga chiqarishdan oldin moderator tekshiruvi talab qilinadi. O‘quvchilar tasdiqlangan ustoz profilingizdagi ochiq bepul sinov darslariga yozilishlari mumkin.</div>
+  <div class="notice" role="status"><strong>Ta’lim bo‘limi.</strong> Profil, dars sozlamalari va darslar serverda saqlanadi. Darslar to‘ldirilgan ma’lumotlar tekshirilgach avtomatik e’lon qilinadi. O‘quvchilar tasdiqlangan ustoz profilingizdagi ochiq bepul sinov darslariga yozilishlari mumkin.</div>
   <section class="welcome" aria-labelledby="page-title">
     <div><div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div><h1 id="page-title">O‘qituvchi kabineti</h1><p>Profilingiz, dars faoliyatingiz va o‘quvchilar bilan ishlash jarayonlari uchun yagona boshqaruv maydoni.</p></div>
     <div class="mark" aria-hidden="true">✦</div>
@@ -273,7 +273,7 @@
       </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
         <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
-        <p class="subject-hint">Darsni saqlang va moderator tekshiruviga yuboring. Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
+        <p class="subject-hint">Darsni qoralama sifatida saqlang yoki avtomatik e’lon qiling. E’lon qilingan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
         <form id="teacher-lesson-form" novalidate>
           <input type="hidden" id="teacher-lesson-id">
           <div class="profile-form-grid">
@@ -775,13 +775,13 @@
         status.textContent="Dars tahrirlash uchun ochildi.";
         form.scrollIntoView({behavior:"smooth",block:"start"});
       });
-      const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="Tekshiruvga yuborish";
+      const submit=document.createElement("button");submit.type="button";submit.className="profile-primary";submit.textContent="E’lon qilish";
       submit.addEventListener("click",async()=>{
-        submit.disabled=true;status.textContent="Dars moderator tekshiruviga yuborilmoqda…";
+        submit.disabled=true;status.textContent="Dars avtomatik tasdiqlanmoqda…";
         try{
           const result=await window.IDEALAB_DATA.submitEducationTeacherLesson(lesson.id);
-          if(!result.ok){status.textContent=result.error?.message||"Dars tekshiruvga yuborilmadi.";return;}
-          status.textContent="Dars moderator tekshiruviga yuborildi.";await loadLessons();await loadModeratorQueue();
+          if(!result.ok){status.textContent=result.error?.message||"Dars e’lon qilinmadi.";return;}
+          status.textContent="Dars avtomatik tasdiqlandi va e’lon qilindi. Ommaviy katalogda ko‘rinishi o‘qituvchi profilingiz holatiga ham bog‘liq.";await loadLessons();await loadModeratorQueue();
         }catch(_){status.textContent="Tarmoq xatosi. Dars holatini yangilab, qayta urinib ko‘ring.";}
         finally{submit.disabled=false;}
       });
@@ -813,7 +813,7 @@
       });
       actions.append(withdraw);panel.append(actions);
     }else if(lesson.status==="published"){
-      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tomonidan tasdiqlangan. Ommaviy katalogda faqat o‘qituvchi profilingiz ham tasdiqlanib, nashr qilingan bo‘lsa ko‘rinadi.";panel.append(note);
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars e’lon qilingan. Ommaviy katalogda ko‘rinishi o‘qituvchi profilingizning nashr holatiga ham bog‘liq.";panel.append(note);
     }
     return panel;
   }
@@ -892,7 +892,7 @@
     if(!await waitForAuth()){status.textContent="Akkaunt holatini tekshirib bo‘lmadi. Qayta kiring.";return;}
     subjectsReady=await loadSubjects();
     await Promise.all([loadLessons(),loadModeratorQueue()]);
-    if(subjectsReady)status.textContent="Darslaringiz serverdan yuklandi. Qoralama yaratish yoki tekshiruvga yuborish mumkin.";
+    if(subjectsReady)status.textContent="Darslaringiz serverdan yuklandi. Qoralama yaratish yoki avtomatik e’lon qilish mumkin.";
   }
   form.addEventListener("submit",async event=>{
     event.preventDefault();
