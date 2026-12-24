@@ -8,7 +8,6 @@ const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
 const script = fs.readFileSync(path.join(root, "assets/education-teacher-profile-moderation.js"), "utf8");
 const publicProfileScript = fs.readFileSync(path.join(root, "assets/education-teacher-public-profile.js"), "utf8");
-const publicProfileScript = fs.readFileSync(path.join(root, "assets/education-teacher-public-profile.js"), "utf8");
 
 test("teacher cabinet includes the moderator profile review panel", () => {
   assert.match(html, /id="teacher-profile-moderation-status"/);
