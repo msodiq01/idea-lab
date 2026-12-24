@@ -1,5 +1,5 @@
 -- IDEA LAB Education: limited teacher pilot access without legal identity verification.
--- The pilot flag is a trusted Supabase Auth app_metadata claim, never user_metadata.
+-- The pilot flag is read only from trusted Supabase Auth app_metadata.
 begin;
 
 create or replace function idea_app.guard_education_session()
