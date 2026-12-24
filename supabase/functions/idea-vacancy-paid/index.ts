@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
       balanceIc: result.balanceIc,
       chargedIc: result.chargedIc,
       replay: result.replay === true,
-      message: result.replay === true ? "Vakansiya avval yuborilgan; ikkinchi marta to‘lov olinmadi." : "10 IC yechildi. Vakansiya moderator tekshiruviga yuborildi.",
+      message: result.replay === true ? "Vakansiya avval yuborilgan; ikkinchi marta to‘lov olinmadi." : "10 IC yechildi. Vakansiya avtomatik tekshiruvdan o‘tdi va e’lon qilindi.",
     });
   } catch {
     return json({ ok: false, code: "UNEXPECTED_ERROR", message: "Vakansiya yuborishda texnik xatolik yuz berdi." }, 500);
