@@ -13,6 +13,11 @@ test("teacher cabinet includes the moderator profile review panel", () => {
   assert.match(html, /id="teacher-profile-moderation-list"/);
   assert.match(html, /assets\/education-teacher-profile-moderation\.js/);
 });
+test("teacher may submit a saved profile for moderation before identity verification", () => {
+  assert.match(script, /readiness\.ok = readiness\.profile && readiness\.settings/);
+  assert.doesNotMatch(script, /readiness\.profile && readiness\.settings && verificationResult/);
+  assert.match(script, /Haqiqiy shaxs tasdig‘i ommaviy nashr va jonli sinov darslari uchun alohida talab qilinadi/);
+});
 test("moderator UI loads only the guarded server queue", () => {
   assert.match(script, /isEducationModerator/);
   assert.match(script, /idea_lab_list_pending_education_teacher_profiles/);
