@@ -152,6 +152,18 @@ $function$;
 revoke all on function public.idea_lab_submit_my_education_teacher_lesson(uuid) from public,anon,authenticated;
 grant execute on function public.idea_lab_submit_my_education_teacher_lesson(uuid) to authenticated;
 
+-- SECURITY INVOKER RPCs need narrowly scoped table privileges. RLS remains the
+-- row-level boundary; the trigger protects all server-managed moderation fields.
+grant insert (
+  teacher_user_id,title,subject_slug,summary,description,level,lesson_format,
+  delivery,duration_minutes,capacity
+) on idea_app.education_teacher_lessons to authenticated;
+grant update (
+  title,subject_slug,summary,description,level,lesson_format,delivery,
+  duration_minutes,capacity,status,submitted_at,reviewed_at,reviewed_by,
+  published_at,moderation_note,updated_at
+) on idea_app.education_teacher_lessons to authenticated;
+
 comment on function public.idea_lab_submit_my_education_teacher_lesson(uuid) is
   'Validates ownership and automatically publishes the caller own editable lesson; no human moderator is required for normal publication.';
 
