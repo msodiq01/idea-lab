@@ -1038,8 +1038,7 @@
       addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
       addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
       preview.hidden=false;
-      status.textContent="Profil serverga saqlandi. Bu shaxsni tasdiqlash yoki ommaviy nashr emas. Ta’lim boshqaruv oynasiga o‘tilmoqda…";
-       window.setTimeout(()=>window.location.assign("education-dashboard.html?role=teacher"),500);
+      status.textContent="Profil serverga saqlandi. Quyida ommaviy profil uchun va maxfiy ma’lumotlarni ko‘rib chiqing. Bu hali shaxs tasdig‘i yoki ommaviy nashr emas.";
       preview.scrollIntoView({behavior:"smooth",block:"start"});
     }catch(error){
       status.textContent="Profilni saqlashda tarmoq yoki server xatosi yuz berdi. Aloqani tekshirib, qayta urinib ko‘ring.";
