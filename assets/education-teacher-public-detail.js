@@ -312,7 +312,7 @@
       lessonSection.hidden = false;
       if (notice) notice.hidden = false;
       await loadTrialSlots(client, teacherId);
-      status.textContent = "Ochiq profil va moderator tasdiqlagan darslar yuklandi.";
+      status.textContent = "Ochiq profil va avtomatik tasdiqlangan darslar yuklandi.";
     } catch (_) {
       status.textContent = "Profilni yuklashda xatolik yuz berdi. Keyinroq qayta urinib ko‘ring.";
     }
