@@ -30,6 +30,54 @@ $function$;
 revoke all on function public.idea_lab_archive_my_education_teacher_intro_video(uuid) from public,anon;
 grant execute on function public.idea_lab_archive_my_education_teacher_intro_video(uuid) to authenticated;
 
+-- Owners can activate their own complete public employer organization without
+-- a moderator queue. The BEFORE UPDATE trigger independently rechecks these fields.
+create or replace function public.idea_lab_update_organization(
+ p_organization_id uuid,p_name text,p_slug text,p_organization_type text,p_description text,
+ p_location_label text,p_website_url text,p_visibility text,p_status text
+)
+returns boolean
+language plpgsql
+security invoker
+set search_path=''
+as $function$
+declare v_count integer;
+begin
+  if auth.uid() is null then raise exception 'Authentication required' using errcode='42501'; end if;
+  if p_status not in ('draft','pending_review','active','archived') then
+    raise exception 'Invalid organization status' using errcode='22023';
+  end if;
+  if p_status='active' and (
+    p_visibility<>'public'
+    or p_name is null or char_length(btrim(p_name)) not between 2 and 120
+    or coalesce(p_organization_type,'other') not in ('company','nonprofit','educational_institution','community','other')
+    or char_length(coalesce(p_description,''))>2400
+    or p_location_label is null or char_length(btrim(p_location_label)) not between 2 and 120
+    or char_length(coalesce(p_website_url,''))>500
+    or (nullif(btrim(coalesce(p_website_url,'')),'') is not null
+        and btrim(p_website_url) !~ '^https://[^[:space:]]+$')
+  ) then
+    raise exception 'Organization failed automatic publication checks' using errcode='22023';
+  end if;
+  update idea_app.organizations
+  set name=btrim(p_name),
+      slug=nullif(lower(btrim(coalesce(p_slug,''))),''),
+      organization_type=coalesce(p_organization_type,'other'),
+      description=coalesce(p_description,''),
+      location_label=nullif(btrim(coalesce(p_location_label,'')),''),
+      website_url=nullif(btrim(coalesce(p_website_url,'')),''),
+      visibility=p_visibility,
+      status=p_status,
+      updated_at=now()
+  where id=p_organization_id and owner_id=auth.uid();
+  get diagnostics v_count=row_count;
+  return v_count=1;
+end;
+$function$;
+
+revoke all on function public.idea_lab_update_organization(uuid,text,text,text,text,text,text,text,text) from public,anon;
+grant execute on function public.idea_lab_update_organization(uuid,text,text,text,text,text,text,text,text) to authenticated;
+
 -- Automatically activate existing complete public organizations; keep teams private
 -- because team membership is an owner/participant decision, not a moderator queue.
 update idea_app.organizations o
