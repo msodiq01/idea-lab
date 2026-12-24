@@ -123,6 +123,13 @@ begin
   if auth.uid() is null then
     raise exception using errcode='28000',message='Authentication required';
   end if;
+  if exists(
+    select 1 from idea_app.education_teacher_intro_media m
+    where m.teacher_user_id=auth.uid()
+      and m.status in ('pending','approved','auto_approved')
+  ) then
+    raise exception using errcode='55000',message='An introductory video is already active; archive it before replacing';
+  end if;
   v_result:=idea_private.submit_my_education_teacher_intro_video(
     p_video_url,p_title,p_description,p_teacher_consent
   );
