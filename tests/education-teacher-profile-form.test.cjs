@@ -24,8 +24,8 @@ test("teacher profile form saves through the authenticated server RPC before sho
   assert.match(profileMigration, /teaching_method/);
   assert.match(profileMigration, /qualifications/);
   assert.match(cabinet, /Quyida ommaviy profil uchun va maxfiy ma’lumotlarni ko‘rib chiqing/);
-  assert.match(cabinet, /preview\\.hidden=false/);
-  assert.match(cabinet, /preview\\.scrollIntoView/);
+  assert.match(cabinet, /preview.hidden=false/);
+  assert.match(cabinet, /preview.scrollIntoView/);
   assert.doesNotMatch(cabinet, /window\.location\.assign\("education-dashboard\.html\?role=teacher"\)/);
   assert.match(cabinet, /id="teacher-public-consent"/);
   assert.match(cabinet, /id="teacher-public-submit"/);
