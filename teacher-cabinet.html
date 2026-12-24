@@ -147,7 +147,7 @@
     <section class="content" id="overview" aria-label="Kabinet umumiy ko‘rinishi">
       <article class="content-card">
         <div class="card-head"><h2>Profil holati</h2><span class="tag">Server orqali</span></div>
-        <div class="status"><div class="status-icon" aria-hidden="true">◌</div><div><h3>Profil ma’lumotlari tekshirilmoqda</h3><p>Asosiy profil autentifikatsiyalangan server funksiyasi orqali yuklanadi. Moderator tasdig‘i va ommaviy e’lon holati bundan alohida.</p><span class="state-pill">Holat profil so‘rovi natijasiga bog‘liq</span></div></div>
+        <div class="status" id="teacher-profile-overview-status" aria-live="polite"><div class="status-icon" id="teacher-profile-overview-icon" aria-hidden="true">◌</div><div><h3 id="teacher-profile-overview-title">Profil ma’lumotlari serverdan yuklanmoqda</h3><p id="teacher-profile-overview-description">Asosiy profil, shaxsni tasdiqlash va ommaviy profil holatlari serverdan alohida tekshiriladi.</p><span class="state-pill" id="teacher-profile-overview-pill">Server javobi kutilmoqda</span><ul id="teacher-profile-overview-checks" style="margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:10px"></ul><button type="button" class="profile-secondary" id="teacher-profile-overview-retry" style="cursor:pointer">Holatni qayta tekshirish</button></div></div>
       </article>
 
       <article class="content-card" id="profile-review-panel" aria-labelledby="profile-review-title">
@@ -1060,5 +1060,6 @@
 <script src="assets/education-teacher-public-profile.js" defer></script>
 <script src="assets/education-teacher-profile-moderation.js" defer></script>
 <script src="assets/idea-shell.js" defer></script>
+<script src="assets/education-teacher-overview-status.js"></script>
 </body>
 </html>
