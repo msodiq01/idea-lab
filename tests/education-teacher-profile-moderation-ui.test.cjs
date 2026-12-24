@@ -15,7 +15,7 @@ test("teacher cabinet includes the moderator profile review panel", () => {
   assert.match(html, /assets\/education-teacher-profile-moderation\.js/);
 });
 test("public profile publication keeps identity verification as a server-backed requirement", () => {
-  assert.match(publicProfileScript, /readiness.ok = readiness.profile && readiness\\.settings && verificationResult/);
+  assert.match(publicProfileScript, /readiness.ok = readiness.profile && readiness\.settings && verificationResult/);
   assert.match(publicProfileScript, /shaxsni ishonchli tartibda tasdiqlang/);
   assert.match(publicProfileScript, /avtomatik nashr qilinadi/);
 });
