@@ -273,7 +273,7 @@
       </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
         <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
-        <p class="subject-hint">Darsni saqlang va moderator tekshiruviga yuboring. Tasdiqlangan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
+        <p class="subject-hint">Darsni qoralama sifatida saqlang yoki avtomatik e’lon qiling. E’lon qilingan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
         <form id="teacher-lesson-form" novalidate>
           <input type="hidden" id="teacher-lesson-id">
           <div class="profile-form-grid">
@@ -813,7 +813,7 @@
       });
       actions.append(withdraw);panel.append(actions);
     }else if(lesson.status==="published"){
-      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tomonidan tasdiqlangan. Ommaviy katalogda faqat o‘qituvchi profilingiz ham tasdiqlanib, nashr qilingan bo‘lsa ko‘rinadi.";panel.append(note);
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars e’lon qilingan. Ommaviy katalogda ko‘rinishi o‘qituvchi profilingizning nashr holatiga ham bog‘liq.";panel.append(note);
     }
     return panel;
   }
