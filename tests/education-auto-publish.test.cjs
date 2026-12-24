@@ -11,7 +11,9 @@ test("teacher lesson submission automatically publishes only the owner's editabl
     path.join(root, "supabase/migrations/20261223130000_idea_lab_education_auto_publish_lessons.sql"),
     "utf8"
   );
-  assert.match(migration, /security definer/i);
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /set_config\('idea_lab\.auto_publish','on',true\)/i);
+  assert.match(migration, /current_setting\('idea_lab\.auto_publish',true\)='on'/i);
   assert.match(migration, /set search_path\s*=\s*''/i);
   assert.match(migration, /teacher_user_id\s*=\s*v_user_id/i);
   assert.match(migration, /status\s+in\s*\('draft','needs_changes'\)/i);
