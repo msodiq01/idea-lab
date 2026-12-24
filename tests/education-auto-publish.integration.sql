@@ -10,12 +10,12 @@ insert into idea_app.education_profiles(
 
 do $$
 begin
- if not has_table_privilege('authenticated','idea_app.education_teacher_lessons','INSERT')
-   or not has_table_privilege('authenticated','idea_app.education_teacher_lessons','UPDATE') then
+ if not has_any_column_privilege('authenticated','idea_app.education_teacher_lessons','INSERT')
+   or not has_any_column_privilege('authenticated','idea_app.education_teacher_lessons','UPDATE') then
   raise exception 'Authenticated role is missing the minimum lesson write grants';
  end if;
- if has_table_privilege('anon','idea_app.education_teacher_lessons','INSERT')
-   or has_table_privilege('anon','idea_app.education_teacher_lessons','UPDATE') then
+ if has_any_column_privilege('anon','idea_app.education_teacher_lessons','INSERT')
+   or has_any_column_privilege('anon','idea_app.education_teacher_lessons','UPDATE') then
   raise exception 'Anonymous role must not write teacher lessons';
  end if;
 end $$;
