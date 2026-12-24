@@ -103,6 +103,7 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211090000_idea_lab_education_teacher_lesson_withdrawal.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261223130000_idea_lab_education_auto_publish_lessons.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261224200000_idea_lab_automatic_account_confirmation.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261224210000_idea_lab_student_account_confirmation.sql
       - name: Verify public catalogue and teacher projection RLS and grants
         env:
           PGPASSWORD: postgres
@@ -116,6 +117,7 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-profile-rpc.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-verification-status.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-account-verification.integration.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-student-account-verification.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-settings-rpc.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-lessons-rpc.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-auto-publish.integration.sql

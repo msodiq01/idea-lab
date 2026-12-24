@@ -71,7 +71,8 @@
       <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
     </nav></aside>
     <section class="content" id="overview" aria-label="O‘quvchi kabineti umumiy ko‘rinishi">
-      <article class="panel"><div class="head"><h2>Profil holati</h2><span class="tag">Akkaunt bilan himoyalangan</span></div><div class="status" id="profile-state" role="status" aria-live="polite">Akkaunt tekshirilmoqda. Shaxsiy profilingiz serverdan yuklanadi.</div></article>
+      <article class="panel"><div class="head"><h2>Profil holati</h2><span class="tag">Akkaunt bilan himoyalangan</span></div><div class="status" id="profile-state" role="status" aria-live="polite">Akkaunt tekshirilmoqda. Shaxsiy profilingiz serverdan yuklanadi.</div>
+        <p class="status" id="account-verification-state" role="status" aria-live="polite">Akkaunt tasdig‘i serverdan tekshirilmoqda…</p></article>
       <article class="panel" id="student-profile" aria-labelledby="profile-title">
         <div class="head"><h2 id="profile-title">O‘quvchi profilim</h2><span class="tag">Shaxsiy profil</span></div>
         <p class="muted">Quyidagi ma’lumotlar o‘quvchi profilining mavjud ma’lumotlar bazasi shartlariga mos. Majburiy maydonlarni to‘ldiring.</p>
@@ -228,6 +229,19 @@
       if(!session||!session.user||!session.user.id){
         location.replace("auth.html?next="+encodeURIComponent("student-cabinet.html"));
         return;
+      }
+      const accountStatus=byId("account-verification-state");
+      try{
+        const accountResult=await window.IDEALAB_AUTH.getClient().rpc("idea_lab_get_my_education_student_account_verification_status");
+        if(!accountResult||accountResult.error||!["pending","verified"].includes(accountResult.data)){
+          accountStatus.textContent="Akkaunt tasdig‘i holatini serverdan olib bo‘lmadi. Qayta urinib ko‘ring.";
+        }else if(accountResult.data==="verified"){
+          accountStatus.textContent="Akkaunt tasdiqlandi — email yoki telefon server tomonidan tasdiqlangan.";
+        }else{
+          accountStatus.textContent="Akkaunt tasdig‘i kutilmoqda — email yoki telefonni tasdiqlang.";
+        }
+      }catch(_){
+        accountStatus.textContent="Akkaunt tasdig‘i holatini tekshirib bo‘lmadi. Bu tasdiqlangan yoki tasdiqlanmagan degani emas.";
       }
       const catalogResult=await window.IDEALAB_DATA.listEducationSubjectCatalog();
       if(!catalogResult.ok){setStatus("Fanlar katalogini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.");return;}
