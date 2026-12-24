@@ -56,7 +56,7 @@
     readiness.ok = readiness.profile && readiness.settings && verificationResult && verificationResult.ok && verificationResult.data === "verified";
     readiness.verification = verificationResult && verificationResult.ok ? verificationResult.data : "unknown";
     const verificationMessages = {
-      unverified: "Shaxs hali tasdiqlanmagan. Ommaviy profilni nashr qilishdan oldin shaxsingizni ishonchli tartibda tasdiqlang.",
+      unverified: "Shaxs tasdiqlanmagan. Ommaviy profilni nashr qilishdan oldin shaxsingizni ishonchli tartibda tasdiqlang.",
       pending: "Shaxsni tasdiqlash tekshiruvi kutilmoqda. Yakuniy tasdiq bo‘lmaguncha jonli sinov vaqti ochilmaydi.",
       verified: "Shaxs tasdiqlangan. Jonli sinov vaqti uchun ommaviy profil nashri va kamida bitta e’lon qilingan dars ham talab qilinadi.",
       rejected: "Shaxsni tasdiqlash rad etilgan. Jonli sinov vaqti ochilmaydi; moderator bilan aniqlashtirish zarur.",
