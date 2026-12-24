@@ -101,8 +101,9 @@ Deno.serve(async (req: Request) => {
         .eq("user_id", user.id)
         .eq("role", "teacher")
         .maybeSingle();
-      if (profileError || profile?.teacher_verification_status !== "verified") {
-        return response(req, { error: "O‘qituvchi profilingiz tasdiqlangan bo‘lishi kerak." }, 403);
+      const hasPilotAccess = user.app_metadata?.education_teacher_pilot === true;
+      if (profileError || (profile?.teacher_verification_status !== "verified" && !hasPilotAccess)) {
+        return response(req, { error: "Jonli dars uchun tasdiqlangan o‘qituvchi yoki alohida pilot ruxsati talab qilinadi." }, 403);
       }
     } else {
       const { data: enrollment, error: enrollmentError } = await supabase
