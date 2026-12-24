@@ -36,3 +36,15 @@ test("teacher cabinet describes automatic publishing rather than human moderatio
   assert.doesNotMatch(page, /Darsni saqlang va moderator tekshiruviga yuboring/);
   assert.doesNotMatch(page, /Dars moderator tekshiruviga yuborildi/);
 });
+
+test("teacher lesson form supports one-step publishing and optional summary", () => {
+  const page = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
+  const gateway = fs.readFileSync(path.join(root, "assets/idea-data.js"), "utf8");
+  assert.match(page, /id="teacher-lesson-publish" data-publish="true">Saqlash va e’lon qilish/);
+  assert.match(page, /id="teacher-lesson-save">Faqat qoralama saqlash/);
+  assert.match(page, /Qisqa mazmun \(ixtiyoriy\)/);
+  assert.match(page, /const summary=summaryInput\|\|description\.replace/);
+  assert.match(page, /if\(publishAfterSave&&savedLessonId\)/);
+  assert.match(page, /friendlyCommandError/);
+  assert.doesNotMatch(page, /qisqa mazmun 10–240/);
+});
