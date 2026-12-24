@@ -172,7 +172,7 @@
       if (result.error) {
         const message = String(result.error.message || "");
         if (message.includes("overlaps")) setStatus("Bu vaqt boshqa jadvalingiz bilan ustma-ust tushmoqda.");
-        else if (message.includes("approved public profile")) setStatus("Avval o‘qituvchi profilingiz va kamida bitta dars ommaviy tasdiqdan o‘tishi kerak.");
+        else if (message.includes("approved public profile")) setStatus("Jonli sinov vaqtini ochish uchun shaxsingiz verified holatida tasdiqlangan, ommaviy profilingiz moderator tomonidan nashr qilingan va kamida bitta dars e’lon qilingan bo‘lishi kerak. Profil holatini yuqoridagi «Ommaviy profil» bo‘limidan tekshiring.");
         else setStatus("Vaqtni ochib bo‘lmadi. Sana, davomiylik va profil tasdig‘ini tekshiring.");
         return;
       }
