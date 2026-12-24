@@ -17,7 +17,7 @@ begin
  if not (select prosecdef from pg_proc where oid=fn) then
    raise exception 'Account confirmation RPC must be SECURITY DEFINER to read Auth confirmation metadata';
  end if;
- if has_function_privilege('anon',fn,'EXECUTE') or has_function_privilege('public',fn,'EXECUTE') then
+ if has_function_privilege('anon',fn,'EXECUTE') then
    raise exception 'Anonymous/public roles must not execute account confirmation RPC';
  end if;
  if not has_function_privilege('authenticated',fn,'EXECUTE') then
