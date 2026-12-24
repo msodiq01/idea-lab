@@ -7,6 +7,8 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "teacher-cabinet.html"), "utf8");
 const script = fs.readFileSync(path.join(root, "assets/education-teacher-public-profile.js"), "utf8");
+const dataScript = fs.readFileSync(path.join(root, "assets/idea-data.js"), "utf8");
+const trialScript = fs.readFileSync(path.join(root, "assets/education-teacher-free-trials.js"), "utf8");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261210230000_idea_lab_education_teacher_profile_moderation.sql"), "utf8");
 
 test("teacher cabinet exposes explicit public-profile consent and withdrawal controls", () => {
@@ -35,9 +37,24 @@ test("teacher public-profile controls use guarded server RPCs", () => {
   assert.match(script, /checkReadiness\(\)/);
   assert.match(script, /getEducationTeacherProfile\(\)/);
   assert.match(script, /getEducationTeacherSettings\(\)/);
+  assert.match(script, /getEducationTeacherVerificationStatus\(\)/);
+  assert.match(script, /Shaxs tasdiqlanmagan/);
+  assert.match(script, /Shaxsni tasdiqlash tekshiruvi kutilmoqda/);
+  assert.match(script, /Shaxs tasdiqlangan/);
+  assert.match(script, /Shaxsni tasdiqlash rad etilgan/);
   assert.match(script, /kamida bitta fan tanlab/);
   assert.match(script, /kamida bitta dars formatini tanlab/);
   assert.match(script, /!readiness\.ok/);
+});
+test("teacher identity status is read through an owner-only data adapter", () => {
+  assert.match(dataScript, /idea_lab_get_my_education_teacher_verification_status/);
+  assert.match(dataScript, /getEducationTeacherVerificationStatus\(\)/);
+  assert.match(dataScript, /\["unverified", "pending", "verified", "rejected"\]/);
+});
+test("live trial errors explain all required publication and identity gates", () => {
+  assert.match(trialScript, /shaxsingiz verified holatida/);
+  assert.match(trialScript, /ommaviy profilingiz moderator tomonidan nashr qilingan/);
+  assert.match(trialScript, /kamida bitta dars e’lon qilingan/);
 });
 test("teacher status and moderator feedback are rendered as text, not HTML", () => {
   assert.match(script, /status\.textContent/);

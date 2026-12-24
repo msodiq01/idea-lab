@@ -21,14 +21,15 @@
   let currentState = "private";
   let currentProfile = null;
   let busy = false;
-  let readiness = { ok: false, profile: false, settings: false, message: "Profil va dars sozlamalari tekshirilmoqda…" };
+  let readiness = { ok: false, profile: false, settings: false, verification: "unknown", verificationMessage: "Shaxsni tasdiqlash holati tekshirilmoqda…" , message: "Profil va dars sozlamalari tekshirilmoqda…" };
 
   function render(profile) {
     currentProfile = profile || null;
     currentState = currentProfile && currentProfile.publication_state || "private";
     const note = currentProfile && currentProfile.moderation_note ? " Moderator izohi: " + currentProfile.moderation_note : "";
     status.textContent = (labels[currentState] || "Profil holati aniqlanmadi.") + note +
-      (["private", "needs_changes", "withdrawn"].includes(currentState) && readiness.message ? " " + readiness.message : "");
+      (["private", "needs_changes", "withdrawn"].includes(currentState) && readiness.message ? " " + readiness.message : "") +
+      (readiness.verificationMessage ? " " + readiness.verificationMessage : "");
     withdraw.hidden = !["submitted", "needs_changes", "approved", "published"].includes(currentState);
     submit.textContent = currentState === "needs_changes" ? "Tuzatib, qayta yuborish" : "Tekshiruvga yuborish";
     submit.disabled = busy || !consent.checked || !readiness.ok ||
@@ -38,19 +39,30 @@
   async function checkReadiness() {
     const data = window.IDEALAB_DATA;
     if (!data || typeof data.getEducationTeacherProfile !== "function" ||
-        typeof data.getEducationTeacherSettings !== "function") {
-      readiness = { ok: false, profile: false, settings: false, message: "Profil tekshiruvi xizmati ulanmagan. Sahifani yangilang." };
+        typeof data.getEducationTeacherSettings !== "function" ||
+        typeof data.getEducationTeacherVerificationStatus !== "function") {
+      readiness = { ok: false, profile: false, settings: false, verification: "unknown", verificationMessage: "Shaxsni tasdiqlash holati hozircha olinmadi.", message: "Profil tekshiruvi xizmati ulanmagan. Sahifani yangilang." };
       render(currentProfile);
       return readiness;
     }
-    const [profileResult, settingsResult] = await Promise.all([
-      data.getEducationTeacherProfile(), data.getEducationTeacherSettings()
+    const [profileResult, settingsResult, verificationResult] = await Promise.all([
+      data.getEducationTeacherProfile(), data.getEducationTeacherSettings(),
+      data.getEducationTeacherVerificationStatus()
     ]);
     readiness.profile = Boolean(profileResult && profileResult.ok && profileResult.data &&
       Array.isArray(profileResult.data.subjects) && profileResult.data.subjects.length > 0);
     readiness.settings = Boolean(settingsResult && settingsResult.ok && settingsResult.data &&
       settingsResult.data.formats && Object.keys(settingsResult.data.formats).length > 0);
     readiness.ok = readiness.profile && readiness.settings;
+    readiness.verification = verificationResult && verificationResult.ok ? verificationResult.data : "unknown";
+    const verificationMessages = {
+      unverified: "Shaxs tasdiqlanmagan. Profilni moderatorga yuborishingiz mumkin, ammo jonli sinov vaqtini ochish uchun shaxs tasdig‘i va ommaviy profil nashri talab qilinadi.",
+      pending: "Shaxsni tasdiqlash tekshiruvi kutilmoqda. Yakuniy tasdiq bo‘lmaguncha jonli sinov vaqti ochilmaydi.",
+      verified: "Shaxs tasdiqlangan. Jonli sinov vaqti uchun ommaviy profil nashri va kamida bitta e’lon qilingan dars ham talab qilinadi.",
+      rejected: "Shaxsni tasdiqlash rad etilgan. Jonli sinov vaqti ochilmaydi; moderator bilan aniqlashtirish zarur.",
+      unknown: "Shaxsni tasdiqlash holati serverdan olinmadi. Sahifani yangilang."
+    };
+    readiness.verificationMessage = verificationMessages[readiness.verification] || verificationMessages.unknown;
     const missing = [];
     if (!readiness.profile) missing.push("kamida bitta fan tanlab, «O‘qituvchi profilim»ni saqlang");
     if (!readiness.settings) missing.push("kamida bitta dars formatini tanlab, «Dars sozlamalarini saqlash» tugmasini bosing");
