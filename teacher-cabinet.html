@@ -273,21 +273,24 @@
       </article>
       <article class="content-card" id="teacher-lessons-panel" aria-labelledby="teacher-lessons-title">
         <div class="card-head"><h2 id="teacher-lessons-title">Darslarim</h2><span class="tag">Dars holati</span></div>
-        <p class="subject-hint">Darsni qoralama sifatida saqlang yoki avtomatik e’lon qiling. E’lon qilingan darslar Ta’lim bo‘limidagi ochiq katalogda ko‘rinadi.</p>
+        <p class="subject-hint">Dars nomi, fan va tavsifni kiriting. Qisqa mazmun avtomatik to‘ldiriladi. Bir tugma bilan saqlab e’lon qiling yoki qoralama sifatida qoldiring. Ochiq katalogda ko‘rinishi o‘qituvchi profilingizning nashr holatiga ham bog‘liq.</p>
         <form id="teacher-lesson-form" novalidate>
           <input type="hidden" id="teacher-lesson-id">
           <div class="profile-form-grid">
             <div class="profile-field profile-field-wide"><label for="teacher-lesson-title">Dars nomi *</label><input id="teacher-lesson-title" type="text" minlength="5" maxlength="120" required placeholder="Masalan, Algebra asoslari"></div>
             <div class="profile-field"><label for="teacher-lesson-subject">Fan *</label><select id="teacher-lesson-subject" required><option value="">Avval fan tanlang</option></select></div>
             <div class="profile-field"><label for="teacher-lesson-level">Daraja</label><select id="teacher-lesson-level"><option value="all">Barcha darajalar</option><option value="beginner">Boshlang‘ich</option><option value="intermediate">O‘rta</option><option value="advanced">Yuqori</option></select></div>
-            <div class="profile-field profile-field-wide"><label for="teacher-lesson-summary">Qisqa mazmun *</label><input id="teacher-lesson-summary" type="text" minlength="10" maxlength="240" required placeholder="Darsda nimalar o‘rganiladi?"></div>
+            <div class="profile-field profile-field-wide"><label for="teacher-lesson-summary">Qisqa mazmun (ixtiyoriy)</label><input id="teacher-lesson-summary" type="text" maxlength="240" placeholder="Bo‘sh qoldirsangiz, tavsifdan avtomatik olinadi"></div>
             <div class="profile-field profile-field-wide"><label for="teacher-lesson-description">Batafsil tavsif *</label><textarea id="teacher-lesson-description" minlength="30" maxlength="4000" rows="5" required placeholder="Dars rejasi, mavzular va natijalar haqida..."></textarea></div>
             <div class="profile-field"><label for="teacher-lesson-format">Dars formati *</label><select id="teacher-lesson-format"><option value="individual">Individual</option><option value="group">Guruhli</option><option value="open">Ochiq dars</option></select></div>
             <div class="profile-field"><label for="teacher-lesson-delivery">O‘tkazish usuli *</label><select id="teacher-lesson-delivery"><option value="online">Onlayn</option><option value="offline">Oflayn</option><option value="hybrid">Onlayn va oflayn</option></select></div>
             <div class="profile-field"><label for="teacher-lesson-duration">Davomiyligi *</label><select id="teacher-lesson-duration"></select></div>
             <div class="profile-field" id="teacher-lesson-capacity-wrap"><label for="teacher-lesson-capacity">Qatnashchilar soni *</label><input id="teacher-lesson-capacity" type="number" min="2" max="100" step="1" value="5"></div>
           </div>
-          <div class="profile-actions"><button type="submit" class="profile-primary" id="teacher-lesson-save">Qoralamani saqlash</button></div>
+          <div class="profile-actions">
+            <button type="submit" class="profile-primary" id="teacher-lesson-publish" data-publish="true">Saqlash va e’lon qilish</button>
+            <button type="submit" class="profile-primary" id="teacher-lesson-save">Faqat qoralama saqlash</button>
+          </div>
           <p class="subject-hint" id="teacher-lesson-status" role="status" aria-live="polite">Darslar serverdan yuklanmoqda…</p>
         </form>
         <div id="teacher-lesson-list" class="content" aria-live="polite"><div class="empty">Darslar yuklanmoqda…</div></div>
@@ -897,30 +900,46 @@
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     if(!subjectsReady){status.textContent="Avval o‘qituvchi profilingizni saqlang va fan tanlang.";return;}
+    const publishAfterSave=event.submitter?.dataset.publish==="true";
     const title=byId("teacher-lesson-title").value.trim();
-    const summary=byId("teacher-lesson-summary").value.trim();
     const description=byId("teacher-lesson-description").value.trim();
+    const summaryInput=byId("teacher-lesson-summary").value.trim();
+    const summary=summaryInput||description.replace(/\\s+/g," ").slice(0,240);
     const kind=format.value,mins=Number(duration.value);
     const cap=kind==="individual"?null:Number(capacity.value);
     if(title.length<5||title.length>120||summary.length<10||summary.length>240||description.length<30||description.length>4000){
-      status.textContent="Nom 5–120, qisqa mazmun 10–240, batafsil tavsif 30–4000 belgi bo‘lishi kerak.";return;
+      status.textContent="Dars nomi kamida 5 ta, tavsifi esa kamida 30 ta belgidan iborat bo‘lsin.";return;
     }
     if(kind==="individual"?![30,45,60,90].includes(mins):kind==="group"?(![45,60,90,120].includes(mins)||!Number.isInteger(cap)||cap<2||cap>30):(![30,45,60,90,120].includes(mins)||!Number.isInteger(cap)||cap<5||cap>100)){
-      status.textContent="Dars davomiyligi yoki qatnashchilar soni tanlangan formatga mos emas.";return;
+      status.textContent="Davomiylik yoki qatnashchilar sonini tekshiring.";return;
     }
-    const button=byId("teacher-lesson-save");button.disabled=true;status.textContent="Dars qoralamasi serverga saqlanmoqda…";
+    const buttons=[byId("teacher-lesson-save"),byId("teacher-lesson-publish")].filter(Boolean);
+    buttons.forEach(button=>button.disabled=true);
+    status.textContent=publishAfterSave?"Dars saqlanmoqda va e’lon qilishga tayyorlanmoqda…":"Dars qoralamasi saqlanmoqda…";
     try{
       const result=await window.IDEALAB_DATA.saveEducationTeacherLesson({
         lessonId:byId("teacher-lesson-id").value||null,title,subjectSlug:subject.value,summary,description,
         level:byId("teacher-lesson-level").value,format:kind,delivery:byId("teacher-lesson-delivery").value,
         durationMinutes:mins,capacity:cap
       });
-      if(!result.ok){status.textContent=result.error?.message||"Dars qoralamasi saqlanmadi.";return;}
+      if(!result.ok){status.textContent=result.error?.message||"Dars saqlanmadi.";return;}
+      const savedLessonId=result.data?.id||byId("teacher-lesson-id").value;
+      if(publishAfterSave&&savedLessonId){
+        status.textContent="Dars saqlandi. Endi e’lon qilinmoqda…";
+        const published=await window.IDEALAB_DATA.submitEducationTeacherLesson(savedLessonId);
+        if(!published.ok){
+          status.textContent="Dars qoralama sifatida saqlandi, ammo e’lon qilinmadi. "+(published.error?.message||"Qayta urinib ko‘ring.");
+          await loadLessons();return;
+        }
+      }
       form.reset();byId("teacher-lesson-id").value="";renderDurations();
-      button.textContent="Qoralamani saqlash";
-      status.textContent="Dars qoralamasi saqlandi.";await loadLessons();
-    }catch(_){status.textContent="Saqlash vaqtida xatolik yuz berdi. Qayta urinib ko‘ring.";}
-    finally{button.disabled=false;}
+      byId("teacher-lesson-save").textContent="Faqat qoralama saqlash";
+      status.textContent=publishAfterSave
+        ?"Dars saqlandi va avtomatik e’lon qilindi. Ochiq katalogda ko‘rinishi o‘qituvchi profilingiz holatiga bog‘liq."
+        :"Dars qoralama sifatida saqlandi. Istalgan payt e’lon qilishingiz mumkin.";
+      await loadLessons();await loadModeratorQueue();
+    }catch(_){status.textContent="Amal bajarilmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.";}
+    finally{buttons.forEach(button=>button.disabled=false);}
   });
   loadLessonsAndSubjects();
 })();
