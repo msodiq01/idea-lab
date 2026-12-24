@@ -23,6 +23,8 @@ test("teacher lesson submission automatically publishes only the owner's editabl
   assert.match(migration, /reviewed_at\s*=\s*null/i);
   assert.match(migration, /reviewed_by\s*=\s*null/i);
   assert.match(migration, /grant execute on function public\.idea_lab_submit_my_education_teacher_lesson\(uuid\) to authenticated/i);
+  assert.match(migration, /grant insert \([\s\S]*?\) on idea_app\.education_teacher_lessons to authenticated/i);
+  assert.match(migration, /grant update \([\s\S]*?\) on idea_app\.education_teacher_lessons to authenticated/i);
   assert.doesNotMatch(migration, /to anon/i);
 });
 
