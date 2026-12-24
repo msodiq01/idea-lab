@@ -501,9 +501,12 @@
         const form = $("educationSessionForm");
         const verification = $("sessionTeacherVerification");
         if (verification) {
+          const pilotAccess = user.app_metadata?.education_teacher_pilot === true;
           verification.textContent = profile.teacher_verification_status === "verified"
-            ? "Profilingiz tasdiqlangan. Qoralamani moderator tekshiruviga yuborishingiz mumkin."
-            : "Profilingiz tasdiqlanmagan. Qoralama saqlashingiz mumkin; tekshiruvga yuborish uchun ustoz profilingiz tasdiqlanishi kerak.";
+            ? "O‘qituvchi profilingiz tasdiqlangan. Darsni moderator tekshiruviga yuborishingiz mumkin."
+            : pilotAccess
+              ? "Pilot rejimi faol. Shaxsni tasdiqlashni kutmasdan dars qoralamasini moderator tekshiruviga yuborishingiz mumkin. Bu shaxs tasdig‘i yoki ommaviy ustoz profili maqomi emas."
+              : "Profilingiz hali shaxsiy tasdiqdan o‘tmagan. Qoralama saqlashingiz mumkin; moderator tekshiruviga yuborish uchun tasdiqlangan profil yoki alohida pilot ruxsati kerak.";
         }
         if (form && !form.dataset.bound) {
           form.dataset.bound = "true";
