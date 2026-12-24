@@ -40,6 +40,16 @@ test("verification submission remains disabled and publication consent is separa
   assert.match(html, /publicFormats.length===2\?"both"/);
   assert.match(html, /Ommaviy dars formati/);
 });
+test("saving the teacher profile keeps the final review preview visible on the same page", () => {
+  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
+  const reviewScript = scripts.find(source => source.includes("teacher-profile-review-form"));
+  assert.ok(reviewScript);
+  assert.match(reviewScript, /preview\.hidden=false/);
+  assert.match(reviewScript, /preview\.scrollIntoView/);
+  assert.doesNotMatch(reviewScript, /education-dashboard\.html\?role=teacher/);
+  assert.match(reviewScript, /Quyida ommaviy profil uchun va maxfiy ma’lumotlarni ko‘rib chiqing/);
+});
+
 test("teacher profile is loaded and saved through the authenticated data gateway", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const reviewScript = scripts.find(source => source.includes("teacher-profile-review-form"));

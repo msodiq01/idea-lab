@@ -11,7 +11,7 @@
   const labels = {
     private: "Ommaviy profil hali yuborilmagan.",
     submitted: "Profil avtomatik tekshiruvni kutmoqda. Talablar bajarilgach nashr qilinadi.",
-    needs_changes: "Profil ma’lumotlarini yangilang va qayta yuboring.",
+    needs_changes: "Moderator izohiga ko‘ra profil ma’lumotlarini yangilang va qayta yuboring.",
     approved: "Profil avtomatik tasdiqlangan. Nashr holatini yangilang.",
     published: "Ommaviy profilingiz e’lon qilingan.",
     suspended: "Ommaviy profil vaqtincha yashirilgan. Qo‘llab-quvvatlash xizmatiga murojaat qiling.",
@@ -56,7 +56,7 @@
     readiness.ok = readiness.profile && readiness.settings && verificationResult && verificationResult.ok && verificationResult.data === "verified";
     readiness.verification = verificationResult && verificationResult.ok ? verificationResult.data : "unknown";
     const verificationMessages = {
-      unverified: "Shaxs tasdiqlanmagan. Profilni moderatorga yuborishingiz mumkin, ammo jonli sinov vaqtini ochish uchun shaxs tasdig‘i va ommaviy profil nashri talab qilinadi.",
+      unverified: "Shaxs tasdiqlanmagan. Ommaviy profilni nashr qilishdan oldin shaxsingizni ishonchli tartibda tasdiqlang.",
       pending: "Shaxsni tasdiqlash tekshiruvi kutilmoqda. Yakuniy tasdiq bo‘lmaguncha jonli sinov vaqti ochilmaydi.",
       verified: "Shaxs tasdiqlangan. Jonli sinov vaqti uchun ommaviy profil nashri va kamida bitta e’lon qilingan dars ham talab qilinadi.",
       rejected: "Shaxsni tasdiqlash rad etilgan. Jonli sinov vaqti ochilmaydi; moderator bilan aniqlashtirish zarur.",
