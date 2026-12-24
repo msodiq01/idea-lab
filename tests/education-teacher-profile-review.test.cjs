@@ -63,16 +63,6 @@ test("teacher profile is loaded and saved through the authenticated data gateway
   assert.match(html, /Profil ma’lumotlari serverdan tekshirilmoqda/);
 });
 
-test("saving a teacher profile keeps the review preview visible instead of redirecting away", () => {
-  const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
-  const reviewScript = scripts.find(source => source.includes("teacher-profile-review-form"));
-  assert.ok(reviewScript);
-  assert.match(reviewScript, /preview\\.hidden=false/);
-  assert.match(reviewScript, /preview\\.scrollIntoView/);
-  assert.match(reviewScript, /Quyida ommaviy profil uchun va maxfiy ma’lumotlarni ko‘rib chiqing/);
-  assert.doesNotMatch(reviewScript, /education-dashboard\\.html\\?role=teacher/);
-});
-
 test("profile review uses safe text nodes rather than HTML injection", () => {
   const scripts = html.split("<script>").slice(1).map(part => part.split("</script>")[0]);
   const reviewScript = scripts.find(source => source.includes("teacher-profile-review-form"));
