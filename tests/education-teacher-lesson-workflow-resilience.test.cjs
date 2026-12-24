@@ -29,7 +29,7 @@ test("teacher lesson list and moderator queue handle rejected reads", () => {
 });
 
 test("published lesson status explains public teacher profile eligibility", () => {
-  assert.match(lessonScript, /Ommaviy katalogda faqat o‘qituvchi profilingiz ham tasdiqlanib, nashr qilingan bo‘lsa ko‘rinadi/);
+  assert.match(lessonScript, /Ommaviy katalogda ko‘rinishi o‘qituvchi profilingizning nashr holatiga ham bog‘liq/);
   assert.doesNotMatch(lessonScript, /O‘quvchilar katalogida ko‘rsatish keyingi bosqichda ulanadi/);
 });
 
