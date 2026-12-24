@@ -42,3 +42,15 @@ test("student account integration test checks authenticated-only execution", () 
   assert.match(integration, /has_function_privilege\('authenticated'/i);
   assert.match(integration, /email must return verified/i);
 });
+
+test("student cabinet can refresh account status and open the notifications centre", () => {
+  const notifications = fs.readFileSync(path.join(root, "notifications.html"), "utf8");
+  assert.match(html, /href="notifications\.html#educationMessageNotifications"/);
+  assert.match(html, /id="refresh-account-verification"/);
+  assert.match(html, /addEventListener\("focus",refreshAccountVerificationStatus\)/);
+  assert.match(html, /addEventListener\("visibilitychange"/);
+  assert.match(html, /await refreshAccountVerificationStatus\(\)/);
+  assert.match(html, /O‘quvchi profilingiz hali yaratilmagan/);
+  assert.match(notifications, /id="educationMessageNotifications"/);
+  assert.match(notifications, /listMyEducationMessageNotifications\(\)/);
+});
