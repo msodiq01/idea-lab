@@ -152,6 +152,31 @@ $function$;
 revoke all on function public.idea_lab_submit_my_education_teacher_lesson(uuid) from public,anon,authenticated;
 grant execute on function public.idea_lab_submit_my_education_teacher_lesson(uuid) to authenticated;
 
+-- Permit the automatic publication transition at the RLS boundary. The trigger
+-- still requires the transaction-local RPC capability and validates ownership.
+alter policy education_teacher_lessons_owner_update
+  on idea_app.education_teacher_lessons
+  using (
+    teacher_user_id=(select auth.uid())
+    and status in ('draft','needs_changes','submitted')
+  )
+  with check (
+    teacher_user_id=(select auth.uid())
+    and status in ('draft','needs_changes','submitted','published','archived')
+    and exists (
+      select 1 from idea_app.education_profiles p
+      where p.user_id=(select auth.uid())
+        and p.role='teacher'
+        and idea_app.education_teacher_lessons.subject_slug=any(p.subjects)
+    )
+    and exists (
+      select 1
+      from idea_app.education_subjects s
+      join idea_app.education_subject_categories c on c.id=s.category_id and c.is_active=true
+      where s.slug=idea_app.education_teacher_lessons.subject_slug and s.is_active=true
+    )
+  );
+
 -- SECURITY INVOKER RPCs need narrowly scoped table privileges. RLS remains the
 -- row-level boundary; the trigger protects all server-managed moderation fields.
 grant insert (
