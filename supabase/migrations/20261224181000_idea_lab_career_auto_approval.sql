@@ -10,7 +10,7 @@ set search_path = pg_catalog, public
 as $function$
 declare v_owner boolean;
 begin
-  if new.status='active' and old.status is distinct from 'active'
+  if new.status='active' and (tg_op='INSERT' or (tg_op='UPDATE' and old.status is distinct from 'active'))
     and current_user not in ('postgres','supabase_admin','service_role') then
     v_owner:=new.owner_id=(select auth.uid())
       and new.visibility='public'
@@ -26,6 +26,11 @@ begin
   return new;
 end;
 $function$;
+
+drop trigger if exists guard_organization_activation on idea_app.organizations;
+create trigger guard_organization_activation
+before insert or update of status on idea_app.organizations
+for each row execute function idea_private.guard_organization_activation();
 
 revoke all on function public.idea_lab_archive_my_education_teacher_intro_video(uuid) from public,anon;
 grant execute on function public.idea_lab_archive_my_education_teacher_intro_video(uuid) to authenticated;
