@@ -45,17 +45,20 @@
         data.getEducationTeacherProfile(),
         data.getEducationTeacherSettings(),
         data.getEducationTeacherVerificationStatus(),
+        client.rpc("idea_lab_get_my_education_teacher_account_verification_status"),
         client.rpc("idea_lab_get_my_education_teacher_public_profile")
       ]);
-      const [profileResult, settingsResult, verificationResult, publicResult] = results;
+      const [profileResult, settingsResult, verificationResult, accountVerificationResult, publicResult] = results;
       if (!profileResult || !profileResult.ok) throw new Error("PROFILE_LOAD_FAILED");
       if (!settingsResult || !settingsResult.ok) throw new Error("SETTINGS_LOAD_FAILED");
       if (!verificationResult || !verificationResult.ok) throw new Error("VERIFICATION_LOAD_FAILED");
+      if (accountVerificationResult.error || !["pending", "verified"].includes(accountVerificationResult.data)) throw new Error("ACCOUNT_VERIFICATION_LOAD_FAILED");
       if (publicResult.error) throw new Error("PUBLIC_PROFILE_LOAD_FAILED");
 
       const profile = profileResult.data;
       const settings = settingsResult.data;
       const verification = verificationResult.data;
+      const accountVerification = accountVerificationResult.data;
       const publicProfile = publicResult.data;
       const profileOk = Boolean(profile && profile.display_name && Array.isArray(profile.subjects) && profile.subjects.length);
       const settingsOk = Boolean(settings && settings.formats && Object.keys(settings.formats).length);
@@ -69,7 +72,8 @@
       add("Asosiy profil", profileOk ? "Serverda saqlangan" : "To‘liq emas yoki saqlanmagan");
       add("Fanlar", profileOk ? profile.subjects.length + " ta fan saqlangan" : "Kamida bitta fan tanlang");
       add("Dars formatlari", settingsOk ? "Serverda saqlangan" : "Kamida bitta formatni saqlang");
-      add("Shaxsni tasdiqlash", verificationLabels[verification] || "Holat aniqlanmadi");
+      add("Akkaunt tasdig‘i", accountVerification === "verified" ? "Email yoki telefon server tomonidan tasdiqlangan" : "Email yoki telefon tasdig‘i kutilmoqda");
+      add("Haqiqiy shaxs tasdig‘i", verificationLabels[verification] || "Holat aniqlanmadi");
       add("Ommaviy profil", labels[state] || "Holat aniqlanmadi");
       if (publicProfile && publicProfile.moderation_note) add("Moderator izohi", publicProfile.moderation_note);
 
@@ -79,9 +83,11 @@
         description.textContent = "Server profilni o‘qidi, lekin ommaviy profilga yuborishdan oldin yetishmayotgan ma’lumotlarni to‘ldirish kerak.";
         pill.textContent = "Ma’lumotlarni to‘ldirish kerak";
       } else if (verification !== "verified") {
-        title.textContent = "Profil saqlangan — shaxs tasdig‘i kutilmoqda";
-        description.textContent = "Profil ma’lumotlari serverda saqlangan. Shaxs tasdig‘i avtomatik ravishda soxta tasdiqlanmaydi; haqiqiy tekshiruv tugamaguncha ommaviy e’lon va sinov darslari yopiq qoladi.";
-        pill.textContent = verificationLabels[verification] || "Shaxs holati noma’lum";
+        title.textContent = accountVerification === "verified" ? "Akkaunt tasdiqlandi — shaxs tasdig‘i alohida" : "Akkaunt tasdig‘i kutilmoqda";
+        description.textContent = accountVerification === "verified"
+          ? "Email yoki telefon tasdig‘i serverdan tasdiqlandi. Bu haqiqiy shaxsni hujjat orqali tasdiqlash o‘rnini bosmaydi; MyID ulanmaguncha ommaviy profil va jonli sinov darslari uchun alohida shaxs tasdig‘i talab qilinadi."
+          : "Akkaunt email yoki telefon tasdig‘ini kutmoqda. Tasdiqlangach akkaunt avtomatik yangilanadi; haqiqiy shaxs tasdig‘i esa alohida bosqich bo‘lib qoladi.";
+        pill.textContent = accountVerification === "verified" ? "Akkaunt tasdiqlandi" : "Akkaunt tasdig‘i kutilmoqda";
       } else if (state === "published") {
         title.textContent = "Profil tekshirildi va ommaga e’lon qilingan";
         description.textContent = "Asosiy profil va ommaviy nashr holati serverdan tasdiqlandi.";
