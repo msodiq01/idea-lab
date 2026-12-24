@@ -35,6 +35,11 @@ test("teacher public-profile controls use guarded server RPCs", () => {
   assert.match(script, /checkReadiness\(\)/);
   assert.match(script, /getEducationTeacherProfile\(\)/);
   assert.match(script, /getEducationTeacherSettings\(\)/);
+  assert.match(script, /getEducationTeacherVerificationStatus\(\)/);
+  assert.match(script, /Shaxs tasdiqlanmagan/);
+  assert.match(script, /Shaxsni tasdiqlash tekshiruvi kutilmoqda/);
+  assert.match(script, /Shaxs tasdiqlangan/);
+  assert.match(script, /Shaxsni tasdiqlash rad etilgan/);
   assert.match(script, /kamida bitta fan tanlab/);
   assert.match(script, /kamida bitta dars formatini tanlab/);
   assert.match(script, /!readiness\.ok/);
