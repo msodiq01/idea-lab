@@ -174,7 +174,7 @@
         if (message.includes("overlaps")) setStatus("Bu vaqt boshqa jadvalingiz bilan ustma-ust tushmoqda.");
         else if (message.includes("identity verification is required")) setStatus("Shaxsingiz hali tasdiqlanmagan. Shaxsni tasdiqlash bosqichini yakunlang; darsingiz e’lon qilingan holatda qoladi.");
         else if (message.includes("public profile has not been submitted")) setStatus("Ommaviy o‘qituvchi profilingiz hali yuborilmagan. «Ommaviy profil» bo‘limida ma’lumotlarni to‘ldirib yuboring.");
-        else if (message.includes("public profile is not approved and published")) setStatus("Ommaviy profilingiz moderator tasdig‘idan o‘tmagan yoki hali nashr qilinmagan. Profil holatini «Ommaviy profil» bo‘limida ko‘ring.");
+        else if (message.includes("public profile is not approved and published")) setStatus("Ommaviy profilingiz hali nashr qilinmagan. Shaxs tasdig‘i, rozilik va kamida bitta e’lon qilingan dars talablarini tekshiring.");
         else if (message.includes("published lesson is required")) setStatus("Sinov vaqtini ochish uchun kamida bitta e’lon qilingan dars kerak. «Darslarim» bo‘limidagi dars holatini tekshiring.");
         else setStatus("Vaqtni ochib bo‘lmadi. Sana, davomiylik va profil holatini tekshiring.");
         return;

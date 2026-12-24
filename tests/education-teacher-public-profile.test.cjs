@@ -10,6 +10,7 @@ const script = fs.readFileSync(path.join(root, "assets/education-teacher-public-
 const dataScript = fs.readFileSync(path.join(root, "assets/idea-data.js"), "utf8");
 const trialScript = fs.readFileSync(path.join(root, "assets/education-teacher-free-trials.js"), "utf8");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261210230000_idea_lab_education_teacher_profile_moderation.sql"), "utf8");
+const autoMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261224180500_idea_lab_systemwide_auto_approval.sql"), "utf8");
 
 test("teacher cabinet exposes explicit public-profile consent and withdrawal controls", () => {
   assert.match(html, /id="teacher-public-consent"/);
@@ -52,9 +53,9 @@ test("teacher identity status is read through an owner-only data adapter", () =>
   assert.match(dataScript, /\["unverified", "pending", "verified", "rejected"\]/);
 });
 test("live trial errors explain all required publication and identity gates", () => {
-  assert.match(trialScript, /shaxsingiz verified holatida/);
-  assert.match(trialScript, /ommaviy profilingiz moderator tomonidan nashr qilingan/);
-  assert.match(trialScript, /kamida bitta dars e’lon qilingan/);
+  assert.match(trialScript, /Shaxsingiz hali tasdiqlanmagan/);
+  assert.match(trialScript, /Ommaviy profilingiz hali nashr qilinmagan/);
+  assert.match(trialScript, /kamida bitta e’lon qilingan dars/);
 });
 test("teacher status and moderator feedback are rendered as text, not HTML", () => {
   assert.match(script, /status\.textContent/);
@@ -64,11 +65,12 @@ test("public-profile submit cannot be repeated while pending or published", () =
   assert.match(script, /\["private",\s*"needs_changes",\s*"withdrawn"\]/);
   assert.match(script, /busy\s*\|\|\s*!consent\.checked/);
 });
-test("profile publication workflow remains consent-gated and moderator-gated", () => {
+test("profile publication is automatic after consent, trusted identity verification and a published lesson", () => {
   assert.match(migration, /p_public_consent is distinct from true/i);
-  assert.match(migration, /publication_state='submitted'/i);
-  assert.match(migration, /teacher_verification_status='verified'/i);
-  assert.match(migration, /moderator_approved_at is not null/i);
+  assert.match(autoMigration, /teacher_verification_status='verified'/i);
+  assert.match(autoMigration, /status='published' and l\.published_at is not null/i);
+  assert.match(autoMigration, /publication_state='published'/i);
+  assert.doesNotMatch(autoMigration, /Moderator access required/i);
 });
 test("public-profile script parses", () => {
   assert.doesNotThrow(() => new vm.Script(script, { filename: "education-teacher-public-profile.js" }));

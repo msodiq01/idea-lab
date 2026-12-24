@@ -10,11 +10,11 @@
 
   const labels = {
     private: "Ommaviy profil hali yuborilmagan.",
-    submitted: "Profil moderator tekshiruvida. Natija chiqquncha kuting.",
-    needs_changes: "Moderator tuzatish so‘radi. Izohni ko‘rib, ma’lumotlarni yangilang va qayta yuboring.",
-    approved: "Profil moderator tomonidan tasdiqlangan. Nashrga chiqarishdan oldin qo‘shimcha tekshiruv mavjud.",
+    submitted: "Profil avtomatik tekshiruvni kutmoqda. Talablar bajarilgach nashr qilinadi.",
+    needs_changes: "Profil ma’lumotlarini yangilang va qayta yuboring.",
+    approved: "Profil avtomatik tasdiqlangan. Nashr holatini yangilang.",
     published: "Ommaviy profilingiz e’lon qilingan.",
-    suspended: "Ommaviy profil vaqtincha yashirilgan. Moderator bilan bog‘laning.",
+    suspended: "Ommaviy profil vaqtincha yashirilgan. Qo‘llab-quvvatlash xizmatiga murojaat qiling.",
     withdrawn: "Ommaviy profil siz tomondan qaytarib olingan."
   };
   let client = null;
@@ -53,7 +53,7 @@
       Array.isArray(profileResult.data.subjects) && profileResult.data.subjects.length > 0);
     readiness.settings = Boolean(settingsResult && settingsResult.ok && settingsResult.data &&
       settingsResult.data.formats && Object.keys(settingsResult.data.formats).length > 0);
-    readiness.ok = readiness.profile && readiness.settings;
+    readiness.ok = readiness.profile && readiness.settings && verificationResult && verificationResult.ok && verificationResult.data === "verified";
     readiness.verification = verificationResult && verificationResult.ok ? verificationResult.data : "unknown";
     const verificationMessages = {
       unverified: "Shaxs tasdiqlanmagan. Profilni moderatorga yuborishingiz mumkin, ammo jonli sinov vaqtini ochish uchun shaxs tasdig‘i va ommaviy profil nashri talab qilinadi.",
@@ -67,8 +67,8 @@
     if (!readiness.profile) missing.push("kamida bitta fan tanlab, «O‘qituvchi profilim»ni saqlang");
     if (!readiness.settings) missing.push("kamida bitta dars formatini tanlab, «Dars sozlamalarini saqlash» tugmasini bosing");
     readiness.message = readiness.ok
-      ? "Tayyor: fan tanlovi va dars formatlari serverda saqlangan. Endi rozilikni belgilang va tekshiruvga yuboring."
-      : "Yuborish uchun avval " + missing.join("; ") + ".";
+      ? "Tayyor: shaxs tasdiqlangan, fan va dars formatlari saqlangan. Kamida bitta e’lon qilingan dars bo‘lsa, profil avtomatik nashr qilinadi."
+      : "Yuborish uchun avval " + missing.concat(readiness.verification !== "verified" ? ["shaxsni ishonchli tartibda tasdiqlang"] : []).join("; ") + ".";
     render(currentProfile);
     return readiness;
   }
@@ -97,6 +97,12 @@
       });
       if (result.error) {
         const message = String(result.error.message || "");
+        if (message.includes("Shaxsni tasdiqlash") || message.includes("identity verification")) {
+          throw new Error("IDENTITY_REQUIRED");
+        }
+        if (message.includes("Avval kamida bitta darsni e’lon qiling")) {
+          throw new Error("LESSON_REQUIRED");
+        }
         if (message.includes("Teacher lesson format settings are required") ||
             message.includes("At least one lesson format is required")) {
           throw new Error("SETTINGS_REQUIRED");
@@ -118,7 +124,7 @@
       consent.checked = false;
       currentState = result.data && result.data.publication_state || "submitted";
       render({ ...(currentProfile || {}), publication_state: currentState, moderation_note: "" });
-      status.textContent = "Profil moderator tekshiruviga yuborildi. Ommaviy ko‘rinish hali yoqilmadi.";
+      status.textContent = currentState === "published" ? "Profil avtomatik tekshiruvdan o‘tdi va ommaviy katalogga e’lon qilindi." : "Profil yuborildi. Serverdagi tekshiruv holatini qayta yuklang.";
       try {
         await load();
       } catch (_) {
@@ -129,7 +135,9 @@
         SETTINGS_REQUIRED: "Avval Dars sozlamalari bo‘limida dars formati va haftalik jadvalni saqlang, so‘ng qayta yuboring.",
         SUBJECTS_INVALID: "Tanlangan fanlar katalogda faol emas. Fanlarni qayta tanlab, profilingizni saqlang.",
         LANGUAGES_INVALID: "Muloqot tillarini tekshiring. Faqat qo‘llab-quvvatlanadigan tillarni tanlang.",
-        ALREADY_SUBMITTED: "Profil allaqachon tekshiruvda yoki e’lon qilingan. Joriy holatni yangilang.",
+        ALREADY_SUBMITTED: "Profil allaqachon yuborilgan yoki e’lon qilingan. Joriy holatni yangilang.",
+        IDENTITY_REQUIRED: "Ommaviy profil avtomatik e’lon qilinishi uchun avval shaxsingiz ishonchli tartibda tasdiqlanishi kerak.",
+        LESSON_REQUIRED: "Avval kamida bitta darsni e’lon qiling. Shundan keyin ommaviy profil avtomatik e’lon qilinadi.",
         PROFILE_REQUIRED: "O‘qituvchi profilingiz serverda topilmadi. Avval shaxsiy profilingizni saqlang.",
         SUBMIT_FAILED: "Server profilni qabul qilmadi. Ruxsatlar va backend migratsiyalarini tekshirish kerak."
       };

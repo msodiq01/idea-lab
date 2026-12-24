@@ -171,7 +171,7 @@
             <div><h4>Ommaviy profil uchun nomzod</h4><dl id="teacher-public-preview" class="profile-preview-list"></dl></div>
             <div><h4>Maxfiy ma’lumotlar</h4><dl id="teacher-private-preview" class="profile-preview-list"></dl></div>
           </div>
-          <div class="privacy-note"><b>Maxfiylik kafolati</b><p>Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi. Ommaviy profil uchun alohida rozilik, tekshiruv va moderator tasdig‘i talab qilinadi.</p></div>
+          <div class="privacy-note"><b>Maxfiylik kafolati</b><p>Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi. Ommaviy profil uchun alohida rozilik, shaxsni ishonchli tasdiqlash va dars talablariga moslik tekshiruvi talab qilinadi.</p></div>
           <section class="privacy-note" id="teacher-publication-controls" aria-labelledby="teacher-publication-title">
             <b id="teacher-publication-title">Ommaviy profilni tekshiruvga yuborish</b>
             <p>Faqat ism, tanishtiruv, tanlangan fanlar, tillar, tajriba va dars formati ommaviy profil nomzodiga kiradi. Malaka matni va hujjatlar ommaga chiqarilmaydi.</p>
@@ -254,8 +254,8 @@
         <p class="subject-hint">Xavfsizlik: o‘quvchilarning telefon raqami yoki email manzili bu yerda ko‘rsatilmaydi. Uchrashuv tafsilotlari keyingi bosqichda IDEA LAB ichidagi himoyalangan dars xonasiga ulanadi.</p>
       </article>
       <article class="content-card" id="teacher-intro-video-panel" aria-labelledby="teacher-intro-video-title">
-        <div class="card-head"><h2 id="teacher-intro-video-title">Tanishuv videosi</h2><span class="tag">Moderator tekshiruvi</span></div>
-        <p class="subject-hint">O‘quvchilar siz haqingizda dastlabki tasavvur olishi uchun qisqa tanishuv videosi yuboring. Hozircha YouTube yoki Vimeo havolasi qabul qilinadi. Video faqat moderator tasdiqlagandan keyin ochiq profilingizda ko‘rinadi.</p>
+        <div class="card-head"><h2 id="teacher-intro-video-title">Tanishuv videosi</h2><span class="tag">Avtomatik tekshiruv</span></div>
+        <p class="subject-hint">O‘quvchilar siz haqingizda dastlabki tasavvur olishi uchun qisqa tanishuv videosi yuboring. Hozircha YouTube yoki Vimeo havolasi qabul qilinadi. Havola va ulashish roziligi avtomatik tekshiriladi; profilingiz e’lon qilingach video ham ko‘rinadi.</p>
         <form id="teacher-intro-video-form" novalidate>
           <div class="profile-form-grid">
             <div class="profile-field profile-field-wide"><label for="teacher-intro-video-title-input">Video sarlavhasi *</label><input id="teacher-intro-video-title-input" type="text" minlength="5" maxlength="100" required placeholder="Masalan, Algebra darslarim bilan tanishing"></div>
@@ -265,7 +265,7 @@
               <label class="subject-hint" style="display:flex;align-items:flex-start;gap:9px"><input id="teacher-intro-video-consent" type="checkbox" required style="width:17px;height:17px;flex:none;margin-top:2px"> Men ushbu videoning muallifiman yoki uni IDEA LAB’da ulashish uchun ruxsatim borligini tasdiqlayman.</label>
             </div>
           </div>
-          <div class="profile-actions"><button type="submit" class="profile-primary" id="teacher-intro-video-submit">Moderator tekshiruviga yuborish</button></div>
+          <div class="profile-actions"><button type="submit" class="profile-primary" id="teacher-intro-video-submit">Videoni avtomatik tasdiqlash</button></div>
         </form>
         <p class="subject-hint" id="teacher-intro-video-status" role="status" aria-live="polite">Tanishuv videosi holati serverdan yuklanmoqda…</p>
         <div id="teacher-intro-video-current" class="content" aria-live="polite"><div class="empty">Video ma’lumoti yuklanmoqda…</div></div>
@@ -302,22 +302,22 @@
         <div id="teacher-lesson-requests-list" class="content" aria-live="polite"><div class="empty">So‘rovlar yuklanmoqda…</div></div>
       </article>
       <article class="content-card" id="teacher-moderation-panel" hidden aria-labelledby="teacher-moderation-title">
-        <div class="card-head"><h2 id="teacher-moderation-title">Darslar tekshiruvi</h2><span class="tag">Moderatorlar uchun</span></div>
-        <p class="subject-hint">Faqat vakolatli moderatorlar tekshiruvga yuborilgan darslarni ko‘radi. Tasdiqlangan darslar ochiq katalogda avtomatik ko‘rinadi.</p>
+        <div class="card-head"><h2 id="teacher-moderation-title">Darslar tekshiruvi</h2><span class="tag">Istisno holatlar</span></div>
+        <p class="subject-hint">Oddiy darslar avtomatik tekshiruvdan o‘tadi. Ushbu boshqaruv qismi faqat shikoyat yoki istisno holatlar uchun.</p>
         <p class="subject-hint" id="teacher-moderation-status" role="status" aria-live="polite">Tekshiruv navbati yuklanmoqda…</p>
         <div id="teacher-moderation-list" class="content" aria-live="polite"><div class="empty">Tekshiruv navbati yuklanmoqda…</div></div>
         <div class="divider" style="margin:18px 0"></div>
-        <div class="card-head"><h3>O‘qituvchi ommaviy profillari</h3><span class="tag">Profil moderatsiyasi</span></div>
+        <div class="card-head"><h3>O‘qituvchi ommaviy profillari</h3><span class="tag">Istisno holatlar</span></div>
         <p class="subject-hint" id="teacher-profile-moderation-status" role="status" aria-live="polite">Profil tekshiruv navbati yuklanmoqda…</p>
         <div id="teacher-profile-moderation-list" class="content" aria-live="polite"><div class="empty">Profil tekshiruv navbati yuklanmoqda…</div></div>
         <div class="divider" style="margin:18px 0"></div>
-        <div class="card-head"><h3>Tanishuv videolari tekshiruvi</h3><span class="tag">Video moderatsiyasi</span></div>
+        <div class="card-head"><h3>Tanishuv videolari tekshiruvi</h3><span class="tag">Istisno holatlar</span></div>
         <p class="subject-hint" id="intro-video-moderation-status" role="status" aria-live="polite">Video tekshiruv navbati yuklanmoqda…</p>
         <div id="intro-video-moderation-list" class="content" aria-live="polite"><div class="empty">Video tekshiruv navbati yuklanmoqda…</div></div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Ochiq katalog</h2><span class="tag">Faol</span></div>
-        <div class="next"><div><b>Tasdiqlangan darslarni ko‘rish</b><span>Moderator tasdiqlagan darslar ochiq katalogda ko‘rinadi. O‘quvchi ustozga so‘rov yuborishi mumkin; bu so‘rov hali jadval bandi yoki to‘lov emas.</span></div><a class="profile-primary" href="education.html#katalog">Katalogni ochish</a></div>
+        <div class="next"><div><b>Tasdiqlangan darslarni ko‘rish</b><span>Avtomatik tekshiruvdan o‘tgan darslar ochiq katalogda ko‘rinadi. O‘quvchi ustozga so‘rov yuborishi mumkin; bu so‘rov hali jadval bandi yoki to‘lov emas.</span></div><a class="profile-primary" href="education.html#katalog">Katalogni ochish</a></div>
       </article>
       <article class="content-card">
         <div class="card-head"><h2>Kabinet bo‘limlari</h2><span class="tag">Rejalashtirilgan tuzilma</span></div>
@@ -800,7 +800,7 @@
       });
       actions.append(edit,submit,archive);panel.append(actions);
     }else if(lesson.status==="submitted"){
-      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars moderator tekshiruvida. Istasangiz, tekshiruvdan oldin arizani qaytarib olib tahrirlashingiz mumkin.";panel.append(note);
+      const note=document.createElement("p");note.className="subject-hint";note.textContent="Dars avtomatik tekshiruv navbatida. Istasangiz, uni qaytarib olib tahrirlashingiz mumkin.";panel.append(note);
       const actions=document.createElement("div");actions.className="profile-actions";
       const withdraw=document.createElement("button");withdraw.type="button";withdraw.className="profile-primary";withdraw.textContent="Tekshiruvdan qaytarib olish";
       withdraw.addEventListener("click",async()=>{
@@ -1038,7 +1038,7 @@
       addPair(privateBox,"Ochiq dars",formatKeys.includes("open")?"Tanlangan, ammo ommaviy profil formatida hozircha alohida ko‘rsatilmaydi.":"Tanlanmagan");
       addPair(privateBox,"Hujjatlar","Hozircha yuklanmagan; yuklash alohida xavfsiz bosqichda ulanadi.");
       preview.hidden=false;
-      status.textContent="Profil serverga saqlandi. Bu moderator tasdig‘i yoki ommaviy e’lon emas. Ta’lim boshqaruv oynasiga o‘tilmoqda…";
+      status.textContent="Profil serverga saqlandi. Bu shaxsni tasdiqlash yoki ommaviy nashr emas. Ta’lim boshqaruv oynasiga o‘tilmoqda…";
        window.setTimeout(()=>window.location.assign("education-dashboard.html?role=teacher"),500);
       preview.scrollIntoView({behavior:"smooth",block:"start"});
     }catch(error){
