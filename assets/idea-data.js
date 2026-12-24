@@ -207,6 +207,15 @@
         return { ok: true, data: profile, error: null };
       });
     },
+    getEducationTeacherVerificationStatus() {
+      return runPublicCommand("idea_lab_get_my_education_teacher_verification_status", {}).then(result => {
+        if (!result.ok) return result;
+        if (!["unverified", "pending", "verified", "rejected"].includes(result.data)) {
+          return fail("INVALID_TEACHER_VERIFICATION_STATUS", "Shaxsni tasdiqlash holati serverdan noto‘g‘ri formatda keldi.");
+        }
+        return { ok: true, data: result.data, error: null };
+      });
+    },
     getEducationTeacherProfile() {
       return runPublicCommand("idea_lab_get_my_education_teacher_profile", {}).then(result => {
         if (!result.ok) return result;
