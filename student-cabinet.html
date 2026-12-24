@@ -68,11 +68,12 @@
       <a href="#student-lesson-requests-panel"><span class="ico">✉</span>Mening so‘rovlarim</a>
        <a href="#student-lessons-panel" id="studentLessonsNav"><span class="ico">▶</span>Ochiq darslar</a>
       <a href="#student-lesson-requests-panel" data-education-messages-nav><span class="ico">✉</span>Xabarlar</a>
-      <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
+      <a href="notifications.html#educationMessageNotifications"><span class="ico">♧</span>Bildirishnomalar</a>
     </nav></aside>
     <section class="content" id="overview" aria-label="O‘quvchi kabineti umumiy ko‘rinishi">
       <article class="panel"><div class="head"><h2>Profil holati</h2><span class="tag">Akkaunt bilan himoyalangan</span></div><div class="status" id="profile-state" role="status" aria-live="polite">Akkaunt tekshirilmoqda. Shaxsiy profilingiz serverdan yuklanadi.</div>
-        <p class="status" id="account-verification-state" role="status" aria-live="polite">Akkaunt tasdig‘i serverdan tekshirilmoqda…</p></article>
+        <p class="status" id="account-verification-state" role="status" aria-live="polite">Akkaunt tasdig‘i serverdan tekshirilmoqda…</p>
+        <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="primary" id="refresh-account-verification" type="button">Holatni yangilash</button></div></article>
       <article class="panel" id="student-profile" aria-labelledby="profile-title">
         <div class="head"><h2 id="profile-title">O‘quvchi profilim</h2><span class="tag">Shaxsiy profil</span></div>
         <p class="muted">Quyidagi ma’lumotlar o‘quvchi profilining mavjud ma’lumotlar bazasi shartlariga mos. Majburiy maydonlarni to‘ldiring.</p>
@@ -147,8 +148,35 @@
   const list=byId("subject-list"),selectedBox=byId("selected-subjects");
   const count=byId("subject-count"),selected=new Map();
   const form=byId("student-profile-form"),submit=form.querySelector('button[type="submit"]');
-  let catalog=[],saving=false;
+  let catalog=[],saving=false,accountRefreshing=false;
   const setStatus=message=>{status.hidden=false;status.textContent=message;};
+  async function refreshAccountVerificationStatus(){
+    const output=byId("account-verification-state"),button=byId("refresh-account-verification");
+    if(accountRefreshing)return;
+    const auth=window.IDEALAB_AUTH,client=auth&&auth.getClient&&auth.getClient();
+    if(!client||typeof client.rpc!=="function"){
+      output.textContent="Akkaunt tasdig‘i xizmatiga ulanib bo‘lmadi. Sahifani yangilang.";
+      return;
+    }
+    accountRefreshing=true;
+    if(button){button.disabled=true;button.textContent="Tekshirilmoqda…";}
+    output.textContent="Akkaunt tasdig‘i serverdan qayta tekshirilmoqda…";
+    try{
+      const result=await client.rpc("idea_lab_get_my_education_student_account_verification_status");
+      if(!result||result.error||!["pending","verified"].includes(result.data)){
+        output.textContent="Akkaunt tasdig‘i holatini serverdan olib bo‘lmadi. Qayta urinib ko‘ring.";
+      }else if(result.data==="verified"){
+        output.textContent="Akkaunt tasdiqlandi — email yoki telefon server tomonidan tasdiqlangan.";
+      }else{
+        output.textContent="Akkaunt tasdig‘i kutilmoqda — email yoki telefonni tasdiqlang.";
+      }
+    }catch(_){
+      output.textContent="Akkaunt tasdig‘i holatini tekshirib bo‘lmadi. Bu tasdiqlangan yoki tasdiqlanmagan degani emas.";
+    }finally{
+      accountRefreshing=false;
+      if(button){button.disabled=false;button.textContent="Holatni yangilash";}
+    }
+  }
   const label=(row,prefix)=>row[prefix+"_name_uz"]||row[prefix+"_name_en"]||row[prefix+"_slug"];
   function render(){
     const term=search.value.trim().toLocaleLowerCase("uz"),group=category.value;
@@ -230,19 +258,7 @@
         location.replace("auth.html?next="+encodeURIComponent("student-cabinet.html"));
         return;
       }
-      const accountStatus=byId("account-verification-state");
-      try{
-        const accountResult=await window.IDEALAB_AUTH.getClient().rpc("idea_lab_get_my_education_student_account_verification_status");
-        if(!accountResult||accountResult.error||!["pending","verified"].includes(accountResult.data)){
-          accountStatus.textContent="Akkaunt tasdig‘i holatini serverdan olib bo‘lmadi. Qayta urinib ko‘ring.";
-        }else if(accountResult.data==="verified"){
-          accountStatus.textContent="Akkaunt tasdiqlandi — email yoki telefon server tomonidan tasdiqlangan.";
-        }else{
-          accountStatus.textContent="Akkaunt tasdig‘i kutilmoqda — email yoki telefonni tasdiqlang.";
-        }
-      }catch(_){
-        accountStatus.textContent="Akkaunt tasdig‘i holatini tekshirib bo‘lmadi. Bu tasdiqlangan yoki tasdiqlanmagan degani emas.";
-      }
+      await refreshAccountVerificationStatus();
       const catalogResult=await window.IDEALAB_DATA.listEducationSubjectCatalog();
       if(!catalogResult.ok){setStatus("Fanlar katalogini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.");return;}
       catalog=catalogResult.data;
@@ -259,7 +275,7 @@
       }
       if(profileResult.data)populate(profileResult.data);
       else{
-        byId("profile-state").textContent="Akkaunt tasdiqlandi. Hozircha o‘quvchi profilingiz yaratilmagan.";
+        byId("profile-state").textContent="O‘quvchi profilingiz hali yaratilmagan.";
         byId("form-status").textContent="Maydonlarni to‘ldiring va profilingizni saqlang.";
       }
     }catch(_){setStatus("Ta’lim ma’lumotlari bilan bog‘lanib bo‘lmadi.");}
@@ -291,6 +307,9 @@
     }
   });
   search.addEventListener("input",render);category.addEventListener("change",render);
+  byId("refresh-account-verification").addEventListener("click",refreshAccountVerificationStatus);
+  window.addEventListener("focus",refreshAccountVerificationStatus);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshAccountVerificationStatus();});
   init();
 })();
 </script>
