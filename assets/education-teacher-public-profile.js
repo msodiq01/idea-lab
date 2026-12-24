@@ -27,7 +27,8 @@
     currentProfile = profile || null;
     currentState = currentProfile && currentProfile.publication_state || "private";
     const note = currentProfile && currentProfile.moderation_note ? " Moderator izohi: " + currentProfile.moderation_note : "";
-    status.textContent = (labels[currentState] || "Profil holati aniqlanmadi.") + note;
+    status.textContent = (labels[currentState] || "Profil holati aniqlanmadi.") + note +
+      (["private", "needs_changes", "withdrawn"].includes(currentState) && readiness.message ? " " + readiness.message : "");
     withdraw.hidden = !["submitted", "needs_changes", "approved", "published"].includes(currentState);
     submit.textContent = currentState === "needs_changes" ? "Tuzatib, qayta yuborish" : "Tekshiruvga yuborish";
     submit.disabled = busy || !consent.checked || !readiness.ok ||
