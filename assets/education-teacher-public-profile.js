@@ -21,27 +21,61 @@
   let currentState = "private";
   let currentProfile = null;
   let busy = false;
+  let readiness = { ok: false, profile: false, settings: false, message: "Profil va dars sozlamalari tekshirilmoqda…" };
 
   function render(profile) {
     currentProfile = profile || null;
     currentState = currentProfile && currentProfile.publication_state || "private";
     const note = currentProfile && currentProfile.moderation_note ? " Moderator izohi: " + currentProfile.moderation_note : "";
-    status.textContent = (labels[currentState] || "Profil holati aniqlanmadi.") + note;
+    status.textContent = (labels[currentState] || "Profil holati aniqlanmadi.") + note +
+      (["private", "needs_changes", "withdrawn"].includes(currentState) && readiness.message ? " " + readiness.message : "");
     withdraw.hidden = !["submitted", "needs_changes", "approved", "published"].includes(currentState);
     submit.textContent = currentState === "needs_changes" ? "Tuzatib, qayta yuborish" : "Tekshiruvga yuborish";
-    submit.disabled = busy || !consent.checked ||
+    submit.disabled = busy || !consent.checked || !readiness.ok ||
       !["private", "needs_changes", "withdrawn"].includes(currentState);
+  }
+
+  async function checkReadiness() {
+    const data = window.IDEALAB_DATA;
+    if (!data || typeof data.getEducationTeacherProfile !== "function" ||
+        typeof data.getEducationTeacherSettings !== "function") {
+      readiness = { ok: false, profile: false, settings: false, message: "Profil tekshiruvi xizmati ulanmagan. Sahifani yangilang." };
+      render(currentProfile);
+      return readiness;
+    }
+    const [profileResult, settingsResult] = await Promise.all([
+      data.getEducationTeacherProfile(), data.getEducationTeacherSettings()
+    ]);
+    readiness.profile = Boolean(profileResult && profileResult.ok && profileResult.data &&
+      Array.isArray(profileResult.data.subjects) && profileResult.data.subjects.length > 0);
+    readiness.settings = Boolean(settingsResult && settingsResult.ok && settingsResult.data &&
+      settingsResult.data.formats && Object.keys(settingsResult.data.formats).length > 0);
+    readiness.ok = readiness.profile && readiness.settings;
+    const missing = [];
+    if (!readiness.profile) missing.push("kamida bitta fan tanlab, «O‘qituvchi profilim»ni saqlang");
+    if (!readiness.settings) missing.push("kamida bitta dars formatini tanlab, «Dars sozlamalarini saqlash» tugmasini bosing");
+    readiness.message = readiness.ok
+      ? "Tayyor: fan tanlovi va dars formatlari serverda saqlangan. Endi rozilikni belgilang va tekshiruvga yuboring."
+      : "Yuborish uchun avval " + missing.join("; ") + ".";
+    render(currentProfile);
+    return readiness;
   }
 
   async function load() {
     const result = await client.rpc("idea_lab_get_my_education_teacher_public_profile");
     if (result.error) throw result.error;
     render(result.data || null);
+    await checkReadiness();
   }
 
-  consent.addEventListener("change", () => render(currentProfile));
+  consent.addEventListener("change", async () => {
+    await checkReadiness();
+    if (!readiness.ok) status.textContent = readiness.message;
+  });
   submit.addEventListener("click", async () => {
     if (!consent.checked || busy) return;
+    const check = await checkReadiness();
+    if (!check.ok) { status.textContent = check.message; return; }
     busy = true;
     submit.disabled = true;
     status.textContent = "Rozilik va profil ma’lumotlari serverga yuborilmoqda…";
@@ -96,7 +130,7 @@
   });
 
   function renderStateAfterAction() {
-    submit.disabled = busy || !consent.checked ||
+    submit.disabled = busy || !consent.checked || !readiness.ok ||
       !["private", "needs_changes", "withdrawn"].includes(currentState);
   }
 
