@@ -111,6 +111,7 @@ create policy education_sessions_moderator_review_select
   for select to authenticated
   using (
     status = 'pending_review'
+    and teacher_id <> (select auth.uid())
     and exists (
       select 1 from public.user_roles ur
        where ur.user_id = (select auth.uid())
@@ -124,6 +125,7 @@ create policy education_sessions_moderator_review_update
   for update to authenticated
   using (
     status = 'pending_review'
+    and teacher_id <> (select auth.uid())
     and exists (
       select 1 from public.user_roles ur
        where ur.user_id = (select auth.uid())
