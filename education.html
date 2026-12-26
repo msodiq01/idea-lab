@@ -76,6 +76,28 @@
       </div>
     </section>
 
+
+    <section class="wrap" id="videoDarslar">
+      <div class="section-head"><div><div class="eyebrow">USTOZLARNING TANISHTIRUV DARSLARI</div><h2>Video darslar va tanishtiruvlar</h2><p>Ustozlar YouTube’dagi namunaviy darsini yuboradi. Moderator tasdiqlagan videolar shu yerda ko‘rinadi.</p></div></div>
+      <div class="path-grid">
+        <div class="path" id="teacherVideoPanel" hidden>
+          <h3>Tanishtiruv videosini yuborish</h3>
+          <p>Faqat YouTube havolasini kiriting. Video avval tekshiruvga yuboriladi.</p>
+          <form id="teacherVideoForm">
+            <label for="introVideoTitle">Video sarlavhasi</label><input id="introVideoTitle" class="field" maxlength="140" required placeholder="Masalan: Ingliz tili — bepul tanishtiruv">
+            <label for="introVideoSubject">Fan yoki yo‘nalish</label><input id="introVideoSubject" class="field" maxlength="100" required placeholder="Ingliz tili">
+            <label for="introVideoUrl">YouTube havolasi</label><input id="introVideoUrl" class="field" type="url" maxlength="500" required placeholder="https://youtu.be/...">
+            <label for="introVideoDescription">Qisqacha izoh</label><textarea id="introVideoDescription" class="field" maxlength="1200" placeholder="Video haqida qisqacha..."></textarea>
+            <button class="btn btn-primary" id="submitIntroVideo" type="submit">Tekshiruvga yuborish</button>
+            <p id="introVideoMessage" class="catalog-status" role="status" aria-live="polite"></p>
+          </form>
+          <h3>Mening yuborgan videolarim</h3><div id="myIntroVideos"></div>
+        </div>
+        <div class="path"><h3>O‘rganishdan oldin tanishing</h3><p>Ustozning dars uslubi va mavzuni tushuntirishini ko‘rib, keyin dars tanlang.</p></div>
+      </div>
+      <div class="format-grid" id="introVideoFeed" aria-live="polite"><div class="format"><b>Videolar yuklanmoqda…</b><span>Tasdiqlangan tanishtiruv videolari shu yerda chiqadi.</span></div></div>
+    </section>
+
     <section class="wrap" id="katalog">
       <div class="section-head"><div><div class="eyebrow">OCHIQ TA’LIM KATALOGI</div><h2>Haqiqiy darslar va ustozlar</h2><p>Bu katalog faqat tasdiqlangan va bazada mavjud ma’lumotlar bilan to‘ldiriladi.</p></div></div>
       <p class="catalog-status" id="lessonCatalogStatus" role="status" aria-live="polite">Tasdiqlangan darslar bazadan tekshirilmoqda…</p>
@@ -105,6 +127,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
   <script src="assets/idea-config.js" defer></script>
   <script src="assets/education-catalog.js" defer></script>
+  <script src="assets/education-videos.js" defer></script>
   <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
