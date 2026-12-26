@@ -19,6 +19,7 @@ test("moderators can review pending sessions but cannot review their own", () =>
   assert.match(migration, /old\.status = 'pending_review' and new\.status in \('published', 'rejected'\)/);
   assert.match(migration, /old\.teacher_id = \(select auth\.uid\(\)\)/);
   assert.match(migration, /education_sessions_moderator_review_select/);
+  assert.match(migration, /teacher_id <> \\(select auth\\.uid\\(\\)\\)/);
   assert.match(migration, /education_sessions_moderator_review_update/);
 });
 
@@ -39,5 +40,6 @@ test("moderator panel loads pending sessions and provides review actions", () =>
   assert.match(sessions, /educationSessionModeratorQueue/);
   assert.match(sessions, /pending_review/);
   assert.match(sessions, /Qayta ishlashga qaytarish/);
+  assert.match(migration, /old\.status is not distinct from old\.status/);
   assert.match(sessions, /update\(\{ status: nextStatus \}\)/);
 });
