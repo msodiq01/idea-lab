@@ -29,3 +29,12 @@ Published lesson sessions are visible only to authenticated Education users duri
 3. Deploy the `education-livekit-token` Edge Function with LiveKit secrets stored only in Supabase Edge Function secrets.
 4. Verify draft creation, moderator approval, authenticated-only session discovery, enrollment confirmation, and teacher/student room permissions.
 5. Remove the pilot claim when the pilot ends or when the account completes the full identity verification flow.
+
+
+## Live-session moderation
+
+Live-session review is enforced in the database as well as the interface. The moderator identity source is the existing `public.user_roles` table (`admin` or `moderator`), matching the Education lesson moderation workflow. The moderator queue is loaded through `idea_lab_is_education_session_moderator()`.
+
+A moderator may publish or reject only another teacher's `pending_review` session. The database trigger prevents moderators from reviewing their own sessions and prevents changing lesson content during a moderation decision. Teachers may continue editing their own drafts, then submit them for review. A published session is not automatically joinable: students still need a confirmed enrollment and a valid LiveKit time window.
+
+Apply `20261226230000_idea_lab_education_session_moderation.sql` after the session table and pilot-access migrations. Do not deploy the UI before the database migration is applied to the same Supabase environment.
