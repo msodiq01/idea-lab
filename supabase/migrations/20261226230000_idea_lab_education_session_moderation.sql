@@ -46,6 +46,13 @@ begin
     raise exception 'Session ownership and teacher identity cannot be changed';
   end if;
 
+  -- The owner may continue editing their own draft without changing its state.
+  if new.status is not distinct from old.status and old.status = 'draft'
+     and old.teacher_id = (select auth.uid()) then
+    new.updated_at := now();
+    return new;
+  end if;
+
   -- Teacher submission: draft -> pending_review only.
   if old.status = 'draft' and new.status = 'pending_review' then
     if old.teacher_id <> (select auth.uid()) then
