@@ -48,3 +48,9 @@ test("Verification helper is kept outside the exposed PostgREST schema", () => {
   assert.match(migration, /grant execute on function idea_private\.is_verified_education_teacher\(uuid\) to anon, authenticated/i);
   assert.doesNotMatch(migration, /function idea_app\.is_verified_education_teacher/i);
 });
+
+test("Public visitors cannot select teacher account identifiers", () => {
+  assert.match(migration, /grant select \(\s*id, teacher_display_name, title, description, subject,/i);
+  assert.match(migration, /grant select \(teacher_id\) on idea_app\.education_intro_videos to authenticated/i);
+  assert.match(migration, /revoke select \(teacher_id\) on idea_app\.education_intro_videos from anon/i);
+});
