@@ -125,14 +125,18 @@
   }
 
   async function init() {
-    const auth = window.IDEALAB_AUTH;
-    const client = auth && auth.getClient();
-    if (!client) {
+    const config = window.IDEALAB_CONFIG;
+    const sdk = window.supabase;
+    if (!config || config.mode !== "supabase" || !sdk || typeof sdk.createClient !== "function") {
       feed.replaceChildren(textNode("div", "empty", "Video darslar xizmati hozircha ulanmagan."));
       return;
     }
-    const sessionResult = await auth.getSession();
-    if (!sessionResult.ok || !sessionResult.data || !sessionResult.data.session) return;
+    // Uses the same public project config and persisted browser session as IDEA LAB.
+    // Supabase publishable key is public; all authorization remains enforced by RLS.
+    const client = sdk.createClient(config.url, config.anonKey);
+    const sessionResult = await client.auth.getSession();
+    if (sessionResult.error) throw sessionResult.error;
+    if (!sessionResult.data || !sessionResult.data.session) return;
     const user = sessionResult.data.session.user;
     const db = schema(client);
 
