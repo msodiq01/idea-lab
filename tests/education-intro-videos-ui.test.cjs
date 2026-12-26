@@ -42,3 +42,9 @@ test("The video feed reads only published rows and embeds via privacy-enhanced Y
   assert.match(script, /loading = "lazy"/);
   assert.match(script, /referrerPolicy = "strict-origin-when-cross-origin"/);
 });
+
+test("Published introduction videos load for signed-out visitors", () => {
+  const publicRead = script.indexOf('.eq("status", "published")');
+  const sessionGate = script.indexOf('if (!sessionResult.data || !sessionResult.data.session) return;');
+  assert.ok(publicRead >= 0 && sessionGate > publicRead, "Public feed must load before the signed-in teacher gate");
+});
