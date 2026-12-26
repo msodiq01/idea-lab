@@ -21,7 +21,7 @@ test("public education catalogue loads ordered external scripts and no inline ap
   assert.ok(page.indexOf("supabase-js@2.119.0") < page.indexOf("assets/idea-config.js"));
   assert.ok(page.indexOf("assets/idea-config.js") < page.indexOf("assets/education-catalog.js"));
   assert.ok(page.indexOf("assets/education-catalog.js") < page.indexOf("assets/idea-shell.js"));
-  assert.ok(page.indexOf("assets/idea-shell.js") < page.indexOf("assets/education-videos.js"));
+  assert.ok(page.indexOf("assets/education-videos.js") < page.indexOf("assets/idea-shell.js"));
   assert.match(page, /id="directionGrid"/);
   assert.match(page, /id="catalogStatus"/);
 });
