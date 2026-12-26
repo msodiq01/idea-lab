@@ -164,9 +164,12 @@ create policy education_intro_videos_owner_delete
 revoke all on table idea_app.education_intro_videos from public, anon, authenticated;
 grant usage on schema idea_app to anon, authenticated;
 grant select (
-  id, teacher_id, teacher_display_name, title, description, subject,
+  id, teacher_display_name, title, description, subject,
   youtube_video_id, status, created_at, updated_at, published_at
 ) on idea_app.education_intro_videos to anon, authenticated;
+-- Owner-only management queries may filter by teacher_id; visitors must not receive it.
+grant select (teacher_id) on idea_app.education_intro_videos to authenticated;
+revoke select (teacher_id) on idea_app.education_intro_videos from anon;
 grant insert (title, description, subject, youtube_video_id)
   on idea_app.education_intro_videos to authenticated;
 grant update (title, description, subject, youtube_video_id, updated_at)
