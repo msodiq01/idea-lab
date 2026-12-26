@@ -30,17 +30,35 @@ test("student tokens are subscribe-only and teacher publishing is restricted to 
   assert.doesNotMatch(fn, /roomAdmin:\s*true|roomRecord:\s*true|roomCreate:\s*true/);
 });
 
-test("room tokens are short-lived and do not expose personal identifiers", () => {
-  assert.match(fn, /identity: crypto\.randomUUID\(\)/);
+test("room tokens use stable session-scoped pseudonymous identities", () => {
+  assert.match(fn, /async function createParticipantIdentity\\(sessionId: string, userId: string, secret: string\\)/);
+  assert.match(fn, /sessionId \\+ ":" \\+ userId/);
+  assert.match(fn, /identity: await createParticipantIdentity\\(session\\.id, user\\.id, livekitApiSecret\\)/);
+  assert.doesNotMatch(fn, /identity: crypto\\.randomUUID\\(\\)/);
   assert.match(fn, /ttl: "10m"/);
-  assert.match(fn, /name: isTeacher \? "O‘qituvchi" : "O‘quvchi"/);
+  assert.match(fn, /name: isTeacher \\? "O‘qituvchi" : "O‘quvchi"/);
   assert.match(fn, /Cache-Control.*no-store/);
-  assert.doesNotMatch(fn, /LIVEKIT_API_SECRET.*education\.html/);
+  assert.doesNotMatch(fn, /LIVEKIT_API_SECRET.*education\\.html/);
 });
 
-test("room access is time-bounded and server secrets stay in environment variables", () => {
-  assert.match(fn, /startsAt - 15 \* 60_000/);
-  assert.match(fn, /endsAt \+ 15 \* 60_000/);
-  assert.match(fn, /Deno\.env\.get\("LIVEKIT_API_SECRET"\)/);
-  assert.match(fn, /Deno\.env\.get\("LIVEKIT_API_KEY"\)/);
+test("room access is time-bounded, uses validated schedules, and keeps secrets server-side", () => {
+  assert.match(fn, /isWithinEducationSessionWindow\\(session\\.starts_at, session\\.duration_minutes\\)/);
+  assert.match(fn, /Deno\\.env\\.get\\("LIVEKIT_API_SECRET"\\)/);
+  assert.match(fn, /Deno\\.env\\.get\\("LIVEKIT_API_KEY"\\)/);
+  assert.match(fn, /livekitSocketUrl\\.protocol !== "wss:"/);
+});
+
+test("session window helper rejects malformed schedules and enforces both boundaries", async () => {
+  const { isWithinEducationSessionWindow } = await import("../supabase/functions/_shared/education-session-window.mjs");
+  const start = Date.parse("2026-12-08T10:00:00.000Z");
+  const duration = 60;
+  assert.equal(isWithinEducationSessionWindow("not-a-date", duration, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, null, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, 0, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, -1, start), false);
+  assert.equal(isWithinEducationSessionWindow(start, "invalid", start), false);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start - 15 * 60_000), true);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start - 15 * 60_000 - 1), false);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start + 75 * 60_000), true);
+  assert.equal(isWithinEducationSessionWindow(start, duration, start + 75 * 60_000 + 1), false);
 });
