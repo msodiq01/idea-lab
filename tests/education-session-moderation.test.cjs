@@ -19,7 +19,7 @@ test("moderators can review pending sessions but cannot review their own", () =>
   assert.match(migration, /old\.status = 'pending_review' and new\.status in \('published', 'rejected'\)/);
   assert.match(migration, /old\.teacher_id = \(select auth\.uid\(\)\)/);
   assert.match(migration, /education_sessions_moderator_review_select/);
-  assert.match(migration, /teacher_id <> \\(select auth\\.uid\\(\\)\\)/);
+  assert.ok(migration.includes("teacher_id <> (select auth.uid())"));
   assert.match(migration, /education_sessions_moderator_review_update/);
 });
 
