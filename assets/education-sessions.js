@@ -162,8 +162,106 @@
       .eq("role", role)
       .maybeSingle();
     if (profileResult.error) throw profileResult.error;
-    if (!profileResult.data) throw new Error("Ta’lim profilingiz topilmadi.");
+    if (!profileResult.data) {
+      const moderator = await client.rpc("idea_lab_is_education_session_moderator");
+      if (moderator.error) throw moderator.error;
+      if (moderator.data === true) return null;
+      throw new Error("Ta’lim profilingiz topilmadi.");
+    }
     return profileResult.data;
+  }
+
+  async function isSessionModerator() {
+    if (!client || !user) return false;
+    const result = await client.rpc("idea_lab_is_education_session_moderator");
+    if (result.error) throw result.error;
+    return result.data === true;
+  }
+
+  function ensureModeratorPanel() {
+    let panel = $("educationSessionModeratorQueue");
+    if (panel) return panel;
+    const main = document.querySelector("main");
+    if (!main) return null;
+    panel = node("section", "wrap edu-workspace-section", "");
+    panel.id = "educationSessionModeratorQueue";
+    const heading = node("div", "section-head", "");
+    const title = node("div", "", "");
+    title.append(node("div", "eyebrow", "TA’LIM MODERATSIYASI"),
+      node("h2", "", "Jonli mashg‘ulotlar tekshiruvi"),
+      node("p", "", "Faqat boshqa o‘qituvchilar yuborgan mashg‘ulotlarni tasdiqlang yoki qayta ishlashga qaytaring."));
+    heading.append(title);
+    const status = node("p", "gate-message", "");
+    status.id = "educationSessionModeratorMessage";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    const list = node("div", "cards", "");
+    list.id = "educationSessionModeratorList";
+    panel.append(heading, status, list);
+    main.prepend(panel);
+    return panel;
+  }
+
+  async function loadModeratorQueue() {
+    if (!await isSessionModerator()) return;
+    const panel = ensureModeratorPanel();
+    if (!panel) return;
+    const status = $("educationSessionModeratorMessage");
+    const list = $("educationSessionModeratorList");
+    status.textContent = "Tekshiruv navbati yuklanmoqda…";
+    const result = await db(client).from("education_sessions")
+      .select("id,teacher_id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,created_at,status")
+      .eq("status", "pending_review")
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (result.error) throw result.error;
+    const rows = result.data || [];
+    if (!rows.length) {
+      empty(list, "Tekshiruv kutayotgan mashg‘ulotlar yo‘q.");
+      status.textContent = "Tekshiruv navbati bo‘sh.";
+      return;
+    }
+    list.replaceChildren();
+    rows.forEach((row) => {
+      const card = node("article", "card", "");
+      card.append(
+        node("span", "tag", row.session_type === "individual" ? "Individual dars" : "Guruh mashg‘uloti"),
+        node("h3", "", row.title),
+        node("p", "", (row.teacher_display_name || "O‘qituvchi") + " · " + row.subject),
+        node("p", "", formatDate(row.starts_at, row.timezone) + " · " + row.duration_minutes + " daqiqa · " +
+          (row.session_type === "individual" ? "1 o‘quvchi" : row.max_students + " o‘quvchi")),
+        node("p", "", row.description || "Qo‘shimcha tavsif berilmagan.")
+      );
+      const actions = node("div", "card-actions", "");
+      for (const [nextStatus, label] of [["published", "Tasdiqlash"], ["rejected", "Qayta ishlashga qaytarish"]]) {
+        const button = node("button", "smallbtn" + (nextStatus === "published" ? " hot" : ""), label);
+        button.type = "button";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          status.textContent = "Moderator qarori saqlanmoqda…";
+          try {
+            const update = await db(client).from("education_sessions")
+              .update({ status: nextStatus })
+              .eq("id", row.id)
+              .eq("status", "pending_review")
+              .select("id")
+              .single();
+            if (update.error) throw update.error;
+            status.textContent = nextStatus === "published"
+              ? "Mashg‘ulot tasdiqlandi."
+              : "Mashg‘ulot qayta ishlashga qaytarildi.";
+            await loadModeratorQueue();
+          } catch (error) {
+            status.textContent = error.message || "Moderator qarori saqlanmadi.";
+            button.disabled = false;
+          }
+        });
+        actions.append(button);
+      }
+      card.append(actions);
+      list.append(card);
+    });
+    status.textContent = rows.length + " ta mashg‘ulot tekshiruvda.";
   }
 
   function renderSessionCard(row, mode) {
@@ -497,13 +595,18 @@
   async function init(role) {
     try {
       const profile = await getContext(role);
+      await loadModeratorQueue();
+      if (!profile) return;
       if (role === "teacher") {
         const form = $("educationSessionForm");
         const verification = $("sessionTeacherVerification");
         if (verification) {
+          const pilotAccess = user.app_metadata?.education_teacher_pilot === true;
           verification.textContent = profile.teacher_verification_status === "verified"
-            ? "Profilingiz tasdiqlangan. Qoralamani moderator tekshiruviga yuborishingiz mumkin."
-            : "Profilingiz tasdiqlanmagan. Qoralama saqlashingiz mumkin; tekshiruvga yuborish uchun ustoz profilingiz tasdiqlanishi kerak.";
+            ? "O‘qituvchi profilingiz tasdiqlangan. Darsni moderator tekshiruviga yuborishingiz mumkin."
+            : pilotAccess
+              ? "Pilot rejimi faol. Shaxsni tasdiqlashni kutmasdan dars qoralamasini moderator tekshiruviga yuborishingiz mumkin. Bu shaxs tasdig‘i yoki ommaviy ustoz profili maqomi emas."
+              : "Profilingiz hali shaxsiy tasdiqdan o‘tmagan. Qoralama saqlashingiz mumkin; moderator tekshiruviga yuborish uchun tasdiqlangan profil yoki alohida pilot ruxsati kerak.";
         }
         if (form && !form.dataset.bound) {
           form.dataset.bound = "true";
