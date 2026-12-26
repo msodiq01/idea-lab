@@ -40,6 +40,6 @@ test("moderator panel loads pending sessions and provides review actions", () =>
   assert.match(sessions, /educationSessionModeratorQueue/);
   assert.match(sessions, /pending_review/);
   assert.match(sessions, /Qayta ishlashga qaytarish/);
-  assert.match(migration, /old\.status is not distinct from old\.status/);
+  assert.match(migration, /new\.status is not distinct from old\.status/);
   assert.match(sessions, /update\(\{ status: nextStatus \}\)/);
 });
