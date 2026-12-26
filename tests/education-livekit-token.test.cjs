@@ -4,48 +4,53 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const fn = fs.readFileSync(path.join(__dirname, "..", "supabase/functions/education-livekit-token/index.ts"), "utf8");
-const config = fs.readFileSync(path.join(__dirname, "..", "supabase/config.toml"), "utf8");
+const root = path.join(__dirname, "..");
+const fn = fs.readFileSync(path.join(root, "supabase/functions/education-livekit-token/index.ts"), "utf8");
+const config = fs.readFileSync(path.join(root, "supabase/config.toml"), "utf8");
 
 test("live classroom token endpoint requires gateway JWT verification and validates the user session", () => {
-  assert.match(config, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt = true/);
-  assert.match(fn, /supabase\.auth\.getUser\(accessToken\)/);
-  assert.match(fn, /Authorization: authorization/);
-  assert.match(fn, /isUuid\(sessionId\)/);
+  assert.ok(config.includes("[functions.education-livekit-token]"));
+  assert.ok(config.includes("verify_jwt = true"));
+  assert.ok(fn.includes("supabase.auth.getUser(accessToken)"));
+  assert.ok(fn.includes("Authorization: authorization"));
+  assert.ok(fn.includes("isUuid(sessionId)"));
 });
 
-test("only published sessions can issue a room token", () => {
-  assert.match(fn, /session\.status !== "published"/);
-  assert.match(fn, /session\.teacher_id === user\.id/);
-  assert.match(fn, /teacher_verification_status/);
-  assert.match(fn, /status", "confirmed"/);
+test("only published sessions and authorized participants can receive room tokens", () => {
+  assert.ok(fn.includes('session.status !== "published"'));
+  assert.ok(fn.includes("session.teacher_id === user.id"));
+  assert.ok(fn.includes("teacher_verification_status"));
+  assert.ok(fn.includes('user.app_metadata?.education_teacher_pilot === true'));
+  assert.ok(fn.includes('.eq("status", "confirmed")'));
+  assert.ok(fn.includes("Faqat tasdiqlangan o‘quvchilar darsxonaga kira oladi"));
+  assert.ok(fn.includes("!profile"));
 });
 
 test("student tokens are subscribe-only and teacher publishing is restricted to class media", () => {
-  assert.match(fn, /canSubscribe: true/);
-  assert.match(fn, /canPublish: isTeacher/);
-  assert.match(fn, /canPublishData: isTeacher/);
+  assert.ok(fn.includes("canSubscribe: true"));
+  assert.ok(fn.includes("canPublish: isTeacher"));
+  assert.ok(fn.includes("canPublishData: isTeacher"));
   assert.ok(fn.includes("canPublishSources: isTeacher"));
   assert.ok(fn.includes('["camera", "microphone", "screen_share", "screen_share_audio"]'));
-  assert.doesNotMatch(fn, /roomAdmin:\s*true|roomRecord:\s*true|roomCreate:\s*true/);
+  assert.doesNotMatch(fn, /roomAdmin:\\s*true|roomRecord:\\s*true|roomCreate:\\s*true/);
 });
 
 test("room tokens use stable session-scoped pseudonymous identities", () => {
-  assert.match(fn, /async function createParticipantIdentity\\(sessionId: string, userId: string, secret: string\\)/);
-  assert.match(fn, /sessionId \\+ ":" \\+ userId/);
-  assert.match(fn, /identity: await createParticipantIdentity\\(session\\.id, user\\.id, livekitApiSecret\\)/);
-  assert.doesNotMatch(fn, /identity: crypto\\.randomUUID\\(\\)/);
-  assert.match(fn, /ttl: "10m"/);
-  assert.match(fn, /name: isTeacher \\? "O‘qituvchi" : "O‘quvchi"/);
-  assert.match(fn, /Cache-Control.*no-store/);
-  assert.doesNotMatch(fn, /LIVEKIT_API_SECRET.*education\\.html/);
+  assert.ok(fn.includes("async function createParticipantIdentity(sessionId: string, userId: string, secret: string)"));
+  assert.ok(fn.includes('sessionId + ":" + userId'));
+  assert.ok(fn.includes("identity: await createParticipantIdentity(session.id, user.id, livekitApiSecret)"));
+  assert.ok(!fn.includes("identity: crypto.randomUUID()"));
+  assert.ok(fn.includes('ttl: "10m"'));
+  assert.ok(fn.includes('name: isTeacher ? "O‘qituvchi" : "O‘quvchi"'));
+  assert.ok(fn.includes('"Cache-Control": "no-store"'));
+  assert.ok(!fn.includes("LIVEKIT_API_SECRET") || !fs.readFileSync(path.join(root, "education.html"), "utf8").includes("LIVEKIT_API_SECRET"));
 });
 
-test("room access is time-bounded, uses validated schedules, and keeps secrets server-side", () => {
-  assert.match(fn, /isWithinEducationSessionWindow\\(session\\.starts_at, session\\.duration_minutes\\)/);
-  assert.match(fn, /Deno\\.env\\.get\\("LIVEKIT_API_SECRET"\\)/);
-  assert.match(fn, /Deno\\.env\\.get\\("LIVEKIT_API_KEY"\\)/);
-  assert.match(fn, /livekitSocketUrl\\.protocol !== "wss:"/);
+test("room access is time-bounded, uses validated schedules, and requires secure WSS", () => {
+  assert.ok(fn.includes("isWithinEducationSessionWindow(session.starts_at, session.duration_minutes)"));
+  assert.ok(fn.includes('Deno.env.get("LIVEKIT_API_SECRET")'));
+  assert.ok(fn.includes('Deno.env.get("LIVEKIT_API_KEY")'));
+  assert.ok(fn.includes('livekitSocketUrl.protocol !== "wss:"'));
 });
 
 test("session window helper rejects malformed schedules and enforces both boundaries", async () => {
