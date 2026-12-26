@@ -134,12 +134,9 @@
     // Uses the same public project config and persisted browser session as IDEA LAB.
     // Supabase publishable key is public; all authorization remains enforced by RLS.
     const client = sdk.createClient(config.url, config.anonKey);
-    const sessionResult = await client.auth.getSession();
-    if (sessionResult.error) throw sessionResult.error;
-    if (!sessionResult.data || !sessionResult.data.session) return;
-    const user = sessionResult.data.session.user;
     const db = schema(client);
 
+    // The public catalogue must work for visitors who have not signed in.
     const publicResult = await db.from("education_intro_videos")
       .select("id,teacher_display_name,title,description,subject,youtube_video_id,published_at")
       .eq("status", "published")
@@ -150,6 +147,11 @@
     } else {
       renderPublicVideos(publicResult.data || []);
     }
+
+    const sessionResult = await client.auth.getSession();
+    if (sessionResult.error) throw sessionResult.error;
+    if (!sessionResult.data || !sessionResult.data.session) return;
+    const user = sessionResult.data.session.user;
 
     const profileResult = await db.from("education_profiles")
       .select("role,teacher_verification_status")
