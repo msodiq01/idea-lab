@@ -38,3 +38,10 @@ Live-session review is enforced in the database as well as the interface. The mo
 A moderator may publish or reject only another teacher's `pending_review` session. The database trigger prevents moderators from reviewing their own sessions and prevents changing lesson content during a moderation decision. Teachers may continue editing their own drafts, then submit them for review. A published session is not automatically joinable: students still need a confirmed enrollment and a valid LiveKit time window.
 
 Apply `20261226230000_idea_lab_education_session_moderation.sql` after the session table and pilot-access migrations. Do not deploy the UI before the database migration is applied to the same Supabase environment.
+
+
+## Existing lesson to live-session link
+
+A teacher may optionally attach a scheduled individual/group live session to one of their already published Education lessons. The selected lesson pre-fills the session title, subject, summary, format, duration, and capacity; format, duration, and capacity are locked to the published lesson. A database trigger re-checks publication status, teacher ownership, format, duration, and capacity on every session insert/update. Independent live sessions remain supported. The session stores its own title/subject/description snapshot, so learner-facing schedules do not expose private teacher lesson records.
+
+Apply `20261227210000_idea_lab_education_session_lesson_link.sql` only after the existing teacher lesson schema and the live-session table are both present in the approved migration stack. This is a repository change only; no database migration has been applied.
