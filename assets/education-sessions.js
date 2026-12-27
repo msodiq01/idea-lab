@@ -92,6 +92,7 @@
     head.append(node("span", "tag", session?.session_type === "group" ? "Guruh mashg‘uloti" : "Individual dars"));
     head.append(statusTag(row.status));
     card.append(head);
+    if (session?.lesson_id) card.append(node("span", "tag", "Kurs bilan bog‘langan"));
     card.append(
       node("h3", "", session ? session.title : "Mashg‘ulot"),
       node("p", "", session ? session.subject + " · " + formatDate(session.starts_at, session.timezone) + " · " + session.duration_minutes + " daqiqa" : "Mashg‘ulot ma’lumoti")
@@ -270,6 +271,7 @@
     const head = node("div", "course-top", "");
     head.append(node("span", "tag", row.session_type === "individual" ? "Individual dars" : "Guruh mashg‘uloti"));
     head.append(statusTag(row.status));
+    if (row.lesson_id) head.append(node("span", "tag", "Kurs bilan bog‘langan"));
     const title = node("h3", "", row.title);
     const details = node("p", "", row.subject + " · " + formatDate(row.starts_at, row.timezone) +
       " · " + row.duration_minutes + " daqiqa");
@@ -476,7 +478,7 @@
     if (!list || !students) return;
 
     const result = await db(client).from("education_sessions")
-      .select("id,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status")
+      .select("id,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status,lesson_id")
       .eq("teacher_id", user.id)
       .order("starts_at", { ascending: true })
       .limit(50);
@@ -607,7 +609,7 @@
 
     const now = new Date().toISOString();
     const publicResult = await db(client).from("education_sessions")
-      .select("id,teacher_id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status")
+      .select("id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status,lesson_id")
       .eq("status", "published")
       .gt("starts_at", now)
       .order("starts_at", { ascending: true })
@@ -631,7 +633,7 @@
     let sessionRows = [];
     if (sessionIds.length) {
       const sessionsResult = await db(client).from("education_sessions")
-        .select("id,title,subject,session_type,starts_at,duration_minutes,timezone,status")
+        .select("id,title,subject,session_type,starts_at,duration_minutes,timezone,status,lesson_id")
         .in("id", sessionIds);
       if (sessionsResult.error) throw sessionsResult.error;
       sessionRows = sessionsResult.data || [];
