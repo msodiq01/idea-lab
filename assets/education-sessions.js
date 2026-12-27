@@ -447,6 +447,8 @@
     if (!lesson) {
       type.disabled = false;
       duration.disabled = false;
+      if (type.value === "individual") capacity.value = "1";
+      else if (Number(capacity.value) < 2) capacity.value = "8";
       capacity.disabled = type.value === "individual";
       return;
     }
