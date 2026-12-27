@@ -19,7 +19,7 @@ test("a live session can optionally reference only the same teacher's lesson", (
 });
 
 test("linked lessons must be published and match the live session format, duration and capacity", () => {
-  assert.match(migration, /l\.status <> 'published' or v_lesson\.published_at is null/);
+  assert.match(migration, /v_lesson\.status <> 'published' or v_lesson\.published_at is null/);
   assert.match(migration, /new\.duration_minutes <> v_lesson\.duration_minutes/);
   assert.match(migration, /new\.session_type <> 'individual' or new\.max_students <> 1/);
   assert.match(migration, /new\.session_type <> 'group'/);
