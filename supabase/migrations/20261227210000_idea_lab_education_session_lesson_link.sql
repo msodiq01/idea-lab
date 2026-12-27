@@ -5,6 +5,10 @@ begin;
 alter table idea_app.education_sessions
   add column if not exists lesson_id uuid;
 
+-- PostgreSQL requires a unique key matching the complete composite FK target.
+create unique index if not exists education_teacher_lessons_id_teacher_uidx
+  on idea_app.education_teacher_lessons (id, teacher_user_id);
+
 create index if not exists education_sessions_lesson_id_idx
   on idea_app.education_sessions (lesson_id)
   where lesson_id is not null;
