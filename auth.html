@@ -68,8 +68,7 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  <div class="fine">Ro‘yxatdan o‘tishda ism va familiyangizni kiriting. Akkaunt yaratilgach, tanlagan bo‘limingiz ochiladi. Xavfsizlik: parol va akkaunt ma’lumotlari faqat sozlangan Auth provayderiga yuboriladi. IDEA LAB hozircha demo rejimida bo‘lsa, ushbu shakllar bloklangan bo‘ladi.</div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
 <script src="assets/idea-config.js"></script>
 <script src="assets/idea-core.js"></script>
 <script src="assets/idea-auth.js"></script>
@@ -154,14 +153,19 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  function setEnabled(enabled){
   document.querySelectorAll("#loginForm input,#loginSubmit,#forgotButton,#signupForm input,#signupSubmit,#phoneForm input,#phoneSubmit,#resetForm input,#resetSubmit").forEach(el=>el.disabled=!enabled);
  }
- const configured=window.IDEALAB_CONFIG&&window.supabase&&auth.configure(window.IDEALAB_CONFIG,window.supabase).ok;
+ const setupResult=auth&&typeof auth.configure==="function"
+  ?auth.configure(window.IDEALAB_CONFIG,window.supabase)
+  :null;
+ const configured=Boolean(setupResult&&setupResult.ok);
  const phoneTab=document.querySelector('[data-channel="phone"]');if(phoneTab)phoneTab.hidden=true;
  if(configured){
   status.classList.add("ready");status.textContent="Auth provayderi sozlangan. Akkaunt amallaridan foydalanishingiz mumkin.";setEnabled(true);
   const listener=auth.onAuthStateChange(({session})=>{updateSessionControls(session);refreshIdentityPreview(session);if(session&&session.user){if(!continueToRequestedPage(session))showMessage("Akkaunt sessiyasi faol. Shaxsiy kabinetingizga o‘tishingiz mumkin.","success")}});
   auth.getSession().then(result=>{const session=result.ok&&result.data?result.data.session:null;updateSessionControls(session);if(session){if(!continueToRequestedPage(session))showMessage("Siz tizimga kirgansiz. Shaxsiy kabinetga o‘tishingiz mumkin.","success")}refreshIdentityPreview()});
  }else{
-  const reason=auth&&typeof auth.getStatus==="function"?auth.getStatus().reason:"AUTH_MODULE_MISSING"; const diagnostics={SUPABASE_SDK_MISSING:"Supabase SDK ikkala CDN manbasidan ham yuklanmadi. Tarmoq yoki brauzer kengaytmasi CDN so‘rovini to‘sayotgan bo‘lishi mumkin.",BACKEND_NOT_CONFIGURED:"Supabase public konfiguratsiyasi topilmadi yoki noto‘g‘ri.",SUPABASE_INIT_FAILED:"Supabase mijozini yaratib bo‘lmadi. Brauzer konsolidagi xatoni tekshirish kerak.",AUTH_MODULE_MISSING:"Auth moduli yuklanmadi. assets/idea-auth.js faylini tekshirish kerak."}; status.textContent=diagnostics[reason]||("Auth ishga tushmadi ("+String(reason||"UNKNOWN")+"). Brauzer konsolidagi xatoni tekshiring."); status.classList.add("error");
+  const reason=!auth?"AUTH_MODULE_MISSING":!window.IDEALAB_CONFIG?"PUBLIC_CONFIG_MISSING":(typeof auth.getStatus==="function"?auth.getStatus().reason:"AUTH_MODULE_MISSING");
+  const diagnostics={SUPABASE_SDK_MISSING:"Supabase SDK yuklanmadi. CDN manbasiga ulanishni tekshirish kerak.",BACKEND_NOT_CONFIGURED:"Backend hali ulanmagan. Public Supabase konfiguratsiyasini tekshirish kerak.",PUBLIC_CONFIG_MISSING:"Supabase public konfiguratsiya fayli yuklanmadi.",SUPABASE_INIT_FAILED:"Supabase mijozini yaratib bo‘lmadi. Brauzer konsolidagi xatoni tekshirish kerak.",AUTH_MODULE_MISSING:"Auth moduli yuklanmadi. assets/idea-auth.js faylini tekshirish kerak."};
+  status.textContent=diagnostics[reason]||("Auth ishga tushmadi ("+String(reason||"UNKNOWN")+"). Brauzer konsolidagi xatoni tekshiring."); status.classList.add("error");
   setEnabled(false);
   updateSessionControls(null);
   refreshIdentityPreview();
