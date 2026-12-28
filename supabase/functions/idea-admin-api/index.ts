@@ -141,6 +141,78 @@ Deno.serve(async (req) => {
     return count ?? 0;
   };
   try{
+    if(body.action==="admin_education_overview"){
+      const [teachers,pending,verified,rejected,lessons,upcoming] = await Promise.all([
+        count(db.schema("idea_app").from("education_profiles").select("user_id",{count:"exact",head:true}).eq("role","teacher")),
+        count(db.schema("idea_app").from("education_profiles").select("user_id",{count:"exact",head:true}).eq("role","teacher").eq("teacher_verification_status","pending")),
+        count(db.schema("idea_app").from("education_profiles").select("user_id",{count:"exact",head:true}).eq("role","teacher").eq("teacher_verification_status","verified")),
+        count(db.schema("idea_app").from("education_profiles").select("user_id",{count:"exact",head:true}).eq("role","teacher").eq("teacher_verification_status","rejected")),
+        count(db.schema("idea_app").from("education_teacher_lessons").select("id",{count:"exact",head:true}).eq("status","published")),
+        count(db.schema("idea_app").from("education_lesson_sessions").select("id",{count:"exact",head:true}).in("status",["scheduled","confirmed"]).gte("starts_at",new Date().toISOString()))
+      ]);
+      return out({ok:true,education:{teachers,pending,verified,rejected,publishedLessons:lessons,upcomingSessions:upcoming}});
+    }
+    if(body.action==="admin_education_identity_list"){
+      const {data:teachers,error:teacherErr}=await db.schema("idea_app").from("education_profiles")
+        .select("user_id,display_name,subjects,qualifications,experience_years,teaching_method,teacher_verification_status,created_at,updated_at")
+        .eq("role","teacher").order("updated_at",{ascending:false}).limit(200);
+      if(teacherErr) throw teacherErr;
+      const ids=(teachers||[]).map((x:any)=>x.user_id);
+      const [publicResult,profileResult]=await Promise.all([
+        ids.length?db.schema("idea_app").from("education_teacher_public_profiles")
+          .select("user_id,display_name,publication_state,teacher_verified,moderation_note,updated_at").in("user_id",ids)
+          :Promise.resolve({data:[],error:null}),
+        ids.length?db.from("profiles").select("id,full_name,phone").in("id",ids)
+          :Promise.resolve({data:[],error:null})
+      ]);
+      if(publicResult.error) throw publicResult.error;
+      if(profileResult.error) throw profileResult.error;
+      const publicById=new Map((publicResult.data||[]).map((x:any)=>[x.user_id,x]));
+      const profileById=new Map((profileResult.data||[]).map((x:any)=>[x.id,x]));
+      const users=await Promise.all((teachers||[]).map(async (teacher:any)=>{
+        const authResult=await db.auth.admin.getUserById(teacher.user_id);
+        const authUser=authResult.data?.user;
+        const profile=profileById.get(teacher.user_id)||{};
+        return {...teacher,full_name:profile.full_name||teacher.display_name,phone:profile.phone||null,
+          email:authUser?.email||null,public_profile:publicById.get(teacher.user_id)||null};
+      }));
+      return out({ok:true,teachers:users});
+    }
+    if(body.action==="admin_education_identity_decide"){
+      if(role.role!=="super_admin") return out({error:"Bu amal faqat Super Admin uchun."},403);
+      const userId=String(body.user_id||"");
+      const decision=String(body.decision||"");
+      const note=String(body.note||"").trim().slice(0,1000);
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId))
+        return out({error:"O‘qituvchi identifikatori noto‘g‘ri."},400);
+      if(!["approve","reject","revoke"].includes(decision)) return out({error:"Noma’lum tekshiruv qarori."},400);
+      if(note.length<5) return out({error:"Tekshiruv izohini kamida 5 belgi bilan kiriting."},400);
+      const {data:teacher,error:teacherErr}=await db.schema("idea_app").from("education_profiles")
+        .select("user_id,display_name,teacher_verification_status").eq("user_id",userId).eq("role","teacher").maybeSingle();
+      if(teacherErr) throw teacherErr;
+      if(!teacher) return out({error:"O‘qituvchi profili topilmadi."},404);
+      const current=teacher.teacher_verification_status;
+      const next=decision==="approve"?"verified":decision==="reject"?"rejected":"unverified";
+      const allowed=decision==="approve"?["pending","unverified"]:decision==="reject"?["pending","unverified"]:["verified"];
+      if(!allowed.includes(current)) return out({error:"O‘qituvchi holati o‘zgargan. Ro‘yxatni yangilang."},409);
+      const {data:updated,error:updateErr}=await db.schema("idea_app").from("education_profiles")
+        .update({teacher_verification_status:next,updated_at:new Date().toISOString()})
+        .eq("user_id",userId).eq("role","teacher").eq("teacher_verification_status",current)
+        .select("user_id,display_name,teacher_verification_status,updated_at").maybeSingle();
+      if(updateErr) throw updateErr;
+      if(!updated) return out({error:"Holat boshqa jarayonda o‘zgargan. Ro‘yxatni yangilang."},409);
+      const {error:publicErr}=await db.schema("idea_app").from("education_teacher_public_profiles")
+        .update({teacher_verified:decision==="approve",updated_at:new Date().toISOString()})
+        .eq("user_id",userId);
+      if(publicErr) throw publicErr;
+      const action=decision==="approve"?"education_teacher_identity_verified":decision==="reject"?"education_teacher_identity_rejected":"education_teacher_identity_revoked";
+      const {error:auditErr}=await db.from("audit_logs").insert({
+        actor_user_id:auth.user.id,action,entity_type:"education_teacher",entity_id:userId,
+        details:{display_name:teacher.display_name,previous_status:current,new_status:next,note}
+      });
+      if(auditErr) return out({ok:true,teacher:updated,warning:"Holat yangilandi, ammo audit yozuvi saqlanmadi."});
+      return out({ok:true,teacher:updated});
+    }
     if(body.action==="overview"){
       const [users,tickets,openTickets,messages,posts,applications,projects,organizations] = await Promise.all([
         count(db.from("profiles").select("id",{count:"exact",head:true})),
