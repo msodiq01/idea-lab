@@ -609,7 +609,7 @@
 
     const now = new Date().toISOString();
     const publicResult = await db(client).from("education_sessions")
-      .select("id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status,lesson_id")
+      .select("id,teacher_id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status,lesson_id")
       .eq("status", "published")
       .gt("starts_at", now)
       .order("starts_at", { ascending: true })
