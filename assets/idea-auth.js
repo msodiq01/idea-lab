@@ -39,13 +39,13 @@
   function configure(config, sdk) {
     if (!validConfig(config)) {
       client = null;
-      status = OFFLINE;
-      return { ok: false, status, error: { code: "BACKEND_NOT_CONFIGURED", message: "Supabase uchun xavfsiz public konfiguratsiya topilmadi." } };
+      status = Object.freeze({ mode: "offline-demo", configured: false, authenticated: false, reason: "PUBLIC_CONFIG_INVALID" });
+      return { ok: false, status, error: { code: "PUBLIC_CONFIG_INVALID", message: "Supabase uchun xavfsiz public konfiguratsiya topilmadi." } };
     }
     const provider = sdk || global.supabase;
     if (!provider || typeof provider.createClient !== "function") {
       client = null;
-      status = OFFLINE;
+      status = Object.freeze({ mode: "offline-demo", configured: false, authenticated: false, reason: "SUPABASE_SDK_MISSING" });
       return { ok: false, status, error: { code: "SUPABASE_SDK_MISSING", message: "Supabase brauzer SDK yuklanmagan." } };
     }
     if (client && status.configured && configuredUrl === config.url && configuredAnonKey === config.anonKey) {
