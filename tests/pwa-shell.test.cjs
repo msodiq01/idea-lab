@@ -29,7 +29,7 @@ test("offline navigatsiya uchun app.html fallback saqlangan", () => {
 
 test("faqat muvaffaqiyatli same-origin GET javoblari cache qilinadi", () => {
   assert.match(sw, /request\.method\s*!==\s*['"]GET['"]/);
-  assert.match(sw, /new URL\(request\.url\)\.origin !== self\.location\.origin/);
+  assert.match(sw, /url\.origin !== self\.location\.origin/);
   assert.match(sw, /if\s*\(response\.ok\)/);
 });
 
