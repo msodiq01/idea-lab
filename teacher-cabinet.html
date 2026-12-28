@@ -150,6 +150,15 @@
         <div class="status" id="teacher-profile-overview-status" aria-live="polite"><div class="status-icon" id="teacher-profile-overview-icon" aria-hidden="true">◌</div><div><h3 id="teacher-profile-overview-title">Profil ma’lumotlari serverdan yuklanmoqda</h3><p id="teacher-profile-overview-description">Asosiy profil, shaxsni tasdiqlash va ommaviy profil holatlari serverdan alohida tekshiriladi.</p><span class="state-pill" id="teacher-profile-overview-pill">Server javobi kutilmoqda</span><ul id="teacher-profile-overview-checks" style="margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:10px"></ul><button type="button" class="profile-secondary" id="teacher-profile-overview-retry" style="cursor:pointer">Holatni qayta tekshirish</button></div></div>
       </article>
 
+      <article class="content-card" id="teacher-identity-panel" aria-labelledby="teacher-identity-title">
+        <div class="card-head"><h2 id="teacher-identity-title">Shaxsni tasdiqlash</h2><span class="tag">Super Admin tekshiruvi</span></div>
+        <p class="subject-hint">Akkauntingiz tasdiqlanganidan keyin shaxsni tekshirish arizasini Super Admin’ga yuboring. Ariza holati shu kabinetda ko‘rinadi.</p>
+        <div class="status" style="margin:12px 0"><div class="status-icon" aria-hidden="true">◎</div><div><h3 id="teacher-identity-state">Holat serverdan olinmoqda…</h3><p id="teacher-identity-description">Shaxs tasdig‘i email yoki telefon tasdig‘idan alohida.</p><p class="subject-hint" id="teacher-identity-note" hidden></p></div></div>
+        <button type="button" class="profile-primary" id="teacher-identity-submit" disabled>Shaxsni tasdiqlashga yuborish</button>
+        <p class="subject-hint" id="teacher-identity-feedback" role="status" aria-live="polite">Server bilan aloqa kutilmoqda…</p>
+        <p class="subject-hint">Muhim: bu tugma faqat arizani navbatga yuboradi. Shaxs tasdiqlandi degan qaror faqat Super Admin mustaqil tekshiruvdan keyin chiqariladi. Hozircha ID hujjatlarni saytga yuklash yoqilmagan.</p>
+      </article>
+
       <article class="content-card" id="profile-review-panel" aria-labelledby="profile-review-title">
         <div class="card-head"><h2 id="profile-review-title">O‘qituvchi profilim</h2><span class="tag">Profil ma’lumotlari</span></div>
         <p class="subject-hint">Asosiy ma’lumotlaringizni kiriting. Keyin yakuniy ko‘rib chiqishda qaysi ma’lumotlar ommaviy profil uchun nomzod, qaysilari esa maxfiy ekanini ajratib ko‘rasiz.</p>
@@ -1059,6 +1068,7 @@
 <script src="assets/education-teacher-public-profile.js" defer></script>
 <script src="assets/education-teacher-profile-moderation.js" defer></script>
 <script src="assets/idea-shell.js" defer></script>
-<script src="assets/education-teacher-overview-status.js"></script>
+<script src="assets/education-teacher-identity.js" defer></script>
+<script src="assets/education-teacher-overview-status.js" defer></script>
 </body>
 </html>
