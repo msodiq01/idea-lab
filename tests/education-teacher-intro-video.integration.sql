@@ -144,7 +144,7 @@ end $$;
 reset role;
 
 set local role anon;
-do $$
+do $public_video$
 declare public_video jsonb;
 begin
  public_video:=public.idea_lab_get_public_education_teacher_intro_video(
@@ -157,7 +157,31 @@ begin
  if public_video ? 'teacher_user_id' or public_video ? 'email' or public_video ? 'phone' then
    raise exception 'Public intro video projection exposed private fields';
  end if;
-end $$;
+end $public_video$;
+reset role;
+
+-- The Education landing-page catalogue must reuse the same approved video and
+-- expose only the public teacher projection after all publication gates pass.
+set local role anon;
+do $catalogue$
+declare
+ catalogue jsonb;
+begin
+ catalogue:=public.idea_lab_list_public_education_intro_videos(10,0);
+ if jsonb_array_length(catalogue)<>1 then
+   raise exception 'Expected one approved teacher intro video in the public catalogue';
+ end if;
+ if catalogue->0->>'teacher_public_id'<>'a4000000-0000-4000-8000-000000000001'
+   or catalogue->0->>'teacher_display_name'<>'Intro Video Teacher'
+   or catalogue->0->>'provider'<>'youtube'
+   or catalogue->0->>'embed_url'<>'https://www.youtube-nocookie.com/embed/AbCdEfGhI12?rel=0' then
+   raise exception 'Public catalogue did not return the expected approved video projection';
+ end if;
+ if catalogue->0 ? 'teacher_user_id' or catalogue->0 ? 'email' or catalogue->0 ? 'phone'
+   or catalogue->0 ? 'moderation_note' then
+   raise exception 'Public catalogue exposed private teacher or moderation fields';
+ end if;
+end $catalogue$;
 reset role;
 
 set local role authenticated;

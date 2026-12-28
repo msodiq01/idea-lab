@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   const host = window.location && window.location.hostname ? window.location.hostname : "";
-  const isIdeaLabPreview = /^idea-lab-preview-[a-z0-9-]+\.vercel\.app$/i.test(host);
+  const isIdeaLabPreview = /^idea-lab-preview-[a-z0-9-]+\.vercel\.app$/i.test(host) || /^idea-lab-preview-git-[a-z0-9-]+\.vercel\.app$/i.test(host);
   const production = {
     mode: "supabase",
     environment: "production",
