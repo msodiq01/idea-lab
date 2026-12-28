@@ -179,7 +179,7 @@ begin
    or catalogue->0 ? 'moderation_note' then
    raise exception 'Public catalogue exposed private teacher or moderation fields';
  end if;
-end $;
+end $catalogue$;
 reset role;
 
 set local role authenticated;
