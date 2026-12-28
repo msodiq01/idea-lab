@@ -161,7 +161,8 @@ end $;
 
 -- The Education landing-page catalogue must reuse the same approved video and
 -- expose only the public teacher projection after all publication gates pass.
-do $
+set local role anon;
+do $catalogue$
 declare
  catalogue jsonb;
 begin
