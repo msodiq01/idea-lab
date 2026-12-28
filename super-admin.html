@@ -44,7 +44,7 @@
 function show(message,kind=""){const el=$("status");el.textContent=message;el.className="status "+kind}
 function showView(name){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==name));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===name))}
 document.querySelectorAll("[data-view]").forEach(x=>x.addEventListener("click",()=>showView(x.dataset.view)));
-let resendTimer=null, resendLeft=0, passwordSetup=false;
+let resendTimer=null, resendLeft=0, passwordSetup=false, isSuperAdmin=false;
 function gateMessage(message){$("gateNote").textContent=message}
 function countdown(seconds){resendLeft=seconds;$("resendAdminCode").disabled=true;clearInterval(resendTimer);const tick=()=>{if(resendLeft<=0){clearInterval(resendTimer);$("resendAdminCode").disabled=false;$("resendAdminCode").textContent="Kodni qayta yuborish";return}$("resendAdminCode").textContent="Qayta yuborish ("+resendLeft+" s)";resendLeft--};tick();resendTimer=setInterval(tick,1000)}
 async function sendAdminCode(){const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_start"}});if(error||!data?.ok){countdown(Number(data?.retry_after||60));throw Error(data?.error||"Gmail kodi yuborilmadi.")}countdown(60);gateMessage("6 xonali kod "+data.email+" manziliga yuborildi. Kod 60 soniya amal qiladi.");}
@@ -65,12 +65,12 @@ if(passwordSetup){
 const p=$("newSharedPassword").value, c=$("confirmSharedPassword").value;
 if(p.length<12||p!==c)throw Error("Parollar bir xil va kamida 12 belgidan iborat bo‘lsin.");
 const {data:saved,error:saveError}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_set_password",shared_password:p}});
-if(saveError||!saved?.ok)throw Error(saved?.error||"Admin paroli saqlanmadi.");
+if(saveError||!saved?.ok)throw Error(saved?.error||"Admin paroli saqlanmadi.");\nisSuperAdmin=Boolean(saved.is_super_admin);
 }else{
 const code=$("adminCode").value.trim();
 if(!/^[0-9]{6}$/.test(code))throw Error("Gmaildan kelgan 6 xonali kodni kiriting.");
 const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_verify",code,shared_password:$("sharedAdminPassword").value}});
-if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");
+if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");\nisSuperAdmin=Boolean(data.is_super_admin??isSuperAdmin);
 if(data.session?.access_token&&data.session?.refresh_token){const {error:setError}=await client.auth.setSession(data.session);if(setError)throw Error("Tasdiqlangan sessiyani faollashtirib bo‘lmadi.");}
 if(data.needs_password_setup){
 passwordSetup=true;$("sharedPasswordLabel").classList.add("hidden");$("sharedAdminPassword").classList.add("hidden");$("setupPasswordFields").classList.remove("hidden");$("verifyAdminGate").textContent="Admin parolini saqlash";
