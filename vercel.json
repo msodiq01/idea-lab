@@ -103,9 +103,39 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/super-admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/super-admin.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/super-admin",
+      "destination": "/super-admin.html"
+    },
     {
       "source": "/admin",
       "destination": "/admin-login.html"
