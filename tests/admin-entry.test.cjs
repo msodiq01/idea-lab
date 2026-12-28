@@ -13,6 +13,11 @@ test("admin entry points are separate and are not linked into public navigation"
   assert.ok(routes.rewrites.some((item) => item.source === "/admin/panel" && item.destination === "/admin.html"));
   assert.match(login, /name="robots"|name="robots"/i);
   assert.ok(routes.headers.some((item) => item.source === "/admin" && item.headers.some((header) => header.key === "X-Robots-Tag")));
+  const shell = fs.readFileSync(path.join(root, "assets", "idea-shell.js"), "utf8");
+  const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  assert.doesNotMatch(shell, /Tekshiruvchi kabineti|Tekshiruv boshqaruvi/);
+  assert.match(worker, /Restricted staff\/admin pages must never enter the public offline cache/);
+  assert.doesNotMatch(worker, /"\.\/supplier-reviewer\.html"|"\.\/supplier-verification-admin\.html"/);
 });
 
 test("admin login requires server-side authorization before opening the panel", () => {
