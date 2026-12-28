@@ -61,3 +61,23 @@ test("verified allowlisted Super Admin is routed to a private isolated control p
   assert.ok(routes.rewrites.some((item) => item.source === "/super-admin" && item.destination === "/super-admin.html"));
   assert.ok(routes.headers.some((item) => item.source === "/super-admin" && item.headers.some((header) => header.key === "Cache-Control" && header.value === "no-store")));
 });
+
+test("Super Admin requires a one-time Gmail code and shared password before privileged actions", () => {
+  const panel = fs.readFileSync(path.join(root, "super-admin.html"), "utf8");
+  const edge = fs.readFileSync(path.join(root, "supabase", "functions", "idea-admin-api", "index.ts"), "utf8");
+  const migration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261228000000_super_admin_two_factor.sql"), "utf8");
+  assert.match(panel, /adminCode/);
+  assert.match(panel, /sharedAdminPassword/);
+  assert.match(panel, /countdown\(60\)/);
+  assert.match(panel, /admin_2fa_verify/);
+  assert.match(edge, /admin_2fa_start/);
+  assert.match(edge, /admin_2fa_verify/);
+  assert.match(edge, /admin_2fa_set_password/);
+  assert.match(edge, /Date\.now\(\).*60000/);
+  assert.match(edge, /iterations:210000/);
+  assert.match(edge, /super_admin_access/);
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /revoke all .* from anon, authenticated/i);
+  const inline = panel.slice(panel.lastIndexOf("<script>") + "<script>".length, panel.lastIndexOf("</script>"));
+  assert.doesNotThrow(() => new vm.Script(inline));
+});
