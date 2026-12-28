@@ -13,7 +13,7 @@ test("Public intro-video catalogue reuses the existing moderated media table", (
   assert.match(migration, /education_teacher_intro_media/i);
   assert.match(migration, /idea_lab_list_public_education_intro_videos/i);
   assert.doesNotMatch(migration, /create table/i);
-  assert.doesNotMatch(migration, /education_intro_videos\s*\(/i);
+  assert.doesNotMatch(migration, /create table(?: if not exists)?\s+idea_app\.education_intro_videos/i);
 });
 
 test("Only moderator-approved videos of fully published, verified and consented teachers enter the public catalogue", () => {
