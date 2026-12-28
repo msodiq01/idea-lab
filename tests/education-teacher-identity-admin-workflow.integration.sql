@@ -13,10 +13,17 @@ insert into idea_app.education_profiles(
 
 do $$
 declare submit_fn oid := 'public.idea_lab_submit_my_education_teacher_identity_verification()'::regprocedure;
+declare internal_submit_fn oid := 'idea_private.submit_my_education_teacher_identity_verification()'::regprocedure;
 declare review_fn oid := 'public.idea_lab_get_my_education_teacher_identity_review()'::regprocedure;
 begin
- if not (select prosecdef from pg_proc where oid=submit_fn) then
-   raise exception 'Identity submit must be SECURITY DEFINER';
+ if (select prosecdef from pg_proc where oid=submit_fn) then
+   raise exception 'Public identity submit wrapper must remain SECURITY INVOKER';
+ end if;
+ if not (select prosecdef from pg_proc where oid=internal_submit_fn) then
+   raise exception 'Private identity submit implementation must be SECURITY DEFINER';
+ end if;
+ if has_function_privilege('anon',internal_submit_fn,'EXECUTE') then
+   raise exception 'Anonymous role must not execute private identity submit';
  end if;
  if has_function_privilege('anon',submit_fn,'EXECUTE') then
    raise exception 'Anonymous role must not submit identity requests';
