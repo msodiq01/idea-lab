@@ -117,6 +117,14 @@
     {
       "source": "/admin/panel",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/supplier-reviewer.html",
+      "destination": "/admin"
+    },
+    {
+      "source": "/supplier-verification-admin.html",
+      "destination": "/admin/panel"
     }
   ]
 }
