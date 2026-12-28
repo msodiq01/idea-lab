@@ -7,6 +7,7 @@ const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261227210000_idea_lab_education_session_lesson_link.sql"), "utf8");
+const sessionsMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261208190000_idea_app_education_live_sessions.sql"), "utf8");
 const script = fs.readFileSync(path.join(root, "assets/education-sessions.js"), "utf8");
 const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
 
@@ -55,4 +56,21 @@ test("the Education scheduling form exposes optional lesson linking", () => {
 
 test("the linked lesson integration keeps the browser script syntactically valid", () => {
   assert.doesNotThrow(() => new vm.Script(script, { filename: "education-sessions.js" }));
+});
+
+
+test("enrollment prevents duplicates, self-enrollment and overbooking at the database boundary", () => {
+  assert.match(sessionsMigration, /unique \(session_id, student_id\)/);
+  assert.match(sessionsMigration, /for update;/);
+  assert.match(sessionsMigration, /v_occupied >= v_capacity/);
+  assert.match(sessionsMigration, /v_teacher_id = new\.student_id/);
+  assert.match(sessionsMigration, /A learner profile is required to enroll/);
+  assert.match(sessionsMigration, /Only the session teacher may review a pending enrollment/);
+  assert.match(sessionsMigration, /status in \('pending', 'confirmed'\)/);
+});
+
+test("only the enrolled student and session teacher can read enrollment records", () => {
+  assert.match(sessionsMigration, /student_id = \(select auth\.uid\(\)\)[\s\S]*or exists/);
+  assert.match(sessionsMigration, /s\.teacher_id = \(select auth\.uid\(\)\)/);
+  assert.match(sessionsMigration, /grant select \([\s\S]*student_id[\s\S]*\) on idea_app\.education_session_enrollments to authenticated/);
 });
