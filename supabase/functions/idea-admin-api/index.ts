@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
     return out({ok:true,expires_at:expires});
   }
   const {data:role,error:roleErr}=await db.from("user_roles").select("role")
-    .eq("user_id",auth.user.id).in("role",["admin","super_admin"]).limit(1).maybeSingle();
+    .eq("user_id",auth.user.id).in("role",["admin","super_admin"]).order("role",{ascending:false}).limit(1).maybeSingle();
   if(roleErr||!role) return out({error:"Admin ruxsati talab qilinadi"},403);
   if(role.role==="super_admin"){
     const {data:access}=await db.from("super_admin_access").select("expires_at").eq("user_id",auth.user.id).maybeSingle();
