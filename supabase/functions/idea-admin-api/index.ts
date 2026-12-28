@@ -62,14 +62,16 @@ Deno.serve(async (req) => {
     const {roles,error:rolesError}=await getAdminRoles();
     if(rolesError||!roles.length||!auth.user.email_confirmed_at)return securityError("Tasdiqlangan administrator akkaunti talab qilinadi.",403);
     if(!anonKey)return out({error:"Email OTP xizmati sozlanmagan."},500);
-    const {data:previous}=await db.from("super_admin_otp_challenges").select("created_at,consumed_at").eq("user_id",auth.user.id).maybeSingle();
-    if(previous?.created_at&&Date.now()-new Date(previous.created_at).getTime()<60000)
-      return out({error:"Yangi kod yuborishdan oldin 60 soniya kuting.",retry_after:Math.ceil(60-(Date.now()-new Date(previous.created_at).getTime())/1000)},429);
+    const {data:reserved,error:reserveErr}=await db.rpc("reserve_super_admin_otp",{p_user_id:auth.user.id});
+    if(reserveErr)return out({error:"Kod yuborish navbati xavfsiz band qilinmadi. Qayta urinib ko‘ring."},500);
+    if(!reserved){
+      const {data:previous}=await db.from("super_admin_otp_challenges").select("created_at").eq("user_id",auth.user.id).maybeSingle();
+      const elapsed=previous?.created_at?Date.now()-new Date(previous.created_at).getTime():0;
+      return out({error:"Yangi kod yuborishdan oldin 60 soniya kuting.",retry_after:Math.max(1,Math.ceil(60-elapsed/1000))},429);
+    }
     const mailer=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {error:sendErr}=await mailer.auth.signInWithOtp({email:auth.user.email!,options:{shouldCreateUser:false}});
     if(sendErr)return out({error:"Gmail kodi yuborilmadi. Email OTP shabloni va SMTP sozlamasini tekshiring."},502);
-    const {error:saveErr}=await db.from("super_admin_otp_challenges").upsert({user_id:auth.user.id,created_at:new Date().toISOString(),consumed_at:null,otp_verified_at:null,attempts:0},{onConflict:"user_id"});
-    if(saveErr)return out({error:"Tasdiqlash so‘rovi saqlanmadi."},500);
     const {data:securitySettings,error:settingsError}=await db.from("super_admin_security").select("password_hash").eq("id",true).maybeSingle();
     if(settingsError)return out({error:"Admin paroli holatini tekshirib bo‘lmadi."},500);
     return out({ok:true,expires_in:60,resend_after:60,email:auth.user.email,password_configured:Boolean(securitySettings?.password_hash)});

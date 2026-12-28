@@ -54,7 +54,7 @@ test("verified allowlisted Super Admin is routed to a private isolated control p
   assert.match(authPage, /action:"claim_super_admin"/);
   assert.match(authPage, /location\.replace\("\/super-admin"\)/);
   assert.match(edge, /email_confirmed_at/);
-  assert.match(edge, /muhammadsodiqabdymajitov81@gmail\.com/);
+  assert.match(edge, /muhammadsodiqabdumajitov81@gmail\.com/);
   assert.match(edge, /role:"super_admin"/);
   assert.match(panel, /action:"claim_super_admin"/);
   assert.doesNotMatch(panel, /assets\/idea-shell\.css|assets\/idea-shell\.js|href="profile\.html"/);
