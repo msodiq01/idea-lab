@@ -149,7 +149,7 @@ test("data gateway exposes no generic table or mutation methods", () => {
 test("dashboard loads the guarded data gateway but uses the live public Supabase configuration", () => {
   const dashboard = fs.readFileSync(path.join(root, "dashboard.html"), "utf8");
   const config = fs.readFileSync(path.join(root, "assets/idea-config.js"), "utf8");
-  assert.ok(dashboard.includes("supabase-js@2.119.0"));
+  assert.ok(dashboard.includes("/api/supabase-sdk.js"));
   assert.ok(dashboard.includes("assets/idea-config.js"));
   assert.ok(dashboard.includes("assets/idea-auth.js"));
   assert.ok(dashboard.includes("assets/idea-data.js"));
