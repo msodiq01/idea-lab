@@ -57,7 +57,8 @@ Deno.serve(async (req) => {
     return out({ok:true,is_admin:roles.length>0,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
   if(body.action==="admin_2fa_start"){
-    const {roles,error:rolesError}=await getAdminRoles();\n    if(rolesError||!roles.length||!auth.user.email_confirmed_at)return securityError("Tasdiqlangan administrator akkaunti talab qilinadi.",403);
+    const {roles,error:rolesError}=await getAdminRoles();
+    if(rolesError||!roles.length||!auth.user.email_confirmed_at)return securityError("Tasdiqlangan administrator akkaunti talab qilinadi.",403);
     if(!anonKey)return out({error:"Email OTP xizmati sozlanmagan."},500);
     const {data:previous}=await db.from("super_admin_otp_challenges").select("created_at,consumed_at").eq("user_id",auth.user.id).maybeSingle();
     if(previous?.created_at&&Date.now()-new Date(previous.created_at).getTime()<60000)
@@ -70,7 +71,8 @@ Deno.serve(async (req) => {
     return out({ok:true,expires_in:60,resend_after:60,email:auth.user.email});
   }
   if(body.action==="admin_2fa_verify"){
-    const {roles,error:rolesError}=await getAdminRoles();\n    if(rolesError||!roles.length||!auth.user.email_confirmed_at||!anonKey)return securityError("Administrator tasdiqlanmadi.",403);
+    const {roles,error:rolesError}=await getAdminRoles();
+    if(rolesError||!roles.length||!auth.user.email_confirmed_at||!anonKey)return securityError("Administrator tasdiqlanmadi.",403);
     const code=String(body.code||"").trim();
     const password=String(body.shared_password||"");
     if(code.length!==6||[...code].some(ch=>ch<"0"||ch>"9"))return securityError("Gmail orqali kelgan 6 xonali kodni kiriting.");
@@ -95,7 +97,8 @@ Deno.serve(async (req) => {
     return out({ok:true,session,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
   if(body.action==="admin_2fa_set_password"){
-    const {roles,error:rolesError}=await getAdminRoles();\n    if(rolesError||!roles.length)return securityError("Ruxsat yo‘q.",403);
+    const {roles,error:rolesError}=await getAdminRoles();
+    if(rolesError||!roles.length)return securityError("Ruxsat yo‘q.",403);
     const password=String(body.shared_password||"");
     if(password.length<12||password.length>128)return securityError("Umumiy admin paroli 12–128 belgidan iborat bo‘lsin.");
     const {data:challenge}=await db.from("super_admin_otp_challenges").select("otp_verified_at").eq("user_id",auth.user.id).maybeSingle();
@@ -108,7 +111,8 @@ Deno.serve(async (req) => {
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
     const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Super Admin sessiyasi yaratilmadi."},500);
-    const {roles}=await getAdminRoles();\n    return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
+    const {roles}=await getAdminRoles();
+    return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
   const {data:role,error:roleErr}=await db.from("user_roles").select("role")
     .eq("user_id",auth.user.id).in("role",["admin","super_admin"]).order("role",{ascending:false}).limit(1).maybeSingle();
