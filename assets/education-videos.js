@@ -147,7 +147,7 @@
   }
 
   async function loadOwnVideo() {
-    const result = await window.__IDEA_EDU_VIDEO_CLIENT.rpc("idea_lab_get_my_education_teacher_intro_video");
+    const result = await activeClient.rpc("idea_lab_get_my_education_teacher_intro_video");
     if (result.error) throw result.error;
     renderMyVideo(result.data || null);
   }
