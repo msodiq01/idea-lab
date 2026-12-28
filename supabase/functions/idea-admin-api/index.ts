@@ -70,7 +70,9 @@ Deno.serve(async (req) => {
     if(sendErr)return out({error:"Gmail kodi yuborilmadi. Email OTP shabloni va SMTP sozlamasini tekshiring."},502);
     const {error:saveErr}=await db.from("super_admin_otp_challenges").upsert({user_id:auth.user.id,created_at:new Date().toISOString(),consumed_at:null,otp_verified_at:null,attempts:0},{onConflict:"user_id"});
     if(saveErr)return out({error:"Tasdiqlash so‘rovi saqlanmadi."},500);
-    return out({ok:true,expires_in:60,resend_after:60,email:auth.user.email});
+    const {data:securitySettings,error:settingsError}=await db.from("super_admin_security").select("password_hash").eq("id",true).maybeSingle();
+    if(settingsError)return out({error:"Admin paroli holatini tekshirib bo‘lmadi."},500);
+    return out({ok:true,expires_in:60,resend_after:60,email:auth.user.email,password_configured:Boolean(securitySettings?.password_hash)});
   }
   if(body.action==="admin_2fa_verify"){
     const {roles,error:rolesError}=await getAdminRoles();
