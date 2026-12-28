@@ -49,8 +49,11 @@ test("Verification helper is kept outside the exposed PostgREST schema", () => {
   assert.doesNotMatch(migration, /function idea_app\.is_verified_education_teacher/i);
 });
 
-test("Public visitors cannot select teacher account identifiers", () => {
+test("Teacher account identifiers are not selectable; own video list uses a scoped RPC", () => {
   assert.match(migration, /grant select \(\s*id, teacher_display_name, title, description, subject,/i);
-  assert.match(migration, /grant select \(teacher_id\) on idea_app\.education_intro_videos to authenticated/i);
-  assert.match(migration, /revoke select \(teacher_id\) on idea_app\.education_intro_videos from anon/i);
+  assert.doesNotMatch(migration, /grant select \(teacher_id\)/i);
+  assert.doesNotMatch(migration, /grant select[^;]*teacher_id[^;]*to authenticated/is);
+  assert.match(migration, /create or replace function idea_app\.idea_lab_list_my_education_intro_videos\(\)/i);
+  assert.match(migration, /where v\.teacher_id = auth\.uid\(\)/i);
+  assert.match(migration, /grant execute on function idea_app\.idea_lab_list_my_education_intro_videos\(\) to authenticated/i);
 });
