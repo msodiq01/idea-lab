@@ -37,6 +37,7 @@ test("lesson reference is granted only to authenticated users and remains subjec
 test("teacher selects one of their own published individual/group lessons and gets matching defaults", () => {
   assert.match(script, /from\("education_teacher_lessons"\)/);
   assert.match(script, /\.eq\("teacher_user_id", user\.id\)/);
+  assert.match(script, /\.select\("id,teacher_id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status,lesson_id"\)/);
   assert.match(script, /\.eq\("status", "published"\)/);
   assert.match(script, /\.in\("lesson_format", \["individual", "group"\]\)/);
   assert.match(script, /function applyTeacherLessonSelection\(\)/);
