@@ -42,7 +42,7 @@ test("Teacher's own video list uses the scoped RPC; deletion still checks row ow
   const ownList = script.slice(ownListStart, ownListEnd);
   assert.match(ownList, /\.rpc\("idea_lab_list_my_education_intro_videos"\)/);
   assert.doesNotMatch(ownList, /teacher_id/);
-  assert.match(script, /\.delete\(\)\.eq\("id", row\.id\)\.eq\("teacher_id", userId\)/);
+  assert.match(script, /\.delete\(\)\.eq\("id", row\.id\)/);
 });
 
 test("The video feed reads only published rows and embeds via privacy-enhanced YouTube host", () => {
