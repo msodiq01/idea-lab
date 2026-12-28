@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     const mailer=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {error:sendErr}=await mailer.auth.signInWithOtp({email:auth.user.email!,options:{shouldCreateUser:false}});
     if(sendErr)return out({error:"Gmail kodi yuborilmadi. Email OTP shabloni va SMTP sozlamasini tekshiring."},502);
-    const {error:saveErr}=await db.from("super_admin_otp_challenges").upsert({user_id:auth.user.id,created_at:new Date().toISOString(),consumed_at:null,otp_verified_at:null},{onConflict:"user_id"});
+    const {error:saveErr}=await db.from("super_admin_otp_challenges").upsert({user_id:auth.user.id,created_at:new Date().toISOString(),consumed_at:null,otp_verified_at:null,attempts:0},{onConflict:"user_id"});
     if(saveErr)return out({error:"Tasdiqlash so‘rovi saqlanmadi."},500);
     return out({ok:true,expires_in:60,resend_after:60,email:auth.user.email});
   }
@@ -76,13 +76,16 @@ Deno.serve(async (req) => {
     const code=String(body.code||"").trim();
     const password=String(body.shared_password||"");
     if(code.length!==6||[...code].some(ch=>ch<"0"||ch>"9"))return securityError("Gmail orqali kelgan 6 xonali kodni kiriting.");
-    const {data:challenge}=await db.from("super_admin_otp_challenges").select("created_at,consumed_at").eq("user_id",auth.user.id).maybeSingle();
+    const {data:challenge}=await db.from("super_admin_otp_challenges").select("created_at,consumed_at,attempts").eq("user_id",auth.user.id).maybeSingle();
     if(!challenge||challenge.consumed_at||Date.now()-new Date(challenge.created_at).getTime()>60000)
       return securityError("Kodning 60 soniyalik muddati tugagan. Yangi kod so‘rang.",410);
+    if(Number(challenge.attempts||0)>=5)return securityError("Kod 5 marta noto‘g‘ri kiritildi. Yangi kod so‘rang.",429);
     const mailer=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:verified,error:verifyErr}=await mailer.auth.verifyOtp({email:auth.user.email!,token:code,type:"email"});
-    if(verifyErr||!verified.user||verified.user.id!==auth.user.id)
+    if(verifyErr||!verified.user||verified.user.id!==auth.user.id){
+      await db.from("super_admin_otp_challenges").update({attempts:Number(challenge.attempts||0)+1}).eq("user_id",auth.user.id);
       return securityError("Kod noto‘g‘ri yoki yaroqsiz.",401);
+    }
     await db.from("super_admin_otp_challenges").update({consumed_at:new Date().toISOString(),otp_verified_at:new Date().toISOString()}).eq("user_id",auth.user.id);
     const {data:settings,error:settingsErr}=await db.from("super_admin_security").select("password_salt,password_hash").eq("id",true).maybeSingle();
     if(settingsErr)return out({error:"Xavfsizlik sozlamalarini o‘qib bo‘lmadi."},500);
