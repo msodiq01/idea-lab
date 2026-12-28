@@ -53,13 +53,13 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, idea_app
-as $
+as $function$
   select v.id, v.title, v.subject, v.status, v.created_at
     from idea_app.education_intro_videos v
    where v.teacher_id = auth.uid()
    order by v.created_at desc
    limit 20;
-$;
+$function$;
 revoke all on function idea_app.idea_lab_list_my_education_intro_videos() from public, anon;
 grant execute on function idea_app.idea_lab_list_my_education_intro_videos() to authenticated;
 
