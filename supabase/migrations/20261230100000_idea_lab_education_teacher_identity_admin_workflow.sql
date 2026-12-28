@@ -17,7 +17,11 @@ create index if not exists education_profiles_teacher_identity_queue_idx
   on idea_app.education_profiles (teacher_verification_status, teacher_verification_submitted_at desc)
   where role = 'teacher';
 
-create or replace function public.idea_lab_submit_my_education_teacher_identity_verification()
+create schema if not exists idea_private;
+revoke all on schema idea_private from public, anon, authenticated;
+grant usage on schema idea_private to authenticated;
+
+create or replace function idea_private.submit_my_education_teacher_identity_verification()
 returns jsonb
 language plpgsql
 security definer
@@ -75,6 +79,21 @@ begin
   return jsonb_build_object('status','pending','submitted_at',v_submitted_at);
 end;
 $function$;
+
+revoke all on function idea_private.submit_my_education_teacher_identity_verification() from public, anon, authenticated;
+grant execute on function idea_private.submit_my_education_teacher_identity_verification() to authenticated;
+
+create or replace function public.idea_lab_submit_my_education_teacher_identity_verification()
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select idea_private.submit_my_education_teacher_identity_verification();
+$function$;
+
+revoke all on function public.idea_lab_submit_my_education_teacher_identity_verification() from public, anon;
+grant execute on function public.idea_lab_submit_my_education_teacher_identity_verification() to authenticated;
 
 create or replace function public.idea_lab_get_my_education_teacher_identity_review()
 returns jsonb
