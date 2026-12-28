@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
     if(!access?.expires_at||new Date(access.expires_at).getTime()<=Date.now())
       return out({error:"Super Admin uchun ikki bosqichli tasdiqlash talab qilinadi."},403);
   }
-  const anonKey=Deno.env.get("SUPABASE_ANON_KEY");
+
   if(!anonKey) return out({error:"Server configuration error"},500);
   const userDb=createClient(url,anonKey,{global:{headers:{Authorization:bearer}},auth:{persistSession:false,autoRefreshToken:false}});
   const count = async (query: any) => {
