@@ -28,7 +28,7 @@ test("quick create action points to the real project form anchor", () => {
 });
 
 test("all application pages share the shell stylesheet and navigation script", () => {
-  const pages = fs.readdirSync(root).filter((name) => name.endsWith(".html") && name !== "auth.html");
+  const pages = fs.readdirSync(root).filter((name) => name.endsWith(".html") && name !== "auth.html" && name !== "super-admin.html");
   assert.ok(pages.length >= 30, "expected the platform page inventory to be present");
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), "utf8");
@@ -49,4 +49,11 @@ test("admin and staff pages do not receive public global navigation", () => {
   assert.match(shellJs, /admin-login\.html/);
   assert.match(shellJs, /supplier-verification-admin\.html/);
   assert.doesNotMatch(shellJs, /Tekshiruvchi kabineti|Tekshiruv boshqaruvi/);
+});
+
+test("Super Admin is a separate private control plane without the public shell", () => {
+  const page = fs.readFileSync(path.join(root, "super-admin.html"), "utf8");
+  assert.doesNotMatch(page, /assets\/idea-shell\.css|assets\/idea-shell\.js/);
+  assert.match(page, /PRIVATE CONTROL PLANE/);
+  assert.match(page, /action:"claim_super_admin"/);
 });
