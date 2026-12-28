@@ -7,7 +7,7 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "profile.html"), "utf8");
 
 test("profile page loads Supabase SDK and public config before the auth adapter", () => {
-  const sdk = html.indexOf('src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"');
+  const sdk = html.indexOf('src="/api/supabase-sdk.js?v=20261228-sitewide-1"');
   const config = html.indexOf('src="assets/idea-config.js"');
   const adapter = html.indexOf('src="assets/idea-auth.js"');
   assert.ok(sdk >= 0, "Supabase browser SDK must be loaded");

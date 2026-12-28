@@ -148,7 +148,7 @@ button,input{font:inherit}
 (function(){const pairs=[["coreVersion","coreVersionMirror"],["backendStatus","backendStatusMirror"],["storageStatus","storageStatusMirror"],["authStatus","authStatusMirror"]];const sync=()=>pairs.forEach(([a,b])=>{const x=document.getElementById(a),y=document.getElementById(b);if(x&&y)y.textContent=x.textContent});new MutationObserver(sync).observe(document.querySelector(".nx-insights"),{subtree:true,childList:true,characterData:true});sync();const p=(()=>{try{return JSON.parse(localStorage.getItem("userProfile")||"null")}catch(_){return null}})();if(p&&p.fullName)document.getElementById("sidebarProfileName").textContent=p.fullName;})();
 </script>
 <script src="assets/idea-core.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
+<script src="/api/supabase-sdk.js?v=20261228-sitewide-1"></script>
 <script src="assets/idea-config.js"></script>
 <script src="assets/idea-auth.js"></script>
 <script src="assets/idea-data.js"></script>
