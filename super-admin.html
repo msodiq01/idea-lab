@@ -61,23 +61,22 @@ $("resendAdminCode").addEventListener("click",async()=>{try{await sendAdminCode(
 $("verifyAdminGate").addEventListener("click",async()=>{
 const button=$("verifyAdminGate");button.disabled=true;
 try{
-const code=$("adminCode").value.trim();
-if(!/^\\d{6}$/.test(code))throw Error("Gmaildan kelgan 6 xonali kodni kiriting.");
-let payload={action:"admin_2fa_verify",code};
-if(!passwordSetup)payload.shared_password=$("sharedAdminPassword").value;
-const {data,error}=await client.functions.invoke("idea-admin-api",{body:payload});
-if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");
-if(data.session?.access_token&&data.session?.refresh_token){const {error:setError}=await client.auth.setSession(data.session);if(setError)throw Error("Tasdiqlangan sessiyani faollashtirib bo‘lmadi.");}
-if(data.needs_password_setup){
-passwordSetup=true;$("sharedPasswordLabel").classList.add("hidden");$("sharedAdminPassword").classList.add("hidden");$("setupPasswordFields").classList.remove("hidden");$("verifyAdminGate").textContent="Admin parolini saqlash";
-gateMessage("Birinchi kirish: Gmail kodi tasdiqlandi. Endi barcha adminlar uchun umumiy parolni belgilang.");
-return;
-}
 if(passwordSetup){
 const p=$("newSharedPassword").value, c=$("confirmSharedPassword").value;
 if(p.length<12||p!==c)throw Error("Parollar bir xil va kamida 12 belgidan iborat bo‘lsin.");
 const {data:saved,error:saveError}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_set_password",shared_password:p}});
 if(saveError||!saved?.ok)throw Error(saved?.error||"Admin paroli saqlanmadi.");
+}else{
+const code=$("adminCode").value.trim();
+if(!/^\\d{6}$/.test(code))throw Error("Gmaildan kelgan 6 xonali kodni kiriting.");
+const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_verify",code,shared_password:$("sharedAdminPassword").value}});
+if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");
+if(data.session?.access_token&&data.session?.refresh_token){const {error:setError}=await client.auth.setSession(data.session);if(setError)throw Error("Tasdiqlangan sessiyani faollashtirib bo‘lmadi.");}
+if(data.needs_password_setup){
+passwordSetup=true;$("sharedPasswordLabel").classList.add("hidden");$("sharedAdminPassword").classList.add("hidden");$("setupPasswordFields").classList.remove("hidden");$("verifyAdminGate").textContent="Admin parolini saqlash";
+gateMessage("Gmail kodi tasdiqlandi. Endi barcha adminlar uchun umumiy parolni belgilang.");
+return;
+}
 }
 $("adminGate").classList.add("hidden");$("adminShell").classList.remove("locked");
 show("Ikki bosqichli himoya tasdiqlandi. Super Admin paneli faol.","good");
