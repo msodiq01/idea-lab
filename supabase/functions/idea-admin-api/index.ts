@@ -47,8 +47,17 @@ Deno.serve(async (req) => {
   const constantEqual=(a:string,b:string)=>{
     if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
   };
+  const getAdminRoles=async()=>{
+    const {data:roles,error}=await db.from("user_roles").select("role").eq("user_id",auth.user.id).in("role",["admin","super_admin"]);
+    return {roles:roles||[],error};
+  };
+  if(body.action==="admin_gate_role"){
+    const {roles,error}=await getAdminRoles();
+    if(error)return out({error:"Admin vakolati tekshirilmadi."},500);
+    return out({ok:true,is_admin:roles.length>0,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
+  }
   if(body.action==="admin_2fa_start"){
-    if(!isDesignated||!auth.user.email_confirmed_at)return securityError("Tasdiqlangan Super Admin akkaunti talab qilinadi.",403);
+    const {roles,error:rolesError}=await getAdminRoles();\n    if(rolesError||!roles.length||!auth.user.email_confirmed_at)return securityError("Tasdiqlangan administrator akkaunti talab qilinadi.",403);
     if(!anonKey)return out({error:"Email OTP xizmati sozlanmagan."},500);
     const {data:previous}=await db.from("super_admin_otp_challenges").select("created_at,consumed_at").eq("user_id",auth.user.id).maybeSingle();
     if(previous?.created_at&&Date.now()-new Date(previous.created_at).getTime()<60000)
@@ -61,7 +70,7 @@ Deno.serve(async (req) => {
     return out({ok:true,expires_in:60,resend_after:60,email:auth.user.email});
   }
   if(body.action==="admin_2fa_verify"){
-    if(!isDesignated||!auth.user.email_confirmed_at||!anonKey)return securityError("Super Admin tasdiqlanmadi.",403);
+    const {roles,error:rolesError}=await getAdminRoles();\n    if(rolesError||!roles.length||!auth.user.email_confirmed_at||!anonKey)return securityError("Administrator tasdiqlanmadi.",403);
     const code=String(body.code||"").trim();
     const password=String(body.shared_password||"");
     if(code.length!==6||[...code].some(ch=>ch<"0"||ch>"9"))return securityError("Gmail orqali kelgan 6 xonali kodni kiriting.");
@@ -83,10 +92,10 @@ Deno.serve(async (req) => {
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
     const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Xavfsiz kirish sessiyasi yaratilmadi."},500);
-    return out({ok:true,session,expires_at:expires});
+    return out({ok:true,session,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
   if(body.action==="admin_2fa_set_password"){
-    if(!isDesignated)return securityError("Ruxsat yo‘q.",403);
+    const {roles,error:rolesError}=await getAdminRoles();\n    if(rolesError||!roles.length)return securityError("Ruxsat yo‘q.",403);
     const password=String(body.shared_password||"");
     if(password.length<12||password.length>128)return securityError("Umumiy admin paroli 12–128 belgidan iborat bo‘lsin.");
     const {data:challenge}=await db.from("super_admin_otp_challenges").select("otp_verified_at").eq("user_id",auth.user.id).maybeSingle();
@@ -99,12 +108,12 @@ Deno.serve(async (req) => {
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
     const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Super Admin sessiyasi yaratilmadi."},500);
-    return out({ok:true,expires_at:expires});
+    const {roles}=await getAdminRoles();\n    return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
   const {data:role,error:roleErr}=await db.from("user_roles").select("role")
     .eq("user_id",auth.user.id).in("role",["admin","super_admin"]).order("role",{ascending:false}).limit(1).maybeSingle();
   if(roleErr||!role) return out({error:"Admin ruxsati talab qilinadi"},403);
-  if(role.role==="super_admin"){
+  if(role.role==="super_admin"||role.role==="admin"){
     const {data:access}=await db.from("super_admin_access").select("expires_at").eq("user_id",auth.user.id).maybeSingle();
     if(!access?.expires_at||new Date(access.expires_at).getTime()<=Date.now())
       return out({error:"Super Admin uchun ikki bosqichli tasdiqlash talab qilinadi."},403);
