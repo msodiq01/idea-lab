@@ -2,50 +2,56 @@
 
 ## Purpose
 
-Teacher sample/introduction videos are hosted by the teacher on YouTube and embedded inside IDEA LAB. This is a preview/intro feature; it is not the live lesson classroom.
+Teacher introduction and sample videos are hosted by teachers on YouTube or Vimeo and displayed in the Education catalogue. This feature is separate from the LiveKit live-classroom system.
 
-## Implemented in this branch
+## Architecture
 
-- Teacher-only submission panel appears when the signed-in user has an IDEA LAB teacher profile.
-- The form accepts YouTube watch, youtu.be, and Shorts links; the browser validates the host and extracts only the 11-character video ID.
-- The public feed reads only rows marked `published`; database RLS additionally requires the teacher profile to be currently `verified`.
-- Videos are embedded using YouTube's privacy-enhanced `youtube-nocookie.com` host, with lazy loading and a YouTube fallback link.
-- Teachers can see their own submissions and remove pending submissions. The database delete policy also limits deletion to pending rows.
-- If the database migration is not yet installed, the page shows a helpful unavailable message instead of breaking the Education page.
+- Reuses the existing `idea_app.education_teacher_intro_media` table.
+- Reuses the existing teacher submission, own-video, archive, moderator queue, and moderator review RPCs.
+- Adds only a bounded public catalogue RPC: `public.idea_lab_list_public_education_intro_videos`.
+- Does not create a second intro-video table or a parallel moderation state machine.
 
-## Data and privacy
+## Teacher submission
 
-- Store only the YouTube video ID, not arbitrary iframe or HTML snippets.
-- The table is separate from `education_profiles`; no resume, avatar path, learning goals, or other private profile fields are exposed in the public video feed.
-- Every new submission starts as `pending`. Client users cannot set or change publication status or teacher display-name snapshot.
-- Public reads require both `published` status and a currently `verified` teacher profile.
-- The verification helper lives in the internal `idea_private` schema, not the exposed `idea_app` PostgREST schema. Keep `idea_private` out of Supabase API "Exposed schemas"; RLS can still invoke the helper without exposing it as a public RPC.
-- Teachers may delete only their own `pending` submissions; published/rejected/archived records are retained for moderation history.
-- The public row contains a display-name snapshot and video metadata only.
-- Moderation state changes must be performed through a trusted server-side/admin process.
+- Only signed-in users with an Education teacher profile can submit.
+- Server-side RPC validates HTTPS YouTube/Vimeo links, title/description lengths, and explicit teacher consent.
+- A new submission starts as `pending`.
+- A teacher can see their own current video and archive it. A new video can be submitted after the active one is archived; rejected submissions can be corrected and resubmitted through the existing workflow.
+- Teachers cannot approve or publish their own videos.
 
-## YouTube handling
+## Moderator review
 
-Supported URL forms include `youtube.com/watch?v=...`, `youtu.be/...`, and `youtube.com/shorts/...`. Non-YouTube hosts and malformed IDs are rejected. The stored video ID is rendered as:
+- The existing `education-moderation.html` queue uses `idea_lab_list_pending_education_teacher_intro_videos`.
+- Moderators approve or reject through `idea_lab_review_education_teacher_intro_video`.
+- Rejections require a clear moderation note.
+- The server verifies the moderator role; hiding controls in the browser is not the security boundary.
 
-`https://www.youtube-nocookie.com/embed/VIDEO_ID`
+## Public visibility and privacy
 
-The iframe uses a descriptive title, `loading="lazy"`, and `referrerpolicy="strict-origin-when-cross-origin"`. Some videos may disallow embedding; a fallback link opens the same video on YouTube. Do not accept user-supplied iframe markup. The video owner remains responsible for having rights to share the content and following YouTube's rules.
+The new public catalogue RPC returns only videos meeting all of these conditions:
 
-## Moderation and safety
+1. Video status is `approved` and `published_at` is set.
+2. Teacher's public profile is `published`.
+3. Teacher identity is currently verified.
+4. Moderator approval and teacher's public-profile consent are present.
+5. Teacher has at least one published lesson.
 
-Before publishing, a moderator should check that the video is relevant to the stated subject, that the teacher identity/profile is verified, and that the video is suitable for the learning audience. Do not expose private contact details on the video card. Add a report pathway before opening public submissions at scale.
+The public projection returns the public teacher ID, display name, video title/description/provider, subjects and a server-generated embed URL. It does not return the teacher's account UUID, email, phone, private profile fields, or moderation notes.
+
+## Embedding
+
+- Only HTTPS `www.youtube-nocookie.com` and `player.vimeo.com` embed URLs are accepted by the browser.
+- Iframe markup is created with DOM APIs; user-provided HTML is never inserted.
+- Frames load lazily and use a strict referrer policy.
+- If embedding is blocked by the video provider, the teacher can still share the original video through their provider.
 
 ## Migration and rollout
 
-1. Review `20261208160000_idea_app_education_intro_videos.sql`.
-2. Test it on a non-production database or disposable Supabase branch.
-3. Verify anon cannot read pending/rejected/archived rows or private education profile fields.
-4. Verify teachers can submit only pending rows and cannot update `status` or `teacher_display_name`.
-5. Verify an unverified teacher's published row remains hidden from public reads.
-6. Apply to production only after the checks pass.
-7. Merge and deploy the UI only after migration readiness is confirmed.
+1. Apply the existing Education teacher intro-video and moderation migrations first.
+2. Apply `20261228120000_idea_lab_education_public_intro_video_catalogue.sql` afterward.
+3. Run the SQL integration and Node contract tests on staging.
+4. Confirm anonymous visitors see only approved videos from verified, published, consented teacher profiles.
+5. Confirm teacher submission creates a pending item in the existing moderator queue.
+6. Confirm a moderator can approve/reject and that approved videos appear in the public catalogue only after the teacher profile is also published.
 
-## Not included
-
-This work does not implement moderator controls, a report pathway, YouTube API integration, course playlists, or live video classes. It does not modify existing education profiles.
+This PR does not apply migrations to Supabase, deploy production, or merge itself.
