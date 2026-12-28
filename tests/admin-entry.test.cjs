@@ -26,8 +26,8 @@ test("admin entry points are separate and are not linked into public navigation"
 test("admin login requires server-side authorization before opening the panel", () => {
   assert.match(login, /signInWithPassword/);
   assert.match(login, /functions\.invoke\("idea-admin-api"/);
-  assert.match(login, /check\?\.ok/);
-  assert.match(login, /location\.replace\("\/admin\/panel"\)/);
+  assert.match(login, /admin_gate_role/);
+  assert.match(login, /location\.replace\("\/super-admin"\)/);
   assert.match(dashboard, /functions\.invoke\("idea-admin-api",\{body:\{action:"overview"\}\}\)/);
   const superAdminPage = fs.readFileSync(path.join(root, "super-admin.html"), "utf8");
   assert.match(login, /action:"claim_super_admin"/);
@@ -75,7 +75,7 @@ test("Super Admin requires a one-time Gmail code and shared password before priv
   assert.match(edge, /admin_2fa_set_password/);
   assert.match(edge, /Date\.now\(\).*60000/);
   assert.match(edge, /iterations:210000/);
-  assert.match(edge, /super_admin_access/);
+  assert.match(edge, /super_admin_access/);\n  assert.match(edge, /admin_gate_role/);\n  assert.match(edge, /roles.some\(\(r:any\)=>r.role==="super_admin"\)/);
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /revoke all .* from anon, authenticated/i);
   const inline = panel.slice(panel.lastIndexOf("<script>") + "<script>".length, panel.lastIndexOf("</script>"));
