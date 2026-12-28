@@ -40,7 +40,7 @@ test("taxonomy is localized and seeded with six categories and thirty subjects",
 });
 
 test("public page loads the anonymous catalogue client without forcing authentication", () => {
-  assert.match(page, /supabase-js@2\.119\.0/);
+  assert.match(page, /\/api\/supabase-sdk\.js\?v=/);
   assert.match(page, /assets\/idea-config\.js/);
   assert.match(page, /assets\/education-catalog\.js/);
   assert.match(page, /id="directionGrid"/);

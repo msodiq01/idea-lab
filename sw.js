@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idea-lab-mobile-v9';
+const CACHE_NAME = 'idea-lab-mobile-v10';
 const APP_SHELL = [
   "./app.html",
   "./manifest.webmanifest",
@@ -36,8 +36,6 @@ const APP_SHELL = [
   "./roadmap.html",
   "./search.html",
   "./specialists.html",
-  "./supplier-reviewer.html",
-  "./supplier-verification-admin.html",
   "./supplier-verification.html",
   "./suppliers.html",
   "./teams.html",
@@ -73,7 +71,14 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // Restricted staff/admin pages must never enter the public offline cache.
+  if (/^\/admin(?:\/|$)|^\/(?:admin-login|admin)\.html$|^\/supplier-(?:reviewer|verification-admin)\.html$/i.test(url.pathname)) {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
 
   event.respondWith(
     fetch(request).then((response) => {

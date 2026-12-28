@@ -20,7 +20,7 @@ test("global shell reports partial backend integration honestly", () => {
 });
 
 test("authentication page keeps its dedicated header without duplicate app navigation", () => {
-  assert.ok(shellJs.includes('if(current==="auth.html") return;'));
+  assert.ok(shellJs.includes('if(["auth.html","admin.html","admin-login.html","supplier-reviewer.html","supplier-verification-admin.html"].includes(current)) return;'));
 });
 
 test("quick create action points to the real project form anchor", () => {
@@ -43,4 +43,10 @@ test("specialist vacancy route points to the actual vacancy section", () => {
   assert.ok(specialists.includes("teams.html#career-section"));
   assert.ok(teams.includes('id="career-section"'));
   assert.ok(!specialists.includes("jobs.html"));
+});
+
+test("admin and staff pages do not receive public global navigation", () => {
+  assert.match(shellJs, /admin-login\.html/);
+  assert.match(shellJs, /supplier-verification-admin\.html/);
+  assert.doesNotMatch(shellJs, /Tekshiruvchi kabineti|Tekshiruv boshqaruvi/);
 });

@@ -3,10 +3,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 
 test("PWA yangi dizayn bilan birga yangi cache versiyasidan foydalanadi", () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*['"]idea-lab-mobile-v9['"]/);
+  assert.match(sw, /CACHE_NAME\s*=\s*['"]idea-lab-mobile-v10['"]/);
   assert.doesNotMatch(sw, /idea-lab-mobile-v3/);
   assert.match(sw, /idea-access\.js/);
   assert.match(sw, /wallet\.html/);
@@ -29,6 +30,16 @@ test("offline navigatsiya uchun app.html fallback saqlangan", () => {
 
 test("faqat muvaffaqiyatli same-origin GET javoblari cache qilinadi", () => {
   assert.match(sw, /request\.method\s*!==\s*['"]GET['"]/);
-  assert.match(sw, /new URL\(request\.url\)\.origin !== self\.location\.origin/);
+  assert.match(sw, /url\.origin !== self\.location\.origin/);
   assert.match(sw, /if\s*\(response\.ok\)/);
+});
+
+test("restricted admin and reviewer pages bypass the offline cache", () => {
+  assert.match(sw, /Restricted staff\/admin pages must never enter the public offline cache/);
+  assert.match(sw, /fetch\(request, \{ cache: 'no-store' \}\)/);
+  assert.doesNotMatch(sw, /"\.\/supplier-reviewer\.html"|"\.\/supplier-verification-admin\.html"/);
+});
+
+test("service worker JavaScript parses without syntax errors", () => {
+  assert.doesNotThrow(() => new vm.Script(sw));
 });
