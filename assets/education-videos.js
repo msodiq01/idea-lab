@@ -10,6 +10,7 @@
   if (!feed || !teacherPanel) return;
 
   const schema = (client) => client.schema("idea_app");
+  let activeClient = null;
   const node = (tag, className, value) => {
     const el = document.createElement(tag);
     if (className) el.className = className;
@@ -111,7 +112,7 @@
         archive.disabled = true;
         $("introVideoMessage").textContent = "Video arxivlanmoqda…";
         try {
-          const result = await window.__IDEA_EDU_VIDEO_CLIENT.rpc(
+          const result = await activeClient.rpc(
             "idea_lab_archive_my_education_teacher_intro_video",
             { p_video_id: video.video_id }
           );
@@ -163,7 +164,7 @@
       ? window.IDEALAB_AUTH.getClient()
       : sdk.createClient(config.url, config.anonKey);
     if (!client) throw new Error("Akkaunt xizmati ulanmagan.");
-    window.__IDEA_EDU_VIDEO_CLIENT = client;
+    activeClient = client;
 
     try {
       await loadPublicVideos(client);
