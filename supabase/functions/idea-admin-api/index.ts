@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     if(!isDesignated||!auth.user.email_confirmed_at||!anonKey)return securityError("Super Admin tasdiqlanmadi.",403);
     const code=String(body.code||"").trim();
     const password=String(body.shared_password||"");
-    if(!/^\\d{6}$/.test(code))return securityError("Gmail orqali kelgan 6 xonali kodni kiriting.");
+    if(code.length!==6||[...code].some(ch=>ch<"0"||ch>"9"))return securityError("Gmail orqali kelgan 6 xonali kodni kiriting.");
     const {data:challenge}=await db.from("super_admin_otp_challenges").select("created_at,consumed_at").eq("user_id",auth.user.id).maybeSingle();
     if(!challenge||challenge.consumed_at||Date.now()-new Date(challenge.created_at).getTime()>60000)
       return securityError("Kodning 60 soniyalik muddati tugagan. Yangi kod so‘rang.",410);
