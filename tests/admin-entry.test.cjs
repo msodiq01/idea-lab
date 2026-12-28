@@ -29,6 +29,11 @@ test("admin login requires server-side authorization before opening the panel", 
   assert.match(login, /check\?\.ok/);
   assert.match(login, /location\.replace\("\/admin\/panel"\)/);
   assert.match(dashboard, /functions\.invoke\("idea-admin-api",\{body:\{action:"overview"\}\}\)/);
+  const superAdminPage = fs.readFileSync(path.join(root, "super-admin.html"), "utf8");
+  assert.match(login, /action:"claim_super_admin"/);
+  assert.match(login, /location\.replace\("\/super-admin"\)/);
+  assert.match(dashboard, /location\.replace\("\/super-admin"\)/);
+  assert.match(superAdminPage, /action:"claim_super_admin"/);
 });
 
 test("admin credentials and service-role secrets are not embedded in the page", () => {
@@ -40,4 +45,19 @@ test("admin login inline JavaScript parses without syntax errors", () => {
   const inlineScript = login.slice(login.lastIndexOf("<script>") + "<script>".length, login.lastIndexOf("</script>"));
   assert.ok(inlineScript.length > 0);
   assert.doesNotThrow(() => new vm.Script(inlineScript));
+});
+
+test("verified allowlisted Super Admin is routed to a private isolated control plane", () => {
+  const authPage = fs.readFileSync(path.join(root, "auth.html"), "utf8");
+  const edge = fs.readFileSync(path.join(root, "supabase", "functions", "idea-admin-api", "index.ts"), "utf8");
+  const panel = fs.readFileSync(path.join(root, "super-admin.html"), "utf8");
+  assert.match(authPage, /action:"claim_super_admin"/);
+  assert.match(authPage, /location\.replace\("\/super-admin"\)/);
+  assert.match(edge, /email_confirmed_at/);
+  assert.match(edge, /muhammadsodiqabdymajitov81@gmail\.com/);
+  assert.match(edge, /role:"super_admin"/);
+  assert.match(panel, /action:"claim_super_admin"/);
+  assert.doesNotMatch(panel, /assets\/idea-shell\.css|assets\/idea-shell\.js|href="profile\.html"/);
+  assert.ok(routes.rewrites.some((item) => item.source === "/super-admin" && item.destination === "/super-admin.html"));
+  assert.ok(routes.headers.some((item) => item.source === "/super-admin" && item.headers.some((header) => header.key === "Cache-Control" && header.value === "no-store")));
 });
