@@ -47,7 +47,23 @@ document.querySelectorAll("[data-view]").forEach(x=>x.addEventListener("click",(
 let resendTimer=null, resendLeft=0, passwordSetup=false, isSuperAdmin=false;
 function gateMessage(message){$("gateNote").textContent=message}
 function countdown(seconds){resendLeft=seconds;$("resendAdminCode").disabled=true;clearInterval(resendTimer);const tick=()=>{if(resendLeft<=0){clearInterval(resendTimer);$("resendAdminCode").disabled=false;$("resendAdminCode").textContent="Kodni qayta yuborish";return}$("resendAdminCode").textContent="Qayta yuborish ("+resendLeft+" s)";resendLeft--};tick();resendTimer=setInterval(tick,1000)}
-async function sendAdminCode(){const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_start"}});if(error||!data?.ok){countdown(Number(data?.retry_after||60));throw Error(data?.error||"Gmail kodi yuborilmadi.")}const configured=Boolean(data.password_configured);$("sharedPasswordLabel").classList.toggle("hidden",!configured);$("sharedAdminPassword").classList.toggle("hidden",!configured);$("gateIntro").textContent=configured?"Gmail kodingiz va umumiy admin parolini kiriting. Kod 60 soniya amal qiladi.":"Avval Gmail orqali 6 xonali kodni tasdiqlang. Keyingi bosqichda umumiy admin parolini o‘zingiz yaratasiz. Kod 60 soniya amal qiladi.";countdown(60);gateMessage("6 xonali kod "+data.email+" manziliga yuborildi. Kod 60 soniya amal qiladi.");}
+let codeRequestInFlight=false;
+async function sendAdminCode(){
+if(codeRequestInFlight)return;
+codeRequestInFlight=true;
+$("resendAdminCode").disabled=true;
+$("resendAdminCode").textContent="Yuborilmoqda…";
+try{
+const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_start"}});
+if(error||!data?.ok){countdown(Number(data?.retry_after||60));throw Error(data?.error||"Gmail kodi yuborilmadi.")}
+const configured=Boolean(data.password_configured);
+$("sharedPasswordLabel").classList.toggle("hidden",!configured);
+$("sharedAdminPassword").classList.toggle("hidden",!configured);
+$("gateIntro").textContent=configured?"Gmail kodingiz va umumiy admin parolini kiriting. Kod 60 soniya amal qiladi.":"Avval Gmail orqali 6 xonali kodni tasdiqlang. Keyingi bosqichda umumiy admin parolini o‘zingiz yaratasiz. Kod 60 soniya amal qiladi.";
+countdown(60);
+gateMessage("6 xonali kod "+data.email+" manziliga yuborildi. Shu eng so‘nggi kodni kiriting; kod 60 soniya amal qiladi.");
+}finally{codeRequestInFlight=false;}
+}
 async function boot(){
 if(!window.IDEALAB_AUTH||!window.IDEALAB_CONFIG||!window.supabase)throw Error("Xavfsiz autentifikatsiya xizmati yuklanmadi.");
 const setup=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);if(!setup.ok)throw Error("Auth xizmati sozlanmagan.");
