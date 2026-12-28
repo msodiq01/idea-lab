@@ -49,10 +49,46 @@ Deno.serve(async (req) => {
   const constantEqual=(a:string,b:string)=>{
     if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
   };
+  const hashTrustedDevice=async(value:string)=>{
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+    return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  };
+  const issueTrustedDevice=async()=>{
+    const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
+    const deviceToken=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+    const expires=new Date(Date.now()+30*24*60*60*1000).toISOString();
+    const {error}=await db.from("super_admin_trusted_devices").insert({
+      user_id:auth.user.id,token_hash:await hashTrustedDevice(deviceToken),expires_at:expires
+    });
+    if(error)throw error;
+    return {device_token:deviceToken,device_expires_at:expires};
+  };
   const getAdminRoles=async()=>{
     const {data:roles,error}=await db.from("user_roles").select("role").eq("user_id",auth.user.id).in("role",["admin","super_admin"]);
     return {roles:roles||[],error};
   };
+  if(body.action==="admin_device_restore"){
+    const {roles,error:rolesError}=await getAdminRoles();
+    if(rolesError||!roles.length||!auth.user.email_confirmed_at)return securityError("Administrator akkaunti tasdiqlanmadi.",403);
+    const deviceToken=String(body.device_token||"");
+    if(deviceToken.length<40||deviceToken.length>100)return out({ok:false,code:"TRUSTED_DEVICE_INVALID",error:"Ishonchli qurilma tasdig‘i topilmadi."},401);
+    const tokenHash=await hashTrustedDevice(deviceToken);
+    const {data:device,error:deviceError}=await db.from("super_admin_trusted_devices")
+      .select("id").eq("user_id",auth.user.id).eq("token_hash",tokenHash).is("revoked_at",null).gt("expires_at",new Date().toISOString()).maybeSingle();
+    if(deviceError)return out({error:"Ishonchli qurilma tekshirilmadi."},500);
+    if(!device)return out({ok:false,code:"TRUSTED_DEVICE_INVALID",error:"Ishonchli qurilma muddati tugagan yoki bekor qilingan."},401);
+    const password=String(body.shared_password||"");
+    const {data:settings,error:settingsErr}=await db.from("super_admin_security").select("password_salt,password_hash").eq("id",true).maybeSingle();
+    if(settingsErr||!settings?.password_hash)return out({error:"Umumiy admin paroli sozlanmagan."},500);
+    if(!password)return out({error:"Umumiy admin parolini kiriting.",code:"SHARED_PASSWORD_REQUIRED"},400);
+    const calculated=await deriveHash(password,settings.password_salt);
+    if(!constantEqual(calculated,settings.password_hash))return out({error:"Umumiy admin paroli noto‘g‘ri.",code:"SHARED_PASSWORD_INVALID"},401);
+    await db.from("super_admin_trusted_devices").update({last_used_at:new Date().toISOString()}).eq("id",device.id);
+    const expires=new Date(Date.now()+8*60*60*1000).toISOString();
+    const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,session_id:currentSessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
+    if(grantErr)return out({error:"Admin sessiyasi yaratilmadi."},500);
+    return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin"),trusted_device:true});
+  }
   if(body.action==="admin_gate_role"){
     const {roles,error}=await getAdminRoles();
     if(error)return out({error:"Admin vakolati tekshirilmadi."},500);
@@ -105,7 +141,9 @@ Deno.serve(async (req) => {
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
     const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,session_id:verifiedSessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Xavfsiz kirish sessiyasi yaratilmadi."},500);
-    return out({ok:true,session,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
+    let trusted={};
+    if(body.remember_device===true){try{trusted=await issueTrustedDevice()}catch{return out({error:"Tasdiqlandi, ammo qurilmani eslab qolish saqlanmadi. Keyingi kirishda Gmail kodi kerak bo‘ladi."},500);}}
+    return out({ok:true,session,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin"),...trusted});
   }
   if(body.action==="admin_2fa_set_password"){
     const {roles,error:rolesError}=await getAdminRoles();
@@ -122,7 +160,9 @@ Deno.serve(async (req) => {
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
     const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,session_id:currentSessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Super Admin sessiyasi yaratilmadi."},500);
-    return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
+    let trusted={};
+    try{trusted=await issueTrustedDevice()}catch{return out({error:"Parol saqlandi, ammo qurilmani eslab qolish amalga oshmadi."},500);}
+    return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin"),...trusted});
   }
   const {data:role,error:roleErr}=await db.from("user_roles").select("role")
     .eq("user_id",auth.user.id).in("role",["admin","super_admin"]).order("role",{ascending:false}).limit(1).maybeSingle();
