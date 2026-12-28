@@ -58,6 +58,8 @@ button{width:100%;margin-top:20px;padding:13px 16px;border:0;border-radius:11px;
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
   if(data.session){
+   const {data:superAdmin,error:superAdminError}=await client.functions.invoke("idea-admin-api",{body:{action:"claim_super_admin"}});
+   if(!superAdminError&&superAdmin?.ok&&superAdmin.is_super_admin){location.replace("/super-admin");return;}
    const {data:check,error:checkError}=await client.functions.invoke("idea-admin-api",{body:{action:"overview"}});
    if(!checkError&&check?.ok){location.replace("/admin/panel");return;}
    show("Sizda faol akkaunt sessiyasi bor, lekin administrator vakolati tasdiqlanmadi. Admin akkaunti bilan kiring.","bad");
@@ -71,6 +73,8 @@ button{width:100%;margin-top:20px;padding:13px 16px;border:0;border-radius:11px;
   try{
    const {data,error}=await client.auth.signInWithPassword({email,password});
    if(error||!data?.session)throw new Error("Kirish amalga oshmadi. Email yoki parolni tekshiring.");
+   const {data:superAdmin,error:superAdminError}=await client.functions.invoke("idea-admin-api",{body:{action:"claim_super_admin"}});
+   if(!superAdminError&&superAdmin?.ok&&superAdmin.is_super_admin){location.replace("/super-admin");return;}
    const {data:check,error:checkError}=await client.functions.invoke("idea-admin-api",{body:{action:"overview"}});
    if(checkError||!check?.ok){
     show("Akkauntga kirish muvaffaqiyatli, ammo bu akkauntga Admin Panel vakolati berilmagan. Super Admin bilan bog‘laning.","bad");
