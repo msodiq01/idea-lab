@@ -121,23 +121,29 @@ Deno.serve(async (req) => {
     const {data:challenge}=await db.from("super_admin_otp_challenges").select("created_at,consumed_at,attempts").eq("user_id",auth.user.id).maybeSingle();
     if(!challenge||challenge.consumed_at||Date.now()-new Date(challenge.created_at).getTime()>60000)
       return securityError("Kodning 60 soniyalik muddati tugagan. Yangi kod so‘rang.",410);
-    if(Number(challenge.attempts||0)>=5)return securityError("Kod 5 marta noto‘g‘ri kiritildi. Yangi kod so‘rang.",429);
+    if(Number(challenge.attempts||0)>=5)return securityError("Xavfsizlik cheklovi: 5 ta urinish tugadi. Yangi Gmail kodi so‘rang.",429);
+    const {data:settings,error:settingsErr}=await db.from("super_admin_security").select("password_salt,password_hash").eq("id",true).maybeSingle();
+    if(settingsErr)return out({error:"Xavfsizlik sozlamalarini o‘qib bo‘lmadi."},500);
+    if(settings?.password_hash){
+      if(!password)return securityError("Umumiy admin parolini kiriting.",400);
+      const calculated=await deriveHash(password,settings.password_salt);
+      if(!constantEqual(calculated,settings.password_hash)){
+        const nextAttempts=Number(challenge.attempts||0)+1;
+        await db.from("super_admin_otp_challenges").update({attempts:nextAttempts}).eq("user_id",auth.user.id);
+        return securityError(nextAttempts>=5?"Umumiy parol 5 marta noto‘g‘ri kiritildi. Yangi Gmail kodi so‘rang.":"Umumiy admin paroli noto‘g‘ri. Gmail kodi hali sarflanmadi.",401);
+      }
+    }
     const mailer=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:verified,error:verifyErr}=await mailer.auth.verifyOtp({email:auth.user.email!,token:code,type:"email"});
     if(verifyErr||!verified.user||verified.user.id!==auth.user.id){
       await db.from("super_admin_otp_challenges").update({attempts:Number(challenge.attempts||0)+1}).eq("user_id",auth.user.id);
-      return securityError("Kod noto‘g‘ri yoki yaroqsiz.",401);
+      return securityError("Gmail kodi noto‘g‘ri yoki yaroqsiz.",401);
     }
     await db.from("super_admin_otp_challenges").update({consumed_at:new Date().toISOString(),otp_verified_at:new Date().toISOString()}).eq("user_id",auth.user.id);
-    const {data:settings,error:settingsErr}=await db.from("super_admin_security").select("password_salt,password_hash").eq("id",true).maybeSingle();
-    if(settingsErr)return out({error:"Xavfsizlik sozlamalarini o‘qib bo‘lmadi."},500);
     if(!verified.session?.access_token||!verified.session?.refresh_token)return securityError("Gmail tasdiqlash sessiyasi qaytmadi. Yangi kod so‘rang.",502);
     const session={access_token:verified.session.access_token,refresh_token:verified.session.refresh_token};
     const verifiedSessionId=sessionIdFromToken(verified.session.access_token);
     if(!settings?.password_hash)return out({ok:true,needs_password_setup:true,session});
-    if(!password)return securityError("Umumiy admin parolini kiriting.");
-    const calculated=await deriveHash(password,settings.password_salt);
-    if(!constantEqual(calculated,settings.password_hash))return securityError("Umumiy admin paroli noto‘g‘ri.",401);
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
     const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,session_id:verifiedSessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Xavfsiz kirish sessiyasi yaratilmadi."},500);

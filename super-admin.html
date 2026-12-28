@@ -95,6 +95,13 @@ $("identityList").addEventListener("click",async event=>{const button=event.targ
 
 let resendTimer=null, resendLeft=0, passwordSetup=false, isSuperAdmin=false, trustedDeviceMode=false, trustedDeviceToken="";
 function gateMessage(message){$("gateNote").textContent=message}
+async function adminFunctionError(error,data,fallback){
+ if(data?.error)return data.error;
+ try{const response=error?.context;if(response&&typeof response.json==="function"){const body=await response.json();if(body?.error)return body.error;}}
+ catch{}
+ return error?.message||fallback;
+}
+
 function countdown(seconds){resendLeft=seconds;$("resendAdminCode").disabled=true;clearInterval(resendTimer);const tick=()=>{if(resendLeft<=0){clearInterval(resendTimer);$("resendAdminCode").disabled=false;$("resendAdminCode").textContent="Kodni qayta yuborish";return}$("resendAdminCode").textContent="Qayta yuborish ("+resendLeft+" s)";resendLeft--};tick();resendTimer=setInterval(tick,1000)}
 let codeRequestInFlight=false;
 async function sendAdminCode(){
@@ -178,7 +185,7 @@ isSuperAdmin=Boolean(saved.is_super_admin);
 const code=$("adminCode").value.trim();
 if(!/^[0-9]{8}$/.test(code))throw Error("Gmaildan kelgan 8 xonali kodni kiriting.");
 const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_verify",code,shared_password:$("sharedAdminPassword").value,remember_device:$("rememberAdminDevice").checked}});
-if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");
+if(error||!data?.ok)throw Error(await adminFunctionError(error,data,"Tasdiqlash bajarilmadi."));
 if(data.device_token){try{localStorage.setItem("idea_admin_trusted_device",data.device_token)}catch{}}
 isSuperAdmin=Boolean(data.is_super_admin??isSuperAdmin);
 if(data.session?.access_token&&data.session?.refresh_token){const {error:setError}=await client.auth.setSession(data.session);if(setError)throw Error("Tasdiqlangan sessiyani faollashtirib bo‘lmadi.");}
