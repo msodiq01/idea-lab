@@ -99,7 +99,7 @@
         remove.type = "button";
         remove.addEventListener("click", async () => {
           remove.disabled = true;
-          const result = await schema(client).from("education_intro_videos").delete().eq("id", row.id).eq("teacher_id", userId);
+          const result = await schema(client).from("education_intro_videos").delete().eq("id", row.id);
           if (result.error) {
             $("introVideoMessage").textContent = "O‘chirish amalga oshmadi: " + result.error.message;
             remove.disabled = false;
