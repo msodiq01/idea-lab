@@ -22,7 +22,7 @@ test("public resource cards are rendered using textContent, not untrusted HTML",
 });
 
 test("resource page loads Supabase dependencies before configuring the data gateway", () => {
-  const sdk = html.indexOf('src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"');
+  const sdk = html.indexOf('src="/api/supabase-sdk.js?v=20261228-sitewide-1"');
   const config = html.indexOf('src="assets/idea-config.js"');
   const auth = html.indexOf('src="assets/idea-auth.js"');
   const data = html.indexOf('src="assets/idea-data.js"');
