@@ -66,6 +66,7 @@ test("Super Admin requires a one-time Gmail code and shared password before priv
   const panel = fs.readFileSync(path.join(root, "super-admin.html"), "utf8");
   const edge = fs.readFileSync(path.join(root, "supabase", "functions", "idea-admin-api", "index.ts"), "utf8");
   const migration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261228000000_super_admin_two_factor.sql"), "utf8");
+  const sessionMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261228020000_super_admin_session_binding.sql"), "utf8");
   assert.match(panel, /adminCode/);
   assert.match(panel, /sharedAdminPassword/);
   assert.match(panel, /countdown\(60\)/);
@@ -80,6 +81,7 @@ test("Super Admin requires a one-time Gmail code and shared password before priv
   assert.match(edge, /roles.some\(\(r:any\)=>r.role==="super_admin"\)/);
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /revoke all .* from anon, authenticated/i);
+  assert.match(sessionMigration, /session_id text/i);
   const inline = panel.slice(panel.lastIndexOf("<script>") + "<script>".length, panel.lastIndexOf("</script>"));
   assert.doesNotThrow(() => new vm.Script(inline));
 });
