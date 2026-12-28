@@ -53,8 +53,10 @@ if(!window.IDEALAB_AUTH||!window.IDEALAB_CONFIG||!window.supabase)throw Error("X
 const setup=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);if(!setup.ok)throw Error("Auth xizmati sozlanmagan.");
 client=window.IDEALAB_AUTH.getClient();const {data,error}=await client.auth.getSession();if(error||!data.session)throw Error("Sessiya topilmadi. ideallab.uz orqali qayta kiring.");
 const {data:claim,error:claimError}=await client.functions.invoke("idea-admin-api",{body:{action:"claim_super_admin"}});
-if(claimError||!claim?.ok||!claim.is_super_admin)throw Error("Bu akkauntga Super Admin vakolati berilmagan.");
-$("identity").textContent=data.session.user.email||"Super Admin";
+if(claimError||!claim?.ok)throw Error("Admin vakolati tekshirilmadi.");
+isSuperAdmin=Boolean(claim.is_super_admin);
+if(!isSuperAdmin){const {data:adminRole,error:adminRoleError}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_gate_role"}});if(adminRoleError||!adminRole?.is_admin)throw Error("Bu akkauntga administrator vakolati berilmagan.");}
+$("identity").textContent=data.session.user.email||(isSuperAdmin?"Super Admin":"Administrator");
 try{await sendAdminCode()}catch(e){gateMessage(e.message||"Gmail kodi yuborilmadi.");}
 }
 $("resendAdminCode").addEventListener("click",async()=>{try{await sendAdminCode()}catch(e){gateMessage(e.message||"Kod yuborilmadi.")}});
@@ -65,12 +67,14 @@ if(passwordSetup){
 const p=$("newSharedPassword").value, c=$("confirmSharedPassword").value;
 if(p.length<12||p!==c)throw Error("Parollar bir xil va kamida 12 belgidan iborat bo‘lsin.");
 const {data:saved,error:saveError}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_set_password",shared_password:p}});
-if(saveError||!saved?.ok)throw Error(saved?.error||"Admin paroli saqlanmadi.");\nisSuperAdmin=Boolean(saved.is_super_admin);
+if(saveError||!saved?.ok)throw Error(saved?.error||"Admin paroli saqlanmadi.");
+isSuperAdmin=Boolean(saved.is_super_admin);
 }else{
 const code=$("adminCode").value.trim();
 if(!/^[0-9]{6}$/.test(code))throw Error("Gmaildan kelgan 6 xonali kodni kiriting.");
 const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_verify",code,shared_password:$("sharedAdminPassword").value}});
-if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");\nisSuperAdmin=Boolean(data.is_super_admin??isSuperAdmin);
+if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");
+isSuperAdmin=Boolean(data.is_super_admin??isSuperAdmin);
 if(data.session?.access_token&&data.session?.refresh_token){const {error:setError}=await client.auth.setSession(data.session);if(setError)throw Error("Tasdiqlangan sessiyani faollashtirib bo‘lmadi.");}
 if(data.needs_password_setup){
 passwordSetup=true;$("sharedPasswordLabel").classList.add("hidden");$("sharedAdminPassword").classList.add("hidden");$("setupPasswordFields").classList.remove("hidden");$("verifyAdminGate").textContent="Admin parolini saqlash";
@@ -78,6 +82,7 @@ gateMessage("Gmail kodi tasdiqlandi. Endi barcha adminlar uchun umumiy parolni b
 return;
 }
 }
+if(!isSuperAdmin){location.replace("/admin/panel");return;}
 $("adminGate").classList.add("hidden");$("adminShell").classList.remove("locked");
 show("Ikki bosqichli himoya tasdiqlandi. Super Admin paneli faol.","good");
 const {data:stats,error:statsError}=await client.functions.invoke("idea-admin-api",{body:{action:"overview"}});
