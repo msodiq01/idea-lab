@@ -51,7 +51,7 @@ test("admin UI is locked without Supabase config and uses Edge Function actions"
  assert.match(page,/workspace\.classList\.remove\("locked"\)/);
  assert.match(page,/functions\.invoke\("supplier-verification-admin"/);
  assert.match(page,/IDEALAB_CONFIG/);
- assert.match(shell,/Tekshiruv boshqaruvi","supplier-verification-admin\.html/);
+ assert.doesNotMatch(shell,/Tekshiruv boshqaruvi|Tekshiruvchi kabineti/);
  assert.match(page,/Biriktirishni bekor qilish/);
 });
 
