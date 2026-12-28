@@ -29,6 +29,11 @@ test("admin login requires server-side authorization before opening the panel", 
   assert.match(login, /check\?\.ok/);
   assert.match(login, /location\.replace\("\/admin\/panel"\)/);
   assert.match(dashboard, /functions\.invoke\("idea-admin-api",\{body:\{action:"overview"\}\}\)/);
+  const superAdminPage = fs.readFileSync(path.join(root, "super-admin.html"), "utf8");
+  assert.match(login, /action:"claim_super_admin"/);
+  assert.match(login, /location\.replace\("\/super-admin"\)/);
+  assert.match(dashboard, /location\.replace\("\/super-admin"\)/);
+  assert.match(superAdminPage, /action:"claim_super_admin"/);
 });
 
 test("admin credentials and service-role secrets are not embedded in the page", () => {
