@@ -13,7 +13,7 @@ test("teacher cabinet submits identity request through the authenticated owner R
   assert.match(script, /idea_lab_submit_my_education_teacher_identity_verification/);
   assert.match(script, /idea_lab_get_my_education_teacher_identity_review/);
   assert.match(script, /Super Admin tekshiruv navbatida ko‘rinadi/);
-  assert.match(script, /faqat arizani navbatga yuboradi/i);
+  assert.match(html, /faqat arizani navbatga yuboradi/i);
 });
 
 test("identity workflow never lets a teacher mark themselves verified", () => {
