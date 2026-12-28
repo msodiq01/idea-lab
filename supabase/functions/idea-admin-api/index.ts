@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
   }
   if(body.action==="admin_2fa_set_password"){
     const {roles,error:rolesError}=await getAdminRoles();
-    if(rolesError||!roles.length)return securityError("Ruxsat yo‘q.",403);
+    if(rolesError||!roles.length||!isDesignated)return securityError("Umumiy admin parolini faqat belgilangan Super Admin o‘rnatishi mumkin.",403);
     const password=String(body.shared_password||"");
     if(password.length<12||password.length>128)return securityError("Umumiy admin paroli 12–128 belgidan iborat bo‘lsin.");
     const {data:challenge}=await db.from("super_admin_otp_challenges").select("otp_verified_at").eq("user_id",auth.user.id).maybeSingle();
