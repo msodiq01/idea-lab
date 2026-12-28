@@ -160,9 +160,10 @@
       return;
     }
 
-    const client = window.IDEALAB_AUTH && typeof window.IDEALAB_AUTH.getClient === "function"
+    let client = window.IDEALAB_AUTH && typeof window.IDEALAB_AUTH.getClient === "function"
       ? window.IDEALAB_AUTH.getClient()
-      : sdk.createClient(config.url, config.anonKey);
+      : null;
+    if (!client) client = sdk.createClient(config.url, config.anonKey);
     if (!client) throw new Error("Akkaunt xizmati ulanmagan.");
     activeClient = client;
 
