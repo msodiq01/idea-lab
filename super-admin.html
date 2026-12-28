@@ -21,8 +21,8 @@
 @media(max-width:520px){.teacher-top{display:block}.teacher-state{display:inline-block;margin-top:10px}.teacher-details{grid-template-columns:1fr}.identity-toolbar{align-items:flex-start}}
 @media(max-width:850px){.shell{grid-template-columns:1fr}.side{padding:13px 15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:4px 5px 12px}.brand small{display:inline;margin-left:8px}.side-label,.side-foot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px}.main{padding-top:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.top{align-items:flex-start}.top-right{gap:7px}.identity{max-width:130px;overflow-wrap:anywhere;font-size:9px}.logout{padding:8px}.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:24px}.quick{grid-template-columns:1fr}}
-.gate{position:fixed;inset:0;z-index:50;background:rgba(5,5,12,.97);display:grid;place-items:center;padding:20px}.gate-card{width:min(460px,100%);background:linear-gradient(145deg,#17152a,#0e0e19);border:1px solid #393052;border-radius:20px;padding:28px;box-shadow:0 24px 90px #0009}.gate-card h2{font-size:23px;margin:8px 0}.gate-card p{color:var(--muted);font-size:12px;line-height:1.7}.gate-card label{display:block;font-size:11px;color:#c9c5dc;margin:15px 0 7px}.gate-card input{width:100%;padding:13px;border:1px solid #37334d;border-radius:10px;background:#090912;color:white;font:inherit;outline:none}.gate-card input:focus{border-color:var(--purple)}.gate-actions{display:flex;gap:10px;margin-top:17px}.gate-actions button{flex:1;border:1px solid #57418d;background:#241b3b;color:white;border-radius:10px;padding:12px;font-weight:700}.gate-actions button.secondary{background:#11111e;border-color:var(--line);color:#c7c3d8}.gate-note{min-height:36px;margin-top:13px;color:var(--cyan);font-size:11px;line-height:1.6}.gate .hidden{display:none!important}.shell.locked{filter:blur(5px);pointer-events:none;user-select:none}</style></head>
-<body><section class="gate" id="adminGate"><div class="gate-card"><div class="eyebrow">RESTRICTED ACCESS · 2-STEP VERIFICATION</div><h2>Admin himoyasi</h2><p id="gateIntro">Avval Gmail orqali 8 xonali kodni tasdiqlang. Agar bu birinchi sozlash bo‘lsa, keyingi bosqichda umumiy admin parolini o‘zingiz yaratasiz. Kod 60 soniya amal qiladi.</p><label for="adminCode">Gmail tasdiqlash kodi</label><input id="adminCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="00000000"><label for="sharedAdminPassword" id="sharedPasswordLabel" class="hidden">Umumiy admin paroli</label><input id="sharedAdminPassword" class="hidden" type="password" autocomplete="current-password" placeholder="Admin paroli"><div id="setupPasswordFields" class="hidden"><label for="newSharedPassword">Yangi umumiy admin paroli (kamida 12 belgi)</label><input id="newSharedPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" spellcheck="false"><label for="confirmSharedPassword">Parolni qayta kiriting</label><input id="confirmSharedPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" spellcheck="false"></div><div class="gate-actions"><button id="verifyAdminGate">Tasdiqlash va kirish</button><button id="resendAdminCode" class="secondary">Kodni yuborish</button></div><div class="gate-note" id="gateNote" role="status" aria-live="polite">Xavfsizlik tekshiruvi boshlanmoqda…</div></div></section><div class="shell locked" id="adminShell">
+.gate{position:fixed;inset:0;z-index:50;background:rgba(5,5,12,.97);display:grid;place-items:center;padding:20px}.gate-card{width:min(460px,100%);background:linear-gradient(145deg,#17152a,#0e0e19);border:1px solid #393052;border-radius:20px;padding:28px;box-shadow:0 24px 90px #0009}.gate-card h2{font-size:23px;margin:8px 0}.gate-card p{color:var(--muted);font-size:12px;line-height:1.7}.gate-card label{display:block;font-size:11px;color:#c9c5dc;margin:15px 0 7px}.gate-card input{width:100%;padding:13px;border:1px solid #37334d;border-radius:10px;background:#090912;color:white;font:inherit;outline:none}.gate-card input:focus{border-color:var(--purple)}.gate-actions{display:flex;gap:10px;margin-top:17px}.gate-actions button{flex:1;border:1px solid #57418d;background:#241b3b;color:white;border-radius:10px;padding:12px;font-weight:700}.gate-actions button.secondary{background:#11111e;border-color:var(--line);color:#c7c3d8}.remember-device{display:flex!important;align-items:center;gap:9px;margin-top:13px!important;color:#bdb8d3!important;font-size:10px!important;line-height:1.5}.remember-device input{width:16px!important;height:16px;accent-color:var(--purple);flex:0 0 auto}.remember-device.hidden{display:none!important}.gate-note{min-height:36px;margin-top:13px;color:var(--cyan);font-size:11px;line-height:1.6}.gate .hidden{display:none!important}.shell.locked{filter:blur(5px);pointer-events:none;user-select:none}</style></head>
+<body><section class="gate" id="adminGate"><div class="gate-card"><div class="eyebrow">RESTRICTED ACCESS · 2-STEP VERIFICATION</div><h2>Admin himoyasi</h2><p id="gateIntro">Avval Gmail orqali 8 xonali kodni tasdiqlang. Agar bu birinchi sozlash bo‘lsa, keyingi bosqichda umumiy admin parolini o‘zingiz yaratasiz. Kod 60 soniya amal qiladi.</p><label for="adminCode">Gmail tasdiqlash kodi</label><input id="adminCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="00000000"><label for="sharedAdminPassword" id="sharedPasswordLabel" class="hidden">Umumiy admin paroli</label><input id="sharedAdminPassword" class="hidden" type="password" autocomplete="current-password" placeholder="Admin paroli"><label id="rememberDeviceWrap" class="remember-device"><input id="rememberAdminDevice" type="checkbox" checked> Bu qurilmani 30 kun eslab qol</label><div id="setupPasswordFields" class="hidden"><label for="newSharedPassword">Yangi umumiy admin paroli (kamida 12 belgi)</label><input id="newSharedPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" spellcheck="false"><label for="confirmSharedPassword">Parolni qayta kiriting</label><input id="confirmSharedPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" spellcheck="false"></div><div class="gate-actions"><button id="verifyAdminGate">Tasdiqlash va kirish</button><button id="resendAdminCode" class="secondary">Kodni yuborish</button></div><div class="gate-note" id="gateNote" role="status" aria-live="polite">Xavfsizlik tekshiruvi boshlanmoqda…</div></div></section><div class="shell locked" id="adminShell">
 <aside class="side"><div class="brand">IDEA <span>LAB</span><small>SUPER ADMIN CONTROL</small></div><div class="side-label">BOSHQARUV</div>
 <nav class="nav" aria-label="Ta’lim boshqaruvi">
 <button class="active" data-view="command"><span>01</span>Ish jarayoni</button>
@@ -93,7 +93,7 @@ document.querySelectorAll("[data-view]").forEach(x=>x.addEventListener("click",(
 $("refreshIdentity").addEventListener("click",()=>loadIdentityQueue().catch(e=>$("identityStatus").textContent=e.message));
 $("identityList").addEventListener("click",async event=>{const button=event.target.closest("button[data-decision]");if(!button)return;button.disabled=true;try{await decideIdentity(button.dataset.user,button.dataset.decision)}catch(e){$("identityStatus").textContent=e.message}finally{button.disabled=false}});
 
-let resendTimer=null, resendLeft=0, passwordSetup=false, isSuperAdmin=false;
+let resendTimer=null, resendLeft=0, passwordSetup=false, isSuperAdmin=false, trustedDeviceMode=false, trustedDeviceToken="";
 function gateMessage(message){$("gateNote").textContent=message}
 function countdown(seconds){resendLeft=seconds;$("resendAdminCode").disabled=true;clearInterval(resendTimer);const tick=()=>{if(resendLeft<=0){clearInterval(resendTimer);$("resendAdminCode").disabled=false;$("resendAdminCode").textContent="Kodni qayta yuborish";return}$("resendAdminCode").textContent="Qayta yuborish ("+resendLeft+" s)";resendLeft--};tick();resendTimer=setInterval(tick,1000)}
 let codeRequestInFlight=false;
@@ -135,23 +135,51 @@ if(claimError||!claim?.ok)throw Error("Admin vakolati tekshirilmadi.");
 isSuperAdmin=Boolean(claim.is_super_admin);
 if(!isSuperAdmin){const {data:adminRole,error:adminRoleError}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_gate_role"}});if(adminRoleError||!adminRole?.is_admin)throw Error("Bu akkauntga administrator vakolati berilmagan.");}
 $("identity").textContent=data.session.user.email||(isSuperAdmin?"Super Admin":"Administrator");
+try{trustedDeviceToken=localStorage.getItem("idea_admin_trusted_device")||"";}catch{}
+if(trustedDeviceToken){
+ trustedDeviceMode=true;
+ $("adminCode").classList.add("hidden");$("adminCode").previousElementSibling.classList.add("hidden");
+ $("sharedPasswordLabel").classList.remove("hidden");$("sharedAdminPassword").classList.remove("hidden");
+ $("rememberDeviceWrap").classList.add("hidden");$("resendAdminCode").classList.add("hidden");
+ $("gateIntro").textContent="Bu qurilma avval tasdiqlangan. Gmail kodi qayta kerak emas; umumiy admin parolingiz bilan kiring.";
+ $("verifyAdminGate").textContent="Parol bilan kirish";
+ gateMessage("Ishonchli qurilma tanildi. Umumiy admin parolini kiriting.");
+ return;
+}
 try{await sendAdminCode()}catch(e){gateMessage(e.message||"Gmail kodi yuborilmadi.");}
 }
 $("resendAdminCode").addEventListener("click",async()=>{try{await sendAdminCode()}catch(e){gateMessage(e.message||"Kod yuborilmadi.")}});
 $("verifyAdminGate").addEventListener("click",async()=>{
 const button=$("verifyAdminGate");button.disabled=true;
 try{
-if(passwordSetup){
+if(trustedDeviceMode){
+ const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_device_restore",device_token:trustedDeviceToken,shared_password:$("sharedAdminPassword").value}});
+ if(error||!data?.ok){
+  if(data?.code==="TRUSTED_DEVICE_INVALID"){
+   try{localStorage.removeItem("idea_admin_trusted_device")}catch{}
+   trustedDeviceToken="";trustedDeviceMode=false;
+   $("adminCode").classList.remove("hidden");$("adminCode").previousElementSibling.classList.remove("hidden");
+   $("sharedPasswordLabel").classList.add("hidden");$("sharedAdminPassword").classList.add("hidden");
+   $("rememberDeviceWrap").classList.remove("hidden");$("resendAdminCode").classList.remove("hidden");
+   $("verifyAdminGate").textContent="Tasdiqlash va kirish";
+   await sendAdminCode();
+  }
+  throw Error(data?.error||"Ishonchli qurilmada kirish amalga oshmadi.");
+ }
+ isSuperAdmin=Boolean(data.is_super_admin??isSuperAdmin);
+}else if(passwordSetup){
 const p=$("newSharedPassword").value, c=$("confirmSharedPassword").value;
 if(p.length<12||p!==c)throw Error("Parollar bir xil va kamida 12 belgidan iborat bo‘lsin.");
 const {data:saved,error:saveError}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_set_password",shared_password:p}});
 if(saveError||!saved?.ok)throw Error(saved?.error||"Admin paroli saqlanmadi.");
+if(saved.device_token){try{localStorage.setItem("idea_admin_trusted_device",saved.device_token)}catch{}}
 isSuperAdmin=Boolean(saved.is_super_admin);
 }else{
 const code=$("adminCode").value.trim();
 if(!/^[0-9]{8}$/.test(code))throw Error("Gmaildan kelgan 8 xonali kodni kiriting.");
-const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_verify",code,shared_password:$("sharedAdminPassword").value}});
+const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_verify",code,shared_password:$("sharedAdminPassword").value,remember_device:$("rememberAdminDevice").checked}});
 if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");
+if(data.device_token){try{localStorage.setItem("idea_admin_trusted_device",data.device_token)}catch{}}
 isSuperAdmin=Boolean(data.is_super_admin??isSuperAdmin);
 if(data.session?.access_token&&data.session?.refresh_token){const {error:setError}=await client.auth.setSession(data.session);if(setError)throw Error("Tasdiqlangan sessiyani faollashtirib bo‘lmadi.");}
 if(data.needs_password_setup){
