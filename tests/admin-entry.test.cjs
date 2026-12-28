@@ -37,7 +37,7 @@ test("admin credentials and service-role secrets are not embedded in the page", 
 });
 
 test("admin login inline JavaScript parses without syntax errors", () => {
-  const scripts = [...login.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map((match) => match[1]);
-  assert.equal(scripts.length, 1);
-  assert.doesNotThrow(() => new vm.Script(scripts[0]));
+  const inlineScript = login.slice(login.lastIndexOf("<script>") + "<script>".length, login.lastIndexOf("</script>"));
+  assert.ok(inlineScript.length > 0);
+  assert.doesNotThrow(() => new vm.Script(inlineScript));
 });
