@@ -84,11 +84,11 @@
           <h3>Tanishtiruv videosini yuborish</h3>
           <p>Faqat YouTube havolasini kiriting. Video avval tekshiruvga yuboriladi.</p>
           <form id="teacherVideoForm">
-            <label for="introVideoTitle">Video sarlavhasi</label><input id="introVideoTitle" class="field" maxlength="140" required placeholder="Masalan: Ingliz tili — bepul tanishtiruv">
-            <label for="introVideoSubject">Fan yoki yo‘nalish</label><input id="introVideoSubject" class="field" maxlength="100" required placeholder="Ingliz tili">
-            <label for="introVideoUrl">YouTube havolasi</label><input id="introVideoUrl" class="field" type="url" maxlength="500" required placeholder="https://youtu.be/...">
-            <label for="introVideoDescription">Qisqacha izoh</label><textarea id="introVideoDescription" class="field" maxlength="1200" placeholder="Video haqida qisqacha..."></textarea>
-            <button class="btn btn-primary" id="submitIntroVideo" type="submit">Tekshiruvga yuborish</button>
+            <label for="introVideoTitle">Video sarlavhasi</label><input id="introVideoTitle" class="field" minlength="5" maxlength="100" required placeholder="Masalan: Ingliz tili — tanishtiruv darsi">
+            <label for="introVideoUrl">YouTube yoki Vimeo havolasi</label><input id="introVideoUrl" class="field" type="url" maxlength="500" required placeholder="https://youtu.be/...">
+            <label for="introVideoDescription">Qisqacha izoh</label><textarea id="introVideoDescription" class="field" maxlength="500" placeholder="Video haqida qisqacha..."></textarea>
+            <label class="video-consent"><input id="introVideoConsent" type="checkbox" required> Men ushbu videoni ulashish huquqiga ega ekanimni va uni IDEA LAB’da ko‘rsatishga roziligimni tasdiqlayman.</label>
+            <button class="btn btn-primary" id="submitIntroVideo" type="submit">Moderator tekshiruviga yuborish</button>
             <p id="introVideoMessage" class="catalog-status" role="status" aria-live="polite"></p>
           </form>
           <h3>Mening yuborgan videolarim</h3><div id="myIntroVideos"></div>
