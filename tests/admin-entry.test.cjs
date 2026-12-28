@@ -11,6 +11,8 @@ const dashboard = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 test("admin entry points are separate and are not linked into public navigation", () => {
   assert.ok(routes.rewrites.some((item) => item.source === "/admin" && item.destination === "/admin-login.html"));
   assert.ok(routes.rewrites.some((item) => item.source === "/admin/panel" && item.destination === "/admin.html"));
+  assert.ok(routes.rewrites.some((item) => item.source === "/supplier-reviewer.html" && item.destination === "/admin"));
+  assert.ok(routes.rewrites.some((item) => item.source === "/supplier-verification-admin.html" && item.destination === "/admin/panel"));
   assert.match(login, /name="robots"|name="robots"/i);
   assert.ok(routes.headers.some((item) => item.source === "/admin" && item.headers.some((header) => header.key === "X-Robots-Tag")));
   const shell = fs.readFileSync(path.join(root, "assets", "idea-shell.js"), "utf8");
