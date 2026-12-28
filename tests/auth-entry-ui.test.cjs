@@ -20,8 +20,11 @@ test("password reset redirect preserves the repository subpath on project hostin
   assert.doesNotMatch(html, /window\.location\.origin\+"\/auth\.html"/);
 });
 
-test("Auth entry page requires both public config and SDK before enabling actions", () => {
-  assert.match(html, /window\.IDEALAB_CONFIG&&window\.supabase&&auth\.configure/);
+test("Auth entry page initializes the adapter even when the SDK is missing and reports the real cause", () => {
+  assert.match(html, /const setupResult=auth&&typeof auth\.configure==="function"/);
+  assert.match(html, /auth\.configure\(window\.IDEALAB_CONFIG,window\.supabase\)/);
+  assert.match(html, /SUPABASE_SDK_MISSING:/);
+  assert.match(html, /PUBLIC_CONFIG_MISSING:/);
   assert.match(html, /setEnabled\(false\)/);
   assert.match(html, /setEnabled\(true\)/);
 });
