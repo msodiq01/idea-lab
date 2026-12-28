@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   if(body.action==="claim_super_admin"){
     const verified=Boolean(auth.user.email_confirmed_at);
     const normalizedEmail=String(auth.user.email||"").trim().toLowerCase();
-    const allowlisted=normalizedEmail==="muhammadsodiqabdymajitov81@gmail.com";
+    const allowlisted=normalizedEmail==="muhammadsodiqabdumajitov81@gmail.com";
     if(!verified||!allowlisted) return out({ok:true,is_super_admin:false});
     const {error:grantErr}=await db.from("user_roles").upsert([
       {user_id:auth.user.id,role:"admin"},
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     return out({ok:true,is_super_admin:true,requires_second_factor:true});
   }
   const email=String(auth.user.email||"").trim().toLowerCase();
-  const isDesignated=email==="muhammadsodiqabdymajitov81@gmail.com";
+  const isDesignated=email==="muhammadsodiqabdumajitov81@gmail.com";
   const anonKey=Deno.env.get("SUPABASE_ANON_KEY");
   const securityError=(message:string,status=400)=>out({error:message},status);
   const deriveHash=async(password:string,salt:string)=>{
