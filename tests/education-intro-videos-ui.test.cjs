@@ -36,10 +36,13 @@ test("Teacher submissions send metadata and video ID only; moderation remains se
   assert.match(migration, /grant insert \(title, description, subject, youtube_video_id\)/i);
 });
 
-test("Teacher's own video list uses the scoped RPC and never filters on teacher_id", () => {
-  assert.match(script, /\.rpc\("idea_lab_list_my_education_intro_videos"\)/);
-  assert.doesNotMatch(script, /\.eq\("teacher_id"/);
-  assert.doesNotMatch(script, /select\([^)]*teacher_id/i);
+test("Teacher's own video list uses the scoped RPC; deletion still checks row ownership", () => {
+  const ownListStart = script.indexOf("async function loadOwnVideos");
+  const ownListEnd = script.indexOf("\n  async function init()", ownListStart);
+  const ownList = script.slice(ownListStart, ownListEnd);
+  assert.match(ownList, /\.rpc\("idea_lab_list_my_education_intro_videos"\)/);
+  assert.doesNotMatch(ownList, /teacher_id/);
+  assert.match(script, /\.delete\(\)\.eq\("id", row\.id\)\.eq\("teacher_id", userId\)/);
 });
 
 test("The video feed reads only published rows and embeds via privacy-enhanced YouTube host", () => {
