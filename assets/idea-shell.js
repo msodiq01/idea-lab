@@ -8,12 +8,12 @@
   ["G‘oya va loyihalar",[["Kelajak loyihalari","portfolio.html"],["Loyiha xarajatlari","project-expenses.html"],["Tadbirlar","events.html"],["Yo‘l xaritasi","roadmap.html"]]],
   ["Bozor va hamkorlik",[["Talab va taklif","exchange.html"],["Takliflar markazi","offers.html"],["Investorlar","investors.html"],["Mening investitsiyalarim","investor-portfolio.html"]]],
   ["Jamoa va karyera",[["Jamoa vakansiyalari","teams.html#career-section"],["Mutaxassislar","specialists.html"]]],
-  ["Resurslar va ta’minot",[["Resurslar reyestri","resources.html"],["Resurs buyurtmalari","resource-orders.html"],["Resurschilar katalogi","suppliers.html"],["Hujjatlar markazi","supplier-verification.html"],["Tekshiruvchi kabineti","supplier-reviewer.html"],["Tekshiruv boshqaruvi","supplier-verification-admin.html"]]],
+  ["Resurslar va ta’minot",[["Resurslar reyestri","resources.html"],["Resurs buyurtmalari","resource-orders.html"],["Resurschilar katalogi","suppliers.html"],["Hujjatlar markazi","supplier-verification.html"],]],
   ["Platforma",[["Platforma haqida","about.html"]]]
  ];
  const current=location.pathname.split("/").pop()||"index.html";
  // Authentication has its own focused header; do not inject the full application shell there.
- if(["auth.html","admin.html","admin-login.html","supplier-verification-admin.html"].includes(current)) return;
+ if(["auth.html","admin.html","admin-login.html","supplier-reviewer.html","supplier-verification-admin.html"].includes(current)) return;
  const isCurrent=url=>url.split("#")[0]===current;
  const link=(name,url)=>'<a href="'+url+'" '+(isCurrent(url)?'aria-current="page"':'')+'>'+name+'</a>';
  const skip=document.createElement("a");skip.className="il-skip-link";skip.href="#il-main-content";skip.textContent="Asosiy kontentga o‘tish";document.body.insertBefore(skip,document.body.firstChild);
