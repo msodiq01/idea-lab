@@ -178,7 +178,7 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  const phoneTab=document.querySelector('[data-channel="phone"]');if(phoneTab)phoneTab.hidden=true;
  if(configured){
   status.classList.add("ready");status.textContent="Auth provayderi sozlangan. Akkaunt amallaridan foydalanishingiz mumkin.";setEnabled(true);
-  const listener=auth.onAuthStateChange(async ({session})=>{updateSessionControls(session);refreshIdentityPreview(session);if(session&&session.user){if(!(await routeAfterAuth(session)))showMessage("Akkaunt sessiyasi faol. Shaxsiy kabinetingizga o‘tishingiz mumkin.","success")}});
+  const listener=auth.onAuthStateChange(({session})=>{updateSessionControls(session);refreshIdentityPreview(session);if(session&&session.user){Promise.resolve().then(()=>routeAfterAuth(session)).then(routed=>{if(!routed)showMessage("Akkaunt sessiyasi faol. Shaxsiy kabinetingizga o‘tishingiz mumkin.","success")})}});
   auth.getSession().then(async result=>{const session=result.ok&&result.data?result.data.session:null;updateSessionControls(session);if(session){if(!(await routeAfterAuth(session)))showMessage("Siz tizimga kirgansiz. Shaxsiy kabinetga o‘tishingiz mumkin.","success")}refreshIdentityPreview()});
  }else{
   const reason=!auth?"AUTH_MODULE_MISSING":!window.IDEALAB_CONFIG?"PUBLIC_CONFIG_MISSING":(setupResult&&setupResult.error&&setupResult.error.code?setupResult.error.code:(typeof auth.getStatus==="function"?auth.getStatus().reason:"AUTH_MODULE_MISSING"));
