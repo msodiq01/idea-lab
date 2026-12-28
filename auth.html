@@ -99,7 +99,9 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
      if(!error&&data&&data.ok&&data.is_super_admin){location.replace("/super-admin");return true;}
     }
    }catch(_){}
-   return continueToRequestedPage(session);
+   if(continueToRequestedPage(session))return true;
+   location.replace("/profile.html");
+   return true;
   })();
   routeChecks.set(userId,task);
   return task;
