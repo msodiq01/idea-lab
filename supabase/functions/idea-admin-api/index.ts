@@ -200,8 +200,8 @@ Deno.serve(async (req) => {
     }
     if(body.action==="admin_education_identity_list"){
       const {data:teachers,error:teacherErr}=await db.schema("idea_app").from("education_profiles")
-        .select("user_id,display_name,subjects,qualifications,experience_years,teaching_method,teacher_verification_status,created_at,updated_at")
-        .eq("role","teacher").order("updated_at",{ascending:false}).limit(200);
+        .select("user_id,display_name,subjects,qualifications,experience_years,teaching_method,teacher_verification_status,teacher_verification_submitted_at,teacher_verification_reviewed_at,teacher_verification_note,created_at,updated_at")
+        .eq("role","teacher").in("teacher_verification_status",["pending","verified"]).order("teacher_verification_submitted_at",{ascending:false,nullsFirst:false}).limit(200);
       if(teacherErr) throw teacherErr;
       const ids=(teachers||[]).map((x:any)=>x.user_id);
       const [publicResult,profileResult]=await Promise.all([
@@ -239,10 +239,10 @@ Deno.serve(async (req) => {
       if(!teacher) return out({error:"O‘qituvchi profili topilmadi."},404);
       const current=teacher.teacher_verification_status;
       const next=decision==="approve"?"verified":decision==="reject"?"rejected":"unverified";
-      const allowed=decision==="approve"?["pending","unverified"]:decision==="reject"?["pending","unverified"]:["verified"];
+      const allowed=decision==="approve"?["pending"]:decision==="reject"?["pending"]:["verified"];
       if(!allowed.includes(current)) return out({error:"O‘qituvchi holati o‘zgargan. Ro‘yxatni yangilang."},409);
       const {data:updated,error:updateErr}=await db.schema("idea_app").from("education_profiles")
-        .update({teacher_verification_status:next,updated_at:new Date().toISOString()})
+        .update({teacher_verification_status:next,teacher_verification_reviewed_at:new Date().toISOString(),teacher_verification_reviewed_by:auth.user.id,teacher_verification_note:note,updated_at:new Date().toISOString()})
         .eq("user_id",userId).eq("role","teacher").eq("teacher_verification_status",current)
         .select("user_id,display_name,teacher_verification_status,updated_at").maybeSingle();
       if(updateErr) throw updateErr;
