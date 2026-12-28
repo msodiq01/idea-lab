@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const routes = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
@@ -33,4 +34,10 @@ test("admin login requires server-side authorization before opening the panel", 
 test("admin credentials and service-role secrets are not embedded in the page", () => {
   assert.doesNotMatch(login, /service_role|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/i);
   assert.match(login, /type="password"/);
+});
+
+test("admin login inline JavaScript parses without syntax errors", () => {
+  const scripts = [...login.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map((match) => match[1]);
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new vm.Script(scripts[0]));
 });
