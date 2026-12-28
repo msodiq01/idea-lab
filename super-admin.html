@@ -68,7 +68,7 @@ const {data:saved,error:saveError}=await client.functions.invoke("idea-admin-api
 if(saveError||!saved?.ok)throw Error(saved?.error||"Admin paroli saqlanmadi.");
 }else{
 const code=$("adminCode").value.trim();
-if(!/^\\d{6}$/.test(code))throw Error("Gmaildan kelgan 6 xonali kodni kiriting.");
+if(!/^[0-9]{6}$/.test(code))throw Error("Gmaildan kelgan 6 xonali kodni kiriting.");
 const {data,error}=await client.functions.invoke("idea-admin-api",{body:{action:"admin_2fa_verify",code,shared_password:$("sharedAdminPassword").value}});
 if(error||!data?.ok)throw Error(data?.error||"Tasdiqlash bajarilmadi.");
 if(data.session?.access_token&&data.session?.refresh_token){const {error:setError}=await client.auth.setSession(data.session);if(setError)throw Error("Tasdiqlangan sessiyani faollashtirib bo‘lmadi.");}
