@@ -144,7 +144,7 @@ end $$;
 reset role;
 
 set local role anon;
-do $$
+do $public_video$
 declare public_video jsonb;
 begin
  public_video:=public.idea_lab_get_public_education_teacher_intro_video(
@@ -157,7 +157,8 @@ begin
  if public_video ? 'teacher_user_id' or public_video ? 'email' or public_video ? 'phone' then
    raise exception 'Public intro video projection exposed private fields';
  end if;
-end $;
+end $public_video$;
+reset role;
 
 -- The Education landing-page catalogue must reuse the same approved video and
 -- expose only the public teacher projection after all publication gates pass.
