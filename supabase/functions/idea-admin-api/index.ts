@@ -114,7 +114,6 @@ Deno.serve(async (req) => {
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
     const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Super Admin sessiyasi yaratilmadi."},500);
-    const {roles}=await getAdminRoles();
     return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
   const {data:role,error:roleErr}=await db.from("user_roles").select("role")
