@@ -39,6 +39,30 @@ create index if not exists education_intro_videos_public_feed_idx
 create index if not exists education_intro_videos_teacher_idx
   on idea_app.education_intro_videos (teacher_id, created_at desc);
 
+-- Return only the signed-in teacher's own video metadata. Do not grant the
+-- teacher_id column to all authenticated users merely to support owner filters.
+create or replace function idea_app.idea_lab_list_my_education_intro_videos()
+returns table (
+  id uuid,
+  title text,
+  subject text,
+  status text,
+  created_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = pg_catalog, idea_app
+as $
+  select v.id, v.title, v.subject, v.status, v.created_at
+    from idea_app.education_intro_videos v
+   where v.teacher_id = auth.uid()
+   order by v.created_at desc
+   limit 20;
+$;
+revoke all on function idea_app.idea_lab_list_my_education_intro_videos() from public, anon;
+grant execute on function idea_app.idea_lab_list_my_education_intro_videos() to authenticated;
+
 -- Snapshot only the public display name. Never expose the full private profile row.
 create or replace function idea_app.set_education_intro_video_teacher_name()
 returns trigger
@@ -167,9 +191,7 @@ grant select (
   id, teacher_display_name, title, description, subject,
   youtube_video_id, status, created_at, updated_at, published_at
 ) on idea_app.education_intro_videos to anon, authenticated;
--- Owner-only management queries may filter by teacher_id; visitors must not receive it.
-grant select (teacher_id) on idea_app.education_intro_videos to authenticated;
-revoke select (teacher_id) on idea_app.education_intro_videos from anon;
+-- teacher_id is never exposed as a selectable column; owner reads use the scoped RPC above.
 grant insert (title, description, subject, youtube_video_id)
   on idea_app.education_intro_videos to authenticated;
 grant update (title, description, subject, youtube_video_id, updated_at)
