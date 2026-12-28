@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#080811">
+<title>IDEA LAB · Super Admin Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080811;--side:#0d0d19;--panel:#121222;--line:#28283d;--ink:#f5f3ff;--muted:#9694b0;--purple:#916cff;--cyan:#58d9e8;--green:#43d6a0;--red:#ff748e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#39226a55,transparent 36%),var(--bg);color:var(--ink);font:14px Inter,Arial,sans-serif;min-height:100vh}button{font:inherit;cursor:pointer}
+.shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{background:linear-gradient(180deg,#10101e,#0a0a14);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column}.brand{font-weight:900;letter-spacing:.5px;font-size:17px;padding:3px 10px 28px}.brand span{color:var(--purple)}.brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-top:7px}.side-label{font-size:9px;color:#6f6d88;font-weight:800;letter-spacing:1.8px;padding:12px 10px}.nav{display:grid;gap:5px}.nav button{border:1px solid transparent;background:transparent;color:#aaa7c2;text-align:left;padding:12px;border-radius:10px;font-size:12px;font-weight:650}.nav button.active,.nav button:hover{background:#201a36;border-color:#493773;color:white}.nav button span{display:inline-block;width:26px;color:var(--purple)}.side-foot{margin-top:auto;padding:14px 10px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.8}
+.main{min-width:0;padding:26px clamp(18px,4vw,48px) 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.crumb{font-size:9px;color:var(--muted);letter-spacing:1.7px;font-weight:800}.top-right{display:flex;align-items:center;gap:12px}.identity{font-size:11px;color:var(--muted);text-align:right}.avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#8b66ff,#3d2b75);display:grid;place-items:center;font-weight:900}.logout{border:1px solid var(--line);background:#151525;color:#d8d5e8;border-radius:9px;padding:9px 12px;font-size:11px}
+.heading{margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:9px;letter-spacing:2px;font-weight:900}.heading h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.5px;margin:9px 0 7px}.heading p{color:var(--muted);font-size:12px;line-height:1.7;margin:0;max-width:650px}
+.status{padding:12px 14px;border:1px solid var(--line);background:#121221;border-radius:11px;color:var(--muted);font-size:11px;line-height:1.6;margin:14px 0}.status.good{border-color:#286b55;color:var(--green)}.status.bad{border-color:#77364a;color:#ff9caf}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{border:1px solid var(--line);background:linear-gradient(145deg,#17172a,#10101d);border-radius:15px;padding:18px}.stat small{font-size:10px;color:var(--muted);font-weight:650}.stat strong{display:block;font-size:29px;letter-spacing:-1px;margin-top:12px}.stat em{display:block;font-size:10px;color:var(--cyan);font-style:normal;margin-top:6px}
+.panel{border:1px solid var(--line);background:linear-gradient(145deg,#151526,#10101b);border-radius:15px;padding:20px;margin-top:14px}.panel h2{font-size:14px;margin:0 0 10px}.panel p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}.quick button{background:#17172a;border:1px solid var(--line);border-radius:11px;padding:14px;text-align:left;color:var(--ink)}.quick b{display:block;font-size:11px;margin-bottom:6px}.quick small{font-size:10px;color:var(--muted);line-height:1.5}.placeholder{border:1px dashed #34334c;border-radius:12px;padding:20px;color:var(--muted);font-size:11px;line-height:1.7}.hidden{display:none!important}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.side{padding:13px 15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:4px 5px 12px}.brand small{display:inline;margin-left:8px}.side-label,.side-foot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px}.main{padding-top:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.top{align-items:flex-start}.top-right{gap:7px}.identity{max-width:130px;overflow-wrap:anywhere;font-size:9px}.logout{padding:8px}.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:24px}.quick{grid-template-columns:1fr}}
+</style></head>
+<body><div class="shell">
+<aside class="side"><div class="brand">IDEA <span>LAB</span><small>SUPER ADMIN CONTROL</small></div><div class="side-label">BOSHQARUV</div>
+<nav class="nav" aria-label="Super Admin menyusi">
+<button class="active" data-view="overview"><span>◈</span>Umumiy ko‘rinish</button>
+<button data-view="accounts"><span>◎</span>Akkauntlar</button>
+<button data-view="modules"><span>▦</span>Platforma modullari</button>
+<button data-view="security"><span>◇</span>Xavfsizlik</button>
+<button data-view="system"><span>⌘</span>Tizim holati</button>
+</nav><div class="side-foot">RESTRICTED SYSTEM<br>Faqat tasdiqlangan Super Admin uchun.<br>Har bir yuqori vakolat serverda tekshiriladi.</div></aside>
+<main class="main"><header class="top"><div class="crumb">IDEA LAB / PRIVATE CONTROL PLANE</div><div class="top-right"><div class="identity" id="identity">Sessiya tekshirilmoqda…</div><div class="avatar">SA</div><button class="logout" id="logout">Chiqish</button></div></header>
+<section class="view" id="overview"><div class="heading"><div class="eyebrow">SYSTEM OVERVIEW</div><h1>Boshqaruv markazi</h1><p>IDEA LAB platformasining umumiy holati. Bu interfeys oddiy foydalanuvchi kabineti va platforma navigatsiyasidan mustaqil.</p></div>
+<div class="status" id="status" role="status" aria-live="polite">Super Admin vakolati tekshirilmoqda…</div>
+<div class="stats"><article class="stat"><small>FOYDALANUVCHILAR</small><strong id="users">—</strong><em>Ro‘yxatdan o‘tgan profillar</em></article><article class="stat"><small>VAKANSIYALAR</small><strong id="jobs">—</strong><em>Career moduli</em></article><article class="stat"><small>LOYIHALAR</small><strong id="projects">—</strong><em>IDEA LAB ekotizimi</em></article><article class="stat"><small>TASHKILOTLAR</small><strong id="orgs">—</strong><em>Hamkor tashkilotlar</em></article></div>
+<div class="panel"><h2>Markaziy boshqaruv</h2><p>Akkauntlar, modullar, xavfsizlik, audit, integratsiyalar va tizim sozlamalari shu mustaqil boshqaruv tizimiga ulanadi. Bu panel oddiy foydalanuvchilarga ko‘rsatilmaydi.</p><div class="quick"><button data-view="accounts"><b>Akkauntlar</b><small>Foydalanuvchi va vakolatlar nazorati</small></button><button data-view="modules"><b>Modullar</b><small>Ta’lim, Career va boshqa tizimlar</small></button><button data-view="security"><b>Xavfsizlik</b><small>Ruxsatlar va audit nazorati</small></button></div></div></section>
+<section class="view hidden" id="accounts"><div class="heading"><div class="eyebrow">IDENTITY MANAGEMENT</div><h1>Akkauntlar</h1><p>Foydalanuvchi identifikatsiyasi va rollarini boshqarish uchun alohida ish maydoni.</p></div><div class="placeholder">Akkauntlar ro‘yxati va rol boshqaruvi server API bilan keyingi bosqichda ulanadi. Hozircha demo ma’lumot ko‘rsatilmaydi.</div></section>
+<section class="view hidden" id="modules"><div class="heading"><div class="eyebrow">PLATFORM GOVERNANCE</div><h1>Platforma modullari</h1><p>Har bir IDEA LAB yo‘nalishini mustaqil kuzatish va boshqarish maydoni.</p></div><div class="placeholder">Ta’lim, Career, loyihalar va boshqa modullar uchun real server ko‘rsatkichlari keyingi bosqichda ulanadi.</div></section>
+<section class="view hidden" id="security"><div class="heading"><div class="eyebrow">SECURITY & AUDIT</div><h1>Xavfsizlik</h1><p>Admin kirishlari, vakolatlar va audit hodisalari uchun mustaqil nazorat oynasi.</p></div><div class="placeholder">Xavfsizlik jurnali va audit yozuvlari alohida server endpoint orqali ulanadi.</div></section>
+<section class="view hidden" id="system"><div class="heading"><div class="eyebrow">INFRASTRUCTURE</div><h1>Tizim holati</h1><p>Backend, ma’lumotlar bazasi va integratsiyalar monitoringi.</p></div><div class="placeholder">Server, ma’lumotlar bazasi va integratsiyalar monitoringi keyingi bosqichda ulanadi.</div></section>
+</main></div>
+<script src="/api/supabase-sdk.js?v=20261228-sitewide-1"></script><script src="/assets/idea-config.js"></script><script src="/assets/idea-auth.js"></script>
+<script>
+"use strict";
+(()=>{const $=id=>document.getElementById(id);let client=null;
+function show(message,kind=""){const el=$("status");el.textContent=message;el.className="status "+kind}
+function showView(name){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==name));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===name))}
+document.querySelectorAll("[data-view]").forEach(x=>x.addEventListener("click",()=>showView(x.dataset.view)));
+async function boot(){if(!window.IDEALAB_AUTH||!window.IDEALAB_CONFIG||!window.supabase)throw Error("Xavfsiz autentifikatsiya xizmati yuklanmadi.");
+const setup=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);if(!setup.ok)throw Error("Auth xizmati sozlanmagan.");
+client=window.IDEALAB_AUTH.getClient();const {data,error}=await client.auth.getSession();if(error||!data.session)throw Error("Sessiya topilmadi. ideallab.uz orqali qayta kiring.");
+const {data:gate,error:gateError}=await client.functions.invoke("idea-admin-api",{body:{action:"claim_super_admin"}});
+if(gateError||!gate?.ok||!gate.is_super_admin)throw Error("Bu akkauntga Super Admin vakolati berilmagan.");
+$("identity").textContent=data.session.user.email||"Super Admin";show("Super Admin tasdiqlandi. Mustaqil boshqaruv markazi faol.","good");
+const {data:stats,error:statsError}=await client.functions.invoke("idea-admin-api",{body:{action:"overview"}});
+if(statsError||!stats?.ok)throw Error("Platforma ko‘rsatkichlarini yuklab bo‘lmadi.");
+for(const [id,key] of [["users","users"],["jobs","vacancies"],["projects","projects"],["orgs","organizations"]])$(id).textContent=new Intl.NumberFormat("uz-UZ").format(stats.stats?.[key]??0);
+}
+$("logout").addEventListener("click",async()=>{if(client)await client.auth.signOut();location.replace("/auth.html")});
+boot().catch(error=>show(error.message||"Super Admin tizimi ishga tushmadi.","bad"));
+})();
+</script></body></html>
