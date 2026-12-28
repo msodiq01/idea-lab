@@ -23,5 +23,6 @@ test("queue filters and detail view are present",()=>{
  assert.match(page,/id="search"/);assert.match(page,/id="statusFilter"/);assert.match(page,/function render\(/);assert.match(page,/function detail\(/);
 });
 test("reviewer workspace is not exposed through global public navigation",()=>{
- assert.doesNotMatch(shell,/Tekshiruvchi kabineti|Tekshiruv boshqaruvi/);\n assert.doesNotMatch(shell,/\["[^"]*","supplier-(?:reviewer|verification-admin)\.html"\]/);
+ assert.doesNotMatch(shell,/Tekshiruvchi kabineti|Tekshiruv boshqaruvi/);
+ assert.doesNotMatch(shell,/\["[^"]*","supplier-(?:reviewer|verification-admin)\.html"\]/);
 });
