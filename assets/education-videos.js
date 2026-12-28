@@ -115,11 +115,7 @@
   }
 
   async function loadOwnVideos(client, userId) {
-    const result = await schema(client).from("education_intro_videos")
-      .select("id,title,subject,status,created_at")
-      .eq("teacher_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(20);
+    const result = await schema(client).rpc("idea_lab_list_my_education_intro_videos");
     if (result.error) throw result.error;
     renderMyVideos(result.data || [], client, userId);
   }
