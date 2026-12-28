@@ -22,6 +22,6 @@ test("reviewer demo does not access storage, documents or user data",()=>{
 test("queue filters and detail view are present",()=>{
  assert.match(page,/id="search"/);assert.match(page,/id="statusFilter"/);assert.match(page,/function render\(/);assert.match(page,/function detail\(/);
 });
-test("reviewer workspace is reachable from global navigation",()=>{
- assert.ok(shell.includes('[ "Tekshiruvchi kabineti"')||shell.includes('["Tekshiruvchi kabineti","supplier-reviewer.html"]'));
+test("reviewer workspace is not exposed through global public navigation",()=>{
+ assert.doesNotMatch(shell,/Tekshiruvchi kabineti|supplier-reviewer\.html/);
 });
