@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090817">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>IDEA LAB | Admin kirish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090817;--panel:#121126;--line:rgba(171,163,255,.17);--ink:#f5f3ff;--muted:#aaa5c5;--purple:#8a65ff;--cyan:#56d9ec;--red:#ff8297;--green:#48d6a0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 78% 12%,rgba(117,75,255,.18),transparent 36%),radial-gradient(ellipse at 12% 90%,rgba(55,188,220,.08),transparent 35%),var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+main{width:min(100%,440px)}.brand{font-size:17px;font-weight:900;letter-spacing:.4px;margin:0 0 20px}.brand span{color:var(--purple)}.card{padding:30px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(138,101,255,.09),transparent 60%),rgba(18,17,38,.96);box-shadow:0 28px 90px rgba(0,0,0,.35)}
+.kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--cyan)}h1{font-size:29px;letter-spacing:-1px;margin:11px 0 9px}.desc{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 23px}
+label{display:block;margin:15px 0 7px;font-size:11px;font-weight:700;color:#d8d3ed}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#0b0a1b;color:var(--ink);font:13px Inter;outline:none}input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(138,101,255,.13)}
+button{width:100%;margin-top:20px;padding:13px 16px;border:0;border-radius:11px;background:linear-gradient(110deg,#8059fa,#6042d0);color:white;font:800 12px Inter;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.status{display:none;margin-top:15px;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:11px;line-height:1.7}.status.show{display:block}.status.bad{color:var(--red);border-color:rgba(255,130,151,.3)}.status.good{color:var(--green);border-color:rgba(72,214,160,.3)}
+.privacy{margin:17px 0 0;padding-top:15px;border-top:1px solid var(--line);font-size:10px;line-height:1.7;color:var(--muted)}.back{display:block;margin:18px 0 0;text-align:center;color:var(--muted);font-size:11px;text-decoration:none}.back:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">IDEA <span>LAB</span> <span style="color:#aaa5c5;font-weight:600">/ CONTROL CENTER</span></div>
+<section class="card">
+<div class="kicker">RESTRICTED ACCESS</div>
+<h1>Administrator kirishi</h1>
+<p class="desc">Bu alohida boshqaruv kirish oynasi. Tizimga kirishning o‘zi administrator huquqini bermaydi — har bir sessiya serverda tekshiriladi.</p>
+<form id="adminLogin" novalidate>
+<label for="email">Admin email</label>
+<input id="email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="254" required placeholder="admin@ideallab.uz">
+<label for="password">Parol</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button id="submit" type="submit">Xavfsiz kirish</button>
+</form>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<p class="privacy">Ruxsatlar Supabase serveridagi <b>idea-admin-api</b> orqali tekshiriladi. Oddiy foydalanuvchi akkaunti boshqaruv paneliga kira olmaydi. Admin kalitlari brauzerga joylashtirilmaydi.</p>
+</section>
+<a class="back" href="/app.html">← IDEA LAB asosiy saytiga qaytish</a>
+</main>
+<script src="/api/supabase-sdk.js?v=20261228-sitewide-1"></script>
+<script src="/assets/idea-config.js"></script>
+<script src="/assets/idea-auth.js"></script>
+<script>
+"use strict";
+(()=>{
+ const $=id=>document.getElementById(id);
+ let client=null,busy=false;
+ function show(message,kind=""){const el=$("status");el.textContent=message;el.className="status show "+kind;}
+ async function initialize(){
+  if(!window.IDEALAB_AUTH||!window.IDEALAB_CONFIG||!window.supabase)throw new Error("Xavfsiz autentifikatsiya xizmati yuklanmadi. Sahifani yangilang.");
+  const configured=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);
+  if(!configured.ok)throw new Error("Akkaunt xizmati sozlanmagan.");
+  client=window.IDEALAB_AUTH.getClient();
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(data.session){
+   const {data:check,error:checkError}=await client.functions.invoke("idea-admin-api",{body:{action:"overview"}});
+   if(!checkError&&check?.ok){location.replace("/admin/panel");return;}
+   show("Sizda faol akkaunt sessiyasi bor, lekin administrator vakolati tasdiqlanmadi. Admin akkaunti bilan kiring.","bad");
+  }
+ }
+ $("adminLogin").addEventListener("submit",async event=>{
+  event.preventDefault();if(busy||!client)return;
+  const email=$("email").value.trim();const password=$("password").value;
+  if(!email||!password){show("Email va parolni kiriting.","bad");return;}
+  busy=true;$("submit").disabled=true;$("submit").textContent="Tekshirilmoqda…";
+  try{
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error||!data?.session)throw new Error("Kirish amalga oshmadi. Email yoki parolni tekshiring.");
+   const {data:check,error:checkError}=await client.functions.invoke("idea-admin-api",{body:{action:"overview"}});
+   if(checkError||!check?.ok){
+    show("Akkauntga kirish muvaffaqiyatli, ammo bu akkauntga Admin Panel vakolati berilmagan. Super Admin bilan bog‘laning.","bad");
+    return;
+   }
+   show("Administrator tasdiqlandi. Boshqaruv paneli ochilmoqda…","good");
+   location.replace("/admin/panel");
+  }catch(error){show(error?.message||"Kirish vaqtida xatolik yuz berdi.","bad");}
+  finally{busy=false;$("submit").disabled=false;$("submit").textContent="Xavfsiz kirish";}
+ });
+ initialize().catch(error=>show(error?.message||"Admin kirish xizmati tayyor emas.","bad"));
+})();
+</script>
+</body>
+</html>
