@@ -44,6 +44,8 @@ Deno.serve(async (req) => {
     const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:210000,hash:"SHA-256"},key,256);
     return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("");
   };
+  const sessionIdFromToken=(jwt:string)=>{try{const part=jwt.split(".")[1];const normalized=part.replace(/-/g,"+").replace(/_/g,"/");return String(JSON.parse(atob(normalized)).session_id||"");}catch{return "";}};
+  const currentSessionId=sessionIdFromToken(token);
   const constantEqual=(a:string,b:string)=>{
     if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
   };
@@ -89,13 +91,15 @@ Deno.serve(async (req) => {
     await db.from("super_admin_otp_challenges").update({consumed_at:new Date().toISOString(),otp_verified_at:new Date().toISOString()}).eq("user_id",auth.user.id);
     const {data:settings,error:settingsErr}=await db.from("super_admin_security").select("password_salt,password_hash").eq("id",true).maybeSingle();
     if(settingsErr)return out({error:"Xavfsizlik sozlamalarini o‘qib bo‘lmadi."},500);
-    const session={access_token:verified.session?.access_token,refresh_token:verified.session?.refresh_token};
+    if(!verified.session?.access_token||!verified.session?.refresh_token)return securityError("Gmail tasdiqlash sessiyasi qaytmadi. Yangi kod so‘rang.",502);
+    const session={access_token:verified.session.access_token,refresh_token:verified.session.refresh_token};
+    const verifiedSessionId=sessionIdFromToken(verified.session.access_token);
     if(!settings?.password_hash)return out({ok:true,needs_password_setup:true,session});
     if(!password)return securityError("Umumiy admin parolini kiriting.");
     const calculated=await deriveHash(password,settings.password_salt);
     if(!constantEqual(calculated,settings.password_hash))return securityError("Umumiy admin paroli noto‘g‘ri.",401);
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
-    const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
+    const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,session_id:verifiedSessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Xavfsiz kirish sessiyasi yaratilmadi."},500);
     return out({ok:true,session,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
@@ -112,7 +116,7 @@ Deno.serve(async (req) => {
     const {error:saveErr}=await db.from("super_admin_security").upsert({id:true,password_salt:salt,password_hash:hash,updated_at:new Date().toISOString()},{onConflict:"id"});
     if(saveErr)return out({error:"Admin parolini xavfsiz saqlab bo‘lmadi."},500);
     const expires=new Date(Date.now()+8*60*60*1000).toISOString();
-    const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
+    const {error:grantErr}=await db.from("super_admin_access").upsert({user_id:auth.user.id,session_id:currentSessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id"});
     if(grantErr)return out({error:"Super Admin sessiyasi yaratilmadi."},500);
     return out({ok:true,expires_at:expires,is_super_admin:roles.some((r:any)=>r.role==="super_admin")});
   }
@@ -120,8 +124,8 @@ Deno.serve(async (req) => {
     .eq("user_id",auth.user.id).in("role",["admin","super_admin"]).order("role",{ascending:false}).limit(1).maybeSingle();
   if(roleErr||!role) return out({error:"Admin ruxsati talab qilinadi"},403);
   if(role.role==="super_admin"||role.role==="admin"){
-    const {data:access}=await db.from("super_admin_access").select("expires_at").eq("user_id",auth.user.id).maybeSingle();
-    if(!access?.expires_at||new Date(access.expires_at).getTime()<=Date.now())
+    const {data:access}=await db.from("super_admin_access").select("expires_at,session_id").eq("user_id",auth.user.id).maybeSingle();
+    if(!currentSessionId||!access?.expires_at||access.session_id!==currentSessionId||new Date(access.expires_at).getTime()<=Date.now())
       return out({error:"Super Admin uchun ikki bosqichli tasdiqlash talab qilinadi."},403);
   }
 
