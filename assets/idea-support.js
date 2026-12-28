@@ -6,7 +6,7 @@
   if (document.getElementById("il-support-root")) return;
 
   const API_URL = "https://hfxkiudvlmibpffrppzc.supabase.co/functions/v1/idea-support-api";
-  const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js";
+  const SDK_URL = "/api/supabase-sdk.js?v=20261228-sitewide-1";
   const style = document.createElement("style");
   style.textContent = `
     #il-support-root{position:fixed;right:22px;bottom:22px;z-index:12000;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#18223a}

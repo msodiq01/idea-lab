@@ -22,7 +22,7 @@
  (async()=>{
   try{
    if(!window.supabase||typeof window.supabase.createClient!=="function"){
-    await load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js");
+    await load("/api/supabase-sdk.js?v=20261228-sitewide-1");
    }
    if(!window.IDEALAB_CONFIG)await load("assets/idea-config.js");
    if(!window.IDEALAB_AUTH)await load("assets/idea-auth.js");
