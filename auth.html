@@ -68,7 +68,7 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
  <div class="fine">Ro‘yxatdan o‘tishda ism va familiyangizni kiriting. Akkaunt yaratilgach, tanlagan bo‘limingiz ochiladi. Xavfsizlik: parol va akkaunt ma’lumotlari faqat sozlangan Auth provayderiga yuboriladi. IDEA LAB hozircha demo rejimida bo‘lsa, ushbu shakllar bloklangan bo‘ladi.</div>
 </section>
 </main>
-<script src="/api/supabase-sdk.js?v=2.119.0"></script>
+<script src="/api/supabase-sdk.js?v=20261228-sdk-proxy-1" onerror="window.__IDEALAB_SUPABASE_SDK_LOAD_ERROR=true"></script>
 <script src="assets/idea-config.js?v=20261228-auth-config-3"></script>
 <script src="assets/idea-core.js"></script>
 <script src="assets/idea-auth.js?v=20261228-auth-config-3"></script>
@@ -164,7 +164,7 @@ main{width:min(1050px,calc(100% - 32px));margin:54px auto 70px;display:grid;grid
   auth.getSession().then(result=>{const session=result.ok&&result.data?result.data.session:null;updateSessionControls(session);if(session){if(!continueToRequestedPage(session))showMessage("Siz tizimga kirgansiz. Shaxsiy kabinetga o‘tishingiz mumkin.","success")}refreshIdentityPreview()});
  }else{
   const reason=!auth?"AUTH_MODULE_MISSING":!window.IDEALAB_CONFIG?"PUBLIC_CONFIG_MISSING":(setupResult&&setupResult.error&&setupResult.error.code?setupResult.error.code:(typeof auth.getStatus==="function"?auth.getStatus().reason:"AUTH_MODULE_MISSING"));
-  const diagnostics={SUPABASE_SDK_MISSING:"Supabase SDK yuklanmadi. CDN manbasiga ulanishni tekshirish kerak.",BACKEND_NOT_CONFIGURED:"Backend hali ulanmagan. Public Supabase konfiguratsiyasini tekshirish kerak.",PUBLIC_CONFIG_MISSING:"Supabase public konfiguratsiya fayli yuklanmadi.",PUBLIC_CONFIG_INVALID:"Supabase public konfiguratsiyasi noto‘g‘ri. URL va publishable key formatini tekshirish kerak.",SUPABASE_INIT_FAILED:"Supabase mijozini yaratib bo‘lmadi. Brauzer konsolidagi xatoni tekshirish kerak.",AUTH_MODULE_MISSING:"Auth moduli yuklanmadi. assets/idea-auth.js faylini tekshirish kerak."};
+  const diagnostics={SUPABASE_SDK_MISSING:window.__IDEALAB_SUPABASE_SDK_LOAD_ERROR?"Supabase SDK server endpointi yuklanmadi. /api/supabase-sdk.js javobini tekshirish kerak.":"Supabase SDK fayli yuklandi, lekin brauzerda supabase.createClient global obyekti topilmadi.",BACKEND_NOT_CONFIGURED:"Backend hali ulanmagan. Public Supabase konfiguratsiyasini tekshirish kerak.",PUBLIC_CONFIG_MISSING:"Supabase public konfiguratsiya fayli yuklanmadi.",PUBLIC_CONFIG_INVALID:"Supabase public konfiguratsiyasi noto‘g‘ri. URL va publishable key formatini tekshirish kerak.",SUPABASE_INIT_FAILED:"Supabase mijozini yaratib bo‘lmadi. Brauzer konsolidagi xatoni tekshirish kerak.",AUTH_MODULE_MISSING:"Auth moduli yuklanmadi. assets/idea-auth.js faylini tekshirish kerak."};
   status.textContent=diagnostics[reason]||("Auth ishga tushmadi ("+String(reason||"UNKNOWN")+"). Brauzer konsolidagi xatoni tekshiring."); status.classList.add("error");
   setEnabled(false);
   updateSessionControls(null);
