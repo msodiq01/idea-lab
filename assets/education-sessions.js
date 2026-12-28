@@ -8,6 +8,7 @@
   let user = null;
   let activeRole = null;
   let ownSessions = [];
+  let teacherLessons = [];
   let availableSessions = [];
   let studentEnrollmentRows = [];
   let studentSessionsById = new Map();
@@ -91,6 +92,7 @@
     head.append(node("span", "tag", session?.session_type === "group" ? "Guruh mashg‘uloti" : "Individual dars"));
     head.append(statusTag(row.status));
     card.append(head);
+    if (session?.lesson_id) card.append(node("span", "tag", "Kurs bilan bog‘langan"));
     card.append(
       node("h3", "", session ? session.title : "Mashg‘ulot"),
       node("p", "", session ? session.subject + " · " + formatDate(session.starts_at, session.timezone) + " · " + session.duration_minutes + " daqiqa" : "Mashg‘ulot ma’lumoti")
@@ -162,8 +164,106 @@
       .eq("role", role)
       .maybeSingle();
     if (profileResult.error) throw profileResult.error;
-    if (!profileResult.data) throw new Error("Ta’lim profilingiz topilmadi.");
+    if (!profileResult.data) {
+      const moderator = await client.rpc("idea_lab_is_education_session_moderator");
+      if (moderator.error) throw moderator.error;
+      if (moderator.data === true) return null;
+      throw new Error("Ta’lim profilingiz topilmadi.");
+    }
     return profileResult.data;
+  }
+
+  async function isSessionModerator() {
+    if (!client || !user) return false;
+    const result = await client.rpc("idea_lab_is_education_session_moderator");
+    if (result.error) throw result.error;
+    return result.data === true;
+  }
+
+  function ensureModeratorPanel() {
+    let panel = $("educationSessionModeratorQueue");
+    if (panel) return panel;
+    const main = document.querySelector("main");
+    if (!main) return null;
+    panel = node("section", "wrap edu-workspace-section", "");
+    panel.id = "educationSessionModeratorQueue";
+    const heading = node("div", "section-head", "");
+    const title = node("div", "", "");
+    title.append(node("div", "eyebrow", "TA’LIM MODERATSIYASI"),
+      node("h2", "", "Jonli mashg‘ulotlar tekshiruvi"),
+      node("p", "", "Faqat boshqa o‘qituvchilar yuborgan mashg‘ulotlarni tasdiqlang yoki qayta ishlashga qaytaring."));
+    heading.append(title);
+    const status = node("p", "gate-message", "");
+    status.id = "educationSessionModeratorMessage";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    const list = node("div", "cards", "");
+    list.id = "educationSessionModeratorList";
+    panel.append(heading, status, list);
+    main.prepend(panel);
+    return panel;
+  }
+
+  async function loadModeratorQueue() {
+    if (!await isSessionModerator()) return;
+    const panel = ensureModeratorPanel();
+    if (!panel) return;
+    const status = $("educationSessionModeratorMessage");
+    const list = $("educationSessionModeratorList");
+    status.textContent = "Tekshiruv navbati yuklanmoqda…";
+    const result = await db(client).from("education_sessions")
+      .select("id,teacher_id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,created_at,status")
+      .eq("status", "pending_review")
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (result.error) throw result.error;
+    const rows = result.data || [];
+    if (!rows.length) {
+      empty(list, "Tekshiruv kutayotgan mashg‘ulotlar yo‘q.");
+      status.textContent = "Tekshiruv navbati bo‘sh.";
+      return;
+    }
+    list.replaceChildren();
+    rows.forEach((row) => {
+      const card = node("article", "card", "");
+      card.append(
+        node("span", "tag", row.session_type === "individual" ? "Individual dars" : "Guruh mashg‘uloti"),
+        node("h3", "", row.title),
+        node("p", "", (row.teacher_display_name || "O‘qituvchi") + " · " + row.subject),
+        node("p", "", formatDate(row.starts_at, row.timezone) + " · " + row.duration_minutes + " daqiqa · " +
+          (row.session_type === "individual" ? "1 o‘quvchi" : row.max_students + " o‘quvchi")),
+        node("p", "", row.description || "Qo‘shimcha tavsif berilmagan.")
+      );
+      const actions = node("div", "card-actions", "");
+      for (const [nextStatus, label] of [["published", "Tasdiqlash"], ["rejected", "Qayta ishlashga qaytarish"]]) {
+        const button = node("button", "smallbtn" + (nextStatus === "published" ? " hot" : ""), label);
+        button.type = "button";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          status.textContent = "Moderator qarori saqlanmoqda…";
+          try {
+            const update = await db(client).from("education_sessions")
+              .update({ status: nextStatus })
+              .eq("id", row.id)
+              .eq("status", "pending_review")
+              .select("id")
+              .single();
+            if (update.error) throw update.error;
+            status.textContent = nextStatus === "published"
+              ? "Mashg‘ulot tasdiqlandi."
+              : "Mashg‘ulot qayta ishlashga qaytarildi.";
+            await loadModeratorQueue();
+          } catch (error) {
+            status.textContent = error.message || "Moderator qarori saqlanmadi.";
+            button.disabled = false;
+          }
+        });
+        actions.append(button);
+      }
+      card.append(actions);
+      list.append(card);
+    });
+    status.textContent = rows.length + " ta mashg‘ulot tekshiruvda.";
   }
 
   function renderSessionCard(row, mode) {
@@ -171,6 +271,7 @@
     const head = node("div", "course-top", "");
     head.append(node("span", "tag", row.session_type === "individual" ? "Individual dars" : "Guruh mashg‘uloti"));
     head.append(statusTag(row.status));
+    if (row.lesson_id) head.append(node("span", "tag", "Kurs bilan bog‘langan"));
     const title = node("h3", "", row.title);
     const details = node("p", "", row.subject + " · " + formatDate(row.starts_at, row.timezone) +
       " · " + row.duration_minutes + " daqiqa");
@@ -306,13 +407,78 @@
     });
   }
 
+  async function loadTeacherLessons() {
+    const select = $("sessionLesson");
+    if (!select) return;
+    try {
+      const result = await db(client).from("education_teacher_lessons")
+        .select("id,title,subject_slug,summary,lesson_format,duration_minutes,capacity,status,published_at")
+        .eq("teacher_user_id", user.id)
+        .eq("status", "published")
+        .in("lesson_format", ["individual", "group"])
+        .order("updated_at", { ascending: false })
+        .limit(50);
+      if (result.error) throw result.error;
+      teacherLessons = (result.data || []).filter((lesson) => Boolean(lesson.published_at));
+      const placeholder = node("option", "", teacherLessons.length
+        ? "Mustaqil mashg‘ulot — kurs bilan bog‘lanmagan"
+        : "E’lon qilingan dars topilmadi — mustaqil mashg‘ulot");
+      placeholder.value = "";
+      select.replaceChildren(placeholder, ...teacherLessons.map((lesson) => {
+        const option = node("option", "", lesson.title + " · " + lesson.subject_slug.replace(/-/g, " "));
+        option.value = lesson.id;
+        return option;
+      }));
+    } catch (error) {
+      teacherLessons = [];
+      const placeholder = node("option", "", "Kurslar yuklanmadi — mustaqil mashg‘ulot");
+      placeholder.value = "";
+      select.replaceChildren(placeholder);
+      message("teacherSessionsMessage", "Mavjud kurslarni yuklab bo‘lmadi. Mustaqil mashg‘ulot rejalashtirishingiz mumkin.", true);
+    }
+  }
+
+  function applyTeacherLessonSelection() {
+    const select = $("sessionLesson");
+    const lesson = teacherLessons.find((row) => row.id === select?.value);
+    const type = $("sessionType");
+    const duration = $("sessionDuration");
+    const capacity = $("sessionCapacity");
+    if (!type || !duration || !capacity) return;
+
+    if (!lesson) {
+      type.disabled = false;
+      duration.disabled = false;
+      if (type.value === "individual") capacity.value = "1";
+      else if (Number(capacity.value) < 2) capacity.value = "8";
+      capacity.disabled = type.value === "individual";
+      return;
+    }
+
+    $("sessionTitle").value = lesson.title;
+    $("sessionSubject").value = lesson.subject_slug.replace(/-/g, " ");
+    $("sessionDescription").value = lesson.summary || "";
+    type.value = lesson.lesson_format;
+    duration.value = String(lesson.duration_minutes);
+    const seats = lesson.lesson_format === "individual" ? 1 : Number(lesson.capacity);
+    if (![...capacity.options].some((option) => option.value === String(seats))) {
+      const option = node("option", "", seats + " nafar");
+      option.value = String(seats);
+      capacity.append(option);
+    }
+    capacity.value = String(seats);
+    type.disabled = true;
+    duration.disabled = true;
+    capacity.disabled = true;
+  }
+
   async function loadTeacher() {
     const list = $("teacherSessionsList");
     const students = $("teacherStudentsList");
     if (!list || !students) return;
 
     const result = await db(client).from("education_sessions")
-      .select("id,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status")
+      .select("id,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status,lesson_id")
       .eq("teacher_id", user.id)
       .order("starts_at", { ascending: true })
       .limit(50);
@@ -443,7 +609,7 @@
 
     const now = new Date().toISOString();
     const publicResult = await db(client).from("education_sessions")
-      .select("id,teacher_id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status")
+      .select("id,teacher_id,teacher_display_name,title,subject,description,session_type,starts_at,duration_minutes,timezone,max_students,status,lesson_id")
       .eq("status", "published")
       .gt("starts_at", now)
       .order("starts_at", { ascending: true })
@@ -467,7 +633,7 @@
     let sessionRows = [];
     if (sessionIds.length) {
       const sessionsResult = await db(client).from("education_sessions")
-        .select("id,title,subject,session_type,starts_at,duration_minutes,timezone,status")
+        .select("id,title,subject,session_type,starts_at,duration_minutes,timezone,status,lesson_id")
         .in("id", sessionIds);
       if (sessionsResult.error) throw sessionsResult.error;
       sessionRows = sessionsResult.data || [];
@@ -497,13 +663,24 @@
   async function init(role) {
     try {
       const profile = await getContext(role);
+      await loadModeratorQueue();
+      if (!profile) return;
       if (role === "teacher") {
+        await loadTeacherLessons();
+        const lessonSelect = $("sessionLesson");
+        if (lessonSelect && !lessonSelect.dataset.bound) {
+          lessonSelect.dataset.bound = "true";
+          lessonSelect.addEventListener("change", applyTeacherLessonSelection);
+        }
         const form = $("educationSessionForm");
         const verification = $("sessionTeacherVerification");
         if (verification) {
+          const pilotAccess = user.app_metadata?.education_teacher_pilot === true;
           verification.textContent = profile.teacher_verification_status === "verified"
-            ? "Profilingiz tasdiqlangan. Qoralamani moderator tekshiruviga yuborishingiz mumkin."
-            : "Profilingiz tasdiqlanmagan. Qoralama saqlashingiz mumkin; tekshiruvga yuborish uchun ustoz profilingiz tasdiqlanishi kerak.";
+            ? "O‘qituvchi profilingiz tasdiqlangan. Darsni moderator tekshiruviga yuborishingiz mumkin."
+            : pilotAccess
+              ? "Pilot rejimi faol. Shaxsni tasdiqlashni kutmasdan dars qoralamasini moderator tekshiruviga yuborishingiz mumkin. Bu shaxs tasdig‘i yoki ommaviy ustoz profili maqomi emas."
+              : "Profilingiz hali shaxsiy tasdiqdan o‘tmagan. Qoralama saqlashingiz mumkin; moderator tekshiruviga yuborish uchun tasdiqlangan profil yoki alohida pilot ruxsati kerak.";
         }
         if (form && !form.dataset.bound) {
           form.dataset.bound = "true";
@@ -529,6 +706,7 @@
                 duration_minutes: Number($("sessionDuration").value),
                 timezone: "Asia/Tashkent",
                 max_students: maxStudents,
+                lesson_id: $("sessionLesson")?.value || null,
               };
               if (payload.title.length < 3 || payload.subject.length < 2) {
                 throw new Error("Dars nomi va fan nomini to‘g‘ri kiriting.");
@@ -536,6 +714,7 @@
               const save = await db(client).from("education_sessions").insert(payload).select("id").single();
               if (save.error) throw save.error;
               form.reset();
+              applyTeacherLessonSelection();
               message("teacherSessionsMessage", "Mashg‘ulot qoralama sifatida saqlandi. Tekshirib, moderatorga yuborishingiz mumkin.");
               await loadTeacher();
             } catch (error) {
