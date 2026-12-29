@@ -14,7 +14,7 @@ const studentRequests = fs.readFileSync(path.join(root, "assets/education-studen
 const config = fs.readFileSync(path.join(root, "supabase/config.toml"), "utf8");
 
 test("LiveKit gateway authenticates the caller and uses the current owner-scoped lesson RPCs", () => {
-  assert.match(config, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt = true/);
+  assert.match(config, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt = false/);
   assert.match(gateway, /supabase\.auth\.getUser\(accessToken\)/);
   assert.match(gateway, /rpc\("idea_lab_list_my_education_lesson_requests"\)/);
   assert.match(gateway, /rpc\("idea_lab_list_teacher_education_lesson_requests"\)/);
@@ -32,7 +32,7 @@ test("only the teacher or learner returned by their own scoped RPC can obtain a 
 
 test("scheduled lesson rooms can be joined at any time while tokens remain short lived", () => {
   assert.doesNotMatch(gateway, /isInsideSessionWindow|startsAt - 15|endsAt \\+ 15|15 daqiqa oldin/);
-  assert.match(gateway, /scheduledSession\\.status !== "scheduled"/);
+  assert.match(gateway, /scheduledSession\.status !== "scheduled"/);
   assert.match(gateway, /ttl: "10m"/);
 });
 
