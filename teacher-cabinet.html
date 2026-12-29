@@ -1088,5 +1088,59 @@
 <script src="assets/idea-shell.js" defer></script>
 <script src="assets/education-teacher-identity.js" defer></script>
 <script src="assets/education-teacher-overview-status.js" defer></script>
+
+<script id="teacher-workspace-navigation">
+(function(){
+ "use strict";
+ const nav=document.querySelector(".side .nav"),content=document.querySelector(".content#overview");
+ if(!nav||!content)return;
+ const cards=Array.from(content.querySelectorAll(":scope > .content-card"));
+ if(!cards.length)return;
+ const overviewCard=cards[0],byId=id=>cards.find(card=>card.id===id)||null;
+ const identity=byId("teacher-identity-panel");
+ if(identity&&!nav.querySelector('a[href="#teacher-identity-panel"]')){
+  const link=document.createElement("a");link.href="#teacher-identity-panel";link.innerHTML='<span class="ico">◈</span>Shaxsni tasdiqlash';
+  const profileLink=nav.querySelector('a[href="#profile-review-panel"]');if(profileLink)profileLink.insertAdjacentElement("afterend",link);
+ }
+ const addGroup=(before,label)=>{
+  const link=nav.querySelector('a[href="#'+before+'"]');if(!link||nav.querySelector('[data-nav-group="'+label+'"]'))return;
+  const el=document.createElement("div");el.className="nav-group-label";el.dataset.navGroup=label;el.textContent=label;nav.insertBefore(el,link);
+ };
+ addGroup("profile-review-panel","PROFIL VA SOZLAMALAR");addGroup("free-trial-panel","DARSLAR");addGroup("teacher-lesson-requests-panel","O‘QUVCHILAR BILAN ISH");
+ const duplicate=Array.from(nav.querySelectorAll('a[href="#teacher-lesson-requests-panel"]'));
+ if(duplicate.length>1){duplicate[0].innerHTML='<span class="ico">✉</span>So‘rovlar va xabarlar';duplicate.slice(1).forEach(a=>a.remove());}
+ const disabled=nav.querySelector("button:disabled");if(disabled)disabled.hidden=true;
+ const guide=document.createElement("div");guide.className="workspace-guide";guide.innerHTML='<div><b id="workspace-guide-title">Kabinet umumiy ko‘rinishi</b><span id="workspace-guide-copy">Kerakli bo‘limni tanlang. Har safar faqat bitta ish oynasi ochiladi.</span></div><span class="workspace-step" id="workspace-guide-step">BOSHLASH</span>';
+ content.insertBefore(guide,content.firstChild);
+ const back=document.createElement("button");back.type="button";back.className="panel-back";back.textContent="← Umumiy ko‘rinishga qaytish";back.addEventListener("click",()=>{show("overview",true);});guide.after(back);
+ const titles={
+  overview:["Kabinet umumiy ko‘rinishi","Profilingiz va faoliyatingizning qisqa holati.","BOSHLASH"],
+  "teacher-identity-panel":["Shaxsni tasdiqlash","Shaxsiy ma’lumotlarni tekshiruvga yuborish holatini shu yerda kuzating.","1-BOSQICH"],
+  "profile-review-panel":["O‘qituvchi profili","Avval asosiy ma’lumotlaringizni kiriting va saqlang.","1-BOSQICH"],
+  "subjects-panel":["O‘qitadigan fanlar","Dars bera oladigan fanlaringizni tanlang.","2-BOSQICH"],
+  "languages-panel":["Biladigan tillar","O‘quvchilar bilan muloqot qiladigan tillaringizni belgilang.","3-BOSQICH"],
+  "lesson-formats-panel":["Dars formatlari","Individual yoki guruh darslari va ularning shartlarini sozlang.","4-BOSQICH"],
+  "availability-panel":["Haftalik dars jadvali","Hafta davomida qaysi vaqtlarda dars bera olishingizni belgilang.","5-BOSQICH"],
+  "free-trial-panel":["Bepul sinov darslari","O‘quvchilar band qilishi uchun aniq sana va vaqt oching.","6-BOSQICH"],
+  "teacher-lessons-panel":["Mening darslarim","Darslaringizni yarating, tahrirlang va holatini kuzating.","DARS BOSHQARUVI"],
+  "teacher-lesson-requests-panel":["So‘rovlar va xabarlar","O‘quvchilardan kelgan so‘rovlarni ko‘rib chiqing va javob bering.","ALOQA"],
+  "teacher-intro-video-panel":["Tanishuv videosi","O‘quvchilar siz bilan tanishishi uchun video havolasini yuboring.","PROFIL"],
+  "teacher-publication-panel":["Ommaviy profil","Profilingizni ommaga chiqarish uchun rozilik va holatni tekshiring.","YAKUNIY BOSQICH"]
+ };
+ function show(id,updateHash){
+  const card=id==="overview"?overviewCard:byId(id);if(!card||card.hidden)return;
+  cards.forEach(item=>{item.classList.toggle("panel-active",item===card);item.classList.toggle("panel-inactive",item!==card);});
+  const data=titles[id]||[card.querySelector("h2")?.textContent||"Kabinet bo‘limi","Tanlangan bo‘limni boshqaring.","BO‘LIM"];
+  document.getElementById("workspace-guide-title").textContent=data[0];document.getElementById("workspace-guide-copy").textContent=data[1];document.getElementById("workspace-guide-step").textContent=data[2];
+  back.hidden=id==="overview";
+  nav.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.getAttribute("href")==="#"+id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  if(updateHash&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+  content.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ nav.addEventListener("click",event=>{const a=event.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(id==="overview"||byId(id)){event.preventDefault();show(id,true);}});
+ window.addEventListener("hashchange",()=>show(location.hash.slice(1)||"overview",false));
+ show(location.hash?location.hash.slice(1):"overview",false);
+})();
+</script>
 </body>
 </html>
