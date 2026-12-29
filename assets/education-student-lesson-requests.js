@@ -171,6 +171,10 @@
             } finally { busy = false; }
           });
           card.append(cancelSession);
+          const joinRoom = make("a", "student-lesson-request-button", "Jonli xonaga kirish");
+          joinRoom.href = "education-classroom.html?sessionId=" + encodeURIComponent(session.session_id);
+          joinRoom.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;text-decoration:none";
+          card.append(joinRoom);
         } else if (session && session.status === "cancelled") {
           card.append(make("p", "student-lesson-option-expired", "Oldingi dars bekor qilingan: " + formatTime(session.starts_at, session.timezone)));
           if (session.cancellation_reason) card.append(make("small", "", "Sabab: " + session.cancellation_reason));
