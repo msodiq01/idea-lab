@@ -1,0 +1,287 @@
+/* IDEA LAB Education — secure LiveKit classroom for scheduled lesson requests. */
+(() => {
+  "use strict";
+
+  const byId = (id) => document.getElementById(id);
+  const params = new URLSearchParams(window.location.search);
+  const sessionId = params.get("sessionId");
+  const joinButton = byId("joinClassroom");
+  const status = byId("roomStatus");
+  const videos = byId("roomVideos");
+  const participants = byId("roomParticipants");
+  const roleLabel = byId("roomRole");
+  const micButton = byId("roomMic");
+  const cameraButton = byId("roomCamera");
+  const shareButton = byId("roomShare");
+
+  let room = null;
+  let livekit = null;
+  let activeRole = null;
+  let joining = false;
+  let generation = 0;
+
+  function setStatus(message, isError = false) {
+    status.textContent = message || "";
+    status.dataset.state = isError ? "error" : "ok";
+  }
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+
+  function participantName(participant) {
+    return participant?.isLocal
+      ? (activeRole === "teacher" ? "Siz — ustoz" : "Siz — o‘quvchi")
+      : "Dars ishtirokchisi";
+  }
+
+  function renderParticipants() {
+    if (!room) return;
+    const rows = [room.localParticipant, ...room.remoteParticipants.values()];
+    participants.replaceChildren(...rows.map((participant) => {
+      const item = make("div", "room-participant", "● " + participantName(participant));
+      return item;
+    }));
+  }
+
+  function getTile(participant, track) {
+    const participantKey = participant.isLocal ? "local" : participant.sid;
+    const trackKey = track.sid || "video";
+    const key = participantKey + "-" + trackKey;
+    let tile = videos.querySelector('[data-room-tile="' + key + '"]');
+    if (!tile) {
+      tile = make("div", "room-video-tile");
+      tile.dataset.roomTile = key;
+      const label = make("span", "room-video-label", participantName(participant));
+      tile.append(label);
+      videos.append(tile);
+    }
+    return tile;
+  }
+
+  function attachTrack(track, participant) {
+    if (track.kind === "audio") {
+      const audio = track.attach();
+      audio.autoplay = true;
+      audio.dataset.roomParticipant = participant.sid || "local";
+      videos.append(audio);
+      return;
+    }
+    if (track.kind !== "video") return;
+    const tile = getTile(participant, track);
+    const video = track.attach();
+    video.autoplay = true;
+    video.playsInline = true;
+    if (participant.isLocal) video.muted = true;
+    const previous = tile.querySelector("video");
+    if (previous) previous.remove();
+    tile.insertBefore(video, tile.firstChild);
+  }
+
+  function removeParticipant(participant) {
+    videos.querySelectorAll("[data-room-tile]").forEach((tile) => {
+      if (tile.dataset.roomTile.startsWith(participant.sid + "-")) tile.remove();
+    });
+    videos.querySelectorAll("[data-room-participant]").forEach((audio) => {
+      if (audio.dataset.roomParticipant === participant.sid) {
+        audio.pause?.();
+        audio.srcObject = null;
+        audio.remove();
+      }
+    });
+    renderParticipants();
+  }
+
+  function resetControls() {
+    for (const button of [micButton, cameraButton, shareButton]) {
+      button.hidden = true;
+      button.disabled = false;
+      button.setAttribute("aria-pressed", "false");
+    }
+    micButton.textContent = "Mikrofonni yoqish";
+    cameraButton.textContent = "Kamerani yoqish";
+    shareButton.textContent = "Ekranni ulashish";
+  }
+
+  async function closeRoom() {
+    generation += 1;
+    joining = false;
+    const closing = room;
+    room = null;
+    activeRole = null;
+    videos.replaceChildren();
+    participants.replaceChildren();
+    resetControls();
+    if (closing) {
+      try { await closing.disconnect(); } catch (_) {}
+      try { closing.removeAllListeners(); } catch (_) {}
+    }
+  }
+
+  async function toggle(kind) {
+    if (!room || activeRole !== "teacher") return;
+    const button = kind === "mic" ? micButton : kind === "camera" ? cameraButton : shareButton;
+    button.disabled = true;
+    try {
+      const current = button.getAttribute("aria-pressed") === "true";
+      if (kind === "mic") await room.localParticipant.setMicrophoneEnabled(!current);
+      if (kind === "camera") await room.localParticipant.setCameraEnabled(!current);
+      if (kind === "share") await room.localParticipant.setScreenShareEnabled(!current);
+      button.setAttribute("aria-pressed", String(!current));
+      button.textContent = kind === "mic"
+        ? (!current ? "Mikrofonni o‘chirish" : "Mikrofonni yoqish")
+        : kind === "camera"
+          ? (!current ? "Kamerani o‘chirish" : "Kamerani yoqish")
+          : (!current ? "Ekran ulashishni to‘xtatish" : "Ekranni ulashish");
+    } catch (error) {
+      setStatus(error?.message || "Qurilmani boshqarib bo‘lmadi. Brauzer ruxsatlarini tekshiring.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function connect() {
+    if (joining || room) return;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId || "")) {
+      setStatus("Dars identifikatori topilmadi. Kabinetdan dars kartasi orqali kiring.", true);
+      return;
+    }
+
+    joining = true;
+    const attempt = ++generation;
+    joinButton.disabled = true;
+    joinButton.textContent = "Xavfsiz ulanish tayyorlanmoqda…";
+    setStatus("Akkaunt va darsga kirish huquqi tekshirilmoqda…");
+
+    let attemptRoom = null;
+    try {
+      const auth = window.IDEALAB_AUTH;
+      if (!auth || typeof auth.configure !== "function") throw new Error("Akkaunt xizmati yuklanmadi. Sahifani yangilang.");
+      const setup = auth.configure(window.IDEALAB_CONFIG, window.supabase);
+      if (!setup?.ok) throw new Error("Supabase akkaunt xizmati sozlanmagan.");
+      const sessionResult = await auth.getSession();
+      if (attempt !== generation) return;
+      const authSession = sessionResult?.data?.session;
+      if (!sessionResult?.ok || !authSession?.access_token) throw new Error("Kirish sessiyasi topilmadi. Qayta kiring.");
+
+      const client = auth.getClient();
+      if (!client) throw new Error("Ta’lim xizmati ulanmagan. Sahifani yangilang.");
+      const tokenResult = await client.functions.invoke("education-livekit-token", { body: { sessionId } });
+      if (attempt !== generation) return;
+      if (tokenResult?.error) throw new Error(tokenResult.data?.error || tokenResult.error.message || "Darsxonaga kirish ruxsati olinmadi.");
+      const data = tokenResult?.data;
+      if (!data?.url || !data?.token || !["teacher", "student"].includes(data.role)) {
+        throw new Error(data?.error || "Jonli sinfxona hozircha sozlanmagan.");
+      }
+
+      activeRole = data.role;
+      roleLabel.textContent = activeRole === "teacher" ? "Ustoz rejimi" : "O‘quvchi rejimi · tomosha qilish";
+      byId("roomSchedule").textContent = data.startsAt
+        ? new Intl.DateTimeFormat("uz-UZ", {
+            dateStyle: "full", timeStyle: "short", timeZone: data.timezone || "Asia/Tashkent"
+          }).format(new Date(data.startsAt))
+        : "Tasdiqlangan dars";
+      if (!livekit) livekit = await import("https://esm.sh/livekit-client@2.15.6");
+      if (attempt !== generation) return;
+
+      const { Room, RoomEvent } = livekit;
+      attemptRoom = new Room({ adaptiveStream: true, dynacast: true, stopLocalTrackOnUnpublish: true });
+      room = attemptRoom;
+      attemptRoom.on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
+        if (room === attemptRoom && attempt === generation) attachTrack(track, participant);
+      });
+      attemptRoom.on(RoomEvent.TrackUnsubscribed, (track, _publication, participant) => {
+        track.detach().forEach((element) => element.remove());
+        if (room === attemptRoom && participant) removeParticipantTrack(participant, track);
+      });
+      attemptRoom.on(RoomEvent.ParticipantConnected, () => {
+        if (room === attemptRoom) renderParticipants();
+      });
+      attemptRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
+        if (room === attemptRoom) removeParticipant(participant);
+      });
+      attemptRoom.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
+        if (publication.track && room === attemptRoom) attachTrack(publication.track, participant);
+      });
+      attemptRoom.on(RoomEvent.LocalTrackUnpublished, (publication) => {
+        publication.track?.detach().forEach((element) => element.remove());
+      });
+      attemptRoom.on(RoomEvent.Reconnecting, () => {
+        if (room === attemptRoom && attempt === generation) setStatus("Internet aloqasi tiklanmoqda…");
+      });
+      attemptRoom.on(RoomEvent.Reconnected, () => {
+        if (room === attemptRoom && attempt === generation) {
+          renderParticipants();
+          setStatus("Aloqa tiklandi. Dars davom etmoqda.");
+        }
+      });
+      attemptRoom.on(RoomEvent.Disconnected, () => {
+        if (room !== attemptRoom || attempt !== generation) return;
+        room = null;
+        videos.replaceChildren();
+        participants.replaceChildren();
+        resetControls();
+        setStatus("Sinfxonadan uzildingiz. Qayta ulanish uchun tugmani bosing.", true);
+        joinButton.hidden = false;
+        joinButton.disabled = false;
+        joinButton.textContent = "Qayta ulanish";
+        try { attemptRoom.removeAllListeners(); } catch (_) {}
+      });
+
+      await attemptRoom.connect(data.url, data.token);
+      if (attempt !== generation || room !== attemptRoom) {
+        try { await attemptRoom.disconnect(); } catch (_) {}
+        try { attemptRoom.removeAllListeners(); } catch (_) {}
+        return;
+      }
+
+      renderParticipants();
+      joinButton.hidden = true;
+      if (activeRole === "teacher") {
+        micButton.hidden = false;
+        cameraButton.hidden = false;
+        shareButton.hidden = false;
+        setStatus("Jonli sinfxonaga ulandingiz. Darsni boshlash uchun mikrofon yoki kamerani yoqing.");
+      } else {
+        setStatus("Jonli sinfxonaga ulandingiz. Ustozning audio va videosini tomosha qilishingiz mumkin.");
+      }
+    } catch (error) {
+      if (attempt === generation) {
+        if (attemptRoom) {
+          if (room === attemptRoom) room = null;
+          try { await attemptRoom.disconnect(); } catch (_) {}
+          try { attemptRoom.removeAllListeners(); } catch (_) {}
+        }
+        setStatus(error?.message || "Jonli sinfxonaga ulanib bo‘lmadi.", true);
+        joinButton.disabled = false;
+        joinButton.textContent = "Qayta urinib ko‘rish";
+      }
+    } finally {
+      if (attempt === generation) joining = false;
+    }
+  }
+
+  function removeParticipantTrack(participant, track) {
+    if (track.kind !== "video") return;
+    const key = (participant.isLocal ? "local" : participant.sid) + "-" + (track.sid || "video");
+    videos.querySelector('[data-room-tile="' + key + '"]')?.remove();
+  }
+
+  joinButton.addEventListener("click", connect);
+  micButton.addEventListener("click", () => toggle("mic"));
+  cameraButton.addEventListener("click", () => toggle("camera"));
+  shareButton.addEventListener("click", () => toggle("share"));
+  window.addEventListener("pagehide", () => {
+    if (room) room.disconnect();
+  });
+
+  if (!sessionId) {
+    joinButton.disabled = true;
+    setStatus("Dars identifikatori yo‘q. Ustoz yoki o‘quvchi kabinetidagi tasdiqlangan darsdan kiring.", true);
+  } else {
+    setStatus("Dars ma’lumotlari tekshirilmoqda. Jonli xona faqat belgilangan vaqt oynasida ochiladi.");
+  }
+})();
