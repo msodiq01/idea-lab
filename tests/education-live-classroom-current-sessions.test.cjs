@@ -30,9 +30,9 @@ test("only the teacher or learner returned by their own scoped RPC can obtain a 
   assert.match(gateway, /verificationStatus !== "verified"/);
 });
 
-test("room access is limited to the scheduled time window and tokens are short lived", () => {
-  assert.match(gateway, /startsAt - 15 \* 60_000/);
-  assert.match(gateway, /endsAt \+ 15 \* 60_000/);
+test("scheduled lesson rooms can be joined at any time while tokens remain short lived", () => {
+  assert.doesNotMatch(gateway, /isInsideSessionWindow|startsAt - 15|endsAt \\+ 15|15 daqiqa oldin/);
+  assert.match(gateway, /scheduledSession\\.status !== "scheduled"/);
   assert.match(gateway, /ttl: "10m"/);
 });
 
