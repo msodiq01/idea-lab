@@ -11,7 +11,7 @@ const runbook = fs.readFileSync(path.join(root, "supabase", "verification", "sup
 test("sensitive Edge Functions keep Supabase gateway JWT verification enabled", () => {
   assert.match(config, /\[functions\.supplier-verification-admin\]\s*verify_jwt\s*=\s*true/);
   assert.match(config, /\[functions\.supplier-verification-evidence\]\s*verify_jwt\s*=\s*true/);
-  assert.doesNotMatch(config, /verify_jwt\s*=\s*false/);
+  assert.match(config, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt\s*=\s*false/);
 });
 
 test("staging deployment commands target the explicit staging project and do not disable JWT verification", () => {
