@@ -51,7 +51,19 @@
 .student-trial-card button{min-height:34px;padding:7px 10px;border:1px solid rgba(255,130,145,.25);border-radius:9px;background:rgba(255,130,145,.08);color:#ffb0bb;font:700 10px Inter;cursor:pointer}
 @media(max-width:600px){.student-trial-card{align-items:flex-start;flex-direction:column}.student-trial-card button{width:100%}}
 
-</style>
+
+    /* IDEA LAB Education: focused student workspace */
+    .student-workspace-guide{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;margin-bottom:14px;border:1px solid rgba(150,103,255,.2);border-radius:13px;background:linear-gradient(110deg,rgba(112,72,207,.12),rgba(101,216,232,.035))}
+    .student-workspace-guide b{display:block;font-size:12px}.student-workspace-guide span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .student-workspace-guide .workspace-step{flex:none;padding:6px 9px;border-radius:20px;background:rgba(150,103,255,.13);color:#d9c9ff;font-size:9px;font-weight:800}
+    .student-nav-group{padding:13px 10px 5px;color:#7f89a5;font-size:9px;font-weight:850;letter-spacing:1.1px}
+    .panel.student-panel-inactive{display:none!important}.panel.student-panel-active{display:block;animation:studentPanelIn .18s ease-out}
+    @keyframes studentPanelIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .student-panel-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.035);color:#c9cce0;font:700 10px Inter;cursor:pointer}
+    @media(max-width:760px){.student-workspace-guide{align-items:flex-start}.student-nav-group{padding:9px 8px 3px}}
+    @media(prefers-reduced-motion:reduce){.panel.student-panel-active{animation:none}}
+
+  </style>
 </head>
 <body>
 <header><div class="wrap top"><a class="brand" href="index.html">IDEA <span>LAB</span></a><a class="back" href="education.html">← Ta’lim va ilm-fan</a></div></header>
@@ -319,5 +331,48 @@
 <script src="assets/education-message-notifications.js"></script>
 <script src="assets/education-student-lesson-requests.js"></script>
 <script src="assets/idea-shell.js"></script>
+
+<script id="student-workspace-navigation">
+(function(){
+ "use strict";
+ const nav=document.querySelector(".side .nav"),content=document.querySelector(".content#overview");
+ if(!nav||!content)return;
+ const panels=Array.from(content.querySelectorAll(":scope > .panel"));
+ if(!panels.length)return;
+ const overview=panels[0];
+ const getTarget=id=>document.getElementById(id);
+ const parentPanel=el=>el?.closest(".panel")||null;
+ const group=(before,label)=>{const link=nav.querySelector('a[href="#'+before+'"]');if(!link)return;const node=document.createElement("div");node.className="student-nav-group";node.textContent=label;nav.insertBefore(node,link);};
+ group("student-profile","PROFIL VA MAQSAD");group("student-free-trials-panel","TA’LIM JARAYONI");group("student-lesson-requests-panel","ALOQA");
+ const duplicate=Array.from(nav.querySelectorAll('a[href="#student-lesson-requests-panel"]'));
+ if(duplicate.length>1){duplicate[0].innerHTML='<span class="ico">✉</span>So‘rovlar va xabarlar';duplicate.slice(1).forEach(a=>a.remove());}
+ const guide=document.createElement("div");guide.className="student-workspace-guide";guide.innerHTML='<div><b id="student-workspace-title">Kabinet umumiy ko‘rinishi</b><span id="student-workspace-copy">Kerakli bo‘limni tanlang. Har safar faqat bitta ish oynasi ochiladi.</span></div><span class="workspace-step" id="student-workspace-step">BOSHLASH</span>';
+ content.insertBefore(guide,content.firstChild);
+ const back=document.createElement("button");back.type="button";back.className="student-panel-back";back.textContent="← Umumiy ko‘rinishga qaytish";back.addEventListener("click",()=>show("overview",true));guide.after(back);
+ const meta={
+  overview:["O‘quvchi kabineti","Profilingiz, darslaringiz va so‘rovlaringizning qisqa holati.","BOSHLASH"],
+  "student-profile":["Mening profilim","Shaxsiy ma’lumotlar va o‘qish maqsadingizni shu yerda saqlang.","1-BOSQICH"],
+  "student-subjects":["O‘rganmoqchi bo‘lgan fanlar","Sizga mos darslarni topish uchun fanlaringizni tanlang.","2-BOSQICH"],
+  "learning-goal":["O‘qish maqsadim","Nimani o‘rganmoqchi ekaningizni qisqacha yozing.","3-BOSQICH"],
+  "student-lessons-panel":["Ochiq darslar","Mavjud darslarni ko‘ring va o‘zingizga mosini tanlang.","DARS TANLASH"],
+  "student-lesson-requests-panel":["So‘rovlar va xabarlar","Yuborgan so‘rovlaringiz va ustozlar bilan yozishmalarni kuzating.","ALOQA"],
+  "student-free-trials-panel":["Bepul sinov darslari","Ustozlarning ochiq sinov vaqtlarini ko‘ring va band qiling.","SINOV DARSI"]
+ };
+ function show(id,updateHash){
+  const target=getTarget(id),panel=id==="overview"?overview:parentPanel(target);
+  if(!panel||!panels.includes(panel))return;
+  panels.forEach(item=>{item.classList.toggle("student-panel-active",item===panel);item.classList.toggle("student-panel-inactive",item!==panel);});
+  const data=meta[id]||meta[panel.id]||meta.overview;
+  document.getElementById("student-workspace-title").textContent=data[0];document.getElementById("student-workspace-copy").textContent=data[1];document.getElementById("student-workspace-step").textContent=data[2];
+  back.hidden=panel===overview;
+  nav.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.getAttribute("href")==="#"+id||a.getAttribute("href")==="#"+panel.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  if(updateHash&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+  (target&&target!==panel?target:content).scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ nav.addEventListener("click",event=>{const a=event.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(id==="overview"||parentPanel(getTarget(id))){event.preventDefault();show(id,true);}});
+ window.addEventListener("hashchange",()=>show(location.hash.slice(1)||"overview",false));
+ show(location.hash?location.hash.slice(1):"overview",false);
+})();
+</script>
 </body>
 </html>
