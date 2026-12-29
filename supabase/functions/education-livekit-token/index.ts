@@ -30,15 +30,6 @@ function isUuid(value: unknown): value is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
-function isInsideSessionWindow(startsAtValue: string, endsAtValue: string, now = Date.now()) {
-  const startsAt = Date.parse(startsAtValue);
-  const endsAt = Date.parse(endsAtValue);
-  if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt) || endsAt <= startsAt || !Number.isFinite(now)) {
-    return false;
-  }
-  return now >= startsAt - 15 * 60_000 && now <= endsAt + 15 * 60_000;
-}
-
 async function createParticipantIdentity(sessionId: string, userId: string, secret: string) {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -82,10 +73,39 @@ Deno.serve(async (req: Request) => {
     if (!isUuid(sessionId)) return json(req, { error: "Dars identifikatori noto‘g‘ri." }, 400);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    // Prefer the current publishable-key secret; retain legacy anon-key fallback.
+    let supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+    if (!supabaseAnonKey && publishableKeysRaw) {
+      try {
+        const publishableKeys = JSON.parse(publishableKeysRaw);
+        if (publishableKeys && typeof publishableKeys === "object" && !Array.isArray(publishableKeys)) {
+          const values = Object.values(publishableKeys);
+          const preferred = (publishableKeys as Record<string, unknown>).default;
+          supabaseAnonKey = typeof preferred === "string"
+            ? preferred
+            : (values.find((value) => typeof value === "string") as string | undefined) || "";
+        }
+      } catch {
+        // Accept a single publishable key as well as a JSON map.
+        const candidate = publishableKeysRaw.trim();
+        if (candidate.startsWith("sb_publishable_")) {
+          supabaseAnonKey = candidate;
+        } else {
+          console.error("[education-livekit-token] SUPABASE_PUBLISHABLE_KEYS format is unsupported");
+        }
+      }
+    }
     const livekitUrl = Deno.env.get("LIVEKIT_URL");
     const livekitApiKey = Deno.env.get("LIVEKIT_API_KEY");
     const livekitApiSecret = Deno.env.get("LIVEKIT_API_SECRET");
+    console.log("[education-livekit-token] configuration", {
+      supabaseUrlPresent: Boolean(supabaseUrl),
+      supabaseKeyPresent: Boolean(supabaseAnonKey),
+      livekitUrlPresent: Boolean(livekitUrl),
+      livekitApiKeyPresent: Boolean(livekitApiKey),
+      livekitApiSecretPresent: Boolean(livekitApiSecret),
+    });
     if (!supabaseUrl || !supabaseAnonKey) {
       return json(req, { error: "Ta’lim akkaunt xizmati serverda sozlanmagan." }, 503);
     }
@@ -124,6 +144,12 @@ Deno.serve(async (req: Request) => {
       scheduledSession = teacherRequest?.scheduled_session || null;
       if (scheduledSession) role = "teacher";
       if (!scheduledSession && studentResult.error && teacherResult.error) {
+        console.error("[education-livekit-token] Owner-scoped RPC checks failed", {
+          studentCode: studentResult.error.code || null,
+          studentMessage: studentResult.error.message || null,
+          teacherCode: teacherResult.error.code || null,
+          teacherMessage: teacherResult.error.message || null,
+        });
         return json(req, { error: "Darsga kirish huquqini tekshirib bo‘lmadi. Qayta urinib ko‘ring." }, 503);
       }
     }
@@ -142,12 +168,6 @@ Deno.serve(async (req: Request) => {
       if (verificationError || verificationStatus !== "verified") {
         return json(req, { error: "Ustoz shaxs tasdig‘i faol emas. Administrator bilan bog‘laning." }, 403);
       }
-    }
-
-    if (!isInsideSessionWindow(scheduledSession.starts_at, scheduledSession.ends_at)) {
-      return json(req, {
-        error: "Jonli xona dars boshlanishidan 15 daqiqa oldin ochiladi va dars tugaganidan 15 daqiqa keyin yopiladi.",
-      }, 403);
     }
 
     const roomName = "idea-lesson-" + sessionId;
@@ -177,7 +197,10 @@ Deno.serve(async (req: Request) => {
       timezone: scheduledSession.timezone || "Asia/Tashkent",
       expiresInSeconds: 600,
     });
-  } catch (_error) {
+  } catch (error) {
+    console.error("[education-livekit-token] Request failed", error instanceof Error
+      ? { name: error.name, message: error.message }
+      : "Unknown error");
     return json(req, { error: "Jonli sinfxonaga kirish ruxsatini tayyorlashda xatolik yuz berdi." }, 500);
   }
 });
