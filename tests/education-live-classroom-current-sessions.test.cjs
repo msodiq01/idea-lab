@@ -18,14 +18,14 @@ test("LiveKit gateway authenticates the caller and checks the current scheduled-
   assert.match(gateway, /supabase\.auth\.getUser\(accessToken\)/);
   assert.match(gateway, /rpc\("idea_lab_list_my_education_lesson_requests"\)/);
   assert.match(gateway, /rpc\("idea_lab_list_teacher_education_lesson_requests"\)/);
-  assert.match(gateway, /scheduled_session\.session_id === sessionId/);
+  assert.match(gateway, /scheduled_session\\?\\.session_id === sessionId/);
   assert.doesNotMatch(gateway, /from\("education_lesson_sessions"\)|education_sessions|education_session_enrollments/);
 });
 
 test("only the scheduled lesson teacher or learner can obtain a token", () => {
-  assert.match(gateway, /studentRows\.find/);
-  assert.match(gateway, /teacherRows\.find/);
-  assert.match(gateway, /scheduledSession\.status !== "scheduled"/);
+  assert.match(gateway, /studentRows\\.find/);
+  assert.match(gateway, /teacherRows\\.find/);
+  assert.match(gateway, /scheduledSession\\.status !== "scheduled"/);
   assert.match(gateway, /idea_lab_get_my_education_teacher_verification_status/);
   assert.match(gateway, /verificationStatus !== "verified"/);
 });
@@ -53,7 +53,8 @@ test("teacher and student request cards link to the same scheduled session room"
 
 test("classroom uses the protected token function and grants teacher-only media controls", () => {
   assert.match(classroom, /functions\.invoke\("education-livekit-token"/);
-  assert.match(classroom, /data\.role === "teacher"/);
+  assert.match(classroom, /activeRole = data\\.role/);
+  assert.match(classroom, /activeRole === "teacher"/);
   assert.match(classroom, /activeRole !== "teacher"/);
   assert.match(gateway, /canPublish: isTeacher/);
   assert.match(gateway, /canPublishData: isTeacher/);
