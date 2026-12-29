@@ -104,57 +104,65 @@ Deno.serve(async (req: Request) => {
     if (authError || !authData.user) return json(req, { error: "Akkaunt sessiyasi yaroqsiz. Qayta kiring." }, 401);
     const userId = authData.user.id;
 
-    const { data: lesson, error: lessonError } = await supabase
-      .schema("idea_app")
-      .from("education_lesson_sessions")
-      .select("id,teacher_user_id,learner_user_id,status,starts_at,ends_at,timezone")
-      .eq("id", sessionId)
-      .maybeSingle();
-    if (lessonError || !lesson) {
-      return json(req, { error: "Dars topilmadi yoki unga kirish huquqingiz yo‘q." }, 404);
+    // Private session tables intentionally deny direct Data API reads.
+    // Reuse the existing owner-scoped SECURITY DEFINER RPCs; each returns only
+    // the authenticated user's own lesson requests and scheduled-session data.
+    const studentResult = await supabase.rpc("idea_lab_list_my_education_lesson_requests");
+    const studentRows = Array.isArray(studentResult.data) ? studentResult.data : [];
+    const studentRequest = studentRows.find((row: any) =>
+      row?.scheduled_session?.session_id === sessionId
+    );
+    let scheduledSession = studentRequest?.scheduled_session || null;
+    let role: "teacher" | "student" | null = scheduledSession ? "student" : null;
+
+    if (!scheduledSession) {
+      const teacherResult = await supabase.rpc("idea_lab_list_teacher_education_lesson_requests");
+      const teacherRows = Array.isArray(teacherResult.data) ? teacherResult.data : [];
+      const teacherRequest = teacherRows.find((row: any) =>
+        row?.scheduled_session?.session_id === sessionId
+      );
+      scheduledSession = teacherRequest?.scheduled_session || null;
+      if (scheduledSession) role = "teacher";
+      if (!scheduledSession && studentResult.error && teacherResult.error) {
+        return json(req, { error: "Darsga kirish huquqini tekshirib bo‘lmadi. Qayta urinib ko‘ring." }, 503);
+      }
     }
-    if (lesson.status !== "scheduled") {
+
+    if (!scheduledSession || !role) {
+      return json(req, { error: "Dars topilmadi yoki siz ushbu dars ishtirokchisi emassiz." }, 404);
+    }
+    if (scheduledSession.status !== "scheduled") {
       return json(req, { error: "Bu dars bekor qilingan yoki jonli sinfxona uchun yopiq." }, 403);
     }
 
-    const isTeacher = lesson.teacher_user_id === userId;
-    const isLearner = lesson.learner_user_id === userId;
-    if (!isTeacher && !isLearner) {
-      return json(req, { error: "Siz ushbu dars ishtirokchisi emassiz." }, 403);
-    }
-    if (isTeacher) {
-      const { data: profile, error: profileError } = await supabase
-        .schema("idea_app")
-        .from("education_profiles")
-        .select("teacher_verification_status")
-        .eq("user_id", userId)
-        .eq("role", "teacher")
-        .maybeSingle();
-      if (profileError || profile?.teacher_verification_status !== "verified") {
+    if (role === "teacher") {
+      const { data: verificationStatus, error: verificationError } = await supabase.rpc(
+        "idea_lab_get_my_education_teacher_verification_status"
+      );
+      if (verificationError || verificationStatus !== "verified") {
         return json(req, { error: "Ustoz shaxs tasdig‘i faol emas. Administrator bilan bog‘laning." }, 403);
       }
     }
 
-    if (!isInsideSessionWindow(lesson.starts_at, lesson.ends_at)) {
+    if (!isInsideSessionWindow(scheduledSession.starts_at, scheduledSession.ends_at)) {
       return json(req, {
         error: "Jonli xona dars boshlanishidan 15 daqiqa oldin ochiladi va dars tugaganidan 15 daqiqa keyin yopiladi.",
       }, 403);
     }
 
-    const role = isTeacher ? "teacher" : "student";
-    const roomName = "idea-lesson-" + lesson.id;
+    const roomName = "idea-lesson-" + sessionId;
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
-      identity: await createParticipantIdentity(lesson.id, userId, livekitApiSecret),
-      name: isTeacher ? "Ustoz" : "O‘quvchi",
+      identity: await createParticipantIdentity(sessionId, userId, livekitApiSecret),
+      name: role === "teacher" ? "Ustoz" : "O‘quvchi",
       ttl: "10m",
     });
     token.addGrant({
       roomJoin: true,
       room: roomName,
       canSubscribe: true,
-      canPublish: isTeacher,
-      canPublishData: isTeacher,
-      canPublishSources: isTeacher
+      canPublish: role === "teacher",
+      canPublishData: role === "teacher",
+      canPublishSources: role === "teacher"
         ? ["camera", "microphone", "screen_share", "screen_share_audio"] as unknown as Parameters<AccessToken["addGrant"]>[0]["canPublishSources"]
         : undefined,
     });
@@ -164,9 +172,9 @@ Deno.serve(async (req: Request) => {
       url: livekitUrl,
       token: participantToken,
       role,
-      startsAt: lesson.starts_at,
-      endsAt: lesson.ends_at,
-      timezone: lesson.timezone || "Asia/Tashkent",
+      startsAt: scheduledSession.starts_at,
+      endsAt: scheduledSession.ends_at,
+      timezone: scheduledSession.timezone || "Asia/Tashkent",
       expiresInSeconds: 600,
     });
   } catch (_error) {
