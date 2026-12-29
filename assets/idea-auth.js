@@ -58,6 +58,7 @@
       configuredUrl = config.url;
       configuredAnonKey = config.anonKey;
       status = Object.freeze({ mode: "supabase", configured: true, authenticated: false, reason: null });
+      try { global.dispatchEvent(new CustomEvent("ideaLab:auth-configured", { detail: status })); } catch (_) {}
       return { ok: true, status };
     } catch (_) {
       client = null;
