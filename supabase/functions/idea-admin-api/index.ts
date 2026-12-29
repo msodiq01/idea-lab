@@ -247,9 +247,31 @@ Deno.serve(async (req) => {
         .select("user_id,display_name,teacher_verification_status,updated_at").maybeSingle();
       if(updateErr) throw updateErr;
       if(!updated) return out({error:"Holat boshqa jarayonda o‘zgargan. Ro‘yxatni yangilang."},409);
-      const {error:publicErr}=await db.schema("idea_app").from("education_teacher_public_profiles")
-        .update({teacher_verified:decision==="approve",updated_at:new Date().toISOString()})
+      // Identity approval also completes public-profile approval when the
+      // teacher has already submitted explicit public consent and has a
+      // published lesson. Never create or publish a profile without consent.
+      const reviewedAt=new Date().toISOString();
+      let publicQuery=db.schema("idea_app").from("education_teacher_public_profiles")
+        .update({
+          teacher_verified:decision==="approve",
+          ...(decision==="approve"?{
+            publication_state:"published",
+            moderator_approved_at:reviewedAt,
+            published_at:reviewedAt,
+            moderation_note:""
+          }:{
+            publication_state:"private",
+            moderator_approved_at:null,
+            published_at:null
+          }),
+          updated_at:reviewedAt
+        })
         .eq("user_id",userId);
+      if(decision==="approve"){
+        publicQuery=publicQuery.in("publication_state",["submitted","approved"])
+          .not("teacher_consent_at","is",null);
+      }
+      const {error:publicErr}=await publicQuery;
       if(publicErr) throw publicErr;
       const action=decision==="approve"?"education_teacher_identity_verified":decision==="reject"?"education_teacher_identity_rejected":"education_teacher_identity_revoked";
       const {error:auditErr}=await db.from("audit_logs").insert({
