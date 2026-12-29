@@ -282,6 +282,6 @@
     joinButton.disabled = true;
     setStatus("Dars identifikatori yo‘q. Ustoz yoki o‘quvchi kabinetidagi tasdiqlangan darsdan kiring.", true);
   } else {
-    setStatus("Dars ma’lumotlari tekshirilmoqda. Jonli xona faqat belgilangan vaqt oynasida ochiladi.");
+    setStatus("Dars ma’lumotlari tekshirilmoqda. Jonli xona istalgan vaqtda ochiq.");
   }
 })();
