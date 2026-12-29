@@ -16,17 +16,18 @@ const config = fs.readFileSync(path.join(root, "supabase/config.toml"), "utf8");
 test("LiveKit gateway authenticates the caller and checks the current scheduled-session table", () => {
   assert.match(config, /\[functions\.education-livekit-token\][\s\S]*?verify_jwt = true/);
   assert.match(gateway, /supabase\.auth\.getUser\(accessToken\)/);
-  assert.match(gateway, /from\("education_lesson_sessions"\)/);
-  assert.match(gateway, /teacher_user_id,learner_user_id,status,starts_at,ends_at,timezone/);
-  assert.doesNotMatch(gateway, /education_sessions|education_session_enrollments/);
+  assert.match(gateway, /rpc\("idea_lab_list_my_education_lesson_requests"\)/);
+  assert.match(gateway, /rpc\("idea_lab_list_teacher_education_lesson_requests"\)/);
+  assert.match(gateway, /scheduled_session\.session_id === sessionId/);
+  assert.doesNotMatch(gateway, /from\("education_lesson_sessions"\)|education_sessions|education_session_enrollments/);
 });
 
 test("only the scheduled lesson teacher or learner can obtain a token", () => {
-  assert.match(gateway, /lesson\.teacher_user_id === userId/);
-  assert.match(gateway, /lesson\.learner_user_id === userId/);
-  assert.match(gateway, /if \(!isTeacher && !isLearner\)/);
-  assert.match(gateway, /teacher_verification_status/);
-  assert.match(gateway, /lesson\.status !== "scheduled"/);
+  assert.match(gateway, /studentRows\.find/);
+  assert.match(gateway, /teacherRows\.find/);
+  assert.match(gateway, /scheduledSession\.status !== "scheduled"/);
+  assert.match(gateway, /idea_lab_get_my_education_teacher_verification_status/);
+  assert.match(gateway, /verificationStatus !== "verified"/);
 });
 
 test("room access is limited to the scheduled time window and tokens are short lived", () => {
