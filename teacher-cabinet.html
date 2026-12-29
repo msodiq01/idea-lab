@@ -141,7 +141,7 @@
         <a href="#teacher-moderation-panel" id="teacherModerationNav" hidden><span class="ico">✓</span>Darslar tekshiruvi</a>
         <a href="#teacher-lesson-requests-panel" data-education-messages-nav><span class="ico">✉</span>Xabarlar</a>
         <button type="button" disabled><span class="ico">♧</span>Bildirishnomalar · keyingi bosqich</button>
-        <button type="button" disabled><span class="ico">↗</span>Ommaviy profil · keyingi bosqich</button>
+        <a href="#teacher-publication-panel" id="teacherPublicProfileNav"><span class="ico">↗</span>Ommaviy profil</a>
       </nav>
     </aside>
     <section class="content" id="overview" aria-label="Kabinet umumiy ko‘rinishi">
@@ -181,6 +181,8 @@
             <div><h4>Maxfiy ma’lumotlar</h4><dl id="teacher-private-preview" class="profile-preview-list"></dl></div>
           </div>
           <div class="privacy-note"><b>Maxfiylik kafolati</b><p>Malaka matni, hujjatlar va shaxsiy ma’lumotlar avtomatik ravishda ommaga chiqarilmaydi. Ommaviy profil uchun alohida rozilik, shaxsni ishonchli tasdiqlash va dars talablariga moslik tekshiruvi talab qilinadi.</p></div>
+        </section>
+<article class="content-card" id="teacher-publication-panel" aria-labelledby="teacher-publication-title">
           <section class="privacy-note" id="teacher-publication-controls" aria-labelledby="teacher-publication-title">
             <b id="teacher-publication-title">Ommaviy profilni tekshiruvga yuborish</b>
             <p>Faqat ism, tanishtiruv, tanlangan fanlar, tillar, tajriba va dars formati ommaviy profil nomzodiga kiradi. Malaka matni va hujjatlar ommaga chiqarilmaydi.</p>
@@ -195,7 +197,8 @@
             </div>
             <p class="subject-hint" id="teacher-public-status" role="status" aria-live="polite">Ommaviy profil holati serverdan olinmoqda…</p>
           </section>
-        </section>
+      </article>
+
       </article>
 
       <article class="content-card" id="subjects-panel" aria-labelledby="subjects-title">
