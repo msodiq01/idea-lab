@@ -114,6 +114,21 @@
     @media(max-width:760px){.layout{grid-template-columns:1fr}.side{padding:11px}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav a,.nav button{flex:none;min-width:max-content}.side-label{padding-bottom:7px}.welcome{padding:22px}.mark{width:58px;height:58px;border-radius:17px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:420px){.wrap{width:calc(100% - 24px)}.top{height:62px}.back{font-size:10px}.welcome{align-items:flex-start}.mark{display:none}.content-card{padding:15px}.next{align-items:flex-start;flex-direction:column}.next button{width:100%}.grid{grid-template-columns:1fr 1fr}.tile{padding:11px;min-height:106px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  
+    /* IDEA LAB Education: one-task-at-a-time teacher workspace */
+    .workspace-guide{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;margin-bottom:14px;border:1px solid rgba(150,103,255,.2);border-radius:13px;background:linear-gradient(110deg,rgba(112,72,207,.12),rgba(101,216,232,.035))}
+    .workspace-guide b{display:block;font-size:12px}.workspace-guide span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .workspace-guide .workspace-step{flex:none;padding:6px 9px;border-radius:20px;background:rgba(150,103,255,.13);color:#d9c9ff;font-size:9px;font-weight:800}
+    .nav-group-label{padding:13px 10px 5px;color:#7f89a5;font-size:9px;font-weight:850;letter-spacing:1.1px}
+    .nav a[aria-current="page"]{box-shadow:inset 3px 0 0 var(--purple)}
+    .content-card.panel-inactive{display:none!important}
+    .content-card.panel-active{display:block;animation:panelIn .18s ease-out}
+    @keyframes panelIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .panel-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.035);color:#c9cce0;font:700 10px Inter;cursor:pointer}
+    .panel-back:hover{border-color:rgba(150,103,255,.4);color:#fff}
+    @media(max-width:760px){.workspace-guide{align-items:flex-start}.nav-group-label{padding:9px 8px 3px}.nav{align-items:stretch}.nav a{min-height:40px}}
+    @media(prefers-reduced-motion:reduce){.content-card.panel-active{animation:none}}
+
   </style>
 </head>
 <body>
