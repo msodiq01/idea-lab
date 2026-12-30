@@ -400,6 +400,10 @@
 
       activeRole = data.role;
       currentLessonTitle = String(data.lessonTitle || "");
+      if (activeRole === "student") {
+        const attendance = await client.rpc("idea_lab_mark_my_education_session_attendance", { p_session_id: sessionId });
+        if (attendance?.error) setStatus("Jonli xonaga ulanishga ruxsat berildi, ammo davomat qaydi saqlanmadi. Qayta yuklab tekshiring.");
+      }
       mountLessonChat(client, data);
       roleLabel.textContent = activeRole === "teacher" ? "Ustoz rejimi" : "O‘quvchi rejimi · ruxsat berilganda mikrofon/kamera";
       byId("roomSchedule").textContent = data.startsAt
