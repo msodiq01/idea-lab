@@ -261,7 +261,7 @@
     };
     const topic = field("Dars mavzusi", "input", "Masalan: Kvadrat tenglamalar", 200);
     const lecture = field("Ma’ruza materiali", "textarea", "Mavzuning asosiy tushunchalari, qoidalari va izohi…", 12000);
-    const practical = field("Amaliy topshiriqlar", "textarea", "Darsda bajariladigan amaliy mashqlar…", 8000);
+    const practical = field("Dars rejasi va amaliy topshiriqlar", "textarea", "1. Kirish va asosiy tushunchalar\n2. Mavzuni bosqichma-bosqich tushuntirish\n3. Misollar va mashqlar\n4. Mustahkamlash…", 8000);
     const typeWrap = make("label", "");
     typeWrap.style.cssText = "display:grid;gap:5px;color:#d9dced;font-size:11px;font-weight:700";
     typeWrap.append(make("span", "", "Majburiy imtihon turi"));
@@ -279,7 +279,7 @@
     pass.type = "number"; pass.min = "40"; pass.max = "100"; pass.step = "1"; pass.value = "60"; pass.required = true;
     pass.style.cssText = type.style.cssText;
     passWrap.append(pass);
-    const note = make("p", "subject-hint", "AI shu material asosida 3–5 ta savol tayyorlaydi. Test javoblari avtomatik, yozma va og‘zaki javoblar AI mezoni bilan baholanadi; noaniq javob ustoz ko‘rigiga yuboriladi.");
+    const note = make("p", "subject-hint", "AI mavzu va dars rejasini asosiy manba qiladi. Ma’ruza matni ixtiyoriy; kiritilsa qo‘shimcha manba bo‘ladi. Imtihon 3–5 ta savol bilan tuziladi; noaniq javob ustoz ko‘rigiga yuboriladi.");
     note.setAttribute("aria-live", "polite");
     const save = make("button", "profile-primary", "Dars rejasini saqlash");
     save.type = "submit";
