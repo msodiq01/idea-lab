@@ -204,6 +204,10 @@ test("learner submits a work report and teacher can approve or request revision"
   assert.match(studentProgress, /Hisobotni ustozga yuborish/);
   assert.match(studentProgress, /idea_lab_submit_my_education_individual_learning_plan/);
   assert.match(studentProgress, /Ustoz tuzatish so‘radi/);
+  assert.match(studentProgress, /Hisobot yuborilgan:/);
+  assert.match(studentProgress, /Ustoz ko‘rib chiqqan:/);
+  assert.match(teacherUi, /Oxirgi ko‘rib chiqish:/);
+  assert.match(teacherUi, /plan\.learner_submitted_at/);
   assert.match(teacherUi, /Qo‘shimcha dars hisobotlari/);
   assert.match(teacherUi, /Ishni tasdiqlash/);
   assert.match(teacherUi, /Tuzatish so‘rash/);
