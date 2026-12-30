@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d15">
+  <meta name="description" content="IDEA LAB Education — kurs, daraja, mavzu va guruhlaringizni boshqaring.">
+  <title>Kurs va guruh studiyasi | IDEA LAB Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/education-design-system.css?v=20261231-core-1">
+  <link rel="stylesheet" href="assets/education-course-workspace.css?v=20261231-cohorts-1">
+</head>
+<body data-module="education">
+  <main class="education-workspace">
+    <header class="education-workspace-header">
+      <a class="education-workspace-brand" href="education.html">IDEA <span>LAB</span> EDUCATION</a>
+      <nav class="education-workspace-links" aria-label="Education navigatsiyasi">
+        <a href="education.html">Kashf etish</a>
+        <a href="education-courses.html">Guruhlarni topish</a>
+        <a href="teacher-cabinet.html">Ustoz kabineti</a>
+      </nav>
+    </header>
+
+    <section class="education-workspace-hero">
+      <div>
+        <div class="eyebrow">USTOZ UCHUN · KURS BOSHQARUVI</div>
+        <h1>Kursni yarating. Guruhni shakllantiring.</h1>
+        <p>Avval o‘quv dasturi va darajalarni belgilang. Keyin haftalik jadvalga ega guruh oching, nomzodlarni bepul sinov darsiga taklif qiling va rasmiy guruhni boshlang.</p>
+      </div>
+    </section>
+
+    <p class="education-workspace-status" id="studioStatus" role="status" aria-live="polite">Akkaunt va kurs ma’lumotlari tekshirilmoqda…</p>
+
+    <div class="education-workspace-grid">
+      <div class="education-workspace-main">
+        <section class="education-workspace-card">
+          <div class="education-card-head">
+            <div><h2>1. Yangi kurs va o‘quv dasturi</h2><p>Kurs nomi, erkin yo‘nalish, darajalar va har bir darajadagi mavzular.</p></div>
+            <span class="education-status-pill">O‘quv dasturi</span>
+          </div>
+          <form id="courseForm">
+            <div class="education-form-grid">
+              <div class="education-field"><label for="courseTitle">Kurs nomi</label><input id="courseTitle" required minlength="3" maxlength="140" placeholder="Masalan: 6-sinf tarix"></div>
+              <div class="education-field"><label for="courseSubject">Fan yoki yo‘nalish</label><input id="courseSubject" required minlength="2" maxlength="100" placeholder="Masalan: Jahon tarixi"></div>
+              <div class="education-field"><label for="courseGrade">Sinf yoki daraja</label><input id="courseGrade" maxlength="80" placeholder="Masalan: 6-sinf"></div>
+              <div class="education-field wide"><label for="courseDescription">Kurs haqida</label><textarea id="courseDescription" maxlength="3000" placeholder="Kurs maqsadi, kimlar uchun va qanday natijaga olib kelishi..."></textarea></div>
+            </div>
+            <div class="education-card-head" style="margin-top:20px">
+              <div><h3>Darajalar va mavzular</h3><p>Har bir darajada mavzular ketma-ketligi va o‘tish bali belgilanadi.</p></div>
+              <button class="education-small-button" id="addLevel" type="button">+ Daraja qo‘shish</button>
+            </div>
+            <div id="courseLevels"></div>
+            <div class="education-form-actions">
+              <button class="education-action primary" id="createCourseButton" type="submit">Kursni saqlash</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="education-workspace-card">
+          <div class="education-card-head">
+            <div><h2>2. Guruh ochish va haftalik jadval</h2><p>Har bir guruh uchun haftasiga kamida 2 ta ma’ruza va 2 ta amaliy mashg‘ulot belgilanadi.</p></div>
+            <span class="education-status-pill">2 + 2 standart</span>
+          </div>
+          <form id="groupForm">
+            <div class="education-form-grid">
+              <div class="education-field"><label for="groupCourse">Kurs</label><select id="groupCourse" required><option value="">Avval e’lon qilingan kursni tanlang</option></select></div>
+              <div class="education-field"><label for="groupLevel">Daraja</label><select id="groupLevel" required disabled><option value="">Kursni tanlang</option></select></div>
+              <div class="education-field"><label for="groupTitle">Guruh nomi</label><input id="groupTitle" required minlength="2" maxlength="120" placeholder="Masalan: 6-sinf tarix · 1-guruh"></div>
+              <div class="education-field"><label for="groupCapacity">Guruh sig‘imi</label><input id="groupCapacity" type="number" min="2" max="100" value="20" required></div>
+              <div class="education-field"><label for="groupTimezone">Vaqt mintaqasi</label><input id="groupTimezone" value="Asia/Tashkent" required maxlength="80"></div>
+            </div>
+            <div class="education-card-head" style="margin-top:18px">
+              <div><h3>Haftalik mashg‘ulotlar</h3><p>Kun va boshlanish vaqtini ustoz belgilaydi.</p></div>
+              <button class="education-small-button" id="addScheduleSlot" type="button">+ Mashg‘ulot</button>
+            </div>
+            <div class="education-schedule-list" id="groupSchedule"></div>
+            <div class="education-form-actions"><button class="education-action primary" id="createGroupButton" type="submit">Guruhni ochish</button></div>
+          </form>
+        </section>
+
+        <section class="education-workspace-card">
+          <div class="education-card-head"><div><h2>Mening kurslarim</h2><p>Saqlangan o‘quv dasturlari va nashr holati.</p></div></div>
+          <div class="education-record-list" id="myCourses"><div class="education-empty">Kurslar yuklanmoqda…</div></div>
+        </section>
+      </div>
+
+      <aside class="education-workspace-side">
+        <section class="education-workspace-card">
+          <div class="education-card-head"><div><h2>Guruhlarim</h2><p>Sinov, qabul va faol guruhlar.</p></div></div>
+          <div class="education-record-list" id="myGroups"><div class="education-empty">Guruhlar yuklanmoqda…</div></div>
+        </section>
+        <section class="education-workspace-card">
+          <div class="education-card-head"><div><h2>Qabul so‘rovlari</h2><p>Nomzodlarni sinov guruhiga qabul qiling.</p></div></div>
+          <div id="groupApplications" class="education-applications"><div class="education-empty">So‘rovlar yuklanmoqda…</div></div>
+        </section>
+        <section class="education-workspace-card">
+          <h3>Guruh qanday boshlanadi?</h3>
+          <p style="color:#a7a5b4;font-size:10px;line-height:1.75;margin:9px 0 0">Nomzodlar ariza yuboradi. Ustoz ularni bepul sinov bosqichiga qabul qiladi. Sinovdan keyin mos o‘quvchilarni rasmiy a’zoga aylantiradi. Kamida bitta rasmiy a’zo bo‘lgach, guruhni boshlash mumkin.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
+  <script src="assets/idea-config.js" defer></script>
+  <script src="assets/idea-auth.js" defer></script>
+  <script src="assets/education-course-studio.js?v=20261231-cohorts-1" defer></script>
+</body>
+</html>
