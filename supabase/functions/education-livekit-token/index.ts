@@ -217,6 +217,20 @@ Deno.serve(async (req: Request) => {
         };
         role = cohort.role as "teacher" | "student";
         lessonTitle = [cohort.course_title, cohort.topic_title].filter(Boolean).join(" · ");
+
+        const startsAt = new Date(String(cohort.starts_at || "")).getTime();
+        const endsAt = new Date(String(cohort.ends_at || "")).getTime();
+        const now = Date.now();
+        if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt) ||
+            now < startsAt - 15 * 60 * 1000 || now > endsAt + 30 * 60 * 1000) {
+          return json(req, { error: "Guruh darsi uchun belgilangan ulanish vaqti hali kelmagan yoki tugagan." }, 409);
+        }
+        const questionCount = Number(cohort.question_count || 0);
+        if (!cohort.has_plan || questionCount < 3 || questionCount > 10) {
+          return json(req, {
+            error: "Ustoz dars rejasini va kamida 3 ta imtihon savolini saqlamaguncha jonli dars ochilmaydi.",
+          }, 409);
+        }
       }
     }
 
