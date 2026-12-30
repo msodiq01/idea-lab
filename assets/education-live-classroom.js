@@ -153,7 +153,11 @@
 
       if (activeRole === "teacher" && !participant.isLocal) {
         const controls = make("div", "room-student-controls");
-        const current = studentPermissions.get(participant.identity) || permissionSnapshot(participant);
+        let current = studentPermissions.get(participant.identity);
+        if (!current) {
+          current = permissionSnapshot(participant);
+          studentPermissions.set(participant.identity, current);
+        }
         const mic = make("button", "room-permission-button",
           current.microphone ? "Mikrofon ruxsatini olish" : "Mikrofon berish");
         mic.type = "button";
@@ -416,7 +420,9 @@
       });
       attemptRoom.on(RoomEvent.ParticipantConnected, (participant) => {
         if (room !== attemptRoom) return;
-        if (activeRole === "teacher" && participant?.identity) studentPermissions.set(participant.identity, { microphone: false, camera: false });
+        if (activeRole === "teacher" && participant?.identity) {
+          studentPermissions.set(participant.identity, permissionSnapshot(participant));
+        }
         renderParticipants();
         updatePresenceStatus();
         // A learner may join after the teacher has already started. Replay the
