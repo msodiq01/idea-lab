@@ -13,7 +13,7 @@
 .status{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.status.good{color:var(--green)}.status.bad{color:var(--red)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0}.stat{padding:16px}.stat small{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;font-size:24px;margin-top:8px;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:11px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0e0b19;color:var(--ink);font:inherit;font-size:12px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#211a35;color:var(--ink);font-size:11px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.primary{background:linear-gradient(120deg,#9b75ff,#6946cb);border-color:transparent}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.wallet-list{display:grid;gap:8px;max-height:500px;overflow:auto}.wallet-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}.wallet-row strong{font-size:12px}.wallet-row small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.wallet-row .balance{font-weight:900;font-size:12px;white-space:nowrap}.notice{border:1px solid rgba(255,202,112,.22);background:rgba(255,202,112,.055);border-radius:12px;padding:13px;color:#e5cda2;font-size:10px;line-height:1.7}
+.wallet-list{display:grid;gap:8px;max-height:500px;overflow:auto}.wallet-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}.wallet-row strong{font-size:12px}.wallet-row small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.wallet-row .balance{font-weight:900;font-size:12px;white-space:nowrap}.operation-list{display:grid;gap:9px;max-height:620px;overflow:auto}.operation-row{padding:13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}.operation-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.operation-head strong{font-size:12px}.operation-amount{font-size:13px;font-weight:900;color:var(--green);white-space:nowrap}.operation-meta{font-size:10px;color:var(--muted);line-height:1.7;margin-top:7px;overflow-wrap:anywhere}.operation-id{font-family:ui-monospace,monospace;font-size:10px;color:#c4a9ff;overflow-wrap:anywhere}.notice{border:1px solid rgba(255,202,112,.22);background:rgba(255,202,112,.055);border-radius:12px;padding:13px;color:#e5cda2;font-size:10px;line-height:1.7}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.wallet-row{grid-template-columns:1fr}.wallet-row .balance{white-space:normal}}
 </style>
 </head>
@@ -48,6 +48,7 @@
   <div class="wallet-list" id="walletList" style="margin-top:12px"><div class="muted">Hamyonlar yuklanmoqda…</div></div>
  </section>
 </div>
+<section class="panel"><div class="actions" style="justify-content:space-between"><h2>Operatsiyalar tarixi</h2><span class="muted" id="operationCount">Oxirgi 50 ta</span></div><p class="muted">Zaxiradan ajratilgan barcha test kreditlari vaqt bo‘yicha ko‘rsatiladi. Yozuvlar o‘zgartirilmaydi yoki o‘chirilmaydi.</p><div id="operationList" class="operation-list"><div class="muted">Operatsiyalar yuklanmoqda…</div></div></section>
 <div class="notice"><strong>TEST REJIMI.</strong> 1 IC = 1 000 so‘m faqat loyiha hisob-kitob nisbati sifatida ko‘rsatiladi. Bu zaxira haqiqiy pul emas; karta to‘lovi, naqdlashtirish yoki foydalanuvchilararo o‘tkazma bajarilmaydi. Haqiqiy pul qiymati bilan ishlash alohida huquqiy va vakolatli kattalar nazoratidagi jarayon bo‘lmaguncha yoqilmaydi.</div>
 </main>
 <script src="/api/supabase-sdk.js?v=20261228-sitewide-1"></script>
@@ -75,6 +76,26 @@
   if(!data?.ok)throw new Error(data?.message||data?.code||"Ruxsat rad etildi.");
   return data;
  }
+ function renderOperations(rows){
+  const items=Array.isArray(rows)?rows:[];
+  $("operationCount").textContent=items.length+" ta yozuv";
+  const root=$("operationList");root.replaceChildren();
+  if(!items.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="Hozircha zaxira operatsiyasi mavjud emas.";root.append(empty);return}
+  const labels={bonus:"Bonus",reward:"Mukofot",promotion:"Promo aksiya",education_reward:"Ta’lim mukofoti",support_adjustment:"Support tuzatishi"};
+  for(const op of items){
+   const row=document.createElement("article");row.className="operation-row";
+   const head=document.createElement("div");head.className="operation-head";
+   const title=document.createElement("strong");title.textContent=(labels[op.distributionType]||op.distributionType)+" · "+(op.recipientName||"Foydalanuvchi");
+   const amount=document.createElement("span");amount.className="operation-amount";amount.textContent="+"+fmt(op.amountIc)+" IC";
+   head.append(title,amount);
+   const meta=document.createElement("div");meta.className="operation-meta";
+   const date=op.createdAt?new Date(op.createdAt):null;
+   const dateText=date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("uz-UZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Tashkent"}).format(date):"Sana ko‘rsatilmagan";
+   meta.textContent=op.walletId+" · "+dateText+" · Amal bajaruvchi: "+(op.actorName||"Super Admin")+" · Sabab: "+(op.reason||"—")+" · Foydalanuvchi balansi: "+fmt(op.userBalanceBeforeIc)+" → "+fmt(op.userBalanceAfterIc)+" IC · Zaxira: "+fmt(op.reserveBalanceBeforeIc)+" → "+fmt(op.reserveBalanceAfterIc)+" IC";
+   const id=document.createElement("div");id.className="operation-id";id.textContent="Operatsiya ID: "+op.transactionId;
+   row.append(head,meta,id);root.append(row);
+  }
+ }
  function renderWallets(rows){
   lastWallets=rows||[];
   $("walletCount").textContent=lastWallets.length+" ta hamyon";
@@ -100,6 +121,7 @@
   $("reserveBalance").textContent=fmt(data.reserve.balanceIc)+" IC";
   $("distributed").textContent=fmt(data.reserve.distributedIc)+" IC";
   renderWallets(data.wallets||[]);
+  renderOperations(data.operations||[]);
   setStatus("Super Admin tasdiqlandi. Zaxira faqat test rejimida faol.","good");
  }
  $("searchButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim()).catch(e=>setStatus(e.message,"bad")));
