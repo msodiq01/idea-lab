@@ -33,18 +33,19 @@
     const host = byId("liveLessonChat");
     if (!host) return;
     host.replaceChildren();
-    if (data.requestId && window.IDEALAB_EDUCATION_CHAT?.attach) {
+    if ((data.requestId || data.bookingId) && window.IDEALAB_EDUCATION_CHAT?.attach) {
       const card = make("div", "live-lesson-chat-card");
       window.IDEALAB_EDUCATION_CHAT.attach(card, client, {
         request_id: data.requestId,
-        status: data.requestStatus || "accepted",
+        booking_id: data.bookingId,
+        status: data.bookingId ? (data.bookingStatus || "booked") : (data.requestStatus || "accepted"),
         role: activeRole
       });
       host.append(card);
       return;
     }
     host.append(make("p", "education-chat-status",
-      "Bu dars hozircha yozishma so‘roviga bog‘lanmagan. Xabarlar xavfsizligi uchun boshqa suhbat ochilmadi."));
+      "Bu dars hozircha yozishma so‘rovi yoki sinov bandiga bog‘lanmagan. Xabarlar xavfsizligi uchun boshqa suhbat ochilmadi."));
   }
 
   function make(tag, className, text) {
