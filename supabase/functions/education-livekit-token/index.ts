@@ -150,6 +150,47 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // Group lessons use the capacity-aware session tables. Each learner has
+    // an accepted request/time proposal, but multiple learners resolve to the
+    // same scheduled session ID and therefore the same LiveKit room.
+    if (!scheduledSession) {
+      const learnerGroupResult = await supabase.rpc("idea_lab_list_my_education_lesson_time_proposals");
+      const learnerGroupRows = Array.isArray(learnerGroupResult.data) ? learnerGroupResult.data : [];
+      const learnerGroup = learnerGroupRows.find((row: any) =>
+        row?.session_id === sessionId && row?.status === "selected"
+      );
+      if (learnerGroup) {
+        scheduledSession = {
+          session_id: learnerGroup.session_id,
+          starts_at: learnerGroup.starts_at,
+          ends_at: learnerGroup.ends_at,
+          timezone: learnerGroup.timezone || "Asia/Tashkent",
+          status: "scheduled",
+        };
+        role = "student";
+        conversationRequest = { request_id: learnerGroup.request_id, status: "accepted" };
+      }
+    }
+
+    if (!scheduledSession) {
+      const teacherGroupResult = await supabase.rpc("idea_lab_list_teacher_education_lesson_time_proposals");
+      const teacherGroupRows = Array.isArray(teacherGroupResult.data) ? teacherGroupResult.data : [];
+      const teacherGroup = teacherGroupRows.find((row: any) =>
+        row?.session_id === sessionId && row?.status === "selected"
+      );
+      if (teacherGroup) {
+        scheduledSession = {
+          session_id: teacherGroup.session_id,
+          starts_at: teacherGroup.starts_at,
+          ends_at: teacherGroup.ends_at,
+          timezone: teacherGroup.timezone || "Asia/Tashkent",
+          status: "scheduled",
+        };
+        role = "teacher";
+        conversationRequest = { request_id: teacherGroup.request_id, status: "accepted" };
+      }
+    }
+
     // Free-trial classroom links carry booking_id, not a scheduled-session ID.
     // Resolve the same booking from each participant's own scoped RPC so both
     // roles receive the exact same LiveKit room while retaining owner checks.
