@@ -6,7 +6,7 @@
   const groupId=params.get("id")||"";
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const weekdayNames=["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
-  let client=null,activeUserId=null,currentGroup=null,pollTimer=null,busy=false;
+  let client=null,activeUserId=null,currentGroup=null,pollTimer=null,busy=false,groupTopics=[],groupSessions=[];
   const make=(tag,className,value)=>{
     const el=document.createElement(tag);
     if(className)el.className=className;
@@ -65,6 +65,135 @@
     if(atBottom)root.scrollTop=root.scrollHeight;
   }
 
+  function todayInTimezone(timezone){
+    return new Intl.DateTimeFormat("en-CA",{timeZone:timezone||"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  }
+
+  function localTimeToIso(dateText,timeText,timezone){
+    const [year,month,day]=dateText.split("-").map(Number);
+    const [hour,minute]=timeText.split(":").map(Number);
+    const target=Date.UTC(year,month-1,day,hour,minute,0);
+    let guess=target;
+    for(let i=0;i<3;i++){
+      const parts=new Intl.DateTimeFormat("en-US",{
+        timeZone:timezone||"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit",
+        hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+      }).formatToParts(new Date(guess));
+      const values=Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+      const represented=Date.UTC(Number(values.year),Number(values.month)-1,Number(values.day),
+        Number(values.hour),Number(values.minute),Number(values.second));
+      guess-=represented-target;
+    }
+    return new Date(guess).toISOString();
+  }
+
+  function populateSessionSlots(){
+    const type=$("groupSessionType");
+    const slot=$("groupSessionSlot");
+    if(!type||!slot||!currentGroup)return;
+    slot.replaceChildren();
+    const placeholder=make("option","","Mashg‘ulot vaqtini tanlang");
+    placeholder.value="";slot.append(placeholder);
+    const options=(currentGroup.schedule_rules||[]).filter(rule=>rule.session_type===type.value);
+    options.forEach((rule,index)=>{
+      const option=make("option","",weekdayNames[Number(rule.weekday)]+" · "+rule.starts_at+" · "+rule.duration_minutes+" daqiqa");
+      option.value=String(index);
+      slot.append(option);
+    });
+    slot.disabled=options.length===0;
+  }
+
+  function renderCourseSessions(){
+    const root=$("groupSessionList");root.replaceChildren();
+    if(!groupSessions.length){
+      root.append(make("div","education-empty","Hali taqvimga dars qo‘shilmagan. Ustoz haftalik jadvaldagi vaqtni tanlab, mavzuga bog‘langan dars yaratishi mumkin."));
+      return;
+    }
+    groupSessions.forEach(session=>{
+      const card=make("article","education-session-record");
+      const type=session.session_type==="lecture"?"Ma’ruza":"Amaliy";
+      const date=new Date(session.starts_at);
+      let when="";
+      try{when=new Intl.DateTimeFormat("uz-UZ",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",timeZone:session.timezone||"Asia/Tashkent"}).format(date);}
+      catch(_){when=date.toLocaleString("uz-UZ");}
+      card.append(make("h3","",session.topic_title||"Dars mavzusi"));
+      card.append(make("p","",type+" · "+when));
+      card.append(make("p","",session.participant_count+" nafar qatnashuvchi ro‘yxatda"));
+      const actions=make("div","education-session-actions");
+      const plan=make("a","","Dars rejasi va imtihon sozlamalari");
+      plan.href="education-group-session.html?sessionId="+encodeURIComponent(session.session_id);
+      if(currentGroup?.teacher_owner)actions.append(plan);
+      const startAt=date.getTime();
+      const endAt=new Date(session.ends_at).getTime();
+      const now=Date.now();
+      const joinable=now>=startAt-15*60*1000&&now<=endAt+30*60*1000;
+      const join=make("a",joinable?"primary":"","Jonli sinfxonaga kirish →");
+      join.href="education-classroom.html?sessionId="+encodeURIComponent(session.session_id);
+      if(!joinable){
+        join.removeAttribute("href");
+        join.setAttribute("aria-disabled","true");
+        join.textContent=now<startAt-15*60*1000?"Dars vaqti yaqinlashganda ochiladi":"Dars oynasi yopilgan";
+      }
+      actions.append(join);
+      card.append(actions);root.append(card);
+    });
+  }
+
+  async function loadGroupLearning(){
+    const [topicsResult,sessionsResult]=await Promise.all([
+      client.rpc("idea_lab_list_education_course_group_topics",{p_group_id:groupId}),
+      client.rpc("idea_lab_list_my_education_course_group_sessions",{p_group_id:groupId})
+    ]);
+    if(topicsResult.error)throw topicsResult.error;
+    if(sessionsResult.error)throw sessionsResult.error;
+    groupTopics=Array.isArray(topicsResult.data)?topicsResult.data:[];
+    groupSessions=Array.isArray(sessionsResult.data)?sessionsResult.data:[];
+    const topicSelect=$("groupSessionTopic");
+    topicSelect.replaceChildren();
+    const placeholder=make("option","","Mavzuni tanlang");placeholder.value="";topicSelect.append(placeholder);
+    groupTopics.forEach(topic=>{
+      const option=make("option","",topic.topic_number+". "+topic.title);
+      option.value=topic.topic_id;topicSelect.append(option);
+    });
+    const form=$("groupSessionCreateForm");
+    const canManage=currentGroup?.teacher_owner&&["trial","active"].includes(currentGroup.status);
+    form.hidden=!canManage;
+    $("groupSessionDate").min=todayInTimezone(currentGroup?.timezone||"Asia/Tashkent");
+    const maxDate=new Date(Date.now()+90*24*60*60*1000);
+    $("groupSessionDate").max=todayInTimezone(currentGroup?.timezone||"Asia/Tashkent");
+    $("groupSessionDate").max=new Intl.DateTimeFormat("en-CA",{timeZone:currentGroup?.timezone||"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).format(maxDate);
+    $("groupSessionTimezone").textContent="Vaqt mintaqasi: "+(currentGroup?.timezone||"Asia/Tashkent")+". Sana va vaqt guruh kalendariga muvofiq.";
+    populateSessionSlots();
+    $("groupSessionType").addEventListener("change",populateSessionSlots,{once:true});
+    renderCourseSessions();
+  }
+
+  async function createCourseGroupSession(event){
+    event.preventDefault();
+    const button=$("createGroupSessionButton");
+    if(button.disabled)return;
+    const topicId=$("groupSessionTopic").value;
+    const dateText=$("groupSessionDate").value;
+    const type=$("groupSessionType").value;
+    const slotIndex=Number($("groupSessionSlot").value);
+    const rules=(currentGroup?.schedule_rules||[]).filter(rule=>rule.session_type===type);
+    const rule=rules[slotIndex];
+    if(!topicId||!dateText||!rule){setStatus("Dars mavzusi, sana va jadvaldagi vaqtni tanlang.",true);return;}
+    button.disabled=true;button.textContent="Dars taqvimga qo‘shilmoqda…";
+    try{
+      const startsAt=localTimeToIso(dateText,rule.starts_at,currentGroup?.timezone||"Asia/Tashkent");
+      const result=await client.rpc("idea_lab_create_education_course_group_session",{
+        p_group_id:groupId,p_topic_id:topicId,p_session_type:type,p_starts_at:startsAt
+      });
+      if(result.error)throw result.error;
+      setStatus("Dars taqvimga qo‘shildi. Endi uning reja va imtihon savollarini sozlang.");
+      $("groupSessionCreateForm").reset();
+      populateSessionSlots();
+      await loadGroupLearning();
+    }catch(error){setStatus(error.message||"Darsni taqvimga qo‘shib bo‘lmadi.",true);}
+    finally{button.disabled=false;button.textContent="Darsni taqvimga qo‘shish";}
+  }
+
   async function loadMessages(silent=false){
     const result=await client.rpc("idea_lab_list_education_course_group_messages",{p_group_id:groupId,p_limit:80});
     if(result.error){
@@ -112,9 +241,12 @@
       return;
     }
     renderGroup(group);
+    await loadGroupLearning();
     await loadMessages();
-    setStatus("Guruh xonasi ochildi. Xabarlar faqat shu guruh a’zolariga ko‘rinadi.");
+    setStatus("Guruh xonasi ochildi. Guruh darslari, taqvim va xabarlar faqat a’zolarga ko‘rinadi.");
     $("groupMessageForm").addEventListener("submit",sendMessage);
+    $("groupSessionCreateForm").addEventListener("submit",createCourseGroupSession);
+    $("groupSessionType").addEventListener("change",populateSessionSlots);
     $("groupMessageText").addEventListener("keydown",(event)=>{
       if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();$("groupMessageForm").requestSubmit();}
     });
