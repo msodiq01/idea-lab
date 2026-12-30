@@ -94,6 +94,31 @@
     }
   }
 
+  function renderSpeakingState(participant) {
+    const participantKey = participant?.isLocal ? "local" : participant?.sid;
+    if (!participantKey || !videos) return;
+    const speaking = Boolean(participant.isSpeaking);
+    const selector = '[data-room-tile="' + participantKey + '-"], [data-room-placeholder-for="' + participantKey + '"]';
+    const tile = Array.from(videos.querySelectorAll("[data-room-tile], [data-room-placeholder-for]"))
+      .find((node) => node.dataset.roomTile?.startsWith(participantKey + "-") ||
+        node.dataset.roomPlaceholderFor === participantKey);
+    if (!tile) return;
+    tile.classList.toggle("room-speaking", speaking);
+    let indicator = tile.querySelector(".room-speaking-indicator");
+    if (speaking && !indicator) {
+      indicator = make("span", "room-speaking-indicator", "Gapiryapti");
+      tile.append(indicator);
+    } else if (!speaking) {
+      indicator?.remove();
+    }
+  }
+
+  function renderAllSpeakingStates() {
+    if (!room) return;
+    const rows = [room.localParticipant, ...room.remoteParticipants.values()];
+    rows.forEach(renderSpeakingState);
+  }
+
   function permissionSnapshot(participant) {
     const permissions = participant?.permissions || {};
     const sources = Array.isArray(permissions.canPublishSources) ? permissions.canPublishSources : [];
@@ -109,6 +134,7 @@
   function renderParticipants() {
     if (!room) return;
     const rows = [room.localParticipant, ...room.remoteParticipants.values()];
+    rows.sort((a, b) => Number(Boolean(b.isSpeaking)) - Number(Boolean(a.isSpeaking)));
     if (byId("roomParticipantCount")) {
       byId("roomParticipantCount").textContent = rows.length + " ishtirokchi";
     }
@@ -116,7 +142,8 @@
       const item = make("div", "room-participant");
       const heading = make("div", "room-participant-heading");
       const name = make("strong", "", participantName(participant));
-      const live = make("span", "room-live-dot", participant.isLocal ? "Siz" : "Ulangan");
+      const live = make("span", "room-live-dot", participant.isSpeaking ? "Gapiryapti" : (participant.isLocal ? "Siz" : "Ulangan"));
+      live.classList.toggle("room-speaking-text", Boolean(participant.isSpeaking));
       heading.append(name, live);
       item.append(heading);
       const state = make("div", "room-device-state",
@@ -141,6 +168,7 @@
       return item;
     }));
     renderVideoPlaceholders(rows);
+    renderAllSpeakingStates();
   }
 
   async function updateStudentPermission(participant, kind, enabled) {
@@ -425,6 +453,14 @@
       attemptRoom.on(RoomEvent.TrackUnpublished, () => { if (room === attemptRoom) renderParticipants(); });
       attemptRoom.on(RoomEvent.TrackMuted, () => { if (room === attemptRoom) renderParticipants(); });
       attemptRoom.on(RoomEvent.TrackUnmuted, () => { if (room === attemptRoom) renderParticipants(); });
+      if (RoomEvent.ActiveSpeakersChanged) {
+        attemptRoom.on(RoomEvent.ActiveSpeakersChanged, () => {
+          if (room === attemptRoom && attempt === generation) {
+            renderParticipants();
+            renderAllSpeakingStates();
+          }
+        });
+      }
       if (RoomEvent.ParticipantPermissionsChanged) {
         attemptRoom.on(RoomEvent.ParticipantPermissionsChanged, () => {
           if (room === attemptRoom) { applyLocalPermissions(); renderParticipants(); }
@@ -451,6 +487,7 @@
       attemptRoom.on(RoomEvent.Reconnected, () => {
         if (room === attemptRoom && attempt === generation) {
           renderParticipants();
+          renderAllSpeakingStates();
           setStatus("Aloqa tiklandi. Dars davom etmoqda.");
         }
       });
