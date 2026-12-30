@@ -48,7 +48,15 @@
   <div class="wallet-list" id="walletList" style="margin-top:12px"><div class="muted">Hamyonlar yuklanmoqda…</div></div>
  </section>
 </div>
-<section class="panel"><div class="actions" style="justify-content:space-between"><h2>Operatsiyalar tarixi</h2><span class="muted" id="operationCount">Oxirgi 50 ta</span></div><p class="muted">Zaxiradan ajratilgan barcha test kreditlari vaqt bo‘yicha ko‘rsatiladi. Yozuvlar o‘zgartirilmaydi yoki o‘chirilmaydi.</p><div id="operationList" class="operation-list"><div class="muted">Operatsiyalar yuklanmoqda…</div></div></section>
+<section class="panel"><div class="actions" style="justify-content:space-between"><h2>Operatsiyalar tarixi</h2><span class="muted" id="operationCount">Oxirgi 50 ta</span></div><p class="muted">Oxirgi 50 ta zaxira ajratmasi. Filtrlar yuklangan yozuvlar ichida ishlaydi; asl audit jurnali o‘zgartirilmaydi.</p>
+ <div class="grid">
+  <div class="field"><label for="operationWalletFilter">Wallet ID</label><input id="operationWalletFilter" maxlength="20" placeholder="ICW-00000001"></div>
+  <div class="field"><label for="operationTypeFilter">Amal turi</label><select id="operationTypeFilter"><option value="">Barchasi</option><option value="bonus">Bonus</option><option value="reward">Mukofot</option><option value="promotion">Promo aksiya</option><option value="education_reward">Ta’lim mukofoti</option><option value="support_adjustment">Support tuzatishi</option></select></div>
+  <div class="field"><label for="operationFrom">Boshlanish sanasi</label><input id="operationFrom" type="date"></div>
+  <div class="field"><label for="operationTo">Tugash sanasi</label><input id="operationTo" type="date"></div>
+ </div>
+ <div class="actions"><button class="btn primary" id="applyOperationFilters" type="button">Filtrni qo‘llash</button><button class="btn" id="clearOperationFilters" type="button">Tozalash</button></div>
+ <div id="operationList" class="operation-list" style="margin-top:12px"><div class="muted">Operatsiyalar yuklanmoqda…</div></div></section>
 <div class="notice"><strong>TEST REJIMI.</strong> 1 IC = 1 000 so‘m faqat loyiha hisob-kitob nisbati sifatida ko‘rsatiladi. Bu zaxira haqiqiy pul emas; karta to‘lovi, naqdlashtirish yoki foydalanuvchilararo o‘tkazma bajarilmaydi. Haqiqiy pul qiymati bilan ishlash alohida huquqiy va vakolatli kattalar nazoratidagi jarayon bo‘lmaguncha yoqilmaydi.</div>
 </main>
 <script src="/api/supabase-sdk.js?v=20261228-sitewide-1"></script>
@@ -59,7 +67,7 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const fmt=n=>new Intl.NumberFormat("uz-UZ",{maximumFractionDigits:0}).format(Number(n||0));
- let client=null,session=null,lastWallets=[];
+ let client=null,session=null,lastWallets=[],lastOperations=[];
  const setStatus=(message,kind="")=>{$("status").textContent=message;$("status").className="status "+kind};
  async function setup(){
   const configured=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);
@@ -76,9 +84,27 @@
   if(!data?.ok)throw new Error(data?.message||data?.code||"Ruxsat rad etildi.");
   return data;
  }
+ function tashkentDate(value){
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "";
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+  const part=type=>parts.find(item=>item.type===type)?.value||"";
+  return part("year")+"-"+part("month")+"-"+part("day");
+ }
  function renderOperations(rows){
-  const items=Array.isArray(rows)?rows:[];
-  $("operationCount").textContent=items.length+" ta yozuv";
+  if(Array.isArray(rows))lastOperations=rows;
+  const wallet=$("operationWalletFilter").value.trim().toUpperCase();
+  const type=$("operationTypeFilter").value;
+  const from=$("operationFrom").value;
+  const to=$("operationTo").value;
+  const items=lastOperations.filter(op=>{
+   const opDate=tashkentDate(op.createdAt);
+   return (!wallet||String(op.walletId||"").toUpperCase().includes(wallet))
+    &&(!type||op.distributionType===type)
+    &&(!from||(opDate&&opDate>=from))
+    &&(!to||(opDate&&opDate<=to));
+  });
+  $("operationCount").textContent=items.length+" / "+lastOperations.length+" ta yozuv";
   const root=$("operationList");root.replaceChildren();
   if(!items.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="Hozircha zaxira operatsiyasi mavjud emas.";root.append(empty);return}
   const labels={bonus:"Bonus",reward:"Mukofot",promotion:"Promo aksiya",education_reward:"Ta’lim mukofoti",support_adjustment:"Support tuzatishi"};
@@ -124,6 +150,11 @@
   renderOperations(data.operations||[]);
   setStatus("Super Admin tasdiqlandi. Zaxira faqat test rejimida faol.","good");
  }
+ $("applyOperationFilters").addEventListener("click",()=>renderOperations());
+ $("clearOperationFilters").addEventListener("click",()=>{
+  $("operationWalletFilter").value="";$("operationTypeFilter").value="";
+  $("operationFrom").value="";$("operationTo").value="";renderOperations();
+ });
  $("searchButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim()).catch(e=>setStatus(e.message,"bad")));
  $("allWalletsButton").addEventListener("click",()=>{$("walletSearch").value="";loadDashboard("").catch(e=>setStatus(e.message,"bad"))});
  $("refreshButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim()).catch(e=>setStatus(e.message,"bad")));
