@@ -30,7 +30,7 @@ test("teacher cabinet shows the staged server-backed profile and settings state"
 });
 
 test("teacher cabinet preview includes the agreed workspace navigation in order", () => {
-  const labels = ["Umumiy ko‘rinish", "Mening profilim", "Fanlar", "Tillar", "Dars formatlari", "Dars jadvali", "Bepul sinov darslari", "Tanishuv videosi", "Darslarim", "So‘rovlar va xabarlar", "Bildirishnomalar", "Ommaviy profil"];
+  const labels = ["Umumiy ko‘rinish", "Mening profilim", "Fanlar", "Tillar", "Dars formatlari", "Dars jadvali", "Bepul sinov darslari", "Tanishuv videosi", "Darslarim", "O‘quvchilar va natijalar", "Bildirishnomalar", "Ommaviy profil"];
   let last = -1;
   for (const label of labels) {
     const next = html.indexOf(label, last + 1);
