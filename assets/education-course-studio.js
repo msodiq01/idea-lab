@@ -141,12 +141,17 @@
     days.forEach(d=>{const o=document.createElement("option");o.value=d.value;o.textContent=d.label;daySelect.append(o);});
     daySelect.value=day;
     const timeInput=input("time","",time);timeInput.required=true;
-    const durationInput=input("number","60",duration);durationInput.min="25";durationInput.max="180";durationInput.required=true;
+    const durationInput=document.createElement("select");
+    [[45,"45 daqiqa"],[60,"60 daqiqa"],[90,"90 daqiqa"],[120,"120 daqiqa"]].forEach(([value,label])=>{
+      const option=node("option","",label);option.value=String(value);durationInput.append(option);
+    });
+    durationInput.value=String([45,60,90,120].includes(Number(duration))?Number(duration):60);
+    durationInput.required=true;
     row.append(
       makeField("Mashg‘ulot",typeSelect,"slot-type-"+Math.random().toString(36).slice(2)),
       makeField("Hafta kuni",daySelect,"slot-day-"+Math.random().toString(36).slice(2)),
       makeField("Boshlanish",timeInput,"slot-time-"+Math.random().toString(36).slice(2)),
-      makeField("Davomiyligi (daqiqa)",durationInput,"slot-duration-"+Math.random().toString(36).slice(2)),
+      makeField("Davomiyligi",durationInput,"slot-duration-"+Math.random().toString(36).slice(2)),
       smallButton("O‘chirish","danger",()=>row.remove())
     );
     row.dataset.slot="true";
@@ -159,13 +164,13 @@
       session_type:row.querySelector("select").value,
       weekday:Number(row.querySelectorAll("select")[1].value),
       starts_at:row.querySelector('input[type="time"]').value,
-      duration_minutes:Number(row.querySelector('input[type="number"]').value)
+      duration_minutes:Number(row.querySelectorAll("select")[2].value)
     }));
     const lectures=slots.filter(x=>x.session_type==="lecture").length;
     const practicals=slots.filter(x=>x.session_type==="practical").length;
     if(lectures<2||practicals<2) throw new Error("Haftalik jadvalda kamida 2 ta ma’ruza va 2 ta amaliy dars bo‘lishi shart.");
     if(slots.length>14) throw new Error("Bitta guruh uchun haftasiga ko‘pi bilan 14 ta takrorlanuvchi mashg‘ulot belgilang.");
-    if(slots.some(x=>!x.starts_at||!Number.isInteger(x.duration_minutes)||x.duration_minutes<25||x.duration_minutes>180)) throw new Error("Jadvaldagi vaqt yoki davomiylikni tekshiring.");
+    if(slots.some(x=>!x.starts_at||![45,60,90,120].includes(x.duration_minutes))) throw new Error("Jadvaldagi vaqt yoki davomiylikni tekshiring.");
     const keys=slots.map(x=>[x.session_type,x.weekday,x.starts_at].join("|"));
     if(new Set(keys).size!==keys.length) throw new Error("Bir xil turdagi ikki mashg‘ulotning kuni va vaqti takrorlangan.");
     return slots;
