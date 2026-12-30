@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090713">
+<title>IDEA COIN · Super Admin zaxirasi</title>
+<link rel="stylesheet" href="assets/idea-shell.css">
+<style>
+:root{color-scheme:dark;--bg:#090713;--panel:#151124;--line:rgba(202,177,255,.15);--ink:#f8f5ff;--muted:#a89bbd;--violet:#9b75ff;--green:#68ddb2;--red:#ff849a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,rgba(125,76,220,.2),transparent 35%),var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+.wrap{width:min(1180px,calc(100% - 28px));margin:28px auto 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-size:12px;font-weight:900;letter-spacing:1px}.brand span{color:var(--violet)}.sub,.muted{color:var(--muted);font-size:11px;line-height:1.65}.panel,.stat{background:linear-gradient(145deg,rgba(155,117,255,.07),transparent 60%),var(--panel);border:1px solid var(--line);border-radius:17px}.panel{padding:19px;margin:13px 0}.hero{padding:23px}.eyebrow{color:#c4a9ff;font-size:10px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(25px,4vw,36px);margin:9px 0}.hero p{max-width:760px;margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.status{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.status.good{color:var(--green)}.status.bad{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0}.stat{padding:16px}.stat small{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;font-size:24px;margin-top:8px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:11px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0e0b19;color:var(--ink);font:inherit;font-size:12px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#211a35;color:var(--ink);font-size:11px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.primary{background:linear-gradient(120deg,#9b75ff,#6946cb);border-color:transparent}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wallet-list{display:grid;gap:8px;max-height:500px;overflow:auto}.wallet-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}.wallet-row strong{font-size:12px}.wallet-row small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.wallet-row .balance{font-weight:900;font-size:12px;white-space:nowrap}.notice{border:1px solid rgba(255,202,112,.22);background:rgba(255,202,112,.055);border-radius:12px;padding:13px;color:#e5cda2;font-size:10px;line-height:1.7}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.wallet-row{grid-template-columns:1fr}.wallet-row .balance{white-space:normal}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div><div class="brand">IDEA <span>LAB</span> · SUPER ADMIN</div><div class="sub">IDEA COIN zaxira va hamyonlar markazi</div></div><a class="btn" href="admin.html">← Admin kabineti</a></header>
+<section class="panel hero"><div class="eyebrow">CENTRAL TEST RESERVE</div><h1>IDEA COIN boshqaruvi</h1><p>Har bir foydalanuvchining o‘z Wallet ID raqami bor. Super Admin zaxiradan bonus, mukofot va promo kreditlarini ajratishi mumkin. Barcha amallar sabab va yagona operatsiya ID bilan qayd etiladi.</p></section>
+<div id="status" class="status" role="status" aria-live="polite">Super Admin sessiyasi tekshirilmoqda…</div>
+<section class="stats">
+ <article class="stat"><small>Zaxira Wallet ID</small><strong id="reserveId">—</strong></article>
+ <article class="stat"><small>Ruxsat etilgan zaxira</small><strong id="supply">—</strong></article>
+ <article class="stat"><small>Qolgan zaxira</small><strong id="reserveBalance">—</strong></article>
+ <article class="stat"><small>Tarqatilgan</small><strong id="distributed">—</strong></article>
+</section>
+<div class="grid">
+ <section class="panel">
+  <h2>IC ajratish</h2>
+  <p class="muted">Faqat test rejimi. Har bir yuborishdan oldin tasdiqlash so‘raladi.</p>
+  <form id="grantForm">
+   <div class="field"><label for="targetWallet">Qabul qiluvchi Wallet ID</label><input id="targetWallet" required maxlength="12" pattern="ICW-[0-9]{8}" placeholder="ICW-00000001"></div>
+   <div class="field"><label for="amountIc">Miqdor (IC)</label><input id="amountIc" type="number" min="1" max="100000" step="1" required placeholder="Masalan, 25"></div>
+   <div class="field"><label for="distributionType">Ajratish sababi</label><select id="distributionType" required><option value="bonus">Bonus</option><option value="reward">Mukofot</option><option value="promotion">Promo aksiya</option><option value="education_reward">Ta’lim mukofoti</option><option value="support_adjustment">Support tuzatishi</option></select></div>
+   <div class="field"><label for="reason">Izoh (5–180 belgi)</label><input id="reason" required minlength="5" maxlength="180" placeholder="Masalan: platforma tanlovidagi mukofot"></div>
+   <div class="actions"><button class="btn primary" id="grantButton" type="submit">Zaxiradan ajratish</button><button class="btn" id="refreshButton" type="button">Yangilash</button></div>
+  </form>
+  <p id="operationResult" class="muted" aria-live="polite"></p>
+ </section>
+ <section class="panel">
+  <div class="actions" style="justify-content:space-between"><h2>Foydalanuvchi hamyonlari</h2><span class="muted" id="walletCount">—</span></div>
+  <div class="field"><label for="walletSearch">Wallet ID yoki ism bo‘yicha qidirish</label><input id="walletSearch" maxlength="80" placeholder="Qidirish…"></div>
+  <div class="actions"><button class="btn" id="searchButton" type="button">Qidirish</button><button class="btn" id="allWalletsButton" type="button">Barchasi</button></div>
+  <div class="wallet-list" id="walletList" style="margin-top:12px"><div class="muted">Hamyonlar yuklanmoqda…</div></div>
+ </section>
+</div>
+<div class="notice"><strong>TEST REJIMI.</strong> 1 IC = 1 000 so‘m faqat loyiha hisob-kitob nisbati sifatida ko‘rsatiladi. Bu zaxira haqiqiy pul emas; karta to‘lovi, naqdlashtirish yoki foydalanuvchilararo o‘tkazma bajarilmaydi. Haqiqiy pul qiymati bilan ishlash alohida huquqiy va vakolatli kattalar nazoratidagi jarayon bo‘lmaguncha yoqilmaydi.</div>
+</main>
+<script src="/api/supabase-sdk.js?v=20261228-sitewide-1"></script>
+<script src="assets/idea-config.js"></script>
+<script src="assets/idea-auth.js"></script>
+<script>
+"use strict";
+(()=>{
+ const $=id=>document.getElementById(id);
+ const fmt=n=>new Intl.NumberFormat("uz-UZ",{maximumFractionDigits:0}).format(Number(n||0));
+ let client=null,session=null,lastWallets=[];
+ const setStatus=(message,kind="")=>{$("status").textContent=message;$("status").className="status "+kind};
+ async function setup(){
+  const configured=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);
+  if(!configured.ok)throw new Error("Supabase konfiguratsiyasi yoki SDK topilmadi.");
+  client=window.IDEALAB_AUTH.getClient();
+  const result=await client.auth.getSession();
+  if(result.error||!result.data.session)throw new Error("Avval Super Admin akkauntiga kiring.");
+  session=result.data.session;
+  await loadDashboard("");
+ }
+ async function call(body){
+  const {data,error}=await client.functions.invoke("idea-coin-super-admin",{body});
+  if(error)throw new Error(data?.message||error.message||"Super Admin so‘rovi bajarilmadi.");
+  if(!data?.ok)throw new Error(data?.message||data?.code||"Ruxsat rad etildi.");
+  return data;
+ }
+ function renderWallets(rows){
+  lastWallets=rows||[];
+  $("walletCount").textContent=lastWallets.length+" ta hamyon";
+  const root=$("walletList");root.replaceChildren();
+  if(!lastWallets.length){const e=document.createElement("div");e.className="muted";e.textContent="Mos hamyon topilmadi.";root.append(e);return}
+  for(const w of lastWallets){
+   const row=document.createElement("article");row.className="wallet-row";
+   const main=document.createElement("div");const title=document.createElement("strong");title.textContent=w.fullName||"Foydalanuvchi";
+   const meta=document.createElement("small");meta.textContent=w.walletId+" · "+w.status;
+   main.append(title,meta);
+   const side=document.createElement("div");side.style.textAlign="right";
+   const balance=document.createElement("div");balance.className="balance";balance.textContent=fmt(w.balanceIc)+" IC";
+   const choose=document.createElement("button");choose.type="button";choose.className="btn";choose.textContent="Tanlash";
+   choose.addEventListener("click",()=>{$("targetWallet").value=w.walletId;$("amountIc").focus()});
+   side.append(balance,choose);row.append(main,side);root.append(row);
+  }
+ }
+ async function loadDashboard(search){
+  setStatus("Zaxira va hamyonlar yuklanmoqda…");
+  const data=await call({action:"dashboard",search:search||"",limit:100});
+  $("reserveId").textContent=data.reserve.walletId;
+  $("supply").textContent=fmt(data.reserve.authorizedSupplyIc)+" IC";
+  $("reserveBalance").textContent=fmt(data.reserve.balanceIc)+" IC";
+  $("distributed").textContent=fmt(data.reserve.distributedIc)+" IC";
+  renderWallets(data.wallets||[]);
+  setStatus("Super Admin tasdiqlandi. Zaxira faqat test rejimida faol.","good");
+ }
+ $("searchButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim()).catch(e=>setStatus(e.message,"bad")));
+ $("allWalletsButton").addEventListener("click",()=>{$("walletSearch").value="";loadDashboard("").catch(e=>setStatus(e.message,"bad"))});
+ $("refreshButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim()).catch(e=>setStatus(e.message,"bad")));
+ $("grantForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const targetWalletId=$("targetWallet").value.trim();
+  const amountIc=Number($("amountIc").value);
+  const distributionType=$("distributionType").value;
+  const reason=$("reason").value.trim();
+  if(!/^ICW-[0-9]{8}$/.test(targetWalletId)||!Number.isSafeInteger(amountIc)||amountIc<1||amountIc>100000||reason.length<5||reason.length>180){
+   setStatus("Wallet ID, miqdor yoki izohni tekshiring.","bad");return;
+  }
+  if(!window.crypto?.randomUUID){setStatus("Xavfsiz operatsiya ID yaratilmadi. HTTPS orqali qayta oching.","bad");return}
+  const label=$("distributionType").selectedOptions[0]?.textContent||distributionType;
+  if(!window.confirm(targetWalletId+" hamyoniga "+fmt(amountIc)+" IC "+label.toLowerCase()+" sifatida ajratilsinmi? Bu faqat test krediti."))return;
+  $("grantButton").disabled=true;$("operationResult").textContent="Amal bajarilmoqda…";
+  try{
+   const data=await call({action:"distribute",targetWalletId,amountIc,distributionType,reason,idempotencyKey:window.crypto.randomUUID()});
+   $("operationResult").textContent="Operatsiya ID: "+data.transactionId+" · "+fmt(data.creditedIc)+" IC · Yangi balans: "+fmt(data.balanceIc)+" IC · Zaxira: "+fmt(data.reserveBalanceIc)+" IC.";
+   $("reason").value="";$("amountIc").value="";
+   await loadDashboard($("walletSearch").value.trim());
+  }catch(e){$("operationResult").textContent=e.message;setStatus(e.message,"bad")}
+  finally{$("grantButton").disabled=false}
+ });
+ setup().catch(e=>setStatus(e.message,"bad"));
+})();
+</script>
+</body>
+</html>
