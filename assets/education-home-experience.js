@@ -164,7 +164,7 @@
       if (frame) frame.src = "about:blank";
     });
   }
-  window.IDEALAB_EDUCATION_STORIES = Object.freeze({ render: renderStories });
+  window.IDEALAB_EDUCATION_STORIES = Object.freeze({ render: renderStories, open: openStory });
   observeExistingFeed();
   setupQuickSearch();
 })();
