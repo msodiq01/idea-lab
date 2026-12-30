@@ -85,7 +85,10 @@
 
       if (activeRole === "teacher" && !participant.isLocal) {
         const controls = make("div", "room-student-controls");
-        const current = studentPermissions.get(participant.identity) || { microphone: false, camera: false };
+        const current = studentPermissions.get(participant.identity) || {
+          microphone: Boolean(participant.permissions?.canPublish && (participant.permissions?.canPublishSources || []).some((value) => String(value).toLowerCase().includes("microphone"))),
+          camera: Boolean(participant.permissions?.canPublish && (participant.permissions?.canPublishSources || []).some((value) => String(value).toLowerCase().includes("camera")))
+        };
         const mic = make("button", "room-permission-button",
           current.microphone ? "Mikrofon ruxsatini olish" : "Mikrofon berish");
         mic.type = "button";
