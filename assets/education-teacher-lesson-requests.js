@@ -529,6 +529,60 @@
                     (item.reason ? " — " + item.reason : "")));
                 });
               }
+              const sourceLesson = history[0];
+              if (sourceLesson?.session_id && ["group", "individual"].includes(sourceLesson.session_kind)) {
+                const builder = make("div", "");
+                builder.style.cssText = "display:grid;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)";
+                builder.append(make("strong", "", "Ustoz tasdiqlaydigan qo‘shimcha dars rejasi"));
+                builder.append(make("small", "subject-hint", "AI taklifini tahrirlang. Faqat yuborish tugmasini bosganingizdan keyin reja o‘quvchi kabinetida paydo bo‘ladi."));
+                const titleField = make("input", "form-input");
+                titleField.type = "text"; titleField.maxLength = 160;
+                titleField.value = "Qo‘shimcha mashg‘ulot: " + (data.focus_areas?.[0] || sourceLesson.topic || sourceLesson.lesson_title || "Mavzuni mustahkamlash");
+                titleField.setAttribute("aria-label", "Reja nomi");
+                titleField.placeholder = "Reja nomi";
+                const topicField = make("input", "form-input");
+                topicField.type = "text"; topicField.maxLength = 180;
+                topicField.value = data.focus_areas?.[0] || sourceLesson.topic || sourceLesson.lesson_title || "";
+                topicField.setAttribute("aria-label", "Mustahkamlanadigan mavzu");
+                topicField.placeholder = "Mustahkamlanadigan mavzu";
+                const instructionsField = make("textarea", "form-input");
+                instructionsField.rows = 5; instructionsField.maxLength = 3000;
+                const suggested = (Array.isArray(data.recommendations) ? data.recommendations : [])
+                  .map((x, i) => (i + 1) + ". " + x.action + (x.reason ? " — " + x.reason : "")).join("\n");
+                instructionsField.value = [data.next_lesson_focus || "", suggested].filter(Boolean).join("\n\n").slice(0, 3000);
+                instructionsField.setAttribute("aria-label", "Qo‘shimcha dars ko‘rsatmalari");
+                instructionsField.placeholder = "O‘quvchi bajarishi kerak bo‘lgan ishlar va tushuntirishlar";
+                const send = make("button", "profile-primary", "Tasdiqlash va o‘quvchiga yuborish");
+                send.type = "button";
+                const saveStatus = make("p", "subject-hint", "");
+                saveStatus.setAttribute("aria-live", "polite");
+                send.addEventListener("click", async () => {
+                  if (send.disabled) return;
+                  if (titleField.value.trim().length < 3 || topicField.value.trim().length < 2 || instructionsField.value.trim().length < 10) {
+                    saveStatus.textContent = "Reja nomi, mavzu va ko‘rsatmalarni to‘liq kiriting.";
+                    return;
+                  }
+                  send.disabled = true; send.textContent = "Saqlanmoqda…"; saveStatus.textContent = "";
+                  try {
+                    const saved = await client.rpc("idea_lab_teacher_assign_individual_learning_plan", {
+                      p_learner_user_id: learnerUserId,
+                      p_source_session_id: sourceLesson.session_id,
+                      p_source_session_kind: sourceLesson.session_kind,
+                      p_title: titleField.value.trim(),
+                      p_topic: topicField.value.trim(),
+                      p_instructions: instructionsField.value.trim()
+                    });
+                    if (saved?.error) throw saved.error;
+                    saveStatus.textContent = "Reja tasdiqlandi va o‘quvchining kabinetiga yuborildi.";
+                    send.textContent = "Reja yuborildi";
+                  } catch (error) {
+                    saveStatus.textContent = error?.message || "Rejani yuborib bo‘lmadi. Qayta urinib ko‘ring.";
+                    send.disabled = false; send.textContent = "Tasdiqlash va o‘quvchiga yuborish";
+                  }
+                });
+                builder.append(titleField, topicField, instructionsField, send, saveStatus);
+                insight.append(builder);
+              }
             } catch (error) {
               insightStatus.textContent = error?.message || "AI tahlilini yuklab bo‘lmadi.";
             }
