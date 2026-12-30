@@ -17,6 +17,7 @@
   const startLessonButton = byId("startLesson");
   const endLessonButton = byId("endLesson");
   let currentLessonTitle = "";
+  let cohortChatTimer = null;
 
   let room = null;
   let livekit = null;
@@ -35,6 +36,77 @@
     const host = byId("liveLessonChat");
     if (!host) return;
     host.replaceChildren();
+    if (cohortChatTimer) {
+      window.clearInterval(cohortChatTimer);
+      cohortChatTimer = null;
+    }
+    if (data.groupId && /^[0-9a-f-]{36}$/i.test(String(data.groupId))) {
+      const card = make("section", "live-lesson-chat-card");
+      const heading = make("strong", "", "Guruh suhbati");
+      const messages = make("div", "live-lesson-chat-messages");
+      messages.style.cssText = "display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;padding:10px 0";
+      const form = make("form", "live-lesson-chat-composer");
+      form.style.cssText = "display:flex;gap:8px;align-items:flex-end";
+      const field = make("textarea", "");
+      field.rows = 2;
+      field.maxLength = 4000;
+      field.required = true;
+      field.placeholder = "Guruhga xabar yozing…";
+      field.style.cssText = "flex:1;min-width:0;resize:vertical;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#101522;color:#fff;font:12px Inter";
+      const send = make("button", "room-action", "Yuborish");
+      send.type = "submit";
+      form.append(field, send);
+      card.append(heading, messages, form);
+      host.append(card);
+
+      const render = async () => {
+        const result = await client.rpc("idea_lab_list_education_course_group_messages", {
+          p_group_id: data.groupId, p_limit: 60
+        });
+        if (result.error) return;
+        const atBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 70;
+        messages.replaceChildren();
+        (Array.isArray(result.data) ? result.data : []).forEach((row) => {
+          const bubble = make("div", "live-lesson-chat-message");
+          const name = make("strong", "", row.sender_name || "Guruh a’zosi");
+          const body = make("p", "", row.body || "Biriktirilgan fayl");
+          body.style.cssText = "margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#eceaf2";
+          name.style.cssText = "font-size:9px;color:#c8b8ee";
+          bubble.style.cssText = "padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.035)";
+          bubble.append(name, body);
+          messages.append(bubble);
+        });
+        if (atBottom) messages.scrollTop = messages.scrollHeight;
+      };
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const value = field.value.trim();
+        if (!value) return;
+        send.disabled = true;
+        try {
+          const result = await client.rpc("idea_lab_send_education_course_group_message", {
+            p_group_id: data.groupId, p_body: value
+          });
+          if (result.error) throw result.error;
+          field.value = "";
+          await render();
+        } catch (error) {
+          setStatus(error?.message || "Guruh xabarini yuborib bo‘lmadi.", true);
+        } finally {
+          send.disabled = false;
+        }
+      });
+      field.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+      render();
+      cohortChatTimer = window.setInterval(render, 8000);
+      return;
+    }
     if ((data.requestId || data.bookingId) && window.IDEALAB_EDUCATION_CHAT?.attach) {
       const card = make("div", "live-lesson-chat-card");
       window.IDEALAB_EDUCATION_CHAT.attach(card, client, {
