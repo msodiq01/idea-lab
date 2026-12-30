@@ -26,7 +26,8 @@ test("messaging UI uses participant-scoped RPCs, read receipts, and safe text re
   assert.match(chat, /· O‘qildi/);
   assert.match(chat, /textContent/);
   assert.doesNotMatch(chat, /innerHTML|insertAdjacentHTML|document\.write/);
-  assert.match(chat, /const readOnly = !\["pending","accepted"\]\.includes\(request\.status\)/);
+  assert.match(chat, /const readOnly = isTrialBooking \? request\.status !== "booked"/);
+  assert.match(chat, /!\["pending","accepted"\]\.includes\(request\.status\)/);
   assert.match(chat, /window\.setInterval\(\(\) => \{/);
   assert.match(chat, /}, 5000\)/);
 });
