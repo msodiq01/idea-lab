@@ -208,7 +208,7 @@
       });
     }
     const summaryResult = await client.from("wallet_my_summary")
-      .select("user_id,balance_ic,account_status,environment")
+      .select("user_id,wallet_id,balance_ic,account_status,environment")
       .maybeSingle();
     if (summaryResult.error) {
       balanceNode.textContent = "— IC";
@@ -226,6 +226,8 @@
       return;
     }
 
+    const walletIdNode = byId("walletId");
+    if (walletIdNode) walletIdNode.textContent = "Wallet ID: " + String(account.wallet_id || "biriktirilmagan");
     const balance = Number(account.balance_ic);
     if (!Number.isSafeInteger(balance) || balance < 0) {
       balanceNode.textContent = "— IC";
