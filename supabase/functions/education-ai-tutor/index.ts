@@ -102,7 +102,7 @@ Deno.serve(async (req: Request) => {
     }
     if (!lessonTitle) return json(req, { error: "Bu dars uchun AI yordamiga kirish huquqi topilmadi. Faqat o‘zingiz qatnashgan tasdiqlangan darsdan foydalaning." }, 403);
 
-    const transcript = history.map((item) => (item.role === "assistant" ? "AI ustoz" : "O‘quvchi") + ": " + item.content).join("\n");
+    const transcript = history.slice(0, -1).map((item) => (item.role === "assistant" ? "AI ustoz" : "O‘quvchi") + ": " + item.content).join("\n");
     const prompt = [
       "Sen IDEA LAB ta’lim platformasining sabrli, muloyim va aniq AI ustozisan.",
       "Faqat o‘zbek tilida javob ber. O‘quvchi darsdagi mavzuni tushunmay qolgan; uni imtihondan oldin o‘rgatish va tushunganini mustahkamlash vazifang.",
