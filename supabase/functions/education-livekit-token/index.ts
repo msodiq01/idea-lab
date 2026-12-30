@@ -259,6 +259,26 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // Attendance is recorded server-side only after the signed-in learner has
+    // passed the same session ownership checks used to mint the LiveKit token.
+    if (role === "student" && !trialBookingId) {
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+      if (serviceKey) {
+        const attendanceAdmin = createClient(supabaseUrl, serviceKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const attendance = await attendanceAdmin.rpc("idea_lab_mark_education_session_attendance_for_service", {
+          p_session_id: sessionId,
+          p_learner_user_id: userId,
+        });
+        if (attendance.error) {
+          console.error("[education-livekit-token] attendance was not recorded", attendance.error.message);
+        }
+      } else {
+        console.error("[education-livekit-token] service key unavailable; attendance was not recorded");
+      }
+    }
+
     const roomName = "idea-lesson-" + sessionId;
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
       identity: await createParticipantIdentity(sessionId, userId, livekitApiSecret),
