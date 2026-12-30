@@ -510,9 +510,12 @@
               : row.exam_status === "needs_revision" ? "Qayta tayyorlanadi"
               : row.exam_status === "needs_review" ? "Ustoz tekshiruvida"
               : row.exam_status === "in_progress" ? "Imtihon jarayonida" : "Imtihon kutilmoqda";
+            const trend = row.score_change == null ? "O‘sish dinamikasi: hali ma’lumot yo‘q"
+              : "O‘sish dinamikasi: " + (Number(row.score_change) > 0 ? "+" : "") + Number(row.score_change).toFixed(0) + " ball";
             info.append(make("small", "subject-hint", statusText + " · Davomat: " +
               (row.attendance_status === "present" ? "qatnashgan" : "qayd etilmagan") +
-              " · Mustahkamlash: " + (row.reinforcement_status === "completed" ? "bajarilgan" : "kutilmoqda")));
+              " · Mustahkamlash: " + (row.reinforcement_status === "completed" ? "bajarilgan" : "kutilmoqda") +
+              " · Urinishlar: " + (row.attempt_count || 0) + " · " + trend));
             const score = make("strong", "", row.best_score == null ? "—" : Number(row.best_score).toFixed(0) + "/100");
             score.style.cssText = "font-size:13px;white-space:nowrap";
             item.append(rank, info, score); list.append(item);
