@@ -53,6 +53,19 @@
           <h2>Haftalik jadval</h2>
           <div id="groupScheduleInfo" style="margin-top:8px"><div class="education-empty">Jadval yuklanmoqda…</div></div>
         </section>
+        <section class="education-workspace-card" id="groupSessionTools">
+          <div class="education-card-head"><div><h2>Guruh darslari</h2><p>Ma’ruza va amaliy mashg‘ulotlar kurs mavzulariga bog‘lanadi.</p></div></div>
+          <form id="groupSessionCreateForm" hidden>
+            <div class="education-form-grid">
+              <div class="education-field wide"><label for="groupSessionTopic">Dars mavzusi</label><select id="groupSessionTopic" required><option value="">Mavzuni tanlang</option></select></div>
+              <div class="education-field"><label for="groupSessionType">Mashg‘ulot turi</label><select id="groupSessionType"><option value="lecture">Ma’ruza</option><option value="practical">Amaliy</option></select></div>
+              <div class="education-field"><label for="groupSessionDate">Dars sanasi</label><input id="groupSessionDate" type="date" required></div>
+              <div class="education-field wide"><label for="groupSessionSlot">Guruh jadvalidagi vaqt</label><select id="groupSessionSlot" required><option value="">Mashg‘ulot vaqtini tanlang</option></select><small id="groupSessionTimezone">Vaqt mintaqasi: Asia/Tashkent</small></div>
+            </div>
+            <div class="education-form-actions"><button class="education-action primary" id="createGroupSessionButton" type="submit">Darsni taqvimga qo‘shish</button></div>
+          </form>
+          <div id="groupSessionList" class="education-record-list"><div class="education-empty">Darslar yuklanmoqda…</div></div>
+        </section>
         <section class="education-workspace-card">
           <h3>Maxfiy guruh</h3>
           <p style="color:#a7a5b4;font-size:10px;line-height:1.75;margin:8px 0 0">Ushbu xona faqat guruh ustoziga va qabul qilingan sinov yoki rasmiy a’zolarga ochiladi. Boshqa foydalanuvchilar xabarlarni ko‘ra olmaydi.</p>
