@@ -97,3 +97,14 @@ test("teacher-only group ranking includes participant progress and ordered resul
   assert.match(teacherUi, /idea_lab_list_teacher_education_group_ranking/);
   assert.match(teacherUi, /O‘rtacha natija/);
 });
+
+test("teacher group progress reports attempt count and first-to-latest score trend", () => {
+  const trends = fs.readFileSync("supabase/migrations/20261230260300_idea_lab_teacher_group_progress_trends.sql", "utf8");
+  assert.match(trends, /attempt_count/);
+  assert.match(trends, /first_score/);
+  assert.match(trends, /latest_score/);
+  assert.match(trends, /score_change/);
+  assert.match(trends, /a\.teacher_user_id=v_user/);
+  assert.match(teacherUi, /O‘sish dinamikasi/);
+  assert.match(teacherUi, /Urinishlar:/);
+});
