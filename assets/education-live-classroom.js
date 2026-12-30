@@ -414,9 +414,12 @@
         if (publication.track && room === attemptRoom) attachTrack(publication.track, participant);
         if (room === attemptRoom) renderParticipants();
       });
-      attemptRoom.on(RoomEvent.LocalTrackUnpublished, (publication) => {
+      attemptRoom.on(RoomEvent.LocalTrackUnpublished, (publication, participant) => {
         publication.track?.detach().forEach((element) => element.remove());
-        if (room === attemptRoom) renderParticipants();
+        if (room === attemptRoom && participant && publication.track) {
+          removeParticipantTrack(participant, publication.track);
+          renderParticipants();
+        }
       });
       attemptRoom.on(RoomEvent.TrackPublished, () => { if (room === attemptRoom) renderParticipants(); });
       attemptRoom.on(RoomEvent.TrackUnpublished, () => { if (room === attemptRoom) renderParticipants(); });
