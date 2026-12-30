@@ -237,6 +237,104 @@
     } finally { busy = false; }
   }
 
+
+  function addSessionPlanEditor(card, sessionId, sessionKind) {
+    if (!sessionId || card.querySelector(".education-session-plan-editor")) return;
+    const open = make("button", "profile-primary", "Dars rejasi va imtihonni sozlash");
+    open.type = "button";
+    open.style.cssText = "display:block;margin-top:10px";
+    const form = make("form", "education-session-plan-editor");
+    form.style.cssText = "display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid rgba(150,103,255,.25);border-radius:12px;background:rgba(150,103,255,.045)";
+    form.hidden = true;
+    const field = (labelText, tag, placeholder, maxLength) => {
+      const wrap = make("label", "");
+      wrap.style.cssText = "display:grid;gap:5px;color:#d9dced;font-size:11px;font-weight:700";
+      const label = make("span", "", labelText);
+      const input = make(tag, "");
+      if (tag === "textarea") input.rows = 3;
+      input.maxLength = maxLength;
+      input.required = labelText.startsWith("Dars mavzusi");
+      input.placeholder = placeholder;
+      input.style.cssText = "width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px/1.5 Inter;resize:vertical";
+      wrap.append(label, input);
+      return {wrap,input};
+    };
+    const topic = field("Dars mavzusi", "input", "Masalan: Kvadrat tenglamalar", 200);
+    const lecture = field("Ma’ruza materiali", "textarea", "Mavzuning asosiy tushunchalari, qoidalari va izohi…", 12000);
+    const practical = field("Amaliy topshiriqlar", "textarea", "Darsda bajariladigan amaliy mashqlar…", 8000);
+    const typeWrap = make("label", "");
+    typeWrap.style.cssText = "display:grid;gap:5px;color:#d9dced;font-size:11px;font-weight:700";
+    typeWrap.append(make("span", "", "Majburiy imtihon turi"));
+    const type = make("select", "");
+    [["test","Test"],["written","Yozma imtihon"],["oral","Og‘zaki imtihon"]].forEach(([value,label]) => {
+      const option = make("option", "", label); option.value = value; type.append(option);
+    });
+    type.style.cssText = "width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter";
+    typeWrap.append(type);
+    const instructions = field("Baholash ko‘rsatmasi", "textarea", "Nimalarni tekshirish kerak? Masalan: formulani to‘g‘ri qo‘llash va yechimni izohlash.", 4000);
+    const passWrap = make("label", "");
+    passWrap.style.cssText = "display:grid;gap:5px;color:#d9dced;font-size:11px;font-weight:700";
+    passWrap.append(make("span", "", "O‘tish bali (40–100)"));
+    const pass = make("input", "");
+    pass.type = "number"; pass.min = "40"; pass.max = "100"; pass.step = "1"; pass.value = "60"; pass.required = true;
+    pass.style.cssText = type.style.cssText;
+    passWrap.append(pass);
+    const note = make("p", "subject-hint", "AI shu material asosida 3–5 ta savol tayyorlaydi. Test javoblari avtomatik, yozma va og‘zaki javoblar AI mezoni bilan baholanadi; noaniq javob ustoz ko‘rigiga yuboriladi.");
+    note.setAttribute("aria-live", "polite");
+    const save = make("button", "profile-primary", "Dars rejasini saqlash");
+    save.type = "submit";
+    const actions = make("div", "profile-actions");
+    actions.append(save);
+    form.append(topic.wrap, lecture.wrap, practical.wrap, typeWrap, instructions.wrap, passWrap, note, actions);
+    open.addEventListener("click", async () => {
+      form.hidden = !form.hidden;
+      if (form.dataset.loaded === "true" || form.hidden) return;
+      open.disabled = true; note.textContent = "Saqlangan dars rejasi yuklanmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_get_my_education_session_plan", {p_session_id:sessionId});
+        if (result?.error) throw result.error;
+        const plan = result.data;
+        if (plan) {
+          topic.input.value = plan.topic || "";
+          lecture.input.value = plan.lecture_material || "";
+          practical.input.value = plan.practical_tasks || "";
+          type.value = plan.assessment_type || "test";
+          instructions.input.value = plan.assessment_instructions || "";
+          pass.value = String(plan.pass_score || 60);
+          note.textContent = "Oldin saqlangan reja yuklandi. O‘zgartirsangiz, shu dars uchun yangilanadi.";
+        } else {
+          note.textContent = "Bu dars uchun reja hali kiritilmagan. Mavzu va imtihon turini belgilang.";
+        }
+        form.dataset.loaded = "true";
+      } catch (_) {
+        note.textContent = "Dars rejasini yuklab bo‘lmadi. Qayta ochib urinib ko‘ring.";
+      } finally { open.disabled = false; }
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (save.disabled) return;
+      if (!topic.input.value.trim() || Number(pass.value) < 40 || Number(pass.value) > 100) {
+        note.textContent = "Dars mavzusi va o‘tish balini tekshiring."; return;
+      }
+      save.disabled = true; save.textContent = "Saqlanmoqda…"; note.textContent = "Dars rejasi serverga saqlanmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_save_education_session_plan", {
+          p_session_id:sessionId, p_session_kind:sessionKind, p_topic:topic.input.value.trim(),
+          p_lecture_material:lecture.input.value.trim(), p_practical_tasks:practical.input.value.trim(),
+          p_assessment_type:type.value, p_assessment_instructions:instructions.input.value.trim(),
+          p_pass_score:Number(pass.value)
+        });
+        if (result?.error) throw result.error;
+        form.dataset.loaded = "true";
+        note.textContent = "Dars mavzusi va majburiy imtihon sozlamalari saqlandi.";
+        status.textContent = "Dars rejasi yangilandi.";
+      } catch (_) {
+        note.textContent = "Saqlash amalga oshmadi. Dars jadvali va server ruxsatlarini tekshirib qayta urinib ko‘ring.";
+      } finally { save.disabled = false; save.textContent = "Dars rejasini saqlash"; }
+    });
+    card.append(open, form);
+  }
+
   async function load() {
     if (!client) return;
     status.textContent = "O‘quvchi so‘rovlari yuklanmoqda…";
@@ -280,6 +378,7 @@
           groupJoin.href = "education-classroom.html?sessionId=" + encodeURIComponent(groupSelected.session_id);
           groupJoin.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;text-decoration:none";
           card.append(groupJoin);
+          addSessionPlanEditor(card, groupSelected.session_id, "group");
         } else if (groupOpen.length) {
           card.append(make("p", "subject-hint", "Yangi guruh darsi uchun vaqt takliflari yuborilgan:"));
           groupOpen.forEach((option) => {
@@ -327,6 +426,7 @@
           joinRoom.href = "education-classroom.html?sessionId=" + encodeURIComponent(session.session_id);
           joinRoom.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;text-decoration:none";
           card.append(joinRoom);
+          addSessionPlanEditor(card, session.session_id, "individual");
         } else if (session && session.status === "cancelled") {
           card.append(make("p", "subject-hint", "Oldingi dars bekor qilingan: " + formatTime(session.starts_at, session.timezone)));
           if (session.cancellation_reason) card.append(make("small", "", "Sabab: " + session.cancellation_reason));
