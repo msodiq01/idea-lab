@@ -72,7 +72,7 @@ test("learner cabinet exposes saved progress and score history", () => {
 });
 
 test("teacher can view submitted answers and manually confirm or correct assessment scores", () => {
-  const reviewMigration = fs.readFileSync("supabase/migrations/20261230260000_idea_lab_teacher_assessment_review.sql", "utf8");
+  const reviewMigration = fs.readFileSync("supabase/migrations/20261230260100_idea_lab_teacher_assessment_review.sql", "utf8");
   assert.match(reviewMigration, /idea_lab_list_teacher_education_assessment_results/);
   assert.match(reviewMigration, /a\.teacher_user_id=v_user/);
   assert.match(reviewMigration, /idea_lab_teacher_review_education_assessment/);
@@ -85,7 +85,7 @@ test("teacher can view submitted answers and manually confirm or correct assessm
 });
 
 test("teacher can view submitted answers and manually confirm or correct assessment scores", () => {
-  const reviewMigration = fs.readFileSync("supabase/migrations/20261230260000_idea_lab_teacher_assessment_review.sql", "utf8");
+  const reviewMigration = fs.readFileSync("supabase/migrations/20261230260100_idea_lab_teacher_assessment_review.sql", "utf8");
   assert.match(reviewMigration, /idea_lab_list_teacher_education_assessment_results/);
   assert.match(reviewMigration, /a\.teacher_user_id=v_user/);
   assert.match(reviewMigration, /idea_lab_teacher_review_education_assessment/);
