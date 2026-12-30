@@ -164,7 +164,6 @@
     $("groupSessionDate").max=new Intl.DateTimeFormat("en-CA",{timeZone:currentGroup?.timezone||"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).format(maxDate);
     $("groupSessionTimezone").textContent="Vaqt mintaqasi: "+(currentGroup?.timezone||"Asia/Tashkent")+". Sana va vaqt guruh kalendariga muvofiq.";
     populateSessionSlots();
-    $("groupSessionType").addEventListener("change",populateSessionSlots,{once:true});
     renderCourseSessions();
   }
 
