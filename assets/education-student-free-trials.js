@@ -29,7 +29,8 @@
     booked: "Band qilingan",
     cancelled: "Bekor qilingan",
     completed: "Yakunlangan",
-    no_show: "Qatnashilmagan"
+    no_show: "Qatnashilmagan",
+    expired: "Vaqti o‘tgan"
   };
 
   function showBookingsLoadError(client, message) {
