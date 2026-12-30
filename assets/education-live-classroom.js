@@ -68,9 +68,50 @@
     return "Yoqilgan";
   }
 
+  function renderVideoPlaceholders(rows) {
+    if (!videos) return;
+    for (const participant of rows) {
+      const participantKey = participant.isLocal ? "local" : participant.sid;
+      if (!participantKey) continue;
+      const hasVideo = Array.from(videos.querySelectorAll("[data-room-tile]"))
+        .some((tile) => tile.dataset.roomTile.startsWith(participantKey + "-"));
+      const placeholderSelector = '[data-room-placeholder-for="' + participantKey + '"]';
+      const placeholder = videos.querySelector(placeholderSelector);
+      if (hasVideo) {
+        placeholder?.remove();
+        continue;
+      }
+      if (!placeholder) {
+        const tile = make("div", "room-video-tile room-video-placeholder");
+        tile.dataset.roomPlaceholderFor = participantKey;
+        const avatar = make("div", "room-video-avatar",
+          participantName(participant).trim().slice(0, 1).toUpperCase());
+        const label = make("strong", "room-video-placeholder-name", participantName(participant));
+        const note = make("span", "room-video-placeholder-note", "Kamera o‘chiq · audio orqali qatnashmoqda");
+        tile.append(avatar, label, note);
+        videos.append(tile);
+      }
+    }
+  }
+
+  function permissionSnapshot(participant) {
+    const permissions = participant?.permissions || {};
+    const sources = Array.isArray(permissions.canPublishSources) ? permissions.canPublishSources : [];
+    const allowed = (source) => sources.some((value) =>
+      String(value).toLowerCase().includes(source)
+    );
+    return {
+      microphone: Boolean(permissions.canPublish && allowed("microphone")),
+      camera: Boolean(permissions.canPublish && allowed("camera"))
+    };
+  }
+
   function renderParticipants() {
     if (!room) return;
     const rows = [room.localParticipant, ...room.remoteParticipants.values()];
+    if (byId("roomParticipantCount")) {
+      byId("roomParticipantCount").textContent = rows.length + " ishtirokchi";
+    }
     participants.replaceChildren(...rows.map((participant) => {
       const item = make("div", "room-participant");
       const heading = make("div", "room-participant-heading");
@@ -85,25 +126,21 @@
 
       if (activeRole === "teacher" && !participant.isLocal) {
         const controls = make("div", "room-student-controls");
-        const current = studentPermissions.get(participant.identity) || {
-          microphone: Boolean(participant.permissions?.canPublish && (participant.permissions?.canPublishSources || []).some((value) => String(value).toLowerCase().includes("microphone"))),
-          camera: Boolean(participant.permissions?.canPublish && (participant.permissions?.canPublishSources || []).some((value) => String(value).toLowerCase().includes("camera")))
-        };
+        const current = studentPermissions.get(participant.identity) || permissionSnapshot(participant);
         const mic = make("button", "room-permission-button",
           current.microphone ? "Mikrofon ruxsatini olish" : "Mikrofon berish");
         mic.type = "button";
-        mic.disabled = false;
         mic.addEventListener("click", () => updateStudentPermission(participant, "microphone", !current.microphone));
         const camera = make("button", "room-permission-button",
           current.camera ? "Kamera ruxsatini olish" : "Kamera berish");
         camera.type = "button";
-        camera.disabled = false;
         camera.addEventListener("click", () => updateStudentPermission(participant, "camera", !current.camera));
         controls.append(mic, camera);
         item.append(controls);
       }
       return item;
     }));
+    renderVideoPlaceholders(rows);
   }
 
   async function updateStudentPermission(participant, kind, enabled) {
@@ -191,6 +228,7 @@
       tile.append(label);
       videos.append(tile);
     }
+    videos.querySelector('[data-room-placeholder-for="' + participantKey + '"]')?.remove();
     return tile;
   }
 
@@ -247,6 +285,7 @@
     studentPermissions.clear();
     videos.replaceChildren();
     participants.replaceChildren();
+    if (byId("roomParticipantCount")) byId("roomParticipantCount").textContent = "0 ishtirokchi";
     resetControls();
     leaveButton.hidden = true;
     startLessonButton.hidden = true;
@@ -470,6 +509,7 @@
     if (track.kind !== "video") return;
     const key = (participant.isLocal ? "local" : participant.sid) + "-" + (track.sid || "video");
     videos.querySelector('[data-room-tile="' + key + '"]')?.remove();
+    renderParticipants();
   }
 
   async function publishLessonEvent(type) {
