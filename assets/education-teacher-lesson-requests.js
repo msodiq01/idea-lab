@@ -354,12 +354,12 @@
       try {
         const trialsResult = await client.rpc("idea_lab_get_my_education_free_trial_slots");
         if (!trialsResult?.error && Array.isArray(trialsResult?.data)) {
-          trialsResult.data.filter((slot) => slot.booking_status === "booked").forEach((slot) => {
+          trialsResult.data.filter((slot) => slot.booking_status === "booked" || slot.booking_status === "expired").forEach((slot) => {
             const card = make("article", "intro-moderation-card");
             card.dataset.status = "accepted";
             card.append(make("b", "", "Bepul sinov darsi"));
             card.append(make("p", "", "O‘quvchi: " + (slot.learner_display_name || "O‘quvchi")));
-            card.append(make("p", "", "Holat: Band qilingan"));
+            card.append(make("p", "", "Holat: " + (slot.booking_status === "booked" ? "Band qilingan" : "Sinov vaqti o‘tgan")));
             const durationMinutes = slot.ends_at && slot.starts_at
               ? Math.max(0, Math.round((new Date(slot.ends_at).getTime() - new Date(slot.starts_at).getTime()) / 60000))
               : 0;
@@ -367,8 +367,8 @@
               + (slot.timezone ? " (" + slot.timezone + ")" : "")));
             if (durationMinutes > 0) card.append(make("p", "", "Davomiyligi: " + durationMinutes + " daqiqa"));
             if (slot.ends_at) card.append(make("p", "", "Tugash vaqti: " + formatTime(slot.ends_at, slot.timezone)));
-            card.append(make("p", "subject-hint", "Bepul sinov darsi bandi. Bu yozuv oddiy dars so‘rovlaridan alohida saqlanadi."));
-            if (slot.booking_id) {
+            card.append(make("p", "subject-hint", slot.booking_status === "booked" ? "Bepul sinov darsi bandi. Bu yozuv oddiy dars so‘rovlaridan alohida saqlanadi." : "Sinov vaqti yakunlangan; tarixiy yozuv sifatida saqlanadi."));
+            if (slot.booking_id && slot.booking_status === "booked") {
               const join = make("a", "profile-primary", "Jonli xonaga kirish");
               join.href = "education-classroom.html?sessionId=" + encodeURIComponent(slot.booking_id);
               join.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;text-decoration:none";
