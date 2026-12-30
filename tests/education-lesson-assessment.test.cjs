@@ -1,0 +1,62 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+const migration = fs.readFileSync("supabase/migrations/20261230210000_idea_lab_education_session_assessment.sql", "utf8");
+const guard = fs.readFileSync("supabase/migrations/20261230220000_idea_lab_education_assessment_requires_reinforcement.sql", "utf8");
+const attendance = fs.readFileSync("supabase/migrations/20261230230000_idea_lab_education_attendance_and_student_progress.sql", "utf8");
+const assessment = fs.readFileSync("supabase/functions/education-lesson-assessment/index.ts", "utf8");
+const tutor = fs.readFileSync("supabase/functions/education-ai-tutor/index.ts", "utf8");
+const teacherUi = fs.readFileSync("assets/education-teacher-lesson-requests.js", "utf8");
+const classroom = fs.readFileSync("assets/education-live-classroom.js", "utf8");
+const studentCabinet = fs.readFileSync("student-cabinet.html", "utf8");
+const studentProgress = fs.readFileSync("assets/education-student-progress.js", "utf8");
+
+test("session lesson plan is teacher-owned and session-scoped", () => {
+  assert.match(migration, /idea_lab_save_education_session_plan/);
+  assert.match(migration, /s\.teacher_user_id=v_user/);
+  assert.match(migration, /assessment_type in \('test','written','oral'\)/);
+  assert.match(teacherUi, /idea_lab_save_education_session_plan/);
+  assert.match(teacherUi, /addSessionPlanEditor\(card, groupSelected\.session_id, "group"\)/);
+  assert.match(teacherUi, /addSessionPlanEditor\(card, session\.session_id, "individual"\)/);
+});
+
+test("only enrolled learner can read session plan and submit reinforcement", () => {
+  assert.match(migration, /idea_lab_get_my_education_session_plan/);
+  assert.match(migration, /p\.learner_user_id=v_user/);
+  assert.match(migration, /idea_lab_mark_education_reinforcement_completed/);
+  assert.match(guard, /reinforcement_status='completed'/);
+  assert.match(assessment, /idea_lab_get_my_education_session_plan/);
+});
+
+test("assessment generation hides answer keys and grading runs server-side", () => {
+  assert.match(assessment, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(assessment, /idea_lab_create_education_assessment_attempt/);
+  assert.match(assessment, /idea_lab_get_education_assessment_attempt_for_service/);
+  assert.match(assessment, /idea_lab_finalize_education_assessment_attempt/);
+  assert.match(assessment, /function publicQuestions/);
+  assert.doesNotMatch(assessment.slice(assessment.indexOf("function publicQuestions"), assessment.indexOf("async function gemini")), /correct_index|expected_answer|explanation/);
+  assert.match(assessment, /attempt\.assessment_type === "test"/);
+  assert.match(assessment, /needsReview/);
+});
+
+test("classroom requires AI reinforcement before compulsory exam and records attendance", () => {
+  assert.match(classroom, /idea_lab_mark_my_education_session_attendance/);
+  assert.match(classroom, /idea_lab_mark_education_reinforcement_completed/);
+  assert.match(classroom, /education-lesson-assessment/);
+  assert.match(classroom, /Suhbatni yakunlash/);
+  assert.match(classroom, /Imtihonni topshirish/);
+});
+
+test("oral answers can be transcribed without storing audio", () => {
+  assert.match(classroom, /SpeechRecognition \|\| window\.webkitSpeechRecognition/);
+  assert.match(classroom, /Ovoz audio fayl sifatida saqlanmaydi/);
+  assert.match(assessment, /transkripsiya xatolari/);
+});
+
+test("learner cabinet exposes saved progress and score history", () => {
+  assert.match(studentCabinet, /student-progress-panel/);
+  assert.match(studentCabinet, /education-student-progress\.js/);
+  assert.match(studentProgress, /idea_lab_list_my_education_learning_progress/);
+  assert.match(attendance, /idea_lab_mark_my_education_session_attendance/);
+});
