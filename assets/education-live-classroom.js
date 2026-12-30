@@ -556,6 +556,142 @@
   }
 
 
+
+  async function openAssessment() {
+    const host = byId("liveLessonChat");
+    if (!host) return;
+    host.replaceChildren();
+    const panel = make("section", "panel");
+    panel.style.cssText = "margin-top:16px;border-color:rgba(101,216,232,.3);background:linear-gradient(145deg,rgba(101,216,232,.08),rgba(17,22,41,.98))";
+    const title = make("h2", "", "Majburiy dars imtihoni");
+    title.style.cssText = "font-size:18px;margin:0 0 6px";
+    const state = make("p", "schedule", "Ustoz belgilagan imtihon tayyorlanmoqda…");
+    state.setAttribute("role", "status"); state.setAttribute("aria-live", "polite");
+    panel.append(title, state); host.append(panel);
+    const auth = window.IDEALAB_AUTH;
+    const client = auth?.getClient?.();
+    if (!client) { state.textContent = "Akkaunt xizmati ulanmagan. Sahifani yangilang."; return; }
+    const call = async (action, payload) => {
+      const result = await client.functions.invoke("education-lesson-assessment", { body: { action, ...payload } });
+      if (result?.error || !result?.data) {
+        let message = result?.data?.error || "";
+        const context = result?.error?.context;
+        if (!message && context?.clone) { try { message = (await context.clone().json())?.error || ""; } catch (_) {} }
+        throw new Error(message || "Imtihon xizmatiga ulanib bo‘lmadi.");
+      }
+      return result.data;
+    };
+    let started;
+    try {
+      started = await call("start", { sessionId });
+    } catch (error) {
+      state.textContent = error?.message || "Imtihonni boshlash amalga oshmadi. Ustoz dars rejasini saqlaganini tekshiring.";
+      return;
+    }
+    const questions = Array.isArray(started.questions) ? started.questions : [];
+    if (!questions.length) { state.textContent = "Imtihon savollari topilmadi. Ustozga xabar bering."; return; }
+    state.textContent = "Mavzu: " + (started.topic || currentLessonTitle) + " · Urinish: " + started.attemptNo;
+    const form = make("form", "");
+    form.style.cssText = "display:grid;gap:12px;margin-top:12px";
+    const answerFields = [];
+    questions.forEach((question, index) => {
+      const card = make("section", "");
+      card.style.cssText = "padding:13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025)";
+      const heading = make("h3", "", (index + 1) + ". " + question.question);
+      heading.style.cssText = "font-size:12px;line-height:1.55;margin:0 0 10px";
+      card.append(heading);
+      if (started.assessmentType === "test") {
+        const choices = [];
+        (question.options || []).forEach((option, optionIndex) => {
+          const label = make("label", "");
+          label.style.cssText = "display:flex;gap:8px;align-items:flex-start;padding:8px 9px;margin:5px 0;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px;cursor:pointer";
+          const radio = make("input", "");
+          radio.type = "radio"; radio.name = "assessment-" + question.id; radio.value = String(optionIndex); radio.required = true;
+          label.append(radio, make("span", "", option));
+          card.append(label); choices.push(radio);
+        });
+        answerFields.push({ questionId: question.id, type: "test", controls: choices });
+      } else {
+        const answer = make("textarea", "");
+        answer.rows = started.assessmentType === "oral" ? 3 : 4;
+        answer.maxLength = 3000; answer.required = true;
+        answer.placeholder = started.assessmentType === "oral" ? "Javobingizni yozing yoki ovoz orqali ayting…" : "Javobingizni batafsil yozing…";
+        answer.style.cssText = "width:100%;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#0c1121;color:var(--text);font:12px/1.5 Inter;resize:vertical";
+        card.append(answer);
+        if (started.assessmentType === "oral") {
+          const voice = make("button", "control", "🎙 Ovoz bilan javob berish");
+          voice.type = "button"; voice.style.marginTop = "8px";
+          const voiceStatus = make("p", "schedule", "Ovoz audio fayl sifatida saqlanmaydi; brauzer nutqni matnga aylantiradi.");
+          voiceStatus.style.marginBottom = "0";
+          voice.addEventListener("click", () => {
+            const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!Recognition) { voiceStatus.textContent = "Bu brauzer ovozdan matnga funksiyasini qo‘llamaydi. Javobni yozing."; return; }
+            const recognition = new Recognition();
+            recognition.lang = "uz-UZ"; recognition.interimResults = false; recognition.maxAlternatives = 1;
+            voice.disabled = true; voice.textContent = "Tinglanmoqda…";
+            recognition.onresult = (event) => {
+              const spoken = event.results?.[0]?.[0]?.transcript || "";
+              answer.value = (answer.value ? answer.value + " " : "") + spoken;
+              voiceStatus.textContent = spoken ? "Ovoz matnga aylantirildi. Javobingizni tekshirib, davom eting." : "Nutq aniqlanmadi. Javobni yozib kiriting.";
+            };
+            recognition.onerror = () => { voiceStatus.textContent = "Ovoz aniqlanmadi. Mikrofon ruxsatini tekshiring yoki javobni yozing."; };
+            recognition.onend = () => { voice.disabled = false; voice.textContent = "🎙 Ovoz bilan javob berish"; };
+            try { recognition.start(); } catch (_) { voice.disabled = false; voice.textContent = "🎙 Ovoz bilan javob berish"; }
+          });
+          card.append(voice, voiceStatus);
+        }
+        answerFields.push({ questionId: question.id, type: "open", control: answer });
+      }
+      form.append(card);
+    });
+    const submit = make("button", "primary", "Imtihonni topshirish");
+    submit.type = "submit";
+    const note = make("p", "schedule", started.assessmentType === "oral"
+      ? "Og‘zaki javoblar ovozdan matnga aylantirilishi mumkin. Audio yozib olinmaydi."
+      : "Barcha savollarga javob berganingizdan keyin imtihonni topshiring.");
+    form.append(note, submit); panel.append(form);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const answers = [];
+      for (const field of answerFields) {
+        if (field.type === "test") {
+          const selected = field.controls.find((control) => control.checked);
+          if (!selected) { state.textContent = "Barcha test savollariga javob tanlang."; return; }
+          answers.push({ question_id: field.questionId, answer_index: Number(selected.value) });
+        } else {
+          const value = field.control.value.trim();
+          if (value.length < 2) { state.textContent = "Har bir savolga javob kiriting."; field.control.focus(); return; }
+          answers.push({ question_id: field.questionId, answer: value });
+        }
+      }
+      submit.disabled = true; submit.textContent = "Baholanmoqda…"; state.textContent = "Javoblar tekshirilmoqda va natija serverga saqlanmoqda…";
+      try {
+        const result = await call("submit", { attemptId: started.attemptId, answers });
+        const outcome = result.result || {};
+        form.replaceChildren();
+        const score = make("div", "status", outcome.status === "completed"
+          ? "Dars to‘liq yakunlandi. Natijangiz: " + outcome.score + "/100"
+          : outcome.status === "needs_revision"
+            ? "Imtihon topshirildi. Natija: " + outcome.score + "/100. Mavzuni yana mustahkamlab, qayta topshirishingiz mumkin."
+            : "Javoblar ustoz ko‘rigiga yuborildi. Natija tasdiqlanishi kutilmoqda.");
+        score.style.marginTop = "12px";
+        const feedback = make("p", "schedule", outcome.feedback || "Natija saqlandi.");
+        feedback.style.whiteSpace = "pre-wrap";
+        panel.append(score, feedback);
+        if (outcome.status === "needs_revision") {
+          const retry = make("button", "primary", "AI bilan mavzuni yana takrorlash");
+          retry.type = "button"; retry.style.marginTop = "10px";
+          retry.addEventListener("click", openAiTutor);
+          panel.append(retry);
+        }
+      } catch (error) {
+        submit.disabled = false; submit.textContent = "Imtihonni topshirish";
+        state.textContent = error?.message || "Natijani saqlashda xatolik. Javoblar oynada saqlanib turibdi, qayta urinib ko‘ring.";
+      }
+    });
+  }
+
   function openAiTutor() {
     if (!sessionId || !currentLessonTitle) return;
     const host = byId("liveLessonChat");
@@ -585,10 +721,21 @@
     const done = make("button", "primary", "Suhbatni yakunlash");
     done.type = "button"; done.disabled = true; done.style.marginTop = "10px";
     done.addEventListener("click", () => {
-      host.replaceChildren();
-      const notice = make("div", "status", "AI bilan mustahkamlash yakunlandi. Keyingi bosqich — ustoz belgilagan majburiy imtihon. Imtihon oynasi keyingi modulda ulanadi.");
-      host.append(notice);
-      window.dispatchEvent(new CustomEvent("idea-lab-education-tutor-ready", { detail: { sessionId, lessonTitle: currentLessonTitle } }));
+      const auth = window.IDEALAB_AUTH;
+      const client = auth?.getClient?.();
+      if (!client) { state.textContent = "Akkaunt xizmati ulanmagan. Sahifani yangilang."; return; }
+      done.disabled = true;
+      done.textContent = "Yakunlanmoqda…";
+      state.textContent = "Mustahkamlash bosqichi saqlanmoqda…";
+      try {
+        const marked = await client.rpc("idea_lab_mark_education_reinforcement_completed", { p_session_id: sessionId });
+        if (marked?.error) throw marked.error;
+        openAssessment();
+      } catch (_) {
+        done.disabled = false;
+        done.textContent = "Suhbatni yakunlash";
+        state.textContent = "Mustahkamlash holatini saqlab bo‘lmadi. Qayta urinib ko‘ring.";
+      }
     });
     const history = [];
     function addMessage(role, content) {
