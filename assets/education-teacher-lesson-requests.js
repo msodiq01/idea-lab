@@ -106,7 +106,7 @@
     cancel.style.marginRight = "auto";
     cancel.style.marginTop = "0";
     cancel.style.cursor = "pointer";
-    const message = make("p", "subject-hint", "Kamida 2 ta, ko‘pi bilan 5 ta turli vaqt kiriting. Server 30 daqiqadan keyingi va 90 kun ichidagi vaqtlarni qabul qiladi.");
+    const message = make("p", "subject-hint", "1–3 ta turli vaqt kiriting. Server 30 daqiqadan keyingi va 90 kun ichidagi vaqtlarni qabul qiladi.");
     message.setAttribute("aria-live", "polite");
 
     function refreshFields() {
@@ -118,11 +118,11 @@
         remove.disabled = rows.length <= 2;
         remove.setAttribute("aria-label", (index + 1) + "-vaqtni olib tashlash");
       });
-      add.disabled = rows.length >= 5;
-      add.textContent = rows.length >= 5 ? "Maksimal 5 ta vaqt" : "Yana vaqt qo‘shish";
+      add.disabled = rows.length >= 3;
+      add.textContent = rows.length >= 3 ? "Maksimal 3 ta vaqt" : "Yana vaqt qo‘shish";
     }
     function addField() {
-      if (fields.children.length >= 5) return;
+      if (fields.children.length >= 3) return;
       const row = make("div", "lesson-time-proposal-row");
       row.style.display = "grid";
       row.style.gridTemplateColumns = "minmax(0,1fr) auto";
@@ -149,8 +149,8 @@
       if (busy) return;
       const inputs = Array.from(fields.querySelectorAll("input"));
       const values = inputs.map((input) => input.value);
-      if (values.length < 2 || values.length > 5 || values.some((value) => !value)) {
-        message.textContent = "Kamida 2 ta, ko‘pi bilan 5 ta sana-vaqt kiriting.";
+      if (values.length < 1 || values.length > 3 || values.some((value) => !value)) {
+        message.textContent = "1–3 ta sana-vaqt kiriting.";
         (inputs.find((input) => !input.value) || inputs[0])?.focus();
         return;
       }
@@ -162,7 +162,7 @@
           : "Kiritilgan vaqt mavjud emas yoki sana-vaqt noto‘g‘ri. Vaqt mintaqangizdagi yozgi vaqt o‘zgarishini tekshiring.";
         return;
       }
-      const options = resolutions.map((item) => ({starts_at:item.date.toISOString()}));
+      const options = resolutions.map((item) => ({starts_at:item.date.toISOString(), timezone}));
       if (new Set(options.map((value) => value.starts_at)).size !== options.length) {
         message.textContent = "Takliflar bir-biridan farq qilishi kerak.";
         return;
@@ -176,8 +176,8 @@
       submit.textContent = "Vaqtlar yuborilmoqda…";
       status.textContent = "Vaqt takliflari serverga yuborilmoqda…";
       try {
-        const result = await client.rpc("idea_lab_teacher_propose_education_lesson_times", {
-          p_request_id: request.request_id, p_timezone: timezone, p_options: options
+        const result = await client.rpc("idea_lab_propose_education_lesson_times", {
+          p_request_id: request.request_id, p_options: options
         });
         if (result?.error) throw result.error;
         status.textContent = "Vaqt takliflari o‘quvchiga yuborildi.";
@@ -244,6 +244,9 @@
       const result = await client.rpc("idea_lab_list_teacher_education_lesson_requests");
       const requests = result && !result.error && Array.isArray(result.data) ? result.data : [];
       const requestLoadFailed = !result || Boolean(result.error) || !Array.isArray(result.data);
+      const groupScheduleResult = await client.rpc("idea_lab_list_teacher_education_lesson_time_proposals");
+      const groupScheduleRows = !groupScheduleResult?.error && Array.isArray(groupScheduleResult?.data)
+        ? groupScheduleResult.data : [];
       ensureFilters();
       list.replaceChildren();
       if (requestLoadFailed) {
@@ -267,6 +270,23 @@
         if (request.teacher_response) card.append(make("p", "", "Sizning javobingiz: " + request.teacher_response));
         const proposal = request.schedule_proposal;
         const session = request.scheduled_session;
+        const groupOptions = groupScheduleRows.filter((row) => row.request_id === request.request_id);
+        const groupSelected = groupOptions.find((row) => row.status === "selected" && row.session_id);
+        const groupOpen = groupOptions.filter((row) => row.status === "open" || row.status === "expired");
+        const hasFutureGroupOption = groupOpen.some((row) => row.status === "open" && Date.parse(row.starts_at) > Date.now());
+        if (groupSelected) {
+          card.append(make("p", "teacher-schedule-confirmed", "Guruh darsi vaqti: " + formatTime(groupSelected.starts_at, groupSelected.timezone)));
+          const groupJoin = make("a", "profile-primary", "Guruh sinfxonasiga kirish");
+          groupJoin.href = "education-classroom.html?sessionId=" + encodeURIComponent(groupSelected.session_id);
+          groupJoin.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;text-decoration:none";
+          card.append(groupJoin);
+        } else if (groupOpen.length) {
+          card.append(make("p", "subject-hint", "Yangi guruh darsi uchun vaqt takliflari yuborilgan:"));
+          groupOpen.forEach((option) => {
+            card.append(make("small", "", formatTime(option.starts_at, option.timezone) +
+              (option.status === "expired" || Date.parse(option.starts_at) <= Date.now() ? " — vaqt o‘tgan" : " — o‘quvchi tanlashi kutilmoqda")));
+          });
+        }
         const hasFutureOfferedOption = proposal && Array.isArray(proposal.options) && proposal.options.some((option) => {
           const timestamp = Date.parse(option.starts_at);
           return option.status === "offered" && Number.isFinite(timestamp) && timestamp > Date.now();
@@ -325,7 +345,8 @@
               + (proposal.timezone ? " (" + proposal.timezone + ")" : "") + stateLabel));
           });
         }
-        if (request.status === "accepted" && (!proposal || proposal.status === "cancelled"
+        if (request.status === "accepted" && !groupSelected && !hasFutureGroupOption
+          && (!proposal || proposal.status === "cancelled"
           || (proposal.status === "pending" && !hasFutureOfferedOption))) {
           const propose = make("button", "profile-primary", "Yangi vaqtlarni taklif qilish");
           propose.type = "button";
