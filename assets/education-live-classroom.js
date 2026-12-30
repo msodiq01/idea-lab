@@ -399,7 +399,7 @@
       }
 
       activeRole = data.role;
-      currentLessonTitle = String(data.lessonTitle || "Bugungi dars");
+      currentLessonTitle = String(data.lessonTitle || "");
       mountLessonChat(client, data);
       roleLabel.textContent = activeRole === "teacher" ? "Ustoz rejimi" : "O‘quvchi rejimi · ruxsat berilganda mikrofon/kamera";
       byId("roomSchedule").textContent = data.startsAt
@@ -486,7 +486,8 @@
             setStatus("Dars yakunlandi. Endi mavzuni AI bilan mustahkamlaymiz.");
             void closeRoom();
             joinButton.hidden = true;
-            openAiTutor();
+            if (currentLessonTitle) openAiTutor();
+            else setStatus("Dars yakunlandi. Bu sinov darsiga AI mustahkamlash uchun tasdiqlangan mavzu biriktirilmagan.");
           }
         } catch (_) {}
       });
@@ -556,7 +557,7 @@
 
 
   function openAiTutor() {
-    if (activeRole !== "student" && !currentLessonTitle) return;
+    if (!sessionId || !currentLessonTitle) return;
     const host = byId("liveLessonChat");
     if (!host) return;
     host.replaceChildren();
@@ -581,11 +582,11 @@
     send.type = "submit";
     const state = make("p", "schedule", "AI bilan suhbat dars mavzusiga bog‘langan. Suhbat davomida rasmiy baho qo‘yilmaydi.");
     state.setAttribute("role", "status"); state.setAttribute("aria-live", "polite");
-    const done = make("button", "primary", "Tushundim — imtihonga o‘tish");
+    const done = make("button", "primary", "Suhbatni yakunlash");
     done.type = "button"; done.disabled = true; done.style.marginTop = "10px";
     done.addEventListener("click", () => {
       host.replaceChildren();
-      const notice = make("div", "status", "AI bilan mustahkamlash yakunlandi. Majburiy imtihon bosqichiga tayyorgarlik oynasi ulanmoqda.");
+      const notice = make("div", "status", "AI bilan mustahkamlash yakunlandi. Keyingi bosqich — ustoz belgilagan majburiy imtihon. Imtihon oynasi keyingi modulda ulanadi.");
       host.append(notice);
       window.dispatchEvent(new CustomEvent("idea-lab-education-tutor-ready", { detail: { sessionId, lessonTitle: currentLessonTitle } }));
     });
