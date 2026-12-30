@@ -133,6 +133,7 @@ Deno.serve(async (req: Request) => {
       row?.scheduled_session?.session_id === sessionId
     );
     let conversationRequest = studentRequest || null;
+    let lessonTitle = studentRequest?.lesson_title || "";
     let scheduledSession = studentRequest?.scheduled_session || null;
     let role: "teacher" | "student" | null = scheduledSession ? "student" : null;
     let trialBookingId: string | null = null;
@@ -147,6 +148,7 @@ Deno.serve(async (req: Request) => {
       if (scheduledSession) {
         role = "teacher";
         conversationRequest = teacherRequest;
+        lessonTitle = teacherRequest?.lesson_title || "";
       }
     }
 
@@ -168,6 +170,7 @@ Deno.serve(async (req: Request) => {
           status: "scheduled",
         };
         role = "student";
+        lessonTitle = learnerGroup.lesson_title || "";
         conversationRequest = { request_id: learnerGroup.request_id, status: "accepted" };
       }
     }
@@ -187,6 +190,7 @@ Deno.serve(async (req: Request) => {
           status: "scheduled",
         };
         role = "teacher";
+        lessonTitle = teacherGroup.lesson_title || "";
         conversationRequest = { request_id: teacherGroup.request_id, status: "accepted" };
       }
     }
@@ -276,6 +280,7 @@ Deno.serve(async (req: Request) => {
       role,
       startsAt: scheduledSession.starts_at,
       endsAt: scheduledSession.ends_at,
+      lessonTitle,
       timezone: scheduledSession.timezone || "Asia/Tashkent",
       requestId: conversationRequest?.request_id || null,
       requestStatus: conversationRequest?.status || null,
