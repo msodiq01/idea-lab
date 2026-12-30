@@ -250,7 +250,7 @@ begin
  end if;
  if char_length(coalesce(p_message,''))>800 then raise exception using errcode='22023',message='Izoh juda uzun'; end if;
  if not exists(select 1 from idea_app.education_course_groups g join idea_app.education_courses c on c.id=g.course_id
-  where g.id=p_group_id and g.status='collecting' and c.status='published' and g.teacher_user_id<>v_user) then
+  where g.id=p_group_id and g.status in ('collecting','trial') and c.status='published' and g.teacher_user_id<>v_user) then
   raise exception using errcode='42501',message='Guruhga qabul hozir ochiq emas';
  end if;
  insert into idea_app.education_course_group_applications(group_id,learner_user_id,message)
@@ -363,11 +363,15 @@ begin
   left join idea_app.education_course_group_members m on m.group_id=g.id and m.learner_user_id=v_user
   where g.teacher_user_id=v_user or m.member_status in ('trial','active')
  ) mine;
- select coalesce(jsonb_agg(jsonb_build_object('application_id',a.id,'group_id',a.group_id,'status',a.status,
-  'message',a.message,'created_at',a.created_at,'group_title',g.title,'course_title',c.title,'subject_label',c.subject_label)
+ select coalesce(jsonb_agg(jsonb_build_object('application_id',a.id,'group_id',a.group_id,
+  'learner_user_id',a.learner_user_id,'learner_name',coalesce(ep.display_name,pr.display_name,'O‘quvchi'),
+  'status',a.status,'message',a.message,'created_at',a.created_at,
+  'group_title',g.title,'course_title',c.title,'subject_label',c.subject_label)
   order by a.created_at desc),'[]'::jsonb) into v_apps
  from idea_app.education_course_group_applications a join idea_app.education_course_groups g on g.id=a.group_id
  join idea_app.education_courses c on c.id=g.course_id
+ left join idea_app.education_profiles ep on ep.user_id=a.learner_user_id
+ left join idea_app.profiles pr on pr.user_id=a.learner_user_id
  where a.learner_user_id=v_user or g.teacher_user_id=v_user;
  return jsonb_build_object('courses',v_courses,'groups',v_groups,'applications',v_apps);
 end;
@@ -383,7 +387,7 @@ begin
  end if;
  select count(*)::integer into v_total from idea_app.education_course_groups g
  join idea_app.education_courses c on c.id=g.course_id join idea_app.education_course_levels l on l.id=g.level_id
- where c.status='published' and g.status='collecting' and
+ where c.status='published' and g.status in ('collecting','trial') and
   (v_search is null or position(lower(v_search) in lower(c.title))>0 or position(lower(v_search) in lower(c.subject_label))>0
    or position(lower(v_search) in lower(c.grade_label))>0 or position(lower(v_search) in lower(g.title))>0);
  select coalesce(jsonb_agg(row_data),'[]'::jsonb) into v_rows from (
@@ -401,7 +405,7 @@ begin
   left join idea_app.education_teacher_public_profiles tp on tp.user_id=g.teacher_user_id
    and tp.publication_state='published' and tp.teacher_verified=true
    and tp.moderator_approved_at is not null and tp.teacher_consent_at is not null and tp.published_at is not null
-  where c.status='published' and g.status='collecting' and
+  where c.status='published' and g.status in ('collecting','trial') and
    (v_search is null or position(lower(v_search) in lower(c.title))>0 or position(lower(v_search) in lower(c.subject_label))>0
     or position(lower(v_search) in lower(c.grade_label))>0 or position(lower(v_search) in lower(g.title))>0)
   order by g.created_at desc limit p_limit offset p_offset
