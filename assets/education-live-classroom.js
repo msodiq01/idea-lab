@@ -14,12 +14,15 @@
   const cameraButton = byId("roomCamera");
   const shareButton = byId("roomShare");
   const leaveButton = byId("leaveClassroom");
+  const startLessonButton = byId("startLesson");
+  const endLessonButton = byId("endLesson");
 
   let room = null;
   let livekit = null;
   let activeRole = null;
   let joining = false;
   let generation = 0;
+  let lessonStarted = false;
 
   function setStatus(message, isError = false) {
     status.textContent = message || "";
@@ -131,6 +134,9 @@
     participants.replaceChildren();
     resetControls();
     leaveButton.hidden = true;
+    startLessonButton.hidden = true;
+    endLessonButton.hidden = true;
+    lessonStarted = false;
     if (closing) {
       try { await closing.disconnect(); } catch (_) {}
       try { closing.removeAllListeners(); } catch (_) {}
@@ -241,6 +247,21 @@
       attemptRoom.on(RoomEvent.LocalTrackUnpublished, (publication) => {
         publication.track?.detach().forEach((element) => element.remove());
       });
+      attemptRoom.on(RoomEvent.DataReceived, (payload, participant) => {
+        if (room !== attemptRoom || attempt !== generation || !participant) return;
+        try {
+          const event = JSON.parse(new TextDecoder().decode(payload));
+          if (event?.type === "lesson-started" && activeRole === "student") {
+            lessonStarted = true;
+            setStatus("O‘qituvchi darsni boshladi. Dars davom etmoqda.");
+          }
+          if (event?.type === "lesson-ended" && activeRole === "student") {
+            setStatus("O‘qituvchi darsni yakunladi. Sinfxona yopildi.");
+            void closeRoom();
+            joinButton.hidden = true;
+          }
+        } catch (_) {}
+      });
       attemptRoom.on(RoomEvent.Reconnecting, () => {
         if (room === attemptRoom && attempt === generation) setStatus("Internet aloqasi tiklanmoqda…");
       });
@@ -278,6 +299,7 @@
         micButton.hidden = false;
         cameraButton.hidden = false;
         shareButton.hidden = false;
+        startLessonButton.hidden = false;
       }
       updatePresenceStatus();
     } catch (error) {
@@ -304,7 +326,33 @@
     videos.querySelector('[data-room-tile="' + key + '"]')?.remove();
   }
 
+  async function publishLessonEvent(type) {
+    if (!room || activeRole !== "teacher") return;
+    const button = type === "lesson-started" ? startLessonButton : endLessonButton;
+    button.disabled = true;
+    try {
+      const payload = new TextEncoder().encode(JSON.stringify({type, sentAt:new Date().toISOString()}));
+      await room.localParticipant.publishData(payload, {reliable:true});
+      if (type === "lesson-started") {
+        lessonStarted = true;
+        startLessonButton.hidden = true;
+        endLessonButton.hidden = false;
+        setStatus("Dars boshlandi. O‘quvchi sinfxonaga qo‘shilishi mumkin.");
+      } else {
+        setStatus("Dars yakunlandi. Sinfxona yopilmoqda.");
+        await closeRoom();
+        joinButton.hidden = true;
+      }
+    } catch (error) {
+      setStatus(error?.message || "Dars holatini yuborib bo‘lmadi. Qayta urinib ko‘ring.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   joinButton.addEventListener("click", connect);
+  startLessonButton.addEventListener("click", () => publishLessonEvent("lesson-started"));
+  endLessonButton.addEventListener("click", () => publishLessonEvent("lesson-ended"));
   leaveButton.addEventListener("click", async () => {
     if (!room) return;
     await closeRoom();
