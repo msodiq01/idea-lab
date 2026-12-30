@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { RoomServiceClient } from "npm:livekit-server-sdk@2.20.1";
+import { RoomServiceClient, TrackSource } from "npm:livekit-server-sdk@2.20.1";
 
 const allowedOrigins = new Set([
   "https://ideallab.uz",
@@ -118,7 +118,9 @@ Deno.serve(async (req: Request) => {
     if (!authorized) return json(req, { error: "Tanlangan o‘quvchi ushbu dars ishtirokchisi emas." }, 403);
 
     const roomName = "idea-lesson-" + sessionId;
-    const service = new RoomServiceClient(livekitUrl, livekitApiKey, livekitApiSecret);
+    const serviceUrl = new URL(livekitUrl);
+    serviceUrl.protocol = "https:";
+    const service = new RoomServiceClient(serviceUrl.toString().replace(/\\/$/, ""), livekitApiKey, livekitApiSecret);
     const rooms = await service.listRooms([roomName]);
     if (!rooms.some((room) => room.name === roomName)) {
       return json(req, { error: "Sinfxona hozir faol emas." }, 409);
@@ -134,8 +136,8 @@ Deno.serve(async (req: Request) => {
         canPublish: microphone || camera,
         canPublishData: false,
         canPublishSources: [
-          ...(microphone ? ["MICROPHONE"] : []),
-          ...(camera ? ["CAMERA"] : []),
+          ...(microphone ? [TrackSource.MICROPHONE] : []),
+          ...(camera ? [TrackSource.CAMERA] : []),
         ],
       },
     });
