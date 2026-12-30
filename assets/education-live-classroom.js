@@ -13,6 +13,7 @@
   const micButton = byId("roomMic");
   const cameraButton = byId("roomCamera");
   const shareButton = byId("roomShare");
+  const leaveButton = byId("leaveClassroom");
 
   let room = null;
   let livekit = null;
@@ -35,7 +36,7 @@
   function participantName(participant) {
     return participant?.isLocal
       ? (activeRole === "teacher" ? "Siz — ustoz" : "Siz — o‘quvchi")
-      : "Dars ishtirokchisi";
+      : (participant?.name || "Dars ishtirokchisi");
   }
 
   function renderParticipants() {
@@ -45,6 +46,20 @@
       const item = make("div", "room-participant", "● " + participantName(participant));
       return item;
     }));
+  }
+
+  function updatePresenceStatus() {
+    if (!room) return;
+    const remoteCount = room.remoteParticipants.size;
+    if (!remoteCount) {
+      setStatus(activeRole === "teacher"
+        ? "Sinfxona ochiq. O‘quvchi ulanishi kutilmoqda."
+        : "Sinfxonaga ulandingiz. O‘qituvchi ulanishi kutilmoqda.");
+      return;
+    }
+    setStatus(activeRole === "teacher"
+      ? "O‘quvchi sinfxonaga qo‘shildi. Darsni boshlashingiz mumkin."
+      : "O‘qituvchi sinfxonaga qo‘shildi. Dars davom etmoqda.");
   }
 
   function getTile(participant, track) {
@@ -115,6 +130,7 @@
     videos.replaceChildren();
     participants.replaceChildren();
     resetControls();
+    leaveButton.hidden = true;
     if (closing) {
       try { await closing.disconnect(); } catch (_) {}
       try { closing.removeAllListeners(); } catch (_) {}
@@ -208,10 +224,16 @@
         if (room === attemptRoom && participant) removeParticipantTrack(participant, track);
       });
       attemptRoom.on(RoomEvent.ParticipantConnected, () => {
-        if (room === attemptRoom) renderParticipants();
+        if (room === attemptRoom) {
+          renderParticipants();
+          updatePresenceStatus();
+        }
       });
       attemptRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
-        if (room === attemptRoom) removeParticipant(participant);
+        if (room === attemptRoom) {
+          removeParticipant(participant);
+          updatePresenceStatus();
+        }
       });
       attemptRoom.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
         if (publication.track && room === attemptRoom) attachTrack(publication.track, participant);
@@ -234,6 +256,7 @@
         videos.replaceChildren();
         participants.replaceChildren();
         resetControls();
+        leaveButton.hidden = true;
         setStatus("Sinfxonadan uzildingiz. Qayta ulanish uchun tugmani bosing.", true);
         joinButton.hidden = false;
         joinButton.disabled = false;
@@ -250,14 +273,13 @@
 
       renderParticipants();
       joinButton.hidden = true;
+      leaveButton.hidden = false;
       if (activeRole === "teacher") {
         micButton.hidden = false;
         cameraButton.hidden = false;
         shareButton.hidden = false;
-        setStatus("Jonli sinfxonaga ulandingiz. Darsni boshlash uchun mikrofon yoki kamerani yoqing.");
-      } else {
-        setStatus("Jonli sinfxonaga ulandingiz. Ustozning audio va videosini tomosha qilishingiz mumkin.");
       }
+      updatePresenceStatus();
     } catch (error) {
       if (attempt === generation) {
         if (attemptRoom) {
@@ -266,6 +288,8 @@
           try { attemptRoom.removeAllListeners(); } catch (_) {}
         }
         setStatus(error?.message || "Jonli sinfxonaga ulanib bo‘lmadi.", true);
+        leaveButton.hidden = true;
+        joinButton.hidden = false;
         joinButton.disabled = false;
         joinButton.textContent = "Qayta urinib ko‘rish";
       }
@@ -281,6 +305,15 @@
   }
 
   joinButton.addEventListener("click", connect);
+  leaveButton.addEventListener("click", async () => {
+    if (!room) return;
+    await closeRoom();
+    roleLabel.textContent = "Rol server tomonidan tekshiriladi";
+    joinButton.hidden = false;
+    joinButton.disabled = false;
+    joinButton.textContent = "Qayta ulanish";
+    setStatus("Sinfxonadan chiqdingiz. Zarur bo‘lsa, qayta ulanishingiz mumkin.");
+  });
   micButton.addEventListener("click", () => toggle("mic"));
   cameraButton.addEventListener("click", () => toggle("camera"));
   shareButton.addEventListener("click", () => toggle("share"));
