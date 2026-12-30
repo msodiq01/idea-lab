@@ -53,6 +53,10 @@
 
   function updatePresenceStatus() {
     if (!room) return;
+    if (lessonStarted) {
+      setStatus(activeRole === "teacher" ? "Dars boshlandi. O‘quvchi bilan jonli mashg‘ulot davom etmoqda." : "Dars boshlandi. O‘qituvchi bilan jonli mashg‘ulot davom etmoqda.");
+      return;
+    }
     const remoteCount = room.remoteParticipants.size;
     if (!remoteCount) {
       setStatus(activeRole === "teacher"
