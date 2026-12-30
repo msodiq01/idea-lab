@@ -27,6 +27,18 @@
     @media(max-width:600px){.nav{min-height:62px}.navlinks{display:none}.nav-actions .btn-secondary{display:none}.hero{padding:48px 0 20px}.hero h1{letter-spacing:-1.8px}.lead{font-size:13px}.hero-art{min-height:205px}.orbit{transform:scale(.8)}section{padding:28px 0}.direction-grid,.path-grid,.science-grid{grid-template-columns:1fr}.format-grid{grid-template-columns:1fr 1fr}.section-head{display:block}.section-head p{margin-top:7px}.catalog-state{padding:18px}.bottom-cta{display:block}.bottom-cta .btn{margin-top:17px}.footer-inner{display:block}.footer-inner span{display:block;margin-top:7px}}
     body[data-module="education"] #il-global .il-quick-action{display:none}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  
+    /* Clear learning journey and primary actions */
+    .learning-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:4px auto 10px}
+    .journey-card{display:flex;flex-direction:column;gap:8px;min-height:150px;padding:19px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(23,29,53,.96),rgba(15,20,38,.96))}
+    .journey-card .number{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:rgba(150,103,255,.15);color:#d7c4ff;font-size:12px;font-weight:900}
+    .journey-card h3{font-size:14px;margin:2px 0 0}.journey-card p{font-size:11px;color:var(--muted);margin:0;flex:1}
+    .journey-card a{align-self:flex-start;color:#d4c1ff;font-size:11px;font-weight:850;text-decoration:underline;text-underline-offset:3px}
+    .journey-card a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+    .section-kicker{font-size:10px;color:#c2aaff;letter-spacing:1.8px;font-weight:850}
+    .section-note{padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025);color:var(--muted);font-size:11px}
+    @media(max-width:760px){.learning-path{grid-template-columns:1fr}.journey-card{min-height:unset}.hero-actions .btn{flex:1 1 145px}}
+
   </style>
 </head>
 <body data-module="education">
@@ -53,8 +65,17 @@
       </div>
     </section>
 
+    <section class="wrap" aria-label="Ta’limni boshlash yo‘li">
+      <div class="section-head"><div><div class="eyebrow">QANDAY BOSHLASH MUMKIN?</div><h2>Uch oddiy qadam</h2><p>Kerakli bo‘limni tanlang — qolgan amallar alohida sahifada bajariladi.</p></div></div>
+      <div class="learning-path">
+        <article class="journey-card"><span class="number">01</span><h3>Yo‘nalishni tanlang</h3><p>Qiziqqan faningizni toping va o‘rganish maqsadingizni aniqlang.</p><a href="#yonalishlar">Fan yo‘nalishlariga o‘tish →</a></article>
+        <article class="journey-card"><span class="number">02</span><h3>Ustoz yoki dars toping</h3><p>Ochiq profillar va tasdiqlangan darslarni ko‘rib chiqing.</p><a href="education-teachers.html">Ustozlar katalogini ochish →</a></article>
+        <article class="journey-card"><span class="number">03</span><h3>Darsni boshlang</h3><p>Akkauntga kiring, sinov darsini band qiling yoki dars so‘rovini yuboring.</p><a href="auth.html?next=education-role.html">Kabinetga kirish →</a></article>
+      </div>
+    </section>
+
     <section class="wrap" id="yonalishlar">
-      <div class="section-head"><div><div class="eyebrow">BILIM YO‘NALISHLARI</div><h2>Nimani o‘rganmoqchisiz?</h2><p>O‘zingizga qiziq bo‘lgan sohani tanlang. Har bir yo‘nalish keyinchalik tegishli darslar, ustozlar va o‘quv materiallari bilan to‘ldiriladi.</p></div></div>
+      <div class="section-head"><div><div class="eyebrow">BILIM YO‘NALISHLARI</div><h2>Nimani o‘rganmoqchisiz?</h2><p>O‘zingizga qiziq sohani tanlang. Mavjud ustoz va darslarni katalog orqali ko‘ring; fanlar ro‘yxati bazadan yangilanadi.</p></div></div>
       <div class="direction-grid" id="directionGrid">
         <article class="direction" data-slug="exact-sciences"><div class="direction-icon" aria-hidden="true">∑</div><h3>Aniq va tabiiy fanlar</h3><p>Matematika, tabiiy fanlar va mantiqiy fikrlash.</p><div class="subject-chips"><span class="subject-chip">Matematika</span><span class="subject-chip">Fizika</span><span class="subject-chip">Kimyo</span><span class="subject-chip">Biologiya</span><span class="subject-chip">Statistika</span></div></article>
         <article class="direction" data-slug="languages"><div class="direction-icon" aria-hidden="true">文</div><h3>Tillar</h3><p>Ona tili va xorijiy tillarni o‘rganish.</p><div class="subject-chips"><span class="subject-chip">O‘zbek tili</span><span class="subject-chip">Ingliz tili</span><span class="subject-chip">Rus tili</span><span class="subject-chip">Turk tili</span><span class="subject-chip">Arab tili</span></div></article>
@@ -67,7 +88,7 @@
     </section>
 
     <section class="wrap" id="imkoniyatlar">
-      <div class="section-head"><div><div class="eyebrow">TA’LIM MUHITI</div><h2>Ta’limning turli shakllari</h2><p>Platforma bosqichma-bosqich quyidagi ta’lim formatlarini bir joyga birlashtirish uchun quriladi.</p></div></div>
+      <div class="section-head"><div><div class="eyebrow">TA’LIM MUHITI</div><h2>Ta’limning turli shakllari</h2><p>Darslarning mavjud turi va davomiyligi har bir tasdiqlangan dars kartasida ko‘rsatiladi. O‘zingizga mosini katalogdan tanlang.</p></div></div>
       <div class="format-grid">
         <div class="format"><b>Individual darslar</b><span>Ustoz bilan yakka tartibda ishlash.</span></div>
         <div class="format"><b>Guruh mashg‘ulotlari</b><span>Birgalikda o‘rganish va muhokama.</span></div>
@@ -78,7 +99,7 @@
 
 
     <section class="wrap" id="videoDarslar">
-      <div class="section-head"><div><div class="eyebrow">USTOZLARNING TANISHTIRUV DARSLARI</div><h2>Video darslar va tanishtiruvlar</h2><p>Ustozlar YouTube yoki Vimeo’dagi namunaviy darsini yuboradi. Moderator tasdiqlagan videolar shu yerda ko‘rinadi.</p></div></div>
+      <div class="section-head"><div><div class="eyebrow">USTOZLARNING TANISHTIRUV DARSLARI</div><h2>Video darslar va tanishtiruvlar</h2><p>Tasdiqlangan tanishtiruv videolarini tomosha qiling. Ustozlar o‘z videosini kabinet orqali yuboradi.</p></div></div>
       <div class="path-grid">
         <div class="path" id="teacherVideoPanel" hidden>
           <h3>Tanishtiruv videosini yuborish</h3>
@@ -99,7 +120,7 @@
     </section>
 
     <section class="wrap" id="katalog">
-      <div class="section-head"><div><div class="eyebrow">OCHIQ TA’LIM KATALOGI</div><h2>Haqiqiy darslar va ustozlar</h2><p>Bu katalog faqat tasdiqlangan va bazada mavjud ma’lumotlar bilan to‘ldiriladi.</p></div></div>
+      <div class="section-head"><div><div class="eyebrow">OCHIQ TA’LIM KATALOGI</div><h2>Haqiqiy darslar va ustozlar</h2><p>Faqat serverda mavjud va nashrga tasdiqlangan darslar ko‘rsatiladi. Dars tafsilotlarini ochib, ustoz profiliga o‘ting.</p></div></div>
       <p class="catalog-status" id="lessonCatalogStatus" role="status" aria-live="polite">Tasdiqlangan darslar bazadan tekshirilmoqda…</p>
       <div class="format-grid" id="publishedLessonGrid" aria-live="polite">
         <article class="format"><b>Darslar yuklanmoqda…</b><span>Faqat moderator tasdiqlagan darslar ko‘rsatiladi.</span></article>
@@ -107,8 +128,8 @@
     </section>
 
     <section class="wrap" id="ilmfan">
-      <div class="section-head"><div><div class="eyebrow">BILIMDAN KASHFIYOTGA</div><h2>Ilm-fan va izlanishlar</h2><p>Ta’lim bilan birga tadqiqot, tajriba va ilmiy hamkorlikni ham rivojlantirish uchun alohida yo‘nalish.</p></div></div>
-      <div class="science-grid">
+      <div class="section-head"><div><div class="eyebrow">BILIMDAN KASHFIYOTGA</div><h2>Ilm-fan va izlanishlar</h2><p>Ilmiy izlanish, olimpiada va hamkorlik yo‘nalishlari platformaning keyingi bosqichlarida bosqichma-bosqich ishga tushiriladi.</p></div></div>
+      <div class="section-note">Hozircha bu bo‘lim tanishtiruv ma’lumotidir. Ilmiy loyihalarni yuborish va boshqarish funksiyalari alohida ishga tushiriladi.</div><div class="science-grid">
         <article class="science"><h3>Fan olimpiadalari</h3><p>Fanlar bo‘yicha bilim bellashuvlari va musobaqalar.</p></article>
         <article class="science"><h3>Ilmiy tadqiqotlar</h3><p>Izlanish g‘oyalari, ilmiy ishlar va natijalar.</p></article>
         <article class="science"><h3>Ilmiy hamkorlik</h3><p>Mentorlar, tadqiqotchilar va jamoalar bilan hamkorlik.</p></article>
