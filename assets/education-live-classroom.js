@@ -16,6 +16,7 @@
   const leaveButton = byId("leaveClassroom");
   const startLessonButton = byId("startLesson");
   const endLessonButton = byId("endLesson");
+  let currentLessonTitle = "";
 
   let room = null;
   let livekit = null;
@@ -398,6 +399,7 @@
       }
 
       activeRole = data.role;
+      currentLessonTitle = String(data.lessonTitle || "Bugungi dars");
       mountLessonChat(client, data);
       roleLabel.textContent = activeRole === "teacher" ? "Ustoz rejimi" : "O‘quvchi rejimi · ruxsat berilganda mikrofon/kamera";
       byId("roomSchedule").textContent = data.startsAt
@@ -481,9 +483,10 @@
             setStatus("O‘qituvchi darsni boshladi. Dars davom etmoqda.");
           }
           if (event?.type === "lesson-ended" && activeRole === "student") {
-            setStatus("O‘qituvchi darsni yakunladi. Sinfxona yopildi.");
+            setStatus("Dars yakunlandi. Endi mavzuni AI bilan mustahkamlaymiz.");
             void closeRoom();
             joinButton.hidden = true;
+            openAiTutor();
           }
         } catch (_) {}
       });
@@ -549,6 +552,89 @@
     } finally {
       if (attempt === generation) joining = false;
     }
+  }
+
+
+  function openAiTutor() {
+    if (activeRole !== "student" && !currentLessonTitle) return;
+    const host = byId("liveLessonChat");
+    if (!host) return;
+    host.replaceChildren();
+    const panel = make("section", "panel");
+    panel.style.cssText = "margin-top:16px;border-color:rgba(150,103,255,.35);background:linear-gradient(145deg,rgba(112,72,207,.13),rgba(17,22,41,.98))";
+    const title = make("h2", "", "AI bilan mavzuni mustahkamlash");
+    title.style.cssText = "font-size:18px;margin:0 0 6px";
+    const subtitle = make("p", "", "Tushunmagan joyingizni bemalol so‘rang. AI mavzuni qayta tushuntiradi, misol ko‘rsatadi va siz bilan suhbatlashadi.");
+    subtitle.style.cssText = "color:var(--muted);font-size:11px;margin:0 0 12px";
+    const topic = make("div", "", "Dars mavzusi: " + (currentLessonTitle || "Bugungi dars"));
+    topic.style.cssText = "font-size:11px;color:#d9c9ff;margin-bottom:12px";
+    const transcript = make("div", "");
+    transcript.style.cssText = "display:grid;gap:9px;max-height:420px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.16)";
+    const form = make("form", "");
+    form.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px";
+    const input = make("textarea", "");
+    input.rows = 2; input.maxLength = 1200; input.required = true;
+    input.placeholder = "Qaysi joyini tushunmadingiz? Savolingizni yozing…";
+    input.setAttribute("aria-label", "AI ustozga savol");
+    input.style.cssText = "width:100%;resize:vertical;min-height:46px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter";
+    const send = make("button", "primary", "Yuborish");
+    send.type = "submit";
+    const state = make("p", "schedule", "AI bilan suhbat dars mavzusiga bog‘langan. Suhbat davomida rasmiy baho qo‘yilmaydi.");
+    state.setAttribute("role", "status"); state.setAttribute("aria-live", "polite");
+    const done = make("button", "primary", "Tushundim — imtihonga o‘tish");
+    done.type = "button"; done.disabled = true; done.style.marginTop = "10px";
+    done.addEventListener("click", () => {
+      host.replaceChildren();
+      const notice = make("div", "status", "AI bilan mustahkamlash yakunlandi. Majburiy imtihon bosqichiga tayyorgarlik oynasi ulanmoqda.");
+      host.append(notice);
+      window.dispatchEvent(new CustomEvent("idea-lab-education-tutor-ready", { detail: { sessionId, lessonTitle: currentLessonTitle } }));
+    });
+    const history = [];
+    function addMessage(role, content) {
+      const bubble = make("div", "");
+      bubble.style.cssText = "padding:10px 12px;border-radius:10px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.6;" +
+        (role === "assistant" ? "background:rgba(150,103,255,.13);border:1px solid rgba(150,103,255,.2);justify-self:start" : "background:rgba(101,216,232,.09);border:1px solid rgba(101,216,232,.16);justify-self:end");
+      bubble.textContent = (role === "assistant" ? "AI ustoz: " : "Siz: ") + content;
+      transcript.append(bubble); transcript.scrollTop = transcript.scrollHeight;
+    }
+    addMessage("assistant", "Assalomu alaykum! Bugungi dars — " + (currentLessonTitle || "mavzu") + ". Qaysi qismi tushunarsiz bo‘ldi? Birgalikda bosqichma-bosqich ko‘rib chiqamiz.");
+    form.append(input, send);
+    panel.append(title, subtitle, topic, transcript, form, state, done);
+    host.append(panel);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question || send.disabled) return;
+      const auth = window.IDEALAB_AUTH;
+      const client = auth?.getClient?.();
+      if (!client) { state.textContent = "Akkaunt xizmati ulanmagan. Sahifani yangilang."; return; }
+      const historyForRequest = [...history, { role: "user", content: question }].slice(-10);
+      history.push({ role: "user", content: question });
+      addMessage("user", question);
+      input.value = ""; input.disabled = true; send.disabled = true; send.textContent = "AI javob bermoqda…";
+      state.textContent = "AI javobi tayyorlanmoqda…";
+      try {
+        const result = await client.functions.invoke("education-ai-tutor", { body: { sessionId, question, history: historyForRequest } });
+        if (result?.error || !result?.data?.answer) {
+          const context = result?.error?.context;
+          let message = result?.data?.error || "";
+          if (!message && context?.clone) { try { message = (await context.clone().json())?.error || ""; } catch (_) {} }
+          throw new Error(message || "AI javobini olib bo‘lmadi. Qayta urinib ko‘ring.");
+        }
+        const answer = String(result.data.answer);
+        history.push({ role: "assistant", content: answer });
+        addMessage("assistant", answer);
+        done.disabled = false;
+        state.textContent = "Tushunishingizni tekshirib ko‘ring. Tayyor bo‘lsangiz, majburiy imtihonga o‘ting.";
+      } catch (error) {
+        history.pop();
+        addMessage("assistant", error?.message || "AI bilan bog‘lanib bo‘lmadi. Savolingizni qayta yuboring.");
+        state.textContent = "Xatolik yuz berdi. Savolingizni qayta yuborishingiz mumkin.";
+        input.value = question;
+      } finally {
+        input.disabled = false; send.disabled = false; send.textContent = "Yuborish"; input.focus();
+      }
+    });
   }
 
   function removeParticipantTrack(participant, track) {
