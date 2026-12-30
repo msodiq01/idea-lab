@@ -76,9 +76,9 @@
       const stateLabels = { open: "Ochiq", booked: "Band qilingan", cancelled: "Bekor qilingan", completed: "Yakunlangan" };
       const state = node("span", "free-trial-state", stateLabels[slot.status] || "Holat noma’lum");
       card.append(info, state);
-      if (slot.booking_status === "booked") {
+      if (slot.booking_status === "booked" || slot.booking_status === "expired") {
         card.append(node("p", "subject-hint", "Band qilgan o‘quvchi: " + (slot.learner_display_name || "O‘quvchi")));
-        card.append(node("p", "subject-hint", "Bu band o‘quvchi so‘rovi sifatida qabul qilindi."));
+        card.append(node("p", "subject-hint", slot.booking_status === "booked" ? "Bu band o‘quvchi so‘rovi sifatida qabul qilindi." : "Sinov vaqti o‘tgan; yozuv tarixda saqlanadi."));
       }
       if (slot.status === "open") {
         const cancel = node("button", "", "Vaqtni yopish");
