@@ -470,6 +470,63 @@
     card.append(wrap);
   }
 
+  function addLearnerHistoryPanel(item, learnerUserId) {
+    if (!learnerUserId) return;
+    const wrap = make("div", "education-learner-history");
+    wrap.style.cssText = "grid-column:1/-1;display:grid;gap:7px;margin-top:5px";
+    const toggle = make("button", "profile-secondary", "O‘quvchining barcha darslari tarixi");
+    toggle.type = "button"; toggle.style.marginTop = "0";
+    const body = make("div", "");
+    body.hidden = true;
+    body.style.cssText = "display:grid;gap:7px";
+    const note = make("p", "subject-hint", "Tarix hali yuklanmagan.");
+    body.append(note);
+    toggle.addEventListener("click", async () => {
+      body.hidden = !body.hidden;
+      if (body.hidden || wrap.dataset.loaded === "true") return;
+      toggle.disabled = true; note.textContent = "O‘quvchi darslari yuklanmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_get_teacher_education_learner_history", {
+          p_learner_user_id: learnerUserId
+        });
+        if (result?.error) throw result.error;
+        const history = Array.isArray(result.data) ? result.data : [];
+        body.replaceChildren();
+        if (!history.length) {
+          body.append(make("p", "subject-hint", "Hozircha dars tarixi mavjud emas."));
+        } else {
+          const scores = history.filter(x => x.best_score != null).map(x => Number(x.best_score));
+          const average = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+          body.append(make("p", "subject-hint", history.length + " ta dars · O‘rtacha eng yaxshi natija: " +
+            (average == null ? "—" : average + "/100")));
+          history.forEach((entry) => {
+            const card = make("article", "intro-moderation-card");
+            card.style.cssText = "display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px";
+            const date = entry.starts_at ? formatTime(entry.starts_at, "Asia/Tashkent") : "Sana ko‘rsatilmagan";
+            card.append(make("b", "", entry.lesson_title || "Dars"));
+            card.append(make("small", "subject-hint", date + " · " +
+              (entry.session_kind === "group" ? "Guruh darsi" : "Individual dars")));
+            card.append(make("small", "subject-hint",
+              "Davomat: " + (entry.attendance_status === "present" ? "qatnashgan" : "qayd etilmagan") +
+              " · Mustahkamlash: " + (entry.reinforcement_status === "completed" ? "bajarilgan" : "kutilmoqda") +
+              " · Imtihon: " + (entry.exam_status === "completed" ? "yakunlangan" :
+                entry.exam_status === "needs_review" ? "ustoz tekshiruvida" :
+                entry.exam_status === "needs_revision" ? "qayta tayyorlanadi" : "kutilmoqda")));
+            card.append(make("strong", "", "Eng yaxshi ball: " +
+              (entry.best_score == null ? "—" : Number(entry.best_score).toFixed(0) + "/100") +
+              " · Urinishlar: " + (entry.attempt_count || 0) +
+              (entry.latest_score == null ? "" : " · Oxirgi ball: " + Number(entry.latest_score).toFixed(0) + "/100")));
+            body.append(card);
+          });
+        }
+        wrap.dataset.loaded = "true";
+      } catch (_) {
+        note.textContent = "Tarixni yuklab bo‘lmadi. O‘quvchi bilan dars aloqasi va server ruxsatlarini tekshiring.";
+      } finally { toggle.disabled = false; }
+    });
+    wrap.append(toggle, body); item.append(wrap);
+  }
+
   function addGroupRankingPanel(card, sessionId) {
     if (!sessionId || card.querySelector(".education-group-ranking")) return;
     const section = make("section", "education-group-ranking");
@@ -518,7 +575,7 @@
               " · Urinishlar: " + (row.attempt_count || 0) + " · " + trend));
             const score = make("strong", "", row.best_score == null ? "—" : Number(row.best_score).toFixed(0) + "/100");
             score.style.cssText = "font-size:13px;white-space:nowrap";
-            item.append(rank, info, score); list.append(item);
+            item.append(rank, info, score);\n            addLearnerHistoryPanel(item, row.learner_user_id);\n            list.append(item);
           });
         }
         section.dataset.loaded = "true";
