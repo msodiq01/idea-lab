@@ -23,7 +23,7 @@ test("Super Admin wallet dashboard is reachable only through the private admin e
   assert.match(admin, /href="\/wallet-admin\.html"/);
   assert.match(page, /idea-coin-super-admin/);
   assert.match(page, /assets\/idea-shell\.js/);
-  assert.match(page, /realMoney/);
+  assert.match(page, /haqiqiy pul[\s\S]*naqdlashtirish|realMoney/i);
   assert.match(sw, /wallet-admin/);
   assert.match(sw, /fetch\(request, \{ cache: 'no-store' \}\)/);
 });
