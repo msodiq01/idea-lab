@@ -73,3 +73,10 @@
 @media(max-width:900px){.education-workspace-grid,.education-group-room{grid-template-columns:1fr}.education-chat{max-height:unset;min-height:400px}}
 @media(max-width:650px){.education-workspace{width:calc(100% - 24px);padding-top:16px}.education-workspace-header{align-items:flex-start}.education-workspace-links a{font-size:9px;padding-inline:9px}.education-workspace-hero{display:block}.education-form-grid{grid-template-columns:1fr}.education-field.wide{grid-column:auto}.education-topic-row{grid-template-columns:1fr}.education-topic-row .wide{grid-column:auto}.education-schedule-row{grid-template-columns:1fr 1fr}.education-schedule-row .remove-slot{grid-column:1/-1;width:100%}.education-chat{min-height:380px}.education-workspace-card{padding:15px}}
 @media(prefers-reduced-motion:reduce){.education-action,.education-small-button{transition:none!important}}
+.education-session-date{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.education-session-record{padding:13px;border:1px solid rgba(255,255,255,.075);border-radius:13px;background:rgba(255,255,255,.025)}
+.education-session-record h3{font:700 12px Manrope,Inter,sans-serif;margin:0}
+.education-session-record p{font-size:10px;color:#a6a4b3;line-height:1.65;margin:5px 0 0}
+.education-session-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.education-session-actions a,.education-session-actions button{min-height:33px;padding:7px 10px;border:1px solid rgba(224,225,238,.11);border-radius:9px;background:rgba(255,255,255,.04);color:#e4dff0;text-decoration:none;font:700 9px Inter;cursor:pointer}
+.education-session-actions .primary{background:linear-gradient(115deg,#7963bc,#5a7890);border-color:transparent;color:white}
