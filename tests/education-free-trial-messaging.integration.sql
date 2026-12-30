@@ -19,4 +19,8 @@ begin
     or not has_function_privilege('authenticated','public.idea_lab_mark_education_trial_messages_read(uuid)','EXECUTE') then
   raise exception 'Authenticated free-trial chat RPC grants are missing';
  end if;
-end $$;
+ if has_function_privilege('anon','public.idea_lab_get_my_education_free_trial_booking_for_livekit(uuid)','EXECUTE')
+    or not has_function_privilege('authenticated','public.idea_lab_get_my_education_free_trial_booking_for_livekit(uuid)','EXECUTE') then
+  raise exception 'LiveKit booking lookup must be restricted to authenticated participants';
+ end if;
+end $;
