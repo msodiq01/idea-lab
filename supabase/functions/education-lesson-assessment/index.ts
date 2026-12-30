@@ -117,26 +117,14 @@ Deno.serve(async (req: Request) => {
     if (action === "start") {
       const sessionId = body.sessionId;
       if (!isUuid(sessionId)) return respond(req, { error: "Dars identifikatori noto‘g‘ri." }, 400);
-      const planResult = await userClient.rpc("idea_lab_get_my_education_session_plan", { p_session_id: sessionId });
-      if (planResult.error || !planResult.data) return respond(req, { error: "Bu dars uchun ustoz reja va imtihon sozlamalarini hali kiritmagan." }, 403);
+      const planResult = await admin.rpc("idea_lab_get_education_assessment_questions_for_service", { p_session_id: sessionId });
+      if (planResult.error || !planResult.data) return respond(req, { error: "Ustoz dars rejasini yoki imtihon savollarini hali saqlamagan." }, 403);
       const plan = planResult.data;
-      const prompt = [
-        "Sen IDEA LAB ta'lim platformasi uchun imtihon savollarini tuzuvchi mutaxassissan.",
-        "Faqat berilgan dars materiali asosida savollar tuz. Tashqi fakt yoki mavzuga aloqasiz ma'lumot qo'shma.",
-        "Javobni faqat JSON obyekt ko'rinishida qaytar: {\"questions\":[...]}",
-        "3 dan 5 tagacha savol tuz. Savollar bir-birini takrorlamasin, murakkabligi bosqichma-bosqich oshsin.",
-        "Baholash turi: " + plan.assessment_type,
-        "Dars mavzusi: " + plan.topic,
-        "Ma'ruza materiali: " + (plan.lecture_material || "Ustoz alohida ma'ruza matni bermagan."),
-        "Amaliy topshiriqlar: " + (plan.practical_tasks || "Ustoz alohida amaliy topshiriq bermagan."),
-        "Ustoz ko'rsatmasi: " + (plan.assessment_instructions || "Mavzuni tekshiradigan aniq savollar tuz."),
-        plan.assessment_type === "test"
-          ? "Har savol: {id:'q1',question:'...',options:['A','B','C','D'],correct_index:0,explanation:'...'}. To'g'ri javob indeksini 0-3 oralig'ida ko'rsat."
-          : "Har savol: {id:'q1',question:'...',expected_answer:'...',criteria:'...'} formatida bo'lsin. Javob kalitini o'quvchiga ko'rsatma.",
-      ].join("\n\n");
-      const generated = await gemini(apiKey, model, prompt);
-      const questions = generated?.questions;
-      if (!validateQuestionSet(questions, plan.assessment_type)) return respond(req, { error: "AI imtihon savollarini ishonchli shaklda tayyorlay olmadi. Qayta urinib ko‘ring." }, 502);
+      const questions = plan.assessment_questions;
+      if (!Array.isArray(questions) || questions.length < 1 || questions.length > 15 ||
+          !validateQuestionSet(questions, plan.assessment_type)) {
+        return respond(req, { error: "Ustoz imtihon savollarini to‘liq kiritishi kerak." }, 409);
+      }
       const created = await admin.rpc("idea_lab_create_education_assessment_attempt", {
         p_session_id: sessionId, p_learner_user_id: learnerId, p_questions: questions,
       });
