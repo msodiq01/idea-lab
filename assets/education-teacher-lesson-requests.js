@@ -271,7 +271,9 @@
     });
     type.style.cssText = "width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1121;color:var(--text);font:12px Inter";
     typeWrap.append(type);
-    const instructions = field("Baholash ko‘rsatmasi", "textarea", "Nimalarni tekshirish kerak? Masalan: formulani to‘g‘ri qo‘llash va yechimni izohlash.", 4000);
+    const questions = field("Ustoz tuzgan imtihon savollari", "textarea", "Har qatorda bitta savol. Test: Savol | A | B | C | D | to‘g‘ri variant raqami (1–4)\nYozma/og‘zaki: Savol | kutiladigan javob va baholash mezoni", 12000);
+    questions.input.rows = 8;
+    const instructions = field("Baholash bo‘yicha qo‘shimcha ko‘rsatma", "textarea", "Javoblarni tekshirishda e’tibor beriladigan jihatlar…", 4000);
     const passWrap = make("label", "");
     passWrap.style.cssText = "display:grid;gap:5px;color:#d9dced;font-size:11px;font-weight:700";
     passWrap.append(make("span", "", "O‘tish bali (40–100)"));
@@ -279,19 +281,19 @@
     pass.type = "number"; pass.min = "40"; pass.max = "100"; pass.step = "1"; pass.value = "60"; pass.required = true;
     pass.style.cssText = type.style.cssText;
     passWrap.append(pass);
-    const note = make("p", "subject-hint", "AI mavzu va dars rejasini asosiy manba qiladi. Ma’ruza matni ixtiyoriy; kiritilsa qo‘shimcha manba bo‘ladi. Imtihon 3–5 ta savol bilan tuziladi; noaniq javob ustoz ko‘rigiga yuboriladi.");
+    const note = make("p", "subject-hint", "Imtihon savollarini ustozning o‘zi kiritadi (3–10 ta). AI savol tuzmaydi; faqat yozma/og‘zaki javoblarni ustoz mezoni bo‘yicha baholashga yordam beradi. Ma’ruza matni ixtiyoriy.");
     note.setAttribute("aria-live", "polite");
     const save = make("button", "profile-primary", "Dars rejasini saqlash");
     save.type = "submit";
     const actions = make("div", "profile-actions");
     actions.append(save);
-    form.append(topic.wrap, lecture.wrap, practical.wrap, typeWrap, instructions.wrap, passWrap, note, actions);
+    form.append(topic.wrap, lecture.wrap, practical.wrap, typeWrap, questions.wrap, instructions.wrap, passWrap, note, actions);
     open.addEventListener("click", async () => {
       form.hidden = !form.hidden;
       if (form.dataset.loaded === "true" || form.hidden) return;
       open.disabled = true; note.textContent = "Saqlangan dars rejasi yuklanmoqda…";
       try {
-        const result = await client.rpc("idea_lab_get_my_education_session_plan", {p_session_id:sessionId});
+        const result = await client.rpc("idea_lab_get_teacher_education_session_plan", {p_session_id:sessionId});
         if (result?.error) throw result.error;
         const plan = result.data;
         if (plan) {
@@ -300,6 +302,10 @@
           practical.input.value = plan.practical_tasks || "";
           type.value = plan.assessment_type || "test";
           instructions.input.value = plan.assessment_instructions || "";
+          const savedQuestions = Array.isArray(plan.assessment_questions) ? plan.assessment_questions : [];
+          questions.input.value = savedQuestions.map((q) => type.value === "test"
+            ? [q.question, ...(q.options || []), Number(q.correct_index) + 1].join(" | ")
+            : [q.question, q.expected_answer || q.criteria || ""].join(" | ")).join("\\n");
           pass.value = String(plan.pass_score || 60);
           note.textContent = "Oldin saqlangan reja yuklandi. O‘zgartirsangiz, shu dars uchun yangilanadi.";
         } else {
@@ -316,17 +322,38 @@
       if (!topic.input.value.trim() || Number(pass.value) < 40 || Number(pass.value) > 100) {
         note.textContent = "Dars mavzusi va o‘tish balini tekshiring."; return;
       }
-      save.disabled = true; save.textContent = "Saqlanmoqda…"; note.textContent = "Dars rejasi serverga saqlanmoqda…";
+      const questionLines = questions.input.value.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+      if (questionLines.length < 3 || questionLines.length > 10) {
+        note.textContent = "Kamida 3 ta, ko‘pi bilan 10 ta imtihon savoli kiriting."; return;
+      }
+      const authoredQuestions = [];
+      for (let index = 0; index < questionLines.length; index += 1) {
+        const parts = questionLines[index].split("|").map((part) => part.trim());
+        if (type.value === "test") {
+          const correct = Number(parts[5]);
+          if (parts.length !== 6 || parts[0].length < 8 || parts.slice(1,5).some((v) => !v) || !Number.isInteger(correct) || correct < 1 || correct > 4) {
+            note.textContent = (index + 1) + "-test savoli xato. 6 qism kiriting va to‘g‘ri variant raqamini 1–4 oralig‘ida belgilang."; return;
+          }
+          authoredQuestions.push({id:"q"+(index+1),question:parts[0],options:parts.slice(1,5),correct_index:correct-1,explanation:""});
+        } else {
+          if (parts.length < 2 || parts[0].length < 8 || parts.slice(1).join(" | ").length < 2) {
+            note.textContent = (index + 1) + "-savolda savol va javob mezonini | belgisi bilan ajrating."; return;
+          }
+          const criterion = parts.slice(1).join(" | ");
+          authoredQuestions.push({id:"q"+(index+1),question:parts[0],expected_answer:criterion,criteria:criterion});
+        }
+      }
+      save.disabled = true; save.textContent = "Saqlanmoqda…"; note.textContent = "Ustoz yozgan savollar serverga saqlanmoqda…";
       try {
         const result = await client.rpc("idea_lab_save_education_session_plan", {
           p_session_id:sessionId, p_session_kind:sessionKind, p_topic:topic.input.value.trim(),
           p_lecture_material:lecture.input.value.trim(), p_practical_tasks:practical.input.value.trim(),
           p_assessment_type:type.value, p_assessment_instructions:instructions.input.value.trim(),
-          p_pass_score:Number(pass.value)
+          p_pass_score:Number(pass.value), p_assessment_questions:authoredQuestions
         });
         if (result?.error) throw result.error;
         form.dataset.loaded = "true";
-        note.textContent = "Dars mavzusi va majburiy imtihon sozlamalari saqlandi.";
+        note.textContent = "Dars rejasi va ustoz tuzgan " + authoredQuestions.length + " ta imtihon savoli saqlandi.";
         status.textContent = "Dars rejasi yangilandi.";
       } catch (_) {
         note.textContent = "Saqlash amalga oshmadi. Dars jadvali va server ruxsatlarini tekshirib qayta urinib ko‘ring.";
