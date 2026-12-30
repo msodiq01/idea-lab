@@ -19,6 +19,8 @@ test("LiveKit gateway authenticates the caller and uses the current owner-scoped
   assert.match(gateway, /rpc\("idea_lab_list_my_education_lesson_requests"\)/);
   assert.match(gateway, /rpc\("idea_lab_list_teacher_education_lesson_requests"\)/);
   assert.match(gateway, /scheduled_session\?\.session_id === sessionId/);
+  assert.match(gateway, /requestId: conversationRequest\?\.request_id \|\| null/);
+  assert.match(gateway, /requestStatus: conversationRequest\?\.status \|\| null/);
   assert.doesNotMatch(gateway, /from\("education_lesson_sessions"\)|education_sessions|education_session_enrollments/);
 });
 
@@ -53,6 +55,10 @@ test("teacher and student request cards link to the same scheduled session room"
 
 test("classroom uses the protected token function and grants teacher-only media controls", () => {
   assert.match(classroom, /functions\.invoke\("education-livekit-token"/);
+  assert.match(classroom, /mountLessonChat\(client, data\)/);
+  assert.match(classroom, /IDEALAB_EDUCATION_CHAT\?\.attach/);
+  assert.match(page, /assets\/education-messaging\.js/);
+  assert.match(page, /id="liveLessonChat"/);
   assert.match(classroom, /activeRole = data\.role/);
   assert.match(classroom, /activeRole === "teacher"/);
   assert.match(classroom, /activeRole !== "teacher"/);
