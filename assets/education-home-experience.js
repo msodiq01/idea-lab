@@ -25,6 +25,15 @@
     }
   };
 
+  const safeAvatar = (raw) => {
+    try {
+      const url = new URL(String(raw || ""));
+      return url.protocol === "https:" ? url.toString() : null;
+    } catch (_) {
+      return null;
+    }
+  };
+
   function closeStory() {
     if (!dialog) return;
     const frame = dialog.querySelector("iframe");
@@ -97,7 +106,18 @@
       story.type = "button";
       story.setAttribute("aria-label", (video.teacher_display_name || "Ustoz") + " tanishtiruv videosini ko‘rish");
       const ring = make("span", "education-story-ring");
-      ring.append(make("span", "education-story-avatar", initials(video.teacher_display_name)));
+      const avatar = make("span", "education-story-avatar", initials(video.teacher_display_name));
+      const avatarUrl = safeAvatar(video.teacher_avatar_url);
+      if (avatarUrl) {
+        const image = document.createElement("img");
+        image.src = avatarUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.addEventListener("error", () => image.remove(), { once: true });
+        avatar.replaceChildren(image);
+      }
+      ring.append(avatar);
       story.append(
         ring,
         make("span", "education-story-name", video.teacher_display_name || "Ustoz"),
@@ -114,7 +134,7 @@
     const videoSection = byId("videoDarslar");
     const hero = byId("top");
     if (videoSection && hero && videoSection.parentElement) {
-      videoSection.classList.add("education-stories-section");
+      videoSection.classList.add("education-story-section");
       const heading = videoSection.querySelector(".section-head h2");
       const description = videoSection.querySelector(".section-head p");
       const eyebrow = videoSection.querySelector(".section-head .eyebrow");
