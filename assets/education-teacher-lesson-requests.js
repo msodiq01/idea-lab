@@ -305,7 +305,7 @@
           const savedQuestions = Array.isArray(plan.assessment_questions) ? plan.assessment_questions : [];
           questions.input.value = savedQuestions.map((q) => type.value === "test"
             ? [q.question, ...(q.options || []), Number(q.correct_index) + 1].join(" | ")
-            : [q.question, q.expected_answer || q.criteria || ""].join(" | ")).join("\\n");
+            : [q.question, q.expected_answer || q.criteria || ""].join(" | ")).join("\n");
           pass.value = String(plan.pass_score || 60);
           note.textContent = "Oldin saqlangan reja yuklandi. O‘zgartirsangiz, shu dars uchun yangilanadi.";
         } else {
@@ -322,7 +322,7 @@
       if (!topic.input.value.trim() || Number(pass.value) < 40 || Number(pass.value) > 100) {
         note.textContent = "Dars mavzusi va o‘tish balini tekshiring."; return;
       }
-      const questionLines = questions.input.value.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+      const questionLines = questions.input.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
       if (questionLines.length < 3 || questionLines.length > 10) {
         note.textContent = "Kamida 3 ta, ko‘pi bilan 10 ta imtihon savoli kiriting."; return;
       }
