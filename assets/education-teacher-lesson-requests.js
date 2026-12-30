@@ -106,7 +106,7 @@
     cancel.style.marginRight = "auto";
     cancel.style.marginTop = "0";
     cancel.style.cursor = "pointer";
-    const message = make("p", "subject-hint", "1–3 ta turli vaqt kiriting. Server 30 daqiqadan keyingi va 90 kun ichidagi vaqtlarni qabul qiladi.");
+    const message = make("p", "subject-hint", "2–3 ta turli vaqt kiriting. Server 30 daqiqadan keyingi va 90 kun ichidagi vaqtlarni qabul qiladi.");
     message.setAttribute("aria-live", "polite");
 
     function refreshFields() {
@@ -149,8 +149,8 @@
       if (busy) return;
       const inputs = Array.from(fields.querySelectorAll("input"));
       const values = inputs.map((input) => input.value);
-      if (values.length < 1 || values.length > 3 || values.some((value) => !value)) {
-        message.textContent = "1–3 ta sana-vaqt kiriting.";
+      if (values.length < 2 || values.length > 3 || values.some((value) => !value)) {
+        message.textContent = "2–3 ta sana-vaqt kiriting.";
         (inputs.find((input) => !input.value) || inputs[0])?.focus();
         return;
       }
