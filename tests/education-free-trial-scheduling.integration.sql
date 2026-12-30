@@ -161,8 +161,11 @@ declare
  slots jsonb;
  chosen uuid;
  booked jsonb;
+ renewed jsonb;
  second_slot uuid;
  my_bookings jsonb;
+ prior_status text;
+ prior_slot_status text;
 begin
  slots:=public.idea_lab_list_public_education_free_trial_slots(
    'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
@@ -192,7 +195,36 @@ begin
    perform public.idea_lab_book_education_free_trial(second_slot);
    raise exception 'Same student booked multiple active trials with the same teacher';
  exception when sqlstate '23505' then null; end;
+
+ -- Once the previous trial has ended, the same student must be able to book again.
+ update idea_app.education_free_trial_slots
+ set starts_at=now()-interval '1 day',
+     ends_at=now()-interval '1 day'+interval '20 minutes'
+ where id=chosen and status='booked';
+ renewed:=public.idea_lab_book_education_free_trial(second_slot);
+ if renewed->>'status'<>'booked' then
+   raise exception 'Expired trial did not release teacher/learner pair';
+ end if;
+ select b.status into prior_status
+ from idea_app.education_free_trial_bookings b
+ where b.id=(booked->>'booking_id')::uuid;
+ select s.status into prior_slot_status
+ from idea_app.education_free_trial_slots s
+ where s.id=chosen;
+ if prior_status<>'expired' or prior_slot_status<>'completed' then
+   raise exception 'Expired trial or its slot was not archived correctly';
+ end if;
+ my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
+ if jsonb_array_length(my_bookings)<>2
+   or not exists (
+     select 1 from jsonb_array_elements(my_bookings) as item
+     where item->>'status'='expired'
+   ) then
+   raise exception 'Learner booking history did not retain expired trial history';
+ end if;
+
  -- The booking id is retained only in the private booking table, not in the public listing.
+ booked:=renewed;
  perform public.idea_lab_cancel_my_education_free_trial_booking((booked->>'booking_id')::uuid);
  my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
  if my_bookings->0->>'status'<>'cancelled' then
@@ -200,7 +232,7 @@ begin
  end if;
  if jsonb_array_length(public.idea_lab_list_public_education_free_trial_slots(
    'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
- ))<>2 then
+ ))<>1 then
    raise exception 'Cancelled future trial did not reopen its slot';
  end if;
 end $$;
@@ -233,8 +265,19 @@ do $$
 declare my_bookings jsonb;
 begin
   my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
-  if jsonb_array_length(my_bookings)<>1 or my_bookings->0->>'status'<>'cancelled'
-     or my_bookings->0->>'booking_id'=current_setting('test.free_trial_booking_id') then
+  if jsonb_array_length(my_bookings)<>2
+     or exists (
+       select 1 from jsonb_array_elements(my_bookings) as item
+       where item->>'booking_id'=current_setting('test.free_trial_booking_id')
+     )
+     or not exists (
+       select 1 from jsonb_array_elements(my_bookings) as item
+       where item->>'status'='expired'
+     )
+     or not exists (
+       select 1 from jsonb_array_elements(my_bookings) as item
+       where item->>'status'='cancelled'
+     ) then
     raise exception 'Learner booking history exposed another learner booking';
   end if;
   begin
