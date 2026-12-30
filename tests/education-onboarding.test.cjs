@@ -12,7 +12,8 @@ test("education landing page is publicly viewable without forcing a learner or t
   assert.match(page, /Bilim olami/);
   assert.match(page, /Ko‘rish uchun ro‘yxatdan o‘tish shart emas/);
   assert.doesNotMatch(page, /educationGate|gateLogin|gateRole|gateProfile|auth\.getSession\(\)/);
-  assert.match(page, /assets\/idea-shell\.css/);
+  assert.match(page, /assets\/education-design-system\.css/);
+  assert.doesNotMatch(page, /assets\/idea-shell\.css/, "Education uses its own design layer instead of the global IDEA LAB shell stylesheet");
   assert.match(page, /assets\/idea-shell\.js/);
   assert.doesNotMatch(page, /IDEALAB_AUTH|idea-auth\.js|auth\.getSession\(\)/);
   assert.match(access, /page==="education\.html"\)return/);
