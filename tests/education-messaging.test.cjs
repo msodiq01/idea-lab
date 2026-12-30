@@ -27,6 +27,19 @@ test("messaging UI uses participant-scoped RPCs, read receipts, and safe text re
   assert.match(chat, /textContent/);
   assert.doesNotMatch(chat, /innerHTML|insertAdjacentHTML|document\.write/);
   assert.match(chat, /const readOnly = !\["pending","accepted"\]\.includes\(request\.status\)/);
+  assert.match(chat, /window\.setInterval\(\(\) => \{/);
+  assert.match(chat, /}, 5000\)/);
+});
+
+test("live classroom loads the existing private lesson chat and refreshes it while open", () => {
+  const page = read("education-classroom.html");
+  const classroom = read("assets/education-live-classroom.js");
+  assert.ok(page.indexOf('src="assets/education-messaging.js"') < page.indexOf('src="assets/education-live-classroom.js"'));
+  assert.match(page, /id="liveLessonChat"/);
+  assert.match(classroom, /data\.requestId/);
+  assert.match(classroom, /IDEALAB_EDUCATION_CHAT\?\.attach/);
+  assert.match(classroom, /request_id: data\.requestId/);
+  assert.match(classroom, /Bu dars hozircha yozishma so‘roviga bog‘lanmagan/);
 });
 
 test("messaging migration enforces private participant-only RPC access and keeps wallet/payment separate", () => {
