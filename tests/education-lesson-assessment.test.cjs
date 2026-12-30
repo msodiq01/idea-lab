@@ -188,3 +188,24 @@ test("teacher-approved individual learning plans are scoped and visible to the a
   assert.match(studentProgress, /idea_lab_list_my_education_individual_learning_plans/);
   assert.match(studentProgress, /idea_lab_complete_my_education_individual_learning_plan/);
 });
+
+test("learner submits a work report and teacher can approve or request revision", () => {
+  const reports = fs.readFileSync("supabase/migrations/20261230260900_idea_lab_learning_plan_reports_and_teacher_review.sql", "utf8");
+  assert.match(reports, /idea_lab_submit_my_education_individual_learning_plan/);
+  assert.match(reports, /learner_user_id=v_user/);
+  assert.match(reports, /status='submitted'/);
+  assert.match(reports, /idea_lab_list_teacher_individual_learning_plan_reports/);
+  assert.match(reports, /p\.teacher_user_id=v_teacher/);
+  assert.match(reports, /idea_lab_teacher_review_individual_learning_plan/);
+  assert.match(reports, /status='completed'/);
+  assert.match(reports, /status='revision_requested'/);
+  assert.match(reports, /learner_report/);
+  assert.match(reports, /teacher_feedback/);
+  assert.match(studentProgress, /Hisobotni ustozga yuborish/);
+  assert.match(studentProgress, /idea_lab_submit_my_education_individual_learning_plan/);
+  assert.match(studentProgress, /Ustoz tuzatish so‘radi/);
+  assert.match(teacherUi, /Qo‘shimcha dars hisobotlari/);
+  assert.match(teacherUi, /Ishni tasdiqlash/);
+  assert.match(teacherUi, /Tuzatish so‘rash/);
+  assert.match(teacherUi, /idea_lab_teacher_review_individual_learning_plan/);
+});
