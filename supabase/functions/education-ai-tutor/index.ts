@@ -88,19 +88,13 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await supabase.auth.getUser(accessToken);
     if (authError || !authData.user) return json(req, { error: "Akkaunt sessiyasi yaroqsiz. Qayta kiring." }, 401);
 
-    let lessonTitle = "";
-    const requests = await supabase.rpc("idea_lab_list_my_education_lesson_requests");
-    const rows = Array.isArray(requests.data) ? requests.data : [];
-    const individual = rows.find((row: any) => row?.scheduled_session?.session_id === sessionId);
-    if (individual) lessonTitle = String(individual.lesson_title || "");
-
-    if (!lessonTitle) {
-      const proposals = await supabase.rpc("idea_lab_list_my_education_lesson_time_proposals");
-      const groupRows = Array.isArray(proposals.data) ? proposals.data : [];
-      const groupSession = groupRows.find((row: any) => row?.session_id === sessionId && row?.status === "selected");
-      if (groupSession) lessonTitle = String(groupSession.lesson_title || "");
+    const planResult = await supabase.rpc("idea_lab_get_my_education_session_plan", { p_session_id: sessionId });
+    if (planResult.error || !planResult.data) {
+      return json(req, { error: "Bu dars uchun ustoz mavzu rejasini hali saqlamagan yoki sizda kirish huquqi yo‘q." }, 403);
     }
-    if (!lessonTitle) return json(req, { error: "Bu dars uchun AI yordamiga kirish huquqi topilmadi. Faqat o‘zingiz qatnashgan tasdiqlangan darsdan foydalaning." }, 403);
+    const lessonTitle = String(planResult.data.topic || "Dars mavzusi");
+    const lessonMaterial = String(planResult.data.lecture_material || "");
+    const practicalTasks = String(planResult.data.practical_tasks || "");
 
     const transcript = history.slice(0, -1).map((item) => (item.role === "assistant" ? "AI ustoz" : "O‘quvchi") + ": " + item.content).join("\n");
     const prompt = [
@@ -111,6 +105,8 @@ Deno.serve(async (req: Request) => {
       "Haqiqiy dars materiali berilmagan bo‘lsa, noma’lum tafsilotlarni uydirma qilma; aniqlashtiruvchi savol ber.",
       "Bu bosqich yakuniy imtihon emas. Hech qanday ball yoki rasmiy baho chiqarmagin. O‘quvchi tayyorligini bildirganda, ustoz belgilagan majburiy imtihon bosqichiga qaytishini ayt.",
       "Dars mavzusi: " + lessonTitle,
+      "Ustozning ma’ruza materiali: " + lessonMaterial,
+      "Ustoz bergan amaliy topshiriqlar: " + practicalTasks,
       "Oldingi suhbat:\n" + (transcript || "Hali suhbat boshlanmadi."),
       "O‘quvchining yangi savoli: " + question,
       "Endi qisqa, foydali javob ber va suhbatni davom ettir."
