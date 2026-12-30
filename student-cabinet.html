@@ -77,6 +77,7 @@
       <a href="#student-subjects" id="studentSubjectsNav"><span class="ico">▦</span>Fanlarim</a>
       <a href="#learning-goal" id="studentGoalNav"><span class="ico">✧</span>O‘qish maqsadim</a>
       <a href="#student-free-trials-panel"><span class="ico">◉</span>Bepul sinov darslarim</a>
+      <a href="#student-progress-panel"><span class="ico">▤</span>Dars natijalarim</a>
       <a href="#student-lesson-requests-panel"><span class="ico">✉</span>Mening so‘rovlarim</a>
        <a href="#student-lessons-panel" id="studentLessonsNav"><span class="ico">▶</span>Ochiq darslar</a>
       <a href="#student-lesson-requests-panel" data-education-messages-nav><span class="ico">✉</span>Xabarlar</a>
@@ -136,6 +137,12 @@
         <p class="muted">So‘rov yuborish joyni band qilmaydi va IDEA COIN yechmaydi. Ustoz javobini shu yerda ko‘rasiz; u vaqt taklif qilsa, o‘zingizga mosini tanlab dars jadvalini tasdiqlaysiz.</p>
         <p class="status" id="student-lesson-requests-status" role="status" aria-live="polite">So‘rovlar yuklanmoqda…</p>
         <div id="student-lesson-requests-list" class="student-free-trials-list"><div class="empty">Ma’lumot yuklanmoqda…</div></div>
+      </article>
+      <article class="panel" id="student-progress-panel" aria-labelledby="student-progress-title">
+        <div class="head"><h2 id="student-progress-title">Dars natijalarim</h2><span class="tag">Davomat · AI · imtihon</span></div>
+        <p class="muted">Har bir dars bo‘yicha qatnashuv, AI bilan mustahkamlash va imtihon natijalaringiz shu yerda saqlanadi.</p>
+        <p class="status" id="student-progress-status" role="status" aria-live="polite">Dars natijalari yuklanmoqda…</p>
+        <div id="student-progress-list" class="student-free-trials-list"><div class="empty">Natijalar yuklanmoqda…</div></div>
       </article>
       <article class="panel" id="student-free-trials-panel" aria-labelledby="student-free-trials-title">
         <div class="head"><h2 id="student-free-trials-title">Bepul sinov darslarim</h2><span class="tag">Bronlarim</span></div>
@@ -330,6 +337,7 @@
 <script src="assets/education-messaging.js"></script>
 <script src="assets/education-message-notifications.js"></script>
 <script src="assets/education-student-lesson-requests.js"></script>
+<script src="assets/education-student-progress.js"></script>
 <script src="assets/idea-shell.js"></script>
 
 <script id="student-workspace-navigation">
@@ -343,7 +351,7 @@
  const getTarget=id=>document.getElementById(id);
  const parentPanel=el=>el?.closest(".panel")||null;
  const group=(before,label)=>{const link=nav.querySelector('a[href="#'+before+'"]');if(!link)return;const node=document.createElement("div");node.className="student-nav-group";node.textContent=label;nav.insertBefore(node,link);};
- group("student-profile","PROFIL VA MAQSAD");group("student-free-trials-panel","TA’LIM JARAYONI");group("student-lesson-requests-panel","ALOQA");
+ group("student-profile","PROFIL VA MAQSAD");group("student-free-trials-panel","TA’LIM JARAYONI");group("student-progress-panel","NATIJALAR VA RIVOJLANISH");group("student-lesson-requests-panel","ALOQA");
  const duplicate=Array.from(nav.querySelectorAll('a[href="#student-lesson-requests-panel"]'));
  if(duplicate.length>1){duplicate[0].innerHTML='<span class="ico">✉</span>So‘rovlar va xabarlar';duplicate.slice(1).forEach(a=>a.remove());}
  const guide=document.createElement("div");guide.className="student-workspace-guide";guide.innerHTML='<div><b id="student-workspace-title">Kabinet umumiy ko‘rinishi</b><span id="student-workspace-copy">Kerakli bo‘limni tanlang. Har safar faqat bitta ish oynasi ochiladi.</span></div><span class="workspace-step" id="student-workspace-step">BOSHLASH</span>';
