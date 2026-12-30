@@ -171,7 +171,17 @@
       if (!client) throw new Error("Ta’lim xizmati ulanmagan. Sahifani yangilang.");
       const tokenResult = await client.functions.invoke("education-livekit-token", { body: { sessionId } });
       if (attempt !== generation) return;
-      if (tokenResult?.error) throw new Error(tokenResult.data?.error || tokenResult.error.message || "Darsxonaga kirish ruxsati olinmadi.");
+      if (tokenResult?.error) {
+        let serverMessage = tokenResult.data?.error || "";
+        const response = tokenResult.error.context;
+        if (!serverMessage && response && typeof response.clone === "function") {
+          try {
+            const payload = await response.clone().json();
+            serverMessage = payload?.error || payload?.message || "";
+          } catch (_) {}
+        }
+        throw new Error(serverMessage || tokenResult.error.message || "Darsxonaga kirish ruxsati olinmadi.");
+      }
       const data = tokenResult?.data;
       if (!data?.url || !data?.token || !["teacher", "student"].includes(data.role)) {
         throw new Error(data?.error || "Jonli sinfxona hozircha sozlanmagan.");
