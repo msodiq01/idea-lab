@@ -24,6 +24,87 @@
     } catch (_) { return date.toLocaleString("uz-UZ"); }
   };
 
+  const tile = (label, value) => {
+    const box=make("div","");
+    box.style.cssText="padding:12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025)";
+    const caption=make("small","",label);
+    caption.style.cssText="display:block;color:var(--muted);font-size:9px";
+    const metric=make("b","",value);
+    metric.style.cssText="display:block;font-size:19px;line-height:1.3;margin-top:4px;color:#e8ddff";
+    box.append(caption,metric);
+    return box;
+  };
+
+  function buildProgressOverview(rows) {
+    const wrap=make("section","student-progress-overview");
+    wrap.style.cssText="display:grid;gap:13px;margin:0 0 14px";
+    const scores=rows.map(x=>Number(x.best_score)).filter(x=>Number.isFinite(x));
+    const attended=rows.filter(x=>x.attendance_status==="present").length;
+    const completed=rows.filter(x=>x.exam_status==="completed").length;
+    const reinforced=rows.filter(x=>x.reinforcement_status==="completed").length;
+    const average=scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+    const grid=make("div","");
+    grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px";
+    [
+      ["Jami darslar",String(rows.length)],
+      ["Davomat",attended+" / "+rows.length],
+      ["Imtihon yakunlandi",String(completed)],
+      ["O‘rtacha eng yaxshi ball",average===null?"—":average+"/100"],
+      ["AI mustahkamlash",reinforced+" / "+rows.length]
+    ].forEach(([a,b])=>grid.append(tile(a,b)));
+    wrap.append(grid);
+
+    const points=rows.flatMap(row=>(Array.isArray(row.score_history)?row.score_history:[])
+      .map(attempt=>({score:Number(attempt.score),max:Number(attempt.max_score)||100,date:attempt.created_at||row.starts_at,topic:row.topic||row.lesson_title||"Dars"})))
+      .filter(p=>Number.isFinite(p.score)&&p.max>0)
+      .sort((a,b)=>new Date(a.date)-new Date(b.date));
+    const chart=make("div","");
+    chart.style.cssText="padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.02)";
+    const chartHead=make("div","");
+    chartHead.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px";
+    chartHead.append(make("b","","Imtihon natijalari dinamikasi"),make("small","subject-hint",points.length+" ta baholangan urinish"));
+    chart.append(chartHead);
+    if(!points.length) {
+      chart.append(make("p","subject-hint","Hozircha grafik chizish uchun baholangan imtihon natijasi yo‘q. Imtihon topshirilgach, natijalar shu yerda paydo bo‘ladi."));
+    } else {
+      const ns="http://www.w3.org/2000/svg";
+      const svg=document.createElementNS(ns,"svg");
+      svg.setAttribute("viewBox","0 0 600 190");
+      svg.setAttribute("role","img");
+      svg.setAttribute("aria-label","Imtihon natijalari vaqt bo‘yicha o‘zgarish grafigi");
+      svg.setAttribute("width","100%");
+      svg.setAttribute("height","auto");
+      const add=(name,attrs,value)=>{
+        const el=document.createElementNS(ns,name);
+        Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,String(v)));
+        if(value!==undefined) el.textContent=String(value);
+        svg.append(el); return el;
+      };
+      [0,25,50,75,100].forEach(v=>{
+        const y=155-(v/100)*125;
+        add("line",{x1:42,y1:y,x2:585,y2:y,stroke:"rgba(255,255,255,.12)","stroke-width":1});
+        add("text",{x:32,y:y+3,"text-anchor":"end",fill:"#9ba3bb","font-size":9},v);
+      });
+      const coords=points.map((p,i)=>{
+        const x=points.length===1?313:48+(i/(points.length-1))*530;
+        const percent=Math.max(0,Math.min(100,(p.score/p.max)*100));
+        return {x,y:155-(percent/100)*125,p,percent};
+      });
+      if(coords.length>1) add("polyline",{points:coords.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:"#a98aff","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"});
+      coords.forEach((p,i)=>{
+        const dot=add("circle",{cx:p.x,cy:p.y,r:5,fill:"#65d8e8",stroke:"#111629","stroke-width":2});
+        const title=document.createElementNS(ns,"title");
+        title.textContent=p.p.topic+": "+p.p.score+"/"+p.p.max;
+        dot.append(title);
+        if(i===0||i===coords.length-1||coords.length<=5) add("text",{x:p.x,y:Math.max(14,p.y-10),"text-anchor":"middle",fill:"#e8ddff","font-size":10},Math.round(p.percent)+"%");
+      });
+      chart.append(svg);
+      chart.append(make("small","subject-hint","Grafik baholangan imtihon urinishlarini vaqt bo‘yicha ko‘rsatadi."));
+    }
+    wrap.append(chart);
+    return wrap;
+  }
+
   async function load() {
     status.textContent = "Dars natijalari serverdan yuklanmoqda…";
     try {
@@ -39,6 +120,7 @@
         status.textContent = "Hozircha natijalar yo‘q.";
         return;
       }
+      list.append(buildProgressOverview(result.data));
       result.data.forEach((row) => {
         const card = make("article","intro-moderation-card");
         card.style.cssText = "padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);margin:0 0 10px";
@@ -56,6 +138,8 @@
           ["AI mustahkamlash",labels.reinforcement[row.reinforcement_status] || row.reinforcement_status],
           ["Imtihon",labels.exam[row.exam_status] || row.exam_status],
           ["Eng yaxshi natija",row.best_score === null || row.best_score === undefined ? "Hali yo‘q" : Number(row.best_score).toFixed(0) + "/100"],
+          ["Imtihon urinishlari",String(row.attempt_count || 0)],
+          ["Oxirgi imtihon",row.latest_score === null || row.latest_score === undefined ? "Hali yo‘q" : Number(row.latest_score).toFixed(0) + "/100"],
         ].forEach(([label,value]) => {
           const tile=make("div","");
           tile.style.cssText="padding:9px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02)";
