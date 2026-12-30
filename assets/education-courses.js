@@ -31,7 +31,7 @@
       const card=make("article","education-workspace-card");
       const head=make("div","education-record-top");
       const titleBox=make("div","");
-      titleBox.append(make("div","education-workspace-hero eyebrow","IDEA LAB · OCHIQ GURUH"));
+      titleBox.append(make("div","eyebrow","IDEA LAB · OCHIQ GURUH"));
       titleBox.append(make("h2","",group.course_title));
       titleBox.append(make("p","",group.subject_label+(group.grade_label?" · "+group.grade_label:"")));
       head.append(titleBox,make("span","education-status-pill","Arizalar ochiq"));
