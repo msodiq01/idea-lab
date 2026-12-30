@@ -12,6 +12,15 @@
   ["Platforma",[["Platforma haqida","about.html"]]]
  ];
  const current=location.pathname.split("/").pop()||"index.html";
+ // Education is a standalone product area: keep its own navigation and workspace.
+ // Preserve the education access gate, but never inject the global IDEA LAB menu.
+ if(document.body.dataset.module==="education"){
+  const educationGate=document.createElement("script");
+  educationGate.src="assets/idea-access.js?v=20261209-auth-gate-2";
+  educationGate.defer=true;
+  document.head.appendChild(educationGate);
+  return;
+ }
  // Authentication has its own focused header; do not inject the full application shell there.
  if(["auth.html","admin.html","admin-login.html","supplier-reviewer.html","supplier-verification-admin.html"].includes(current)) return;
  const isCurrent=url=>url.split("#")[0]===current;
