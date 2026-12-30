@@ -122,3 +122,19 @@ test("teacher can inspect an individual learner history only across their own le
   assert.match(teacherUi, /idea_lab_get_teacher_education_learner_history/);
   assert.match(teacherUi, /O‘rtacha eng yaxshi natija/);
 });
+
+
+test("student progress dashboard includes real attempt history and score trend", () => {
+  const history = fs.readFileSync("supabase/migrations/20261230260500_idea_lab_student_progress_score_history.sql", "utf8");
+  assert.match(history, /idea_lab_list_my_education_learning_progress/);
+  assert.match(history, /'attempt_count'/);
+  assert.match(history, /'latest_score'/);
+  assert.match(history, /'score_history'/);
+  assert.match(history, /x\.learner_user_id=v_user/);
+  assert.match(history, /x\.teacher_user_id=p\.teacher_user_id/);
+  assert.match(history, /revoke all on function .* from public,anon,authenticated/);
+  assert.match(studentProgress, /buildProgressOverview/);
+  assert.match(studentProgress, /Imtihon natijalari dinamikasi/);
+  assert.match(studentProgress, /Imtihon urinishlari/);
+  assert.match(studentProgress, /score_history/);
+});
