@@ -265,7 +265,7 @@
               make("small", "", Math.max(0, Math.round((new Date(booking.ends_at).getTime() - new Date(booking.starts_at).getTime()) / 60000)) + " daqiqa · " + (booking.timezone || "Vaqt mintaqasi ko‘rsatilmagan")),
               make("small", "", booking.status === "booked" ? "Band qilingan"
                 : booking.status === "cancelled" ? "Bekor qilingan"
-                  : booking.status === "completed" ? "Yakunlangan" : "Qatnashilmagan")
+                  : booking.status === "completed" ? "Yakunlangan" : booking.status === "expired" ? "Vaqti o‘tgan" : booking.status === "no_show" ? "Qatnashilmagan" : "Holat noma’lum")
             );
             card.append(info);
             if (booking.status === "booked" && booking.booking_id) {
