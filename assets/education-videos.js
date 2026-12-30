@@ -42,38 +42,46 @@
 
   function renderPublicVideos(rows) {
     feed.replaceChildren();
+    window.IDEALAB_EDUCATION_STORIES?.render?.(rows);
+
     if (!Array.isArray(rows) || !rows.length) {
       feed.append(node("div", "format", "Hozircha ommaga chiqarilgan tanishtiruv videosi yo‘q."));
       return;
     }
     rows.forEach((video) => {
-      const card = node("article", "format video-card");
-      const embed = safeEmbed(video.embed_url);
-      if (embed) {
-        const frame = document.createElement("iframe");
-        frame.className = "video-frame";
-        frame.src = embed;
-        frame.title = (video.title || "Ustoz tanishtiruv videosi") + " — IDEA LAB";
-        frame.loading = "lazy";
-        frame.referrerPolicy = "strict-origin-when-cross-origin";
-        frame.allow = "accelerometer; encrypted-media; picture-in-picture; web-share";
-        frame.allowFullscreen = true;
-        card.append(frame);
-      }
+      if (!safeEmbed(video.embed_url)) return;
+      const card = node("article", "format video-card education-video-card");
+      const cover = node("button", "education-video-cover");
+      cover.type = "button";
+      cover.setAttribute("aria-label", (video.title || "Ustoz tanishtiruv videosi") + " videosini ko‘rish");
+      const initials = String(video.teacher_display_name || "Ustoz").trim()
+        .split(/\\s+/).filter(Boolean).slice(0, 2)
+        .map((part) => Array.from(part)[0] || "").join("").toUpperCase() || "U";
+      cover.append(
+        node("span", "education-video-cover-orbit", initials),
+        node("span", "education-video-play", "▶"),
+        node("span", "education-video-cover-label", "TANISHTIRUV")
+      );
+      cover.addEventListener("click", () => window.IDEALAB_EDUCATION_STORIES?.open?.(video));
+      card.append(cover);
       card.append(
         node("h3", "", video.title || "Tanishuv videosi"),
         node("p", "", "Ustoz: " + (video.teacher_display_name || "IDEA LAB o‘qituvchisi")),
-        node("p", "", Array.isArray(video.subjects) && video.subjects.length
-          ? "Fanlar: " + video.subjects.join(", ") : "O‘qituvchi profili bilan tanishing.")
+        node("p", "education-video-subjects", Array.isArray(video.subjects) && video.subjects.length
+          ? "Yo‘nalishlar: " + video.subjects.join(", ") : "O‘qituvchi profili bilan tanishing.")
       );
       if (video.description) card.append(node("p", "", video.description));
-      const profile = document.createElement("a");
-      profile.className = "textlink";
-      profile.href = "education-teacher.html?id=" + encodeURIComponent(video.teacher_public_id || "");
-      profile.textContent = "O‘qituvchi profilini ko‘rish";
-      if (video.teacher_public_id) card.append(profile);
+      const teacherId = String(video.teacher_public_id || "");
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(teacherId)) {
+        const profile = node("a", "textlink", "O‘qituvchi profilini ko‘rish →");
+        profile.href = "education-teacher.html?id=" + encodeURIComponent(teacherId);
+        card.append(profile);
+      }
       feed.append(card);
     });
+    if (!feed.children.length) {
+      feed.append(node("div", "format", "Hozircha ko‘rsatish mumkin bo‘lgan tasdiqlangan video topilmadi."));
+    }
   }
 
   function renderMyVideo(video) {
