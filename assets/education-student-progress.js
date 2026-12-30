@@ -105,6 +105,52 @@
     return wrap;
   }
 
+  function buildLearningTimeline(rows, plans) {
+    const section=make("section","student-learning-timeline");
+    section.style.cssText="display:grid;gap:10px;margin:0 0 14px;padding:14px;border:1px solid rgba(169,138,255,.32);border-radius:13px;background:rgba(115,78,190,.06)";
+    section.append(make("b","","Yagona o‘quv rivojlanish tarixi"));
+    const events=[];
+    (Array.isArray(rows)?rows:[]).forEach(row=>{
+      const topic=row.topic||row.lesson_title||"Dars";
+      const when=row.starts_at||row.created_at;
+      if(when) events.push({when,type:"lesson",title:"Dars",detail:topic+" · "+(row.teacher_display_name||"Ustoz")});
+      if(row.attendance_status && row.attendance_status!=="pending" && when)
+        events.push({when,type:"attendance",title:"Davomat: "+(labels.attendance[row.attendance_status]||row.attendance_status),detail:topic});
+      if(row.reinforcement_status==="completed" && when)
+        events.push({when,type:"reinforcement",title:"AI mustahkamlash yakunlandi",detail:topic});
+      (Array.isArray(row.score_history)?row.score_history:[]).forEach(attempt=>{
+        if(attempt.created_at) events.push({when:attempt.created_at,type:"exam",title:"Imtihon natijasi: "+(attempt.score??"—")+"/"+(attempt.max_score||100),detail:topic+(attempt.teacher_feedback?" · Ustoz izohi: "+attempt.teacher_feedback:"")});
+      });
+    });
+    (Array.isArray(plans)?plans:[]).forEach(plan=>{
+      const topic=plan.topic||plan.title||"Qo‘shimcha dars";
+      if(plan.created_at) events.push({when:plan.created_at,type:"plan",title:"Ustoz qo‘shimcha reja yubordi",detail:(plan.title||topic)+" · "+topic});
+      if(plan.learner_submitted_at) events.push({when:plan.learner_submitted_at,type:"report",title:"O‘quvchi hisobot yubordi",detail:plan.learner_report||topic});
+      if(plan.reviewed_at) events.push({when:plan.reviewed_at,type:"review",title:plan.status==="completed"?"Ustoz ishni tasdiqladi":plan.status==="revision_requested"?"Ustoz tuzatish so‘radi":"Ustoz ko‘rib chiqdi",detail:plan.teacher_feedback||topic});
+    });
+    events.sort((a,b)=>new Date(b.when)-new Date(a.when));
+    if(!events.length) {
+      section.append(make("p","subject-hint","Hozircha o‘quv tarixiga qo‘shiladigan voqealar yo‘q. Darslar va qo‘shimcha topshiriqlar boshlangach, hammasi shu yerda ketma-ket ko‘rinadi."));
+      return section;
+    }
+    const listNode=make("div","");
+    listNode.style.cssText="display:grid;gap:0";
+    events.forEach((event,index)=>{
+      const item=make("article","");
+      item.style.cssText="display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:"+(index===events.length-1?"0":"1px solid var(--line)");
+      const dot=make("span","");
+      dot.style.cssText="width:9px;height:9px;border-radius:50%;margin-top:5px;background:"+(event.type==="review"?"#76d6b2":event.type==="exam"?"#65d8e8":"#a98aff")+";box-shadow:0 0 9px currentColor";
+      const body=make("div","");
+      body.style.cssText="display:grid;gap:3px;min-width:0";
+      body.append(make("b","",event.title),make("small","subject-hint",formatTime(event.when,"Asia/Tashkent")));
+      const detail=make("p","subject-hint",event.detail);
+      detail.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 0";
+      body.append(detail);item.append(dot,body);listNode.append(item);
+    });
+    section.append(listNode);
+    return section;
+  }
+
   async function loadAiRecommendations(client, rows) {
     const panel=make("section","student-ai-recommendations");
     panel.style.cssText="display:grid;gap:9px;padding:14px;margin:0 0 14px;border:1px solid rgba(169,138,255,.38);border-radius:13px;background:rgba(115,78,190,.09)";
@@ -222,9 +268,14 @@
       if (!auth || typeof auth.getClient !== "function") throw new Error("Akkaunt xizmati yuklanmadi.");
       const client = auth.getClient();
       if (!client) throw new Error("Ta’lim serveri ulanmagan.");
-      const result = await client.rpc("idea_lab_list_my_education_learning_progress");
+      const [result, plansResult] = await Promise.all([
+        client.rpc("idea_lab_list_my_education_learning_progress"),
+        client.rpc("idea_lab_list_my_education_individual_learning_plans")
+      ]);
       if (result?.error || !Array.isArray(result?.data)) throw new Error("Dars natijalarini yuklab bo‘lmadi.");
+      if (plansResult?.error || !Array.isArray(plansResult?.data)) throw new Error("Qo‘shimcha darslar tarixini yuklab bo‘lmadi.");
       list.replaceChildren();
+      list.append(buildLearningTimeline(result.data, plansResult.data));
       void loadIndividualPlans(client);
       if (!result.data.length) {
         list.append(make("div","empty","Hozircha yakunlangan yoki qatnashuv qayd etilgan dars yo‘q. Darsga kirganingizdan keyin natijalar shu yerda ko‘rinadi."));
