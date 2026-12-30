@@ -499,11 +499,46 @@
           const average = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
           body.append(make("p", "subject-hint", history.length + " ta dars · O‘rtacha eng yaxshi natija: " +
             (average == null ? "—" : average + "/100")));
+          const insight = make("section", "education-learner-ai-insight");
+          insight.style.cssText = "display:grid;gap:8px;padding:12px;border:1px solid rgba(169,138,255,.35);border-radius:11px;background:rgba(115,78,190,.09)";
+          insight.append(make("b", "", "AI o‘zlashtirish tahlili"));
+          const insightStatus = make("p", "subject-hint", "Dars natijalari tahlil qilinmoqda…");
+          insight.append(insightStatus);
+          body.append(insight);
+          void (async () => {
+            try {
+              const response = await client.functions.invoke("education-teacher-learner-insights", {
+                body: { p_learner_user_id: learnerUserId }
+              });
+              if (response?.error || !response?.data) throw response?.error || new Error("AI tahlili olinmadi.");
+              const data = response.data;
+              insightStatus.textContent = data.summary || "Tahlil tayyor.";
+              const addList = (title, values) => {
+                if (!Array.isArray(values) || !values.length) return;
+                insight.append(make("strong", "", title));
+                values.forEach(value => insight.append(make("p", "subject-hint", "• " + value)));
+              };
+              addList("Kuchli tomonlar", data.strengths);
+              addList("E’tibor talab qiladigan mavzular", data.focus_areas);
+              insight.append(make("strong", "", "Keyingi dars uchun yo‘nalish"));
+              insight.append(make("p", "subject-hint", data.next_lesson_focus || "Dars yo‘nalishini ustoz belgilaydi."));
+              if (Array.isArray(data.recommendations) && data.recommendations.length) {
+                insight.append(make("strong", "", "Amaliy tavsiyalar"));
+                data.recommendations.forEach((item, index) => {
+                  insight.append(make("p", "subject-hint", (index + 1) + ". " + item.action +
+                    (item.reason ? " — " + item.reason : "")));
+                });
+              }
+            } catch (error) {
+              insightStatus.textContent = error?.message || "AI tahlilini yuklab bo‘lmadi.";
+            }
+          })();
           history.forEach((entry) => {
             const card = make("article", "intro-moderation-card");
             card.style.cssText = "display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px";
             const date = entry.starts_at ? formatTime(entry.starts_at, "Asia/Tashkent") : "Sana ko‘rsatilmagan";
-            card.append(make("b", "", entry.lesson_title || "Dars"));
+            card.append(make("b", "", entry.topic || entry.lesson_title || "Dars"));
+            if (entry.teacher_feedback) card.append(make("small", "subject-hint", "Ustoz izohi: " + entry.teacher_feedback));
             card.append(make("small", "subject-hint", date + " · " +
               (entry.session_kind === "group" ? "Guruh darsi" : "Individual dars")));
             card.append(make("small", "subject-hint",
