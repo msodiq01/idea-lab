@@ -27,13 +27,26 @@ test("quick create action points to the real project form anchor", () => {
   assert.ok(shellJs.includes("index.html#create-project"));
 });
 
-test("all application pages share the shell stylesheet and navigation script", () => {
+test("application pages use the correct shell for their product area", () => {
   const pages = fs.readdirSync(root).filter((name) => name.endsWith(".html") && name !== "auth.html" && name !== "super-admin.html");
   assert.ok(pages.length >= 30, "expected the platform page inventory to be present");
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), "utf8");
-    assert.ok(html.includes("assets/idea-shell.css"), page + " must load the shared design system");
-    assert.ok(html.includes("assets/idea-shell.js"), page + " must load shared navigation");
+    const isEducation = /<body[^>]*data-module=["']education["']/.test(html);
+    if (isEducation) {
+      assert.ok(
+        html.includes("assets/education-design-system.css") ||
+        html.includes("assets/education-home-experience.css") ||
+        html.includes("assets/education-course-workspace.css") ||
+        /<style[\s>]/i.test(html),
+        page + " must use the dedicated Education design layer"
+      );
+      assert.ok(html.includes("<header") || html.includes("education-workspace-header"), page + " must provide its own Education navigation");
+      assert.ok(!html.includes("assets/idea-shell.css"), page + " must not mix the global marketplace shell stylesheet into Education");
+    } else {
+      assert.ok(html.includes("assets/idea-shell.css"), page + " must load the shared IDEA LAB shell stylesheet");
+      assert.ok(html.includes("assets/idea-shell.js"), page + " must load shared navigation");
+    }
   }
 });
 
