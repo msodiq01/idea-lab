@@ -42,7 +42,7 @@ test("LiveKit credentials never appear in browser assets and identities contain 
   assert.match(gateway, /Deno\.env\.get\("LIVEKIT_API_SECRET"\)/);
   assert.match(gateway, /crypto\.subtle\.importKey/);
   assert.match(gateway, /identity: await createParticipantIdentity/);
-  assert.match(gateway, /name: role === "teacher" \? "Ustoz" : "O‘quvchi"/);
+  assert.match(gateway, /name: String\\(authData\\.user\\.user_metadata/);
   assert.doesNotMatch(classroom, /LIVEKIT_API_SECRET|LIVEKIT_API_KEY/);
 });
 
