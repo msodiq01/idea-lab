@@ -115,11 +115,6 @@
       });
       syncRequestButtons();
       list.replaceChildren();
-      if (!result.data.length) {
-        list.append(make("div", "empty", "Sizda hali dars so‘rovlari yo‘q."));
-        status.textContent = "Hozircha so‘rov yuborilmagan.";
-        return;
-      }
       result.data.forEach((request) => {
         const card = make("article", "student-trial-card");
         card.dataset.status = request.status || "unknown";
@@ -252,6 +247,67 @@
         }
         list.append(card);
       });
+      // Free-trial bookings share this inbox with ordinary lesson requests.
+      try {
+        const trialsResult = await client.rpc("idea_lab_get_my_education_free_trial_bookings");
+        if (!trialsResult?.error && Array.isArray(trialsResult?.data)) {
+          trialsResult.data.forEach((booking) => {
+            const card = make("article", "student-trial-card");
+            card.dataset.status = booking.status === "booked" ? "accepted"
+              : booking.status === "cancelled" ? "withdrawn" : booking.status || "unknown";
+            const info = make("div");
+            info.append(
+              make("b", "", "Bepul sinov darsi"),
+              make("small", "", "Ustoz: " + (booking.teacher_name || "O‘qituvchi")),
+              make("small", "", formatTime(booking.starts_at, booking.timezone)
+                + (booking.timezone ? " (" + booking.timezone + ")" : "")),
+              make("small", "", Math.max(0, Math.round((new Date(booking.ends_at).getTime() - new Date(booking.starts_at).getTime()) / 60000)) + " daqiqa · " + (booking.timezone || "Vaqt mintaqasi ko‘rsatilmagan")),
+              make("small", "", booking.status === "booked" ? "Band qilingan"
+                : booking.status === "cancelled" ? "Bekor qilingan"
+                  : booking.status === "completed" ? "Yakunlangan" : "Qatnashilmagan")
+            );
+            card.append(info);
+            if (booking.status === "booked" && booking.booking_id) {
+              const join = make("a", "student-lesson-request-button", "Jonli xonaga kirish");
+              join.href = "education-classroom.html?sessionId=" + encodeURIComponent(booking.booking_id);
+              join.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;text-decoration:none";
+              card.append(join);
+              if (new Date(booking.starts_at).getTime() > Date.now()) {
+                const cancel = make("button", "student-lesson-request-button", "Bandni bekor qilish");
+                cancel.type = "button";
+                cancel.addEventListener("click", async () => {
+                  if (busy || !window.confirm("Bepul sinov darsi bandini bekor qilmoqchimisiz?")) return;
+                  busy = true; cancel.disabled = true; cancel.textContent = "Bekor qilinmoqda…";
+                  try {
+                    const response = await client.rpc("idea_lab_cancel_my_education_free_trial_booking", {
+                      p_booking_id: booking.booking_id
+                    });
+                    if (response?.error) throw response.error;
+                    status.textContent = "Bepul sinov darsi bandi bekor qilindi.";
+                    await load();
+                  } catch (_) {
+                    status.textContent = "Band bekor qilinmadi. Jadvalni yangilab, qayta urinib ko‘ring.";
+                    cancel.disabled = false; cancel.textContent = "Bandni bekor qilish";
+                  } finally { busy = false; }
+                });
+                card.append(cancel);
+              }
+            }
+            list.append(card);
+          });
+        } else if (trialsResult?.error) {
+          status.textContent = "Oddiy dars so‘rovlari ko‘rsatildi, ammo sinov darslari vaqtincha yuklanmadi.";
+        }
+      } catch (_) {
+        status.textContent = "Oddiy dars so‘rovlari ko‘rsatildi, ammo sinov darslari vaqtincha yuklanmadi.";
+      }
+
+      if (!list.querySelector("article.student-trial-card")) {
+        list.append(make("div", "empty", "Hozircha dars yoki sinov darsi so‘rovlari yo‘q."));
+        status.textContent = "Hozircha so‘rov yuborilmagan.";
+      } else {
+        status.textContent = list.querySelectorAll("article.student-trial-card").length + " ta dars so‘rovi va sinov darsi yozuvi.";
+      }
       applyFilters();
     } catch (_) {
       error("Server bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring.");
