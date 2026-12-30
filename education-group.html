@@ -29,11 +29,14 @@
         <p id="groupRoomSubtitle">Guruhga qabul qilingan o‘quvchilar va ustoz uchun shaxsiy ta’lim maydoni.</p>
       </div>
     </section>
-    <div class="education-room-tabs">
-      <span>Guruh suhbati</span><span>Haftalik jadval</span><span>Daraja va mavzular</span><span>AI tahlil</span>
-    </div>
+    <nav class="education-room-tabs" aria-label="Guruh xonasi bo‘limlari">
+      <a href="#groupChatSection">Guruh suhbati</a>
+      <a href="#groupScheduleSection">Haftalik jadval</a>
+      <a href="#groupTopicsSection">Daraja va mavzular</a>
+      <a href="#groupSessionTools">Dars taqvimi</a>
+    </nav>
     <div class="education-group-room">
-      <section class="education-workspace-card education-chat">
+      <section class="education-workspace-card education-chat" id="groupChatSection">
         <div class="education-card-head"><div><h2>Guruh suhbati</h2><p>Guruh a’zolari va ustoz bilan yozishma.</p></div><span class="education-status-pill" id="groupMemberStatus">A’zolik tekshirilmoqda</span></div>
         <div class="education-chat-messages" id="groupMessages" role="log" aria-live="polite">
           <div class="education-empty">Guruh xabarlari yuklanmoqda…</div>
@@ -49,7 +52,11 @@
           <h2>Kurs haqida</h2>
           <div id="groupCourseInfo" class="education-record-list" style="margin-top:12px"><div class="education-empty">Ma’lumotlar yuklanmoqda…</div></div>
         </section>
-        <section class="education-workspace-card">
+        <section class="education-workspace-card" id="groupTopicsSection">
+          <div class="education-card-head"><div><h2>Daraja dasturi</h2><p>Ustoz ushbu daraja uchun belgilagan mavzular va o‘quv maqsadlari.</p></div></div>
+          <div id="groupTopicList" class="education-group-topic-list"><div class="education-empty">Mavzular yuklanmoqda…</div></div>
+        </section>
+        <section class="education-workspace-card" id="groupScheduleSection">
           <h2>Haftalik jadval</h2>
           <div id="groupScheduleInfo" style="margin-top:8px"><div class="education-empty">Jadval yuklanmoqda…</div></div>
         </section>
