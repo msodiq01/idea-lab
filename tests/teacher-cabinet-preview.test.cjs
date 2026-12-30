@@ -30,7 +30,7 @@ test("teacher cabinet shows the staged server-backed profile and settings state"
 });
 
 test("teacher cabinet preview includes the agreed workspace navigation in order", () => {
-  const labels = ["Umumiy ko‘rinish", "Mening profilim", "Fanlar", "Dars jadvali", "Darslar", "Xabarlar", "Bildirishnomalar", "Ommaviy profil"];
+  const labels = ["Umumiy ko‘rinish", "Mening profilim", "Fanlar", "Tillar", "Dars formatlari", "Dars jadvali", "Bepul sinov darslari", "Tanishuv videosi", "Darslarim", "So‘rovlar va xabarlar", "Bildirishnomalar · keyingi bosqich", "Ommaviy profil"];
   let last = -1;
   for (const label of labels) {
     const next = html.indexOf(label, last + 1);
@@ -41,7 +41,7 @@ test("teacher cabinet preview includes the agreed workspace navigation in order"
 
 test("teacher cabinet preview has honest unknown and empty states, no fake counters", () => {
   assert.match(html, /Profil ma’lumotlari serverdan yuklanmoqda/);
-  assert.match(html, /Faoliyat tarixi hali mavjud emas/);
+  assert.match(html, /Hozircha bo‘sh vaqt belgilanmagan/);
   assert.doesNotMatch(html, /\b\d+\s*(o‘quvchi|dars|reyting|so‘m)\b/i);
 });
 
