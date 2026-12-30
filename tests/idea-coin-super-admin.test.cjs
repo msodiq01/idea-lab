@@ -75,7 +75,7 @@ test("Super Admin dashboard exposes a read-only reserve operation history", () =
   assert.match(page, /renderOperations\(data\.operations\|\|\[\]\)/);
   assert.match(page, /Operatsiya ID:/);
   assert.match(migration, /'operations',v_operations/);
-  assert.match(migration, /order by rt\.created_at desc[\s\S]*limit 50/);
+  assert.match(migration, /order by rt\.created_at desc,rt\.id desc[\s\S]*limit 21/);
   assert.match(migration, /super_admin_access/);
   assert.match(migration, /revoke all on function public\.idea_coin_super_admin_dashboard[\s\S]*from public,anon,authenticated/);
 });
@@ -90,4 +90,10 @@ test("IDEA COIN operation history supports Wallet ID, type and Tashkent date fil
   assert.match(page, /timeZone:"Asia\/Tashkent"/);
   assert.match(page, /lastOperations\.filter/);
   assert.match(page, /id="clearOperationFilters"/);
+});
+
+
+test("IDEA COIN operation history is paginated server-side in stable 20-row pages", () => {
+ const page=read("wallet-admin.html"); const edge=read("supabase/functions/idea-coin-super-admin/index.ts"); const migration=read("supabase/migrations/20261231040000_idea_coin_super_admin_operation_history_pagination.sql");
+ assert.match(page,/id="previousOperations"/); assert.match(page,/id="nextOperations"/); assert.match(page,/currentOperationOffset\+20/); assert.match(edge,/p_operation_offset:/); assert.match(migration,/operationsHasMore/); assert.match(migration,/limit 21/); assert.match(migration,/page_row<=20/);
 });
