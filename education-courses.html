@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d15">
+  <meta name="description" content="IDEA LAB Education — o‘zingizga mos kurs va yopiq o‘quv guruhini toping.">
+  <title>Kurs guruhlari | IDEA LAB Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/education-design-system.css?v=20261231-core-1">
+  <link rel="stylesheet" href="assets/education-course-workspace.css?v=20261231-cohorts-1">
+</head>
+<body data-module="education">
+  <main class="education-workspace">
+    <header class="education-workspace-header">
+      <a class="education-workspace-brand" href="education.html">IDEA <span>LAB</span> EDUCATION</a>
+      <nav class="education-workspace-links" aria-label="Education navigatsiyasi">
+        <a href="education.html">Kashf etish</a>
+        <a href="education-teachers.html">Ustozlar</a>
+        <a href="auth.html?next=education-role.html">Kabinet</a>
+      </nav>
+    </header>
+    <section class="education-workspace-hero">
+      <div>
+        <div class="eyebrow">KURSLAR VA OCHIQ GURUHLAR</div>
+        <h1>Birga o‘rganish uchun o‘z guruhingizni toping.</h1>
+        <p>Kursning darajasi, ustoz, haftalik dars tartibi va guruh sig‘imini ko‘ring. Avval bepul sinov mashg‘ulotida tanishing, so‘ng rasmiy guruhga qo‘shiling.</p>
+      </div>
+    </section>
+    <section class="education-workspace-card">
+      <form id="courseSearchForm" class="education-form-grid">
+        <div class="education-field wide"><label for="courseSearch">Kurs, fan yoki sinf bo‘yicha qidiring</label><input id="courseSearch" type="search" maxlength="100" placeholder="Masalan: 6-sinf tarix, ingliz tili, matematika"></div>
+        <div class="education-form-actions wide" style="margin-top:0">
+          <button class="education-action primary" type="submit">Qidirish</button>
+          <button class="education-action" type="button" id="clearCourseSearch">Tozalash</button>
+        </div>
+      </form>
+    </section>
+    <p class="education-workspace-status" id="courseDirectoryStatus" role="status" aria-live="polite">Ochiq guruhlar yuklanmoqda…</p>
+    <div class="education-record-list" id="courseGroupList">
+      <div class="education-empty">Guruhlar yuklanmoqda…</div>
+    </div>
+    <section class="education-workspace-card" style="margin-top:16px">
+      <div class="education-card-head"><div><h2>O‘zingiz guruh ochmoqchimisiz?</h2><p>O‘quv dasturi, darajalar va haftalik jadvalni ustoz studiyasida yarating.</p></div></div>
+      <a class="education-action primary" href="auth.html?next=education-course-studio.html">Ustoz studiyasiga o‘tish →</a>
+    </section>
+  </main>
+  <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
+  <script src="assets/idea-config.js" defer></script>
+  <script src="assets/idea-auth.js" defer></script>
+  <script src="assets/education-courses.js?v=20261231-cohorts-1" defer></script>
+</body>
+</html>
