@@ -496,6 +496,8 @@
           plan.status === "submitted" ? "Hisobot tekshiruvda" :
           plan.status === "revision_requested" ? "Tuzatish so‘ralgan" : "O‘quvchi bajarmoqda";
         card.append(make("small", "subject-hint", "Holat: " + state));
+        if (plan.learner_submitted_at) card.append(make("small", "subject-hint", "Hisobot yuborilgan: " + formatTime(plan.learner_submitted_at, "Asia/Tashkent")));
+        if (plan.reviewed_at) card.append(make("small", "subject-hint", "Oxirgi ko‘rib chiqish: " + formatTime(plan.reviewed_at, "Asia/Tashkent")));
         if (plan.learner_report) {
           const report = make("p", "subject-hint", "O‘quvchi hisoboti: " + plan.learner_report);
           report.style.whiteSpace = "pre-wrap";
