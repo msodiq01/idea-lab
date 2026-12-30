@@ -26,4 +26,4 @@ begin
     ) then
   raise exception 'LiveKit booking lookup must be restricted to authenticated participants';
  end if;
-end $;
+end $$;
