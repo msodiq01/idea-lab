@@ -135,6 +135,7 @@ Deno.serve(async (req: Request) => {
     let conversationRequest = studentRequest || null;
     let scheduledSession = studentRequest?.scheduled_session || null;
     let role: "teacher" | "student" | null = scheduledSession ? "student" : null;
+    let trialBookingId: string | null = null;
 
     if (!scheduledSession) {
       const teacherResult = await supabase.rpc("idea_lab_list_teacher_education_lesson_requests");
@@ -159,6 +160,7 @@ Deno.serve(async (req: Request) => {
         row?.booking_id === sessionId && row?.status === "booked"
       );
       if (learnerTrial) {
+        trialBookingId = learnerTrial.booking_id;
         scheduledSession = {
           session_id: learnerTrial.booking_id,
           starts_at: learnerTrial.starts_at,
@@ -177,6 +179,7 @@ Deno.serve(async (req: Request) => {
         row?.booking_id === sessionId && row?.booking_status === "booked"
       );
       if (teacherTrial) {
+        trialBookingId = teacherTrial.booking_id;
         scheduledSession = {
           session_id: teacherTrial.booking_id,
           starts_at: teacherTrial.starts_at,
@@ -235,6 +238,8 @@ Deno.serve(async (req: Request) => {
       timezone: scheduledSession.timezone || "Asia/Tashkent",
       requestId: conversationRequest?.request_id || null,
       requestStatus: conversationRequest?.status || null,
+      bookingId: trialBookingId,
+      bookingStatus: trialBookingId ? "booked" : null,
       expiresInSeconds: 600,
     });
   } catch (error) {
