@@ -186,7 +186,7 @@ test("teacher-approved individual learning plans are scoped and visible to the a
   assert.match(teacherUi, /Tasdiqlash va o‘quvchiga yuborish/);
   assert.match(studentProgress, /Ustoz yuborgan qo‘shimcha dars rejalari/);
   assert.match(studentProgress, /idea_lab_list_my_education_individual_learning_plans/);
-  assert.match(studentProgress, /idea_lab_complete_my_education_individual_learning_plan/);
+  assert.match(studentProgress, /idea_lab_submit_my_education_individual_learning_plan/);
 });
 
 test("learner submits a work report and teacher can approve or request revision", () => {
@@ -197,8 +197,8 @@ test("learner submits a work report and teacher can approve or request revision"
   assert.match(reports, /idea_lab_list_teacher_individual_learning_plan_reports/);
   assert.match(reports, /p\.teacher_user_id=v_teacher/);
   assert.match(reports, /idea_lab_teacher_review_individual_learning_plan/);
-  assert.match(reports, /status='completed'/);
-  assert.match(reports, /status='revision_requested'/);
+  assert.match(reports, /status=p_decision/);
+  assert.match(reports, /revision_requested/);
   assert.match(reports, /learner_report/);
   assert.match(reports, /teacher_feedback/);
   assert.match(studentProgress, /Hisobotni ustozga yuborish/);
