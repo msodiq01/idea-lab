@@ -102,20 +102,21 @@
     status.textContent = "So‘rovlar yuklanmoqda…";
     try {
       const result = await client.rpc("idea_lab_list_my_education_lesson_requests");
-      if (!result || result.error || !Array.isArray(result.data)) {
-        error("So‘rovlar hozir yuklanmadi. Qayta urinib ko‘ring.");
-        return;
-      }
+      const requests = result && !result.error && Array.isArray(result.data) ? result.data : [];
+      const requestLoadFailed = !result || Boolean(result.error) || !Array.isArray(result.data);
       ensureFilters();
       activeByLesson = new Map();
-      result.data.forEach((request) => {
+      requests.forEach((request) => {
         if (request.status === "pending" || request.status === "accepted") {
           activeByLesson.set(request.lesson_id, request.status);
         }
       });
       syncRequestButtons();
       list.replaceChildren();
-      result.data.forEach((request) => {
+      if (requestLoadFailed) {
+        list.append(make("div", "empty", "Oddiy dars so‘rovlari vaqtincha yuklanmadi. Bepul sinov darslari alohida tekshirilmoqda."));
+      }
+      requests.forEach((request) => {
         const card = make("article", "student-trial-card");
         card.dataset.status = request.status || "unknown";
         const info = make("div");
