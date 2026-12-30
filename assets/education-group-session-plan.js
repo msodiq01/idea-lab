@@ -40,7 +40,7 @@
     return [...$("assessmentQuestionList").querySelectorAll("[data-question-row]")].map(card=>{
       const data={id:card.dataset.questionId};
       data.question=card.querySelector("[data-q=question]")?.value.trim()||"";
-      if($("assessmentType").value==="test"){
+      if(card.querySelector("[data-q=option]")){
         data.options=[...card.querySelectorAll("[data-q=option]")].map(x=>x.value.trim());
         data.correct_index=Number(card.querySelector("[data-q=correct]")?.value||0);
         data.explanation=card.querySelector("[data-q=explanation]")?.value.trim()||"";
