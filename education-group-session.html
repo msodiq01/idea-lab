@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d15">
+  <meta name="description" content="IDEA LAB Education — dars rejasi va majburiy imtihon savollari.">
+  <title>Dars rejasi va imtihon | IDEA LAB Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/education-design-system.css?v=20261231-core-1">
+  <link rel="stylesheet" href="assets/education-course-workspace.css?v=20261231-cohorts-1">
+</head>
+<body data-module="education">
+  <main class="education-workspace">
+    <header class="education-workspace-header">
+      <a class="education-workspace-brand" href="education.html">IDEA <span>LAB</span> EDUCATION</a>
+      <nav class="education-workspace-links" aria-label="Dars navigatsiyasi">
+        <a id="backToGroup" href="education.html">Guruh xonasiga qaytish</a>
+        <a href="education.html">Ta’lim bosh sahifasi</a>
+      </nav>
+    </header>
+    <section class="education-workspace-hero">
+      <div>
+        <div class="eyebrow">USTOZ UCHUN · DARSNI LOYIHALASH</div>
+        <h1 id="sessionPlanTitle">Dars rejasi va majburiy imtihon</h1>
+        <p id="sessionPlanSubtitle">Mavzu, ma’ruza materiali, amaliy topshiriqlar, imtihon turi va baholash mezonlarini belgilang.</p>
+      </div>
+    </section>
+    <p id="sessionPlanStatus" class="education-workspace-status" role="status" aria-live="polite">Dars sessiyasi tekshirilmoqda…</p>
+    <section class="education-workspace-card" id="sessionPlanFormCard" hidden>
+      <div class="education-card-head"><div><h2>Dars mazmuni</h2><p>Har bir dars uchun alohida reja va imtihon savollari saqlanadi.</p></div><span class="education-status-pill">Majburiy imtihon</span></div>
+      <form id="sessionPlanForm">
+        <div class="education-form-grid">
+          <div class="education-field wide"><label for="sessionTopic">Mavzu</label><input id="sessionTopic" required minlength="3" maxlength="200"></div>
+          <div class="education-field wide"><label for="sessionLectureMaterial">Ma’ruza rejasi va materiallari</label><textarea id="sessionLectureMaterial" maxlength="12000" rows="4" placeholder="Ustoz mavzuning rejasini, asosiy tushunchalarini va tushuntirish manbalarini yozadi…"></textarea></div>
+          <div class="education-field wide"><label for="sessionPracticalTasks">Amaliy topshiriqlar</label><textarea id="sessionPracticalTasks" maxlength="8000" rows="3" placeholder="Amaliy mashqlar, savollar va bajarilishi kerak bo‘lgan vazifalar…"></textarea></div>
+          <div class="education-field"><label for="assessmentType">Imtihon turi</label><select id="assessmentType"><option value="test">Variantli test</option><option value="written">Yozma javob</option><option value="oral">Og‘zaki javob</option></select></div>
+          <div class="education-field"><label for="assessmentPassScore">O‘tish bali (%)</label><input id="assessmentPassScore" type="number" min="40" max="100" value="70" required></div>
+          <div class="education-field wide"><label for="assessmentInstructions">Baholash bo‘yicha ustoz ko‘rsatmasi</label><textarea id="assessmentInstructions" maxlength="4000" rows="3" placeholder="AI javoblarni qaysi mezonlar bo‘yicha tahlil qilishi kerak?"></textarea></div>
+        </div>
+        <div class="education-card-head" style="margin-top:22px">
+          <div><h2>Imtihon savollari</h2><p>Kamida 3 ta, ko‘pi bilan 10 ta savol kiriting. Savol va javob mezonlarini ustoz belgilaydi.</p></div>
+          <button class="education-small-button" type="button" id="addAssessmentQuestion">+ Savol qo‘shish</button>
+        </div>
+        <div id="assessmentQuestionList" class="education-record-list"></div>
+        <div class="education-form-actions">
+          <button class="education-action primary" id="saveSessionPlan" type="submit">Dars rejasi va imtihonni saqlash</button>
+        </div>
+      </form>
+    </section>
+    <section class="education-workspace-card" id="studentSessionPlanCard" hidden>
+      <div class="education-card-head"><div><h2>Dars ma’lumotlari</h2><p>Imtihon dars yakunida jonli sinfxona orqali ochiladi.</p></div></div>
+      <div id="studentSessionPlanDetails" class="education-record-list"></div>
+      <a class="education-action primary" id="joinGroupLesson" href="#">Jonli sinfxonaga o‘tish →</a>
+    </section>
+  </main>
+  <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
+  <script src="assets/idea-config.js" defer></script>
+  <script src="assets/idea-auth.js" defer></script>
+  <script src="assets/education-group-session-plan.js?v=20261231-cohorts-1" defer></script>
+</body>
+</html>
