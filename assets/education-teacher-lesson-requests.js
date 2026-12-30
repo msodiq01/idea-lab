@@ -700,6 +700,41 @@
     wrap.append(toggle, body); item.append(wrap);
   }
 
+  async function addIndividualLearnerHistoryPanel(card, sessionId) {
+    if (!sessionId || card.querySelector(".education-individual-learner-history-entry")) return;
+    const section = make("section", "education-individual-learner-history-entry");
+    section.style.cssText = "display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid rgba(150,103,255,.22);border-radius:12px;background:rgba(12,17,33,.72)";
+    const button = make("button", "profile-secondary", "O‘quvchi tarixi va AI tahlilini ochish");
+    button.type = "button";
+    button.style.marginTop = "0";
+    const note = make("p", "subject-hint", "Individual dars o‘quvchisi ma’lumotlari serverdan tekshiriladi.");
+    note.setAttribute("aria-live", "polite");
+    button.addEventListener("click", async () => {
+      if (button.disabled || section.dataset.loaded === "true") return;
+      button.disabled = true;
+      button.textContent = "O‘quvchi ma’lumotlari olinmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_get_teacher_education_session_learner", {
+          p_session_id: sessionId
+        });
+        if (result?.error || !result?.data) throw result?.error || new Error("O‘quvchi topilmadi.");
+        addLearnerHistoryPanel(card, result.data);
+        const historyPanel = Array.from(card.querySelectorAll(".education-learner-history")).pop();
+        const historyButton = historyPanel?.querySelector("button");
+        if (!historyButton) throw new Error("O‘quvchi tarixi oynasini ochib bo‘lmadi.");
+        section.dataset.loaded = "true";
+        section.remove();
+        historyButton.click();
+      } catch (error) {
+        note.textContent = error?.message || "O‘quvchi tarixini ochib bo‘lmadi. Qayta urinib ko‘ring.";
+        button.disabled = false;
+        button.textContent = "Qayta urinish";
+      }
+    });
+    section.append(button, note);
+    card.append(section);
+  }
+
   function addGroupRankingPanel(card, sessionId) {
     if (!sessionId || card.querySelector(".education-group-ranking")) return;
     const section = make("section", "education-group-ranking");
@@ -855,6 +890,7 @@
           card.append(joinRoom);
           addSessionPlanEditor(card, session.session_id, "individual");
           addAssessmentResultsPanel(card, session.session_id);
+          void addIndividualLearnerHistoryPanel(card, session.session_id);
         } else if (session && session.status === "cancelled") {
           card.append(make("p", "subject-hint", "Oldingi dars bekor qilingan: " + formatTime(session.starts_at, session.timezone)));
           if (session.cancellation_reason) card.append(make("small", "", "Sabab: " + session.cancellation_reason));
