@@ -70,3 +70,16 @@ test("learner cabinet exposes saved progress and score history", () => {
   assert.match(studentProgress, /idea_lab_list_my_education_learning_progress/);
   assert.match(attendance, /idea_lab_mark_my_education_session_attendance/);
 });
+
+test("teacher can view submitted answers and manually confirm or correct assessment scores", () => {
+  const reviewMigration = fs.readFileSync("supabase/migrations/20261230260000_idea_lab_teacher_assessment_review.sql", "utf8");
+  assert.match(reviewMigration, /idea_lab_list_teacher_education_assessment_results/);
+  assert.match(reviewMigration, /a\.teacher_user_id=v_user/);
+  assert.match(reviewMigration, /idea_lab_teacher_review_education_assessment/);
+  assert.match(reviewMigration, /p_teacher_score/);
+  assert.match(reviewMigration, /reviewed_by=v_user/);
+  assert.match(teacherUi, /O‘quvchilar imtihon natijalari/);
+  assert.match(teacherUi, /Savollar va o‘quvchi javoblarini ko‘rish/);
+  assert.match(teacherUi, /idea_lab_teacher_review_education_assessment/);
+  assert.match(teacherUi, /Ustoz tasdiqlaydigan yakuniy ball/);
+});
