@@ -44,6 +44,8 @@ test("classroom exposes individual microphone and camera grants and student cont
   assert.match(js, /Kamera:/);
   assert.match(js, /renderVideoPlaceholders/);
   assert.match(js, /permissionSnapshot/);
+  assert.match(js, /studentPermissions\.set\(participant\.identity, permissionSnapshot\(participant\)\)/);
+  assert.match(js, /if \(!current\) \{\s*current = permissionSnapshot\(participant\)/);
   assert.match(js, /ActiveSpeakersChanged/);
   assert.match(js, /renderAllSpeakingStates/);
   assert.match(js, /room-speaking-indicator/);
