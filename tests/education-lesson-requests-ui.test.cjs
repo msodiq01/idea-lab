@@ -54,7 +54,7 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.match(html, /education-teacher-lesson-requests\.js/);
   assert.match(requests, /idea_lab_list_teacher_education_lesson_requests/);
   assert.match(requests, /idea_lab_decide_education_lesson_request/);
-  assert.match(requests, /So‘rov qabul qilindi\\. Endi o‘quvchiga 2–3 ta bo‘sh vaqt taklifini yuboring\\./);
+  assert.ok(requests.includes("So‘rov qabul qilindi. Endi o‘quvchiga 2–3 ta bo‘sh vaqt taklifini yuboring."));
   assert.doesNotMatch(requests, /jadvalni alohida kelishishingiz mumkin/);
   assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
   assert.match(requests, /Kelgan vaqt:/);
@@ -87,7 +87,7 @@ test("teacher offers multiple time options and learner chooses one before a sess
   const teacher = read("assets/education-teacher-lesson-requests.js");
   const student = read("assets/education-student-lesson-requests.js");
   const migration = read("supabase/migrations/20261211130100_idea_lab_education_lesson_time_proposals.sql");
-  assert.match(teacher, /idea_lab_teacher_propose_education_lesson_times/);
+  assert.match(teacher, /idea_lab_propose_education_lesson_times/);
   assert.match(teacher, /type = "datetime-local"/);
   assert.match(teacher, /Vaqt mintaqasi:/);
   assert.match(teacher, /rows.length >= 3/);
