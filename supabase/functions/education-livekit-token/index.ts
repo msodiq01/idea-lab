@@ -258,7 +258,7 @@ Deno.serve(async (req: Request) => {
     const roomName = "idea-lesson-" + sessionId;
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
       identity: await createParticipantIdentity(sessionId, userId, livekitApiSecret),
-      name: role === "teacher" ? "Ustoz" : "O‘quvchi",
+      name: String(authData.user.user_metadata?.full_name || authData.user.user_metadata?.name || (role === "teacher" ? "Ustoz" : "O‘quvchi")).slice(0, 80),
       ttl: "10m",
     });
     token.addGrant({
