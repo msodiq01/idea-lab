@@ -156,32 +156,55 @@
         const card=make("article","");
         card.style.cssText="display:grid;gap:7px;padding:11px;border:1px solid var(--line);border-radius:10px;background:rgba(8,12,28,.35)";
         const completed=plan.status==="completed";
+        const submitted=plan.status==="submitted";
+        const canSubmit=!completed && !submitted;
         card.append(make("b","",plan.title||"Qo‘shimcha mashg‘ulot"));
         card.append(make("small","subject-hint","Mavzu: "+(plan.topic||"—")+" · Ustoz: "+(plan.teacher_display_name||"Ustoz")));
         const instructions=make("p","subject-hint",plan.instructions||"");
         instructions.style.whiteSpace="pre-wrap";
         card.append(instructions);
-        const statusLabel=make("small","",completed?"Bajarilgan":"Bajarish kutilmoqda");
-        statusLabel.style.cssText="color:"+(completed?"#76d6b2":"#c6a5ff")+";font-weight:700";
+        const statusText=completed?"Ustoz tasdiqladi — yakunlandi":submitted?"Hisobot yuborildi — ustoz ko‘rigi kutilmoqda":plan.status==="revision_requested"?"Ustoz tuzatish so‘radi":"Bajarish kutilmoqda";
+        const statusLabel=make("small","",statusText);
+        statusLabel.style.cssText="color:"+(completed?"#76d6b2":submitted?"#e8c77a":"#c6a5ff")+";font-weight:700";
         card.append(statusLabel);
-        if(!completed) {
-          const done=make("button","profile-secondary","Rejani bajardim");
-          done.type="button";
-          done.addEventListener("click",async()=>{
-            if(done.disabled)return;
-            done.disabled=true;done.textContent="Saqlanmoqda…";
+        if(plan.teacher_feedback) {
+          const feedback=make("p","subject-hint","Ustoz izohi: "+plan.teacher_feedback);
+          feedback.style.whiteSpace="pre-wrap";
+          card.append(feedback);
+        }
+        if(plan.learner_report) {
+          const report=make("p","subject-hint","Yuborilgan hisobot: "+plan.learner_report);
+          report.style.whiteSpace="pre-wrap";
+          card.append(report);
+        }
+        if(canSubmit) {
+          const reportField=make("textarea","form-input");
+          reportField.rows=4;reportField.maxLength=3000;
+          reportField.placeholder="Nimani bajardingiz? Qanday natijaga erishdingiz? Qaysi joyi qiyin bo‘ldi?";
+          reportField.value=plan.learner_report||"";
+          const submit=make("button","profile-secondary","Hisobotni ustozga yuborish");
+          submit.type="button";
+          submit.addEventListener("click",async()=>{
+            if(submit.disabled)return;
+            if(reportField.value.trim().length<10) {
+              message.textContent="Hisobot kamida 10 ta belgidan iborat bo‘lsin.";
+              return;
+            }
+            submit.disabled=true;submit.textContent="Yuborilmoqda…";
             try {
-              const saved=await client.rpc("idea_lab_complete_my_education_individual_learning_plan",{p_plan_id:plan.id});
+              const saved=await client.rpc("idea_lab_submit_my_education_individual_learning_plan",{
+                p_plan_id:plan.id,p_learner_report:reportField.value.trim()
+              });
               if(saved?.error)throw saved.error;
-              statusLabel.textContent="Bajarilgan";
-              statusLabel.style.color="#76d6b2";
-              done.remove();
+              statusLabel.textContent="Hisobot yuborildi — ustoz ko‘rigi kutilmoqda";
+              statusLabel.style.color="#e8c77a";
+              submit.remove();reportField.disabled=true;
             } catch(error) {
-              done.disabled=false;done.textContent="Rejani bajardim";
-              message.textContent=error?.message||"Bajarilgan holatini saqlab bo‘lmadi.";
+              submit.disabled=false;submit.textContent="Hisobotni ustozga yuborish";
+              message.textContent=error?.message||"Hisobotni yuborib bo‘lmadi.";
             }
           });
-          card.append(done);
+          card.append(reportField,submit);
         }
         section.append(card);
       });
