@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
 const script = fs.readFileSync(path.join(root, "assets/education-videos.js"), "utf8");
+const storyScript = fs.readFileSync(path.join(root, "assets/education-home-experience.js"), "utf8");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261228120000_idea_lab_education_public_intro_video_catalogue.sql"), "utf8");
 
 test("Education page loads the teacher video module and exposes the form/feed", () => {
@@ -20,6 +21,7 @@ test("Education page loads the teacher video module and exposes the form/feed", 
 
 test("Teacher video browser module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(script));
+  assert.doesNotThrow(() => new vm.Script(storyScript));
 });
 
 test("Video module embeds only the server-generated allowlisted YouTube/Vimeo hosts", () => {
@@ -27,7 +29,8 @@ test("Video module embeds only the server-generated allowlisted YouTube/Vimeo ho
   assert.match(script, /player\.vimeo\.com/);
   assert.match(script, /function safeEmbed/);
   assert.match(script, /loading = "lazy"/);
-  assert.match(script, /referrerPolicy = "strict-origin-when-cross-origin"/);
+  assert.match(storyScript, /referrerPolicy = "strict-origin-when-cross-origin"/);
+  assert.match(storyScript, /frame\.allowFullscreen = true/);
   assert.doesNotMatch(script, /innerHTML\s*=/);
 });
 
