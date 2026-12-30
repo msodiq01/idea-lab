@@ -1,18 +1,19 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://ideallab.uz",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Vary": "Origin",
-};
+const allowedOrigins = new Set(["https://ideallab.uz", "https://www.ideallab.uz", "http://localhost:5500", "http://127.0.0.1:5500"]);
 
-function json(data: Record<string, unknown>, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+function json(req: Request, data: Record<string, unknown>, status = 200) {
+  const origin = req.headers.get("origin");
+  const headers = new Headers({
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
   });
+  if (origin && allowedOrigins.has(origin)) headers.set("Access-Control-Allow-Origin", origin);
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 function validUuid(value: unknown): value is string {
@@ -50,36 +51,34 @@ async function getPublishableKey(): Promise<string> {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
-  if (origin && !["https://ideallab.uz", "https://www.ideallab.uz", "http://localhost:5500", "http://127.0.0.1:5500"].includes(origin)) {
-    return json({ error: "Origin ruxsat etilmagan." }, 403);
-  }
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "POST talab qilinadi." }, 405);
+  if (origin && !allowedOrigins.has(origin)) return json(req, { error: "Origin ruxsat etilmagan." }, 403);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: { "Access-Control-Allow-Origin": origin || "https://ideallab.uz", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" } });
+  if (req.method !== "POST") return json(req, { error: "POST talab qilinadi." }, 405);
   const authorization = req.headers.get("Authorization") || "";
-  if (!authorization.startsWith("Bearer ")) return json({ error: "Akkauntga kirish talab qilinadi." }, 401);
+  if (!authorization.startsWith("Bearer ")) return json(req, { error: "Akkauntga kirish talab qilinadi." }, 401);
 
   try {
     const raw = await req.text();
-    if (raw.length > 18000) return json({ error: "So‘rov hajmi juda katta." }, 413);
+    if (raw.length > 18000) return json(req, { error: "So‘rov hajmi juda katta." }, 413);
     let body: Record<string, unknown>;
     try {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("bad");
       body = parsed as Record<string, unknown>;
-    } catch { return json({ error: "So‘rov formati noto‘g‘ri." }, 400); }
+    } catch { return json(req, { error: "So‘rov formati noto‘g‘ri." }, 400); }
 
     const sessionId = body.sessionId;
     const question = typeof body.question === "string" ? body.question.trim() : "";
     const history = readHistory(body.history);
     if (!validUuid(sessionId) || !question || question.length > 1200 || !history || (history.length && history[history.length - 1].role !== "user")) {
-      return json({ error: "Dars yoki savol ma’lumoti noto‘g‘ri. Qayta urinib ko‘ring." }, 400);
+      return json(req, { error: "Dars yoki savol ma’lumoti noto‘g‘ri. Qayta urinib ko‘ring." }, 400);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const publishableKey = await getPublishableKey();
     const apiKey = Deno.env.get("GEMINI_API_KEY") || "";
-    if (!supabaseUrl || !publishableKey) return json({ error: "Ta’lim akkaunt xizmati serverda sozlanmagan." }, 503);
-    if (!apiKey) return json({ error: "AI xizmati serverda sozlanmagan." }, 503);
+    if (!supabaseUrl || !publishableKey) return json(req, { error: "Ta’lim akkaunt xizmati serverda sozlanmagan." }, 503);
+    if (!apiKey) return json(req, { error: "AI xizmati serverda sozlanmagan." }, 503);
 
     const supabase = createClient(supabaseUrl, publishableKey, {
       global: { headers: { Authorization: authorization } },
@@ -87,7 +86,7 @@ Deno.serve(async (req: Request) => {
     });
     const accessToken = authorization.slice("Bearer ".length);
     const { data: authData, error: authError } = await supabase.auth.getUser(accessToken);
-    if (authError || !authData.user) return json({ error: "Akkaunt sessiyasi yaroqsiz. Qayta kiring." }, 401);
+    if (authError || !authData.user) return json(req, { error: "Akkaunt sessiyasi yaroqsiz. Qayta kiring." }, 401);
 
     let lessonTitle = "";
     const requests = await supabase.rpc("idea_lab_list_my_education_lesson_requests");
@@ -101,7 +100,7 @@ Deno.serve(async (req: Request) => {
       const groupSession = groupRows.find((row: any) => row?.session_id === sessionId && row?.status === "selected");
       if (groupSession) lessonTitle = String(groupSession.lesson_title || "");
     }
-    if (!lessonTitle) return json({ error: "Bu dars uchun AI yordamiga kirish huquqi topilmadi. Faqat o‘zingiz qatnashgan tasdiqlangan darsdan foydalaning." }, 403);
+    if (!lessonTitle) return json(req, { error: "Bu dars uchun AI yordamiga kirish huquqi topilmadi. Faqat o‘zingiz qatnashgan tasdiqlangan darsdan foydalaning." }, 403);
 
     const transcript = history.map((item) => (item.role === "assistant" ? "AI ustoz" : "O‘quvchi") + ": " + item.content).join("\n");
     const prompt = [
@@ -118,7 +117,7 @@ Deno.serve(async (req: Request) => {
     ].join("\n\n");
 
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite";
-    if (!/^[a-zA-Z0-9._-]{1,80}$/.test(model)) return json({ error: "AI model sozlamasi noto‘g‘ri." }, 500);
+    if (!/^[a-zA-Z0-9._-]{1,80}$/.test(model)) return json(req, { error: "AI model sozlamasi noto‘g‘ri." }, 500);
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -135,13 +134,13 @@ Deno.serve(async (req: Request) => {
       .filter((part: { text?: unknown }) => typeof part.text === "string")
       .map((part: { text: string }) => part.text).join("\n").trim();
     if (!answer) throw new Error("EMPTY_PROVIDER_RESPONSE");
-    return json({ answer, lessonTitle });
+    return json(req, { answer, lessonTitle });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "UNKNOWN";
-    if (reason.includes("timed out") || reason.includes("Timeout")) return json({ error: "AI javobi vaqtida kelmadi. Xabaringiz saqlandi, qayta yuborishingiz mumkin." }, 504);
-    if (reason === "UPSTREAM_PROVIDER_ERROR") return json({ error: "AI provayder javobi xato. Keyinroq qayta urinib ko‘ring." }, 502);
-    if (reason === "EMPTY_PROVIDER_RESPONSE") return json({ error: "AI javobi olinmadi. Qayta urinib ko‘ring." }, 502);
+    if (reason.includes("timed out") || reason.includes("Timeout")) return json(req, { error: "AI javobi vaqtida kelmadi. Xabaringiz saqlandi, qayta yuborishingiz mumkin." }, 504);
+    if (reason === "UPSTREAM_PROVIDER_ERROR") return json(req, { error: "AI provayder javobi xato. Keyinroq qayta urinib ko‘ring." }, 502);
+    if (reason === "EMPTY_PROVIDER_RESPONSE") return json(req, { error: "AI javobi olinmadi. Qayta urinib ko‘ring." }, 502);
     console.error("[education-ai-tutor] Request failed", error instanceof Error ? error.message : "unknown");
-    return json({ error: "AI yordamida tushuntirishda xatolik yuz berdi." }, 500);
+    return json(req, { error: "AI yordamida tushuntirishda xatolik yuz berdi." }, 500);
   }
 });
