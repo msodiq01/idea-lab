@@ -42,6 +42,10 @@ test("classroom exposes individual microphone and camera grants and student cont
   assert.match(js, /ParticipantPermissionsChanged/);
   assert.match(js, /Mikrofon:/);
   assert.match(js, /Kamera:/);
+  assert.match(js, /renderVideoPlaceholders/);
+  assert.match(js, /permissionSnapshot/);
+  assert.match(js, /roomParticipantCount/);
+  assert.match(html, /room-video-placeholder/);
   assert.match(html, /room-student-controls/);
   assert.match(html, /guruh o‘quvchilari bitta sinfxonada qatnashadi/i);
 });
