@@ -362,6 +362,114 @@
     card.append(open, form);
   }
 
+  function addAssessmentResultsPanel(card, sessionId) {
+    if (!sessionId || card.querySelector(".education-assessment-results")) return;
+    const wrap = make("section", "education-assessment-results");
+    wrap.style.cssText = "display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid rgba(150,103,255,.22);border-radius:12px;background:rgba(12,17,33,.72)";
+    const toggle = make("button", "profile-secondary", "O‘quvchilar imtihon natijalari");
+    toggle.type = "button";
+    toggle.style.marginTop = "0";
+    const body = make("div", "");
+    body.hidden = true;
+    const message = make("p", "subject-hint", "Natijalar hali yuklanmagan.");
+    const rows = make("div", "");
+    rows.style.cssText = "display:grid;gap:10px";
+    body.append(message, rows);
+    toggle.addEventListener("click", async () => {
+      body.hidden = !body.hidden;
+      if (body.hidden || wrap.dataset.loaded === "true") return;
+      toggle.disabled = true;
+      message.textContent = "Imtihon natijalari yuklanmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_list_teacher_education_assessment_results", {p_session_id:sessionId});
+        if (result?.error) throw result.error;
+        const attempts = Array.isArray(result.data) ? result.data : [];
+        rows.replaceChildren();
+        if (!attempts.length) message.textContent = "Hozircha topshirilgan imtihon yo‘q.";
+        else {
+          message.textContent = attempts.length + " ta topshirilgan imtihon.";
+          attempts.forEach((attempt) => {
+            const item = make("article", "intro-moderation-card");
+            item.style.cssText = "display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px";
+            const score = attempt.teacher_score ?? attempt.score;
+            item.append(make("strong", "", (attempt.learner_name || "O‘quvchi") + " · " + (attempt.attempt_no || 1) + "-urinish"));
+            item.append(make("p", "", "AI bahosi: " + (attempt.score == null ? "—" : attempt.score + "/100") +
+              (attempt.teacher_score == null ? "" : " · Ustoz bahosi: " + attempt.teacher_score + "/100")));
+            item.append(make("p", "", "Holat: " + (attempt.status === "needs_review" ? "Ustoz tekshiruvi kerak" : attempt.status === "completed" ? "Yakunlangan" : "Qayta tayyorlanish kerak")));
+            const questions = Array.isArray(attempt.question_set) ? attempt.question_set : [];
+            const answers = Array.isArray(attempt.answers) ? attempt.answers : [];
+            const answerMap = new Map(answers.map((answer) => [String(answer.question_id), answer]));
+            const detail = make("details", "");
+            detail.append(make("summary", "", "Savollar va o‘quvchi javoblarini ko‘rish"));
+            questions.forEach((question, index) => {
+              const answer = answerMap.get(String(question.id)) || {};
+              detail.append(make("p", "", (index + 1) + ". " + question.question));
+              if (attempt.assessment_type === "test") {
+                const selected = Number.isInteger(answer.answer_index) ? question.options?.[answer.answer_index] : "Javob berilmagan";
+                const correct = question.options?.[question.correct_index] || "—";
+                detail.append(make("p", "", "O‘quvchi javobi: " + selected + " · To‘g‘ri javob: " + correct));
+                if (question.explanation) detail.append(make("small", "", "Izoh: " + question.explanation));
+              } else {
+                detail.append(make("p", "", "O‘quvchi javobi: " + (answer.answer || "Javob yo‘q")));
+                detail.append(make("p", "", "Ustoz mezoni: " + (question.expected_answer || question.criteria || "—")));
+              }
+            });
+            if (attempt.feedback) detail.append(make("p", "subject-hint", "AI izohi: " + attempt.feedback));
+            item.append(detail);
+            const review = make("form", "");
+            review.style.cssText = "display:grid;gap:7px;padding-top:8px;border-top:1px solid var(--line)";
+            const scoreLabel = make("label", "");
+            scoreLabel.append(make("span", "", "Ustoz tasdiqlaydigan yakuniy ball (0–100)"));
+            const scoreInput = make("input", "");
+            scoreInput.type = "number"; scoreInput.min = "0"; scoreInput.max = "100"; scoreInput.step = "1";
+            scoreInput.required = true; scoreInput.value = score == null ? "0" : String(Math.round(Number(score)));
+            scoreInput.style.cssText = "width:100%;min-height:40px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#0c1121;color:var(--text)";
+            scoreLabel.append(scoreInput);
+            const feedbackLabel = make("label", "");
+            feedbackLabel.append(make("span", "", "Ustoz izohi (ixtiyoriy)"));
+            const feedbackInput = make("textarea", "");
+            feedbackInput.rows = 2; feedbackInput.maxLength = 3000;
+            feedbackInput.value = attempt.teacher_feedback || "";
+            feedbackInput.placeholder = "O‘quvchiga tavsiya yoki qo‘shimcha izoh…";
+            feedbackInput.style.cssText = scoreInput.style.cssText + ";resize:vertical";
+            feedbackLabel.append(feedbackInput);
+            const save = make("button", "profile-primary", attempt.reviewed_at ? "Bahoni yangilash" : "Bahoni tasdiqlash");
+            save.type = "submit";
+            const resultNote = make("p", "subject-hint", attempt.reviewed_at ? "Ustoz tomonidan ko‘rib chiqilgan." : "AI bahosi dastlabki natija; ustoz yakuniy ballni tasdiqlashi mumkin.");
+            review.append(scoreLabel, feedbackLabel, save, resultNote);
+            review.addEventListener("submit", async (event) => {
+              event.preventDefault();
+              const value = Number(scoreInput.value);
+              if (!Number.isInteger(value) || value < 0 || value > 100) { resultNote.textContent = "Ball 0–100 oralig‘ida butun son bo‘lishi kerak."; return; }
+              save.disabled = true; save.textContent = "Saqlanmoqda…";
+              try {
+                const saved = await client.rpc("idea_lab_teacher_review_education_assessment", {
+                  p_attempt_id:attempt.attempt_id, p_teacher_score:value, p_teacher_feedback:feedbackInput.value.trim()
+                });
+                if (saved?.error) throw saved.error;
+                resultNote.textContent = value >= Number(attempt.pass_score || 60)
+                  ? "Yakuniy baho saqlandi. O‘quvchi imtihondan o‘tdi."
+                  : "Yakuniy baho saqlandi. O‘quvchiga mavzuni qayta mustahkamlash belgilanadi.";
+                save.textContent = "Saqlandi";
+                scoreInput.disabled = true; feedbackInput.disabled = true;
+              } catch (_) {
+                resultNote.textContent = "Bahoni saqlab bo‘lmadi. Qayta urinib ko‘ring.";
+                save.disabled = false; save.textContent = "Qayta saqlash";
+              }
+            });
+            item.append(review);
+            rows.append(item);
+          });
+        }
+        wrap.dataset.loaded = "true";
+      } catch (_) {
+        message.textContent = "Natijalarni yuklab bo‘lmadi. Qayta urinib ko‘ring.";
+      } finally { toggle.disabled = false; }
+    });
+    wrap.append(toggle, body);
+    card.append(wrap);
+  }
+
   async function load() {
     if (!client) return;
     status.textContent = "O‘quvchi so‘rovlari yuklanmoqda…";
@@ -406,6 +514,7 @@
           groupJoin.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;text-decoration:none";
           card.append(groupJoin);
           addSessionPlanEditor(card, groupSelected.session_id, "group");
+          addAssessmentResultsPanel(card, groupSelected.session_id);
         } else if (groupOpen.length) {
           card.append(make("p", "subject-hint", "Yangi guruh darsi uchun vaqt takliflari yuborilgan:"));
           groupOpen.forEach((option) => {
@@ -454,6 +563,7 @@
           joinRoom.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;text-decoration:none";
           card.append(joinRoom);
           addSessionPlanEditor(card, session.session_id, "individual");
+          addAssessmentResultsPanel(card, session.session_id);
         } else if (session && session.status === "cancelled") {
           card.append(make("p", "subject-hint", "Oldingi dars bekor qilingan: " + formatTime(session.starts_at, session.timezone)));
           if (session.cancellation_reason) card.append(make("small", "", "Sabab: " + session.cancellation_reason));
