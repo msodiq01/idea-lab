@@ -136,6 +136,60 @@
     }
   }
 
+  async function loadIndividualPlans(client) {
+    const section=make("section","student-individual-learning-plans");
+    section.style.cssText="display:grid;gap:10px;margin:0 0 14px;padding:14px;border:1px solid rgba(169,138,255,.32);border-radius:13px;background:rgba(115,78,190,.07)";
+    section.append(make("b","","Ustoz yuborgan qo‘shimcha dars rejalari"));
+    const message=make("p","subject-hint","Rejalar yuklanmoqda…");
+    section.append(message);
+    list.prepend(section);
+    try {
+      const result=await client.rpc("idea_lab_list_my_education_individual_learning_plans");
+      if(result?.error || !Array.isArray(result?.data)) throw result?.error || new Error("Rejalarni yuklab bo‘lmadi.");
+      const plans=result.data;
+      section.replaceChildren(make("b","","Ustoz yuborgan qo‘shimcha dars rejalari"));
+      if(!plans.length) {
+        section.append(make("p","subject-hint","Hozircha qo‘shimcha reja yuborilmagan. Ustoz tasdiqlagan rejalar shu yerda ko‘rinadi."));
+        return;
+      }
+      plans.forEach(plan=>{
+        const card=make("article","");
+        card.style.cssText="display:grid;gap:7px;padding:11px;border:1px solid var(--line);border-radius:10px;background:rgba(8,12,28,.35)";
+        const completed=plan.status==="completed";
+        card.append(make("b","",plan.title||"Qo‘shimcha mashg‘ulot"));
+        card.append(make("small","subject-hint","Mavzu: "+(plan.topic||"—")+" · Ustoz: "+(plan.teacher_display_name||"Ustoz")));
+        const instructions=make("p","subject-hint",plan.instructions||"");
+        instructions.style.whiteSpace="pre-wrap";
+        card.append(instructions);
+        const statusLabel=make("small","",completed?"Bajarilgan":"Bajarish kutilmoqda");
+        statusLabel.style.cssText="color:"+(completed?"#76d6b2":"#c6a5ff")+";font-weight:700";
+        card.append(statusLabel);
+        if(!completed) {
+          const done=make("button","profile-secondary","Rejani bajardim");
+          done.type="button";
+          done.addEventListener("click",async()=>{
+            if(done.disabled)return;
+            done.disabled=true;done.textContent="Saqlanmoqda…";
+            try {
+              const saved=await client.rpc("idea_lab_complete_my_education_individual_learning_plan",{p_plan_id:plan.id});
+              if(saved?.error)throw saved.error;
+              statusLabel.textContent="Bajarilgan";
+              statusLabel.style.color="#76d6b2";
+              done.remove();
+            } catch(error) {
+              done.disabled=false;done.textContent="Rejani bajardim";
+              message.textContent=error?.message||"Bajarilgan holatini saqlab bo‘lmadi.";
+            }
+          });
+          card.append(done);
+        }
+        section.append(card);
+      });
+    } catch(error) {
+      message.textContent=error?.message||"Qo‘shimcha rejalarni yuklab bo‘lmadi.";
+    }
+  }
+
   async function load() {
     status.textContent = "Dars natijalari serverdan yuklanmoqda…";
     try {
@@ -146,6 +200,7 @@
       const result = await client.rpc("idea_lab_list_my_education_learning_progress");
       if (result?.error || !Array.isArray(result?.data)) throw new Error("Dars natijalarini yuklab bo‘lmadi.");
       list.replaceChildren();
+      void loadIndividualPlans(client);
       if (!result.data.length) {
         list.append(make("div","empty","Hozircha yakunlangan yoki qatnashuv qayd etilgan dars yo‘q. Darsga kirganingizdan keyin natijalar shu yerda ko‘rinadi."));
         status.textContent = "Hozircha natijalar yo‘q.";
