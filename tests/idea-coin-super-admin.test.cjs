@@ -66,3 +66,16 @@ test("new Edge Function requires JWT and binds actions to a verified Super Admin
   assert.match(edge, /idea_coin_super_admin_distribute_test_ic/);
   assert.match(edge, /Access-Control-Allow-Origin/);
 });
+
+
+test("Super Admin dashboard exposes a read-only reserve operation history", () => {
+  const page = read("wallet-admin.html");
+  const migration = read("supabase/migrations/20261231030000_idea_coin_super_admin_operation_history.sql");
+  assert.match(page, /id="operationList"/);
+  assert.match(page, /renderOperations\(data\.operations\|\|\[\]\)/);
+  assert.match(page, /Operatsiya ID:/);
+  assert.match(migration, /'operations',v_operations/);
+  assert.match(migration, /order by rt\.created_at desc[\s\S]*limit 50/);
+  assert.match(migration, /super_admin_access/);
+  assert.match(migration, /revoke all on function public\.idea_coin_super_admin_dashboard[\s\S]*from public,anon,authenticated/);
+});
