@@ -80,6 +80,8 @@ test("classroom handles remote tracks, reconnects, disconnects and validates ses
   assert.match(classroom, /publishLessonEvent/);
   assert.match(classroom, /lesson-started/);
   assert.match(classroom, /lesson-ended/);
+  assert.match(classroom, /learner may join after the teacher has already started/i);
+  assert.match(classroom, /publishData\(payload, \{ reliable: true \}\)/);
   assert.match(page, /id="startLesson"/);
   assert.match(page, /id="endLesson"/);
   assert.match(page, /id="leaveClassroom"/);
