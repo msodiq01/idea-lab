@@ -75,7 +75,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   // Restricted staff/admin pages must never enter the public offline cache.
-  if (/^\/admin(?:\/|$)|^\/(?:admin-login|admin)\.html$|^\/supplier-(?:reviewer|verification-admin)\.html$/i.test(url.pathname)) {
+  if (/^\/admin(?:\/|$)|^\/super-admin(?:\/|$)|^\/(?:admin-login|admin|wallet-admin)\.html$|^\/supplier-(?:reviewer|verification-admin)\.html$/i.test(url.pathname)) {
     event.respondWith(fetch(request, { cache: 'no-store' }));
     return;
   }
