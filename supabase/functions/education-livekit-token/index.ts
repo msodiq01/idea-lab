@@ -143,15 +143,52 @@ Deno.serve(async (req: Request) => {
       );
       scheduledSession = teacherRequest?.scheduled_session || null;
       if (scheduledSession) role = "teacher";
-      if (!scheduledSession && studentResult.error && teacherResult.error) {
-        console.error("[education-livekit-token] Owner-scoped RPC checks failed", {
-          studentCode: studentResult.error.code || null,
-          studentMessage: studentResult.error.message || null,
-          teacherCode: teacherResult.error.code || null,
-          teacherMessage: teacherResult.error.message || null,
-        });
-        return json(req, { error: "Darsga kirish huquqini tekshirib bo‘lmadi. Qayta urinib ko‘ring." }, 503);
+    }
+
+    // Free-trial classroom links carry booking_id, not a scheduled-session ID.
+    // Resolve the same booking from each participant's own scoped RPC so both
+    // roles receive the exact same LiveKit room while retaining owner checks.
+    if (!scheduledSession) {
+      const learnerTrials = await supabase.rpc("idea_lab_get_my_education_free_trial_bookings");
+      const learnerTrialRows = Array.isArray(learnerTrials.data) ? learnerTrials.data : [];
+      const learnerTrial = learnerTrialRows.find((row: any) =>
+        row?.booking_id === sessionId && row?.status === "booked"
+      );
+      if (learnerTrial) {
+        scheduledSession = {
+          session_id: learnerTrial.booking_id,
+          starts_at: learnerTrial.starts_at,
+          ends_at: learnerTrial.ends_at,
+          timezone: learnerTrial.timezone || "Asia/Tashkent",
+          status: "scheduled",
+        };
+        role = "student";
       }
+    }
+
+    if (!scheduledSession) {
+      const teacherTrials = await supabase.rpc("idea_lab_get_my_education_free_trial_slots");
+      const teacherTrialRows = Array.isArray(teacherTrials.data) ? teacherTrials.data : [];
+      const teacherTrial = teacherTrialRows.find((row: any) =>
+        row?.booking_id === sessionId && row?.booking_status === "booked"
+      );
+      if (teacherTrial) {
+        scheduledSession = {
+          session_id: teacherTrial.booking_id,
+          starts_at: teacherTrial.starts_at,
+          ends_at: teacherTrial.ends_at,
+          timezone: teacherTrial.timezone || "Asia/Tashkent",
+          status: "scheduled",
+        };
+        role = "teacher";
+      }
+    }
+
+    if (!scheduledSession) {
+      console.warn("[education-livekit-token] No participant-owned scheduled session or free-trial booking matched", {
+        studentRpcError: studentResult.error?.code || null,
+        sessionIdProvided: Boolean(sessionId),
+      });
     }
 
     if (!scheduledSession || !role) {
