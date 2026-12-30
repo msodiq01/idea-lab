@@ -248,11 +248,6 @@
       }
       ensureFilters();
       list.replaceChildren();
-      if (!result.data.length) {
-        list.append(make("div", "empty", "Hozircha darslaringizga so‘rov kelmagan."));
-        status.textContent = "Yangi so‘rovlar yo‘q.";
-        return;
-      }
       result.data.forEach((request) => {
         const card = make("article", "intro-moderation-card");
         card.dataset.status = request.status || "unknown";
@@ -353,6 +348,38 @@
         }
         list.append(card);
       });
+
+      // Free-trial bookings are a separate server-side flow; surface them in this same inbox.
+      try {
+        const trialsResult = await client.rpc("idea_lab_get_my_education_free_trial_slots");
+        if (!trialsResult?.error && Array.isArray(trialsResult?.data)) {
+          trialsResult.data.filter((slot) => slot.booking_status === "booked").forEach((slot) => {
+            const card = make("article", "intro-moderation-card");
+            card.dataset.status = "accepted";
+            card.append(make("b", "", "Bepul sinov darsi"));
+            card.append(make("p", "", "O‘quvchi: " + (slot.learner_display_name || "O‘quvchi")));
+            card.append(make("p", "", "Holat: Band qilingan"));
+            card.append(make("p", "", "Dars vaqti: " + formatTime(slot.starts_at, slot.timezone)
+              + (slot.timezone ? " (" + slot.timezone + ")" : "")));
+            if (slot.ends_at) card.append(make("p", "", "Tugash vaqti: " + formatTime(slot.ends_at, slot.timezone)));
+            card.append(make("p", "subject-hint", "Bepul sinov darsi bandi. Bu yozuv oddiy dars so‘rovlaridan alohida saqlanadi."));
+            if (slot.booking_id) {
+              const join = make("a", "profile-primary", "Jonli xonaga kirish");
+              join.href = "education-classroom.html?sessionId=" + encodeURIComponent(slot.booking_id);
+              join.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;text-decoration:none";
+              card.append(join);
+            }
+            list.append(card);
+          });
+        }
+      } catch (_) {
+        // Keep standard lesson requests visible even if the trial-booking RPC is unavailable.
+      }
+
+      if (!list.children.length) {
+        list.append(make("div", "empty", "Hozircha darslaringizga so‘rov kelmagan."));
+        status.textContent = "Yangi so‘rovlar yo‘q.";
+      }
       applyFilters();
     } catch (_) {
       showError("Server bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring.");
