@@ -71,6 +71,18 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
 });
 
+test("teacher individual lesson cards expose scoped learner history and AI insight", () => {
+  const teacher = read("assets/education-teacher-lesson-requests.js");
+  const migration = read("supabase/migrations/20261230212000_teacher_individual_learner_history_session_lookup.sql");
+  assert.match(teacher, /addIndividualLearnerHistoryPanel\(card, session\.session_id\)/);
+  assert.match(teacher, /idea_lab_get_teacher_education_session_learner/);
+  assert.match(teacher, /O‘quvchi tarixi va AI tahlilini ochish/);
+  assert.match(migration, /s\.teacher_user_id = v_teacher/);
+  assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /revoke all on function[\s\S]*from anon/i);
+  assert.match(migration, /grant execute on function[\s\S]*to authenticated/i);
+});
+
 test("request migration enforces owner-derived authorization, history, and no payment side effects", () => {
   const sql = read("supabase/migrations/20261211120000_idea_lab_education_learner_lesson_requests.sql");
   assert.match(sql, /education_lesson_requests_one_pending_uidx/);
