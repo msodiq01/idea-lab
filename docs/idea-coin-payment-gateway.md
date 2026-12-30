@@ -99,3 +99,15 @@ Until official sandbox credentials and the full Checkout specification are suppl
 - clearly label every result as simulated and non-monetary.
 
 A separate production callback and ledger-credit procedure must not be deployed until provider verification, legal/business onboarding, settlement details, refund/reversal handling, and independent security review are complete. The top-ups database constraint requiring `environment = 'test'` remains in place.
+
+
+## Super Admin markaziy test zaxirasi — 2026-12-31
+
+- Har bir foydalanuvchi hamyonida takrorlanmaydigan `ICW-########` Wallet ID mavjud.
+- `ICW-RESERVE-0001` — faqat test rejimidagi markaziy zaxira; ruxsat etilgan jami emissiya 1 000 000 IC.
+- Super Admin tarqatishi faqat `super_admin_access` sessiyasi va MFA tasdig‘i bilan bajariladi.
+- Bonus, mukofot, promo, ta’lim mukofoti va support tuzatishlari alohida `source_type` bilan ledger'da qayd etiladi.
+- Zaxira taqsimoti, foydalanuvchi balansi va audit yozuvi bitta DB tranzaksiyasida yangilanadi; idempotency kaliti takroriy kreditni bloklaydi.
+- Reserve ledger append-only; brauzer rollari zaxirani o‘qiy olmaydi yoki unga yozolmaydi.
+- Eski `idea_coin_grant_test_credit` yo‘li zaxirani chetlab o‘tmasligi uchun o‘chirildi.
+- Bu tizim hozircha faqat test IC. Karta to‘lovi, real pul, naqdlashtirish va teacher payout yoqilmagan.
