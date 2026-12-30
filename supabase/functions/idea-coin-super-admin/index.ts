@@ -62,6 +62,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await adminClient.rpc("idea_coin_super_admin_dashboard", {
         p_actor_user_id: actorUserId, p_session_id: sessionId, p_search: search || null,
         p_limit: Math.max(1, Math.min(limit, 100)),
+        p_operation_offset: Number.isInteger(body.operationOffset) ? Math.max(0, Math.min(Number(body.operationOffset), 1000000)) : 0,
       });
       if (error) return json({ ok: false, code: "DASHBOARD_UNAVAILABLE" }, 503);
       const result = data as Record<string, unknown> | null;
