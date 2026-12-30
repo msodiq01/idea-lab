@@ -356,7 +356,7 @@
         if (!trialsResult?.error && Array.isArray(trialsResult?.data)) {
           trialsResult.data.filter((slot) => slot.booking_status === "booked" || slot.booking_status === "expired").forEach((slot) => {
             const card = make("article", "intro-moderation-card");
-            card.dataset.status = "accepted";
+            card.dataset.status = slot.booking_status === "booked" ? "accepted" : "expired";
             card.append(make("b", "", "Bepul sinov darsi"));
             card.append(make("p", "", "O‘quvchi: " + (slot.learner_display_name || "O‘quvchi")));
             card.append(make("p", "", "Holat: " + (slot.booking_status === "booked" ? "Band qilingan" : "Sinov vaqti o‘tgan")));
