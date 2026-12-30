@@ -45,6 +45,8 @@ test("classroom exposes individual microphone and camera grants and student cont
   assert.match(js, /renderVideoPlaceholders/);
   assert.match(js, /permissionSnapshot/);
   assert.match(js, /roomParticipantCount/);
+  assert.match(js, /LocalTrackUnpublished, \(publication, participant\)/);
+  assert.match(js, /removeParticipantTrack\(participant, publication\.track\)/);
   assert.match(html, /room-video-placeholder/);
   assert.match(html, /room-student-controls/);
   assert.match(html, /guruh o‘quvchilari bitta sinfxonada qatnashadi/i);
