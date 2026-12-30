@@ -80,3 +80,37 @@
 .education-session-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
 .education-session-actions a,.education-session-actions button{min-height:33px;padding:7px 10px;border:1px solid rgba(224,225,238,.11);border-radius:9px;background:rgba(255,255,255,.04);color:#e4dff0;text-decoration:none;font:700 9px Inter;cursor:pointer}
 .education-session-actions .primary{background:linear-gradient(115deg,#7963bc,#5a7890);border-color:transparent;color:white}
+
+
+.education-room-tabs a{
+  display:inline-flex;align-items:center;min-height:32px;padding:6px 11px;
+  border:1px solid rgba(255,255,255,.085);border-radius:20px;
+  background:rgba(255,255,255,.025);color:#c8c3d7;font-size:9px;
+  text-decoration:none;transition:background .16s ease,border-color .16s ease;
+}
+.education-room-tabs a:hover,.education-room-tabs a:focus-visible{
+  border-color:rgba(165,139,228,.38);background:rgba(165,139,228,.1);
+  color:#f0eaff;outline:none;
+}
+.education-group-topic-list{display:grid;gap:8px;margin-top:10px}
+.education-group-topic{
+  padding:12px;border:1px solid rgba(255,255,255,.075);
+  border-radius:12px;background:rgba(255,255,255,.02)
+}
+.education-group-topic-heading{display:flex;align-items:flex-start;gap:9px}
+.education-group-topic-number{
+  display:grid;place-items:center;flex:none;width:24px;height:24px;
+  border-radius:8px;background:rgba(165,139,228,.13);color:#d8c9fb;
+  font-size:9px;font-weight:850
+}
+.education-group-topic-heading strong{padding-top:3px;color:#eeeaf6;font:700 11px/1.45 Manrope,Inter,sans-serif}
+.education-group-topic p{margin:8px 0 0;color:#aaa8b7;font-size:9px;line-height:1.65}
+.education-group-topic-objective{
+  display:grid;gap:3px;margin-top:9px;padding:9px 10px;
+  border-left:2px solid rgba(120,207,199,.42);border-radius:0 8px 8px 0;
+  background:rgba(120,207,199,.045)
+}
+.education-group-topic-objective small{color:#8dcac2;font-size:7px;font-weight:850;letter-spacing:1.1px}
+.education-group-topic-objective span{color:#c4d8d4;font-size:9px;line-height:1.55}
+.education-group-room :target{scroll-margin-top:18px}
+@media(prefers-reduced-motion:reduce){.education-room-tabs a{transition:none}}
