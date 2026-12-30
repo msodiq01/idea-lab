@@ -64,7 +64,7 @@
 
   function publicationState(participant, source) {
     const publication = participant.getTrackPublication?.(source);
-    if (!publication || publication.isMuted || !publication.track) return "O‘chiq";
+    if (!publication || publication.isMuted) return "O‘chiq";
     return "Yoqilgan";
   }
 
@@ -328,7 +328,7 @@
 
       activeRole = data.role;
       mountLessonChat(client, data);
-      roleLabel.textContent = activeRole === "teacher" ? "Ustoz rejimi" : "O‘quvchi rejimi · tomosha qilish";
+      roleLabel.textContent = activeRole === "teacher" ? "Ustoz rejimi" : "O‘quvchi rejimi · ruxsat berilganda mikrofon/kamera";
       byId("roomSchedule").textContent = data.startsAt
         ? new Intl.DateTimeFormat("uz-UZ", {
             dateStyle: "full", timeStyle: "short", timeZone: data.timezone || "Asia/Tashkent"
@@ -381,6 +381,8 @@
       });
       attemptRoom.on(RoomEvent.TrackPublished, () => { if (room === attemptRoom) renderParticipants(); });
       attemptRoom.on(RoomEvent.TrackUnpublished, () => { if (room === attemptRoom) renderParticipants(); });
+      attemptRoom.on(RoomEvent.TrackMuted, () => { if (room === attemptRoom) renderParticipants(); });
+      attemptRoom.on(RoomEvent.TrackUnmuted, () => { if (room === attemptRoom) renderParticipants(); });
       if (RoomEvent.ParticipantPermissionsChanged) {
         attemptRoom.on(RoomEvent.ParticipantPermissionsChanged, () => {
           if (room === attemptRoom) { applyLocalPermissions(); renderParticipants(); }
