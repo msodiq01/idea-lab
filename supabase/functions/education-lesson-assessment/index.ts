@@ -12,6 +12,20 @@ function respond(req: Request, data: Record<string, unknown>, status = 200) {
   if (origin && allowedOrigins.has(origin)) headers.set("Access-Control-Allow-Origin", origin);
   return new Response(JSON.stringify(data), { status, headers });
 }
+function getPublishableKey(): string {
+  const direct = Deno.env.get("SUPABASE_ANON_KEY") || "";
+  if (direct) return direct;
+  const raw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "";
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.default === "string") return parsed.default;
+    const first = Object.values(parsed || {}).find((value) => typeof value === "string");
+    return typeof first === "string" ? first : "";
+  } catch {
+    return raw.trim().startsWith("sb_publishable_") ? raw.trim() : "";
+  }
+}
+
 function isUuid(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
@@ -82,7 +96,7 @@ Deno.serve(async (req: Request) => {
 
     const action = body.action;
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-    const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const publishableKey = getPublishableKey();
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const apiKey = Deno.env.get("GEMINI_API_KEY") || "";
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite";
