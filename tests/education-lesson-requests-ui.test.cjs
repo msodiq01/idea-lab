@@ -54,7 +54,7 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.match(html, /education-teacher-lesson-requests\.js/);
   assert.match(requests, /idea_lab_list_teacher_education_lesson_requests/);
   assert.match(requests, /idea_lab_decide_education_lesson_request/);
-  assert.match(requests, /So‘rov qabul qilindi\. Endi o‘quvchiga 2–5 ta bo‘sh vaqt taklifini yuboring\./);
+  assert.match(requests, /So‘rov qabul qilindi\\. Endi o‘quvchiga 2–3 ta bo‘sh vaqt taklifini yuboring\\./);
   assert.doesNotMatch(requests, /jadvalni alohida kelishishingiz mumkin/);
   assert.match(requests, /auth\.configure\(window\.IDEALAB_CONFIG, window\.supabase\)/);
   assert.match(requests, /Kelgan vaqt:/);
@@ -64,9 +64,9 @@ test("teacher cabinet exposes a private request inbox with accept and decline ac
   assert.match(requests, /decide\(request, false, decline\)/);
   assert.match(requests, /So‘rovni qabul qilish/);
   assert.match(requests, /Rad etish/);
-  assert.match(requests, /idea_lab_teacher_propose_education_lesson_times/);
+  assert.match(requests, /idea_lab_propose_education_lesson_times/);
   assert.match(requests, /Dars jadvali:/);
-  assert.match(html, /2–5 ta vaqt taklif qiling/);
+  assert.match(html, /2–3 ta vaqt taklif qiling/);
   assert.match(requests, /textContent/);
   assert.doesNotMatch(requests, /innerHTML|insertAdjacentHTML|document\.write/);
 });
@@ -90,7 +90,7 @@ test("teacher offers multiple time options and learner chooses one before a sess
   assert.match(teacher, /idea_lab_teacher_propose_education_lesson_times/);
   assert.match(teacher, /type = "datetime-local"/);
   assert.match(teacher, /Vaqt mintaqasi:/);
-  assert.match(teacher, /rows.length >= 5/);
+  assert.match(teacher, /rows.length >= 3/);
   assert.match(teacher, /rows.length <= 2/);
   assert.match(teacher, /new Set\(options.map\(\(value\) => value.starts_at\)\)/);
   assert.match(teacher, /resolutions\.some\(\(item\) => !item\.ok\)/);
