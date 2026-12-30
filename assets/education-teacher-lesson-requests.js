@@ -225,7 +225,7 @@
       });
       if (result?.error) throw result.error;
       status.textContent = accept
-        ? "So‘rov qabul qilindi. Endi o‘quvchiga 2–5 ta bo‘sh vaqt taklifini yuboring."
+        ? "So‘rov qabul qilindi. Endi o‘quvchiga 2–3 ta bo‘sh vaqt taklifini yuboring."
         : "So‘rov rad etildi. O‘quvchi bu darsga keyin qayta so‘rov yuborishi mumkin.";
       await load();
     } catch (_) {
