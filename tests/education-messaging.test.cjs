@@ -98,6 +98,9 @@ test("notifications centre loads participant-scoped Education message alerts", (
   assert.match(page, /educationMessageNotifications/);
   assert.match(page, /listMyEducationMessageNotifications\(\)/);
   assert.match(page, /markEducationLessonMessagesRead\(item\.request_id\)/);
+  assert.match(page, /markEducationTrialMessagesRead\(item\.booking_id\)/);
+  assert.match(page, /education-classroom\.html\?sessionId=/);
+  assert.match(adapter, /markEducationTrialMessagesRead\(bookingId\)/);
   assert.match(page, /sender_display_name/);
   assert.match(migration, /idea_lab_list_my_education_message_notifications/);
   assert.match(migration, /revoke all on function public\.idea_lab_list_my_education_message_notifications\(\) from public,anon,authenticated/i);
@@ -105,6 +108,23 @@ test("notifications centre loads participant-scoped Education message alerts", (
 });
 
 
+test("free-trial messages share the cabinet unread badge and notification centre", () => {
+  const migration = read("supabase/migrations/20261230180000_idea_lab_education_unified_message_notifications.sql");
+  const page = read("notifications.html");
+  const teacher = read("teacher-cabinet.html");
+  const workflow = read(".github/workflows/tests.yml");
+  const integration = read("tests/education-free-trial-scheduling.integration.sql");
+  assert.match(migration, /idea_app\.education_free_trial_messages/);
+  assert.match(migration, /idea_app\.education_free_trial_bookings/);
+  assert.match(migration, /'booking_id',b\.id/);
+  assert.match(migration, /'conversation_type','free_trial'/);
+  assert.match(migration, /idea_lab_count_my_education_unread_messages/);
+  assert.match(page, /markEducationTrialMessagesRead\(item\.booking_id\)/);
+  assert.match(teacher, /notifications\.html#educationMessageNotifications/);
+  assert.match(workflow, /20261230180000_idea_lab_education_unified_message_notifications\.sql/);
+  assert.match(integration, /Teacher unread count must include the incoming free-trial message/);
+  assert.match(integration, /Learner unread count must include teacher free-trial reply/);
+});
 test("free-trial classroom uses booking-scoped private chat RPCs", () => {
   const chat = read("assets/education-messaging.js");
   const classroom = read("assets/education-live-classroom.js");
