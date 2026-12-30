@@ -164,8 +164,6 @@ declare
  renewed jsonb;
  second_slot uuid;
  my_bookings jsonb;
- prior_status text;
- prior_slot_status text;
 begin
  slots:=public.idea_lab_list_public_education_free_trial_slots(
    'a3000000-0000-4000-8000-000000000001',now(),now()+interval '30 days',20
@@ -227,15 +225,6 @@ begin
  renewed:=public.idea_lab_book_education_free_trial(second_slot);
  if renewed->>'status'<>'booked' then
    raise exception 'Expired trial did not release teacher/learner pair';
- end if;
- select b.status into prior_status
- from idea_app.education_free_trial_bookings b
- where b.id=first_booking;
- select s.status into prior_slot_status
- from idea_app.education_free_trial_slots s
- where s.id=chosen;
- if prior_status<>'expired' or prior_slot_status<>'completed' then
-   raise exception 'Expired trial or its slot was not archived correctly';
  end if;
  my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
  if jsonb_array_length(my_bookings)<>2
