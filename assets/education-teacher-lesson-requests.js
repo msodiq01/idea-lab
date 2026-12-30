@@ -470,6 +470,61 @@
     card.append(wrap);
   }
 
+  function addGroupRankingPanel(card, sessionId) {
+    if (!sessionId || card.querySelector(".education-group-ranking")) return;
+    const section = make("section", "education-group-ranking");
+    section.style.cssText = "display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid rgba(150,103,255,.22);border-radius:12px;background:rgba(12,17,33,.72)";
+    const button = make("button", "profile-secondary", "Guruh reytingi va rivojlanish jadvali");
+    button.type = "button"; button.style.marginTop = "0";
+    const note = make("p", "subject-hint", "Reyting o‘quvchilarning yakuniy tasdiqlangan natijalari asosida tuziladi.");
+    note.setAttribute("aria-live", "polite");
+    const list = make("div", "");
+    list.style.cssText = "display:grid;gap:8px";
+    list.hidden = true;
+    button.addEventListener("click", async () => {
+      list.hidden = !list.hidden;
+      if (list.hidden || section.dataset.loaded === "true") return;
+      button.disabled = true; note.textContent = "Guruh natijalari yuklanmoqda…";
+      try {
+        const result = await client.rpc("idea_lab_list_teacher_education_group_ranking", {p_session_id:sessionId});
+        if (result?.error) throw result.error;
+        const rows = Array.isArray(result.data) ? result.data : [];
+        list.replaceChildren();
+        if (!rows.length) note.textContent = "Guruhga hali o‘quvchi biriktirilmagan.";
+        else {
+          const passed = rows.filter(x => x.exam_status === "completed").length;
+          const pending = rows.filter(x => x.exam_status === "pending" || !x.exam_status).length;
+          const avg = rows.filter(x => x.best_score != null).map(x => Number(x.best_score));
+          const average = avg.length ? Math.round(avg.reduce((a,b)=>a+b,0)/avg.length) : null;
+          note.textContent = rows.length + " nafar o‘quvchi · " + passed + " nafari imtihondan o‘tgan · " +
+            pending + " nafari imtihon kutmoqda · O‘rtacha natija: " + (average == null ? "—" : average + "/100");
+          rows.forEach((row) => {
+            const item = make("article", "intro-moderation-card");
+            item.style.cssText = "display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px";
+            const rank = make("strong", "", "#" + row.rank);
+            rank.style.cssText = "font-size:14px;color:#c6a5ff;min-width:28px";
+            const info = make("div", "");
+            info.style.cssText = "display:grid;gap:3px;min-width:0";
+            info.append(make("b", "", row.learner_name || "O‘quvchi"));
+            const statusText = row.exam_status === "completed" ? "Imtihondan o‘tgan"
+              : row.exam_status === "needs_revision" ? "Qayta tayyorlanadi"
+              : row.exam_status === "needs_review" ? "Ustoz tekshiruvida"
+              : row.exam_status === "in_progress" ? "Imtihon jarayonida" : "Imtihon kutilmoqda";
+            info.append(make("small", "subject-hint", statusText + " · Davomat: " +
+              (row.attendance_status === "present" ? "qatnashgan" : "qayd etilmagan") +
+              " · Mustahkamlash: " + (row.reinforcement_status === "completed" ? "bajarilgan" : "kutilmoqda")));
+            const score = make("strong", "", row.best_score == null ? "—" : Number(row.best_score).toFixed(0) + "/100");
+            score.style.cssText = "font-size:13px;white-space:nowrap";
+            item.append(rank, info, score); list.append(item);
+          });
+        }
+        section.dataset.loaded = "true";
+      } catch (_) { note.textContent = "Guruh reytingini yuklab bo‘lmadi. Qayta urinib ko‘ring."; }
+      finally { button.disabled = false; }
+    });
+    section.append(button, note, list); card.append(section);
+  }
+
   async function load() {
     if (!client) return;
     status.textContent = "O‘quvchi so‘rovlari yuklanmoqda…";
@@ -515,6 +570,7 @@
           card.append(groupJoin);
           addSessionPlanEditor(card, groupSelected.session_id, "group");
           addAssessmentResultsPanel(card, groupSelected.session_id);
+          addGroupRankingPanel(card, groupSelected.session_id);
         } else if (groupOpen.length) {
           card.append(make("p", "subject-hint", "Yangi guruh darsi uchun vaqt takliflari yuborilgan:"));
           groupOpen.forEach((option) => {
