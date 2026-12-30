@@ -59,6 +59,7 @@ test("classroom uses the protected token function and grants teacher-only media 
   assert.match(gateway, /canPublish: role === "teacher"/);
   assert.match(gateway, /canPublishData: role === "teacher"/);
   assert.match(gateway, /canSubscribe: true/);
+  assert.doesNotMatch(gateway, /canPublishSources/);
 });
 
 test("classroom handles remote tracks, reconnects, disconnects and validates session ids", () => {
@@ -72,4 +73,8 @@ test("classroom handles remote tracks, reconnects, disconnects and validates ses
   assert.match(classroom, /generation/);
   assert.doesNotThrow(() => new vm.Script(classroom, { filename: "education-live-classroom.js" }));
   assert.match(page, /assets\/education-live-classroom\.js/);
+  assert.match(classroom, /updatePresenceStatus/);
+  assert.match(classroom, /O‘qituvchi ulanishi kutilmoqda/);
+  assert.match(classroom, /leaveButton\.addEventListener/);
+  assert.match(page, /id="leaveClassroom"/);
 });
