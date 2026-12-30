@@ -23,6 +23,7 @@
   let joining = false;
   let generation = 0;
   let lessonStarted = false;
+  const studentPermissions = new Map();
 
   function setStatus(message, isError = false) {
     status.textContent = message || "";
@@ -61,13 +62,100 @@
       : (participant?.name || "Dars ishtirokchisi");
   }
 
+  function publicationState(participant, source) {
+    const publication = participant.getTrackPublication?.(source);
+    if (!publication || publication.isMuted || !publication.track) return "O‘chiq";
+    return "Yoqilgan";
+  }
+
   function renderParticipants() {
     if (!room) return;
     const rows = [room.localParticipant, ...room.remoteParticipants.values()];
     participants.replaceChildren(...rows.map((participant) => {
-      const item = make("div", "room-participant", "● " + participantName(participant));
+      const item = make("div", "room-participant");
+      const heading = make("div", "room-participant-heading");
+      const name = make("strong", "", participantName(participant));
+      const live = make("span", "room-live-dot", participant.isLocal ? "Siz" : "Ulangan");
+      heading.append(name, live);
+      item.append(heading);
+      const state = make("div", "room-device-state",
+        "Mikrofon: " + publicationState(participant, livekit.Track.Source.Microphone) +
+        " · Kamera: " + publicationState(participant, livekit.Track.Source.Camera));
+      item.append(state);
+
+      if (activeRole === "teacher" && !participant.isLocal) {
+        const controls = make("div", "room-student-controls");
+        const current = studentPermissions.get(participant.identity) || { microphone: false, camera: false };
+        const mic = make("button", "room-permission-button",
+          current.microphone ? "Mikrofon ruxsatini olish" : "Mikrofon berish");
+        mic.type = "button";
+        mic.disabled = false;
+        mic.addEventListener("click", () => updateStudentPermission(participant, "microphone", !current.microphone));
+        const camera = make("button", "room-permission-button",
+          current.camera ? "Kamera ruxsatini olish" : "Kamera berish");
+        camera.type = "button";
+        camera.disabled = false;
+        camera.addEventListener("click", () => updateStudentPermission(participant, "camera", !current.camera));
+        controls.append(mic, camera);
+        item.append(controls);
+      }
       return item;
     }));
+  }
+
+  async function updateStudentPermission(participant, kind, enabled) {
+    if (!room || activeRole !== "teacher" || !participant?.identity) return;
+    const current = studentPermissions.get(participant.identity) || { microphone: false, camera: false };
+    const next = { ...current, [kind]: enabled };
+    const buttons = participants.querySelectorAll(".room-permission-button");
+    buttons.forEach((button) => { button.disabled = true; });
+    try {
+      const auth = window.IDEALAB_AUTH;
+      const client = auth?.getClient?.();
+      if (!client) throw new Error("Akkaunt xizmati ulanmagan.");
+      const result = await client.functions.invoke("education-livekit-permissions", {
+        body: {
+          sessionId,
+          targetIdentity: participant.identity,
+          microphone: next.microphone,
+          camera: next.camera
+        }
+      });
+      if (result?.error) {
+        const message = result.data?.error || result.error.message;
+        throw new Error(message || "Ruxsatni yangilab bo‘lmadi.");
+      }
+      studentPermissions.set(participant.identity, next);
+      renderParticipants();
+      setStatus(participantName(participant) + " uchun " +
+        (kind === "microphone" ? "mikrofon" : "kamera") +
+        (enabled ? " ruxsati berildi." : " ruxsati qaytarib olindi."));
+    } catch (error) {
+      setStatus(error?.message || "O‘quvchi ruxsatini o‘zgartirib bo‘lmadi.", true);
+      renderParticipants();
+    }
+  }
+
+  function applyLocalPermissions() {
+    if (!room || activeRole !== "student") return;
+    const permissions = room.localParticipant.permissions || {};
+    const sources = Array.isArray(permissions.canPublishSources) ? permissions.canPublishSources : [];
+    const sourceAllowed = (source) => sources.some((value) =>
+      String(value).toLowerCase().includes(String(source).toLowerCase())
+    );
+    const micAllowed = Boolean(permissions.canPublish && (sourceAllowed("microphone") || sources.length === 0));
+    const cameraAllowed = Boolean(permissions.canPublish && (sourceAllowed("camera") || sources.length === 0));
+    micButton.hidden = !micAllowed;
+    cameraButton.hidden = !cameraAllowed;
+    shareButton.hidden = true;
+    micButton.disabled = false;
+    cameraButton.disabled = false;
+    micButton.textContent = room.localParticipant.isMicrophoneEnabled
+      ? "Mikrofonni o‘chirish" : "Mikrofonni yoqish";
+    cameraButton.textContent = room.localParticipant.isCameraEnabled
+      ? "Kamerani o‘chirish" : "Kamerani yoqish";
+    micButton.setAttribute("aria-pressed", String(Boolean(room.localParticipant.isMicrophoneEnabled)));
+    cameraButton.setAttribute("aria-pressed", String(Boolean(room.localParticipant.isCameraEnabled)));
   }
 
   function updatePresenceStatus() {
@@ -153,6 +241,7 @@
     const closing = room;
     room = null;
     activeRole = null;
+    studentPermissions.clear();
     videos.replaceChildren();
     participants.replaceChildren();
     resetControls();
@@ -167,7 +256,8 @@
   }
 
   async function toggle(kind) {
-    if (!room || activeRole !== "teacher") return;
+    if (!room || (activeRole !== "teacher" && activeRole !== "student")) return;
+    if (activeRole === "student" && kind === "share") return;
     const button = kind === "mic" ? micButton : kind === "camera" ? cameraButton : shareButton;
     button.disabled = true;
     try {
@@ -175,6 +265,7 @@
       if (kind === "mic") await room.localParticipant.setMicrophoneEnabled(!current);
       if (kind === "camera") await room.localParticipant.setCameraEnabled(!current);
       if (kind === "share") await room.localParticipant.setScreenShareEnabled(!current);
+      if (activeRole === "student") applyLocalPermissions();
       button.setAttribute("aria-pressed", String(!current));
       button.textContent = kind === "mic"
         ? (!current ? "Mikrofonni o‘chirish" : "Mikrofonni yoqish")
@@ -253,8 +344,9 @@
         track.detach().forEach((element) => element.remove());
         if (room === attemptRoom && participant) removeParticipantTrack(participant, track);
       });
-      attemptRoom.on(RoomEvent.ParticipantConnected, () => {
+      attemptRoom.on(RoomEvent.ParticipantConnected, (participant) => {
         if (room !== attemptRoom) return;
+        if (activeRole === "teacher" && participant?.identity) studentPermissions.set(participant.identity, { microphone: false, camera: false });
         renderParticipants();
         updatePresenceStatus();
         // A learner may join after the teacher has already started. Replay the
@@ -271,16 +363,26 @@
       });
       attemptRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
         if (room === attemptRoom) {
+          studentPermissions.delete(participant.identity);
           removeParticipant(participant);
           updatePresenceStatus();
         }
       });
       attemptRoom.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
         if (publication.track && room === attemptRoom) attachTrack(publication.track, participant);
+        if (room === attemptRoom) renderParticipants();
       });
       attemptRoom.on(RoomEvent.LocalTrackUnpublished, (publication) => {
         publication.track?.detach().forEach((element) => element.remove());
+        if (room === attemptRoom) renderParticipants();
       });
+      attemptRoom.on(RoomEvent.TrackPublished, () => { if (room === attemptRoom) renderParticipants(); });
+      attemptRoom.on(RoomEvent.TrackUnpublished, () => { if (room === attemptRoom) renderParticipants(); });
+      if (RoomEvent.ParticipantPermissionsChanged) {
+        attemptRoom.on(RoomEvent.ParticipantPermissionsChanged, () => {
+          if (room === attemptRoom) { applyLocalPermissions(); renderParticipants(); }
+        });
+      }
       attemptRoom.on(RoomEvent.DataReceived, (payload, participant) => {
         if (room !== attemptRoom || attempt !== generation || !participant) return;
         try {
@@ -327,6 +429,7 @@
       }
 
       renderParticipants();
+      applyLocalPermissions();
       joinButton.hidden = true;
       leaveButton.hidden = false;
       if (activeRole === "teacher") {
@@ -334,6 +437,10 @@
         cameraButton.hidden = false;
         shareButton.hidden = false;
         startLessonButton.hidden = false;
+        for (const participant of attemptRoom.remoteParticipants.values()) {
+          studentPermissions.set(participant.identity, { microphone: false, camera: false });
+        }
+        renderParticipants();
       }
       updatePresenceStatus();
     } catch (error) {
