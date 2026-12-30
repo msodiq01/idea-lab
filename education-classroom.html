@@ -22,6 +22,7 @@
   <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
   <script src="assets/idea-config.js" defer></script>
   <script src="assets/idea-auth.js" defer></script>
+  <script src="assets/education-messaging.js" defer></script>
   <script src="assets/education-live-classroom.js" defer></script>
   <script src="assets/idea-shell.js" defer></script>
 </head>
@@ -35,6 +36,7 @@
         <p class="status" id="roomStatus" role="status" aria-live="polite">Dars ma’lumotlari yuklanmoqda…</p>
         <div class="toolbar" id="roomControls"><button class="control" id="roomMic" type="button" aria-pressed="false" hidden>Mikrofonni yoqish</button><button class="control" id="roomCamera" type="button" aria-pressed="false" hidden>Kamerani yoqish</button><button class="control" id="roomShare" type="button" aria-pressed="false" hidden>Ekranni ulashish</button><button class="control" id="startLesson" type="button" hidden>Darsni boshlash</button><button class="control" id="endLesson" type="button" hidden>Darsni yakunlash</button><button class="control" id="leaveClassroom" type="button" hidden>Sinfxonadan chiqish</button></div>
         <div class="videos" id="roomVideos" aria-label="Dars ishtirokchilarining video oynalari"></div>
+        <div id="liveLessonChat" aria-label="Dars suhbati"></div>
       </section>
       <aside class="panel"><h2 class="side-title">Ishtirokchilar</h2><div class="participants" id="roomParticipants"></div><p class="side-note">Dars xonasi yozib olinmaydi. Ustoz mikrofon, kamera va ekran ulashishni boshqaradi. O‘quvchi dastlab tomosha qilish rejimida qatnashadi.</p></aside>
     </div>
