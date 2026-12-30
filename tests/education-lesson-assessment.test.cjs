@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
 const migration = fs.readFileSync("supabase/migrations/20261230210000_idea_lab_education_session_assessment.sql", "utf8");
+const authored = fs.readFileSync("supabase/migrations/20261230250000_idea_lab_teacher_authored_assessment_questions.sql", "utf8");
 const guard = fs.readFileSync("supabase/migrations/20261230220000_idea_lab_education_assessment_requires_reinforcement.sql", "utf8");
 const attendance = fs.readFileSync("supabase/migrations/20261230230000_idea_lab_education_attendance_and_student_progress.sql", "utf8");
 const assessment = fs.readFileSync("supabase/functions/education-lesson-assessment/index.ts", "utf8");
@@ -27,11 +28,18 @@ test("only enrolled learner can read session plan and submit reinforcement", () 
   assert.match(migration, /p\.learner_user_id=v_user/);
   assert.match(migration, /idea_lab_mark_education_reinforcement_completed/);
   assert.match(guard, /reinforcement_status='completed'/);
-  assert.match(assessment, /idea_lab_get_my_education_session_plan/);
+  assert.match(assessment, /idea_lab_get_education_assessment_questions_for_service/);
 });
 
 test("assessment generation hides answer keys and grading runs server-side", () => {
   assert.match(assessment, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(authored, /assessment_questions jsonb/);
+  assert.match(authored, /idea_lab_get_education_assessment_questions_for_service/);
+  assert.match(teacherUi, /Ustoz tuzgan imtihon savollari/);
+  assert.match(teacherUi, /p_assessment_questions:authoredQuestions/);
+  assert.match(assessment, /idea_lab_get_education_assessment_questions_for_service/);
+  assert.match(assessment, /const questions = plan.assessment_questions/);
+  assert.doesNotMatch(assessment.slice(assessment.indexOf('if (action === "start")'), assessment.indexOf('if (action === "submit")')), /gemini\(/);
   assert.match(assessment, /idea_lab_create_education_assessment_attempt/);
   assert.match(assessment, /idea_lab_get_education_assessment_attempt_for_service/);
   assert.match(assessment, /idea_lab_finalize_education_assessment_attempt/);
