@@ -65,6 +65,32 @@
     if(atBottom)root.scrollTop=root.scrollHeight;
   }
 
+
+  function renderGroupTopics(){
+    const root=$("groupTopicList");
+    root.replaceChildren();
+    if(!groupTopics.length){
+      root.append(make("div","education-empty","Bu daraja uchun mavzular hali kiritilmagan."));
+      return;
+    }
+    groupTopics.forEach(topic=>{
+      const card=make("article","education-group-topic");
+      const heading=make("div","education-group-topic-heading");
+      heading.append(
+        make("span","education-group-topic-number",String(topic.topic_number||"")),
+        make("strong","",topic.title||"Mavzu")
+      );
+      card.append(heading);
+      if(topic.description)card.append(make("p","",topic.description));
+      if(topic.learning_objective){
+        const objective=make("div","education-group-topic-objective");
+        objective.append(make("small","","O‘QUV MAQSADI"),make("span","",topic.learning_objective));
+        card.append(objective);
+      }
+      root.append(card);
+    });
+  }
+
   function todayInTimezone(timezone){
     return new Intl.DateTimeFormat("en-CA",{timeZone:timezone||"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   }
@@ -148,6 +174,7 @@
     if(sessionsResult.error)throw sessionsResult.error;
     groupTopics=Array.isArray(topicsResult.data)?topicsResult.data:[];
     groupSessions=Array.isArray(sessionsResult.data)?sessionsResult.data:[];
+    renderGroupTopics();
     const topicSelect=$("groupSessionTopic");
     topicSelect.replaceChildren();
     const placeholder=make("option","","Mavzuni tanlang");placeholder.value="";topicSelect.append(placeholder);
