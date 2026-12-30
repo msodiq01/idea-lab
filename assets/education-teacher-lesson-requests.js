@@ -242,13 +242,14 @@
     status.textContent = "O‘quvchi so‘rovlari yuklanmoqda…";
     try {
       const result = await client.rpc("idea_lab_list_teacher_education_lesson_requests");
-      if (!result || result.error || !Array.isArray(result.data)) {
-        showError("So‘rovlar yuklanmadi. Ulanishni tekshirib, qayta urinib ko‘ring.");
-        return;
-      }
+      const requests = result && !result.error && Array.isArray(result.data) ? result.data : [];
+      const requestLoadFailed = !result || Boolean(result.error) || !Array.isArray(result.data);
       ensureFilters();
       list.replaceChildren();
-      result.data.forEach((request) => {
+      if (requestLoadFailed) {
+        list.append(make("div", "empty", "Oddiy dars so‘rovlari vaqtincha yuklanmadi. Bepul sinov darslari alohida tekshirilmoqda."));
+      }
+      requests.forEach((request) => {
         const card = make("article", "intro-moderation-card");
         card.dataset.status = request.status || "unknown";
         card.append(make("b", "", request.lesson_title || "Dars"));
