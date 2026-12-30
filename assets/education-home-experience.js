@@ -165,6 +165,22 @@
     });
   }
   window.IDEALAB_EDUCATION_STORIES = Object.freeze({ render: renderStories, open: openStory });
+  function addMobileNavigation() {
+    if (document.querySelector(".education-mobile-nav")) return;
+    const nav = make("nav", "education-mobile-nav");
+    nav.setAttribute("aria-label", "Ta’lim bo‘limi tezkor navigatsiyasi");
+    [
+      ["education.html", "⌂", "Bosh sahifa"],
+      ["education-teachers.html", "✦", "Ustozlar"],
+      ["#katalog", "▤", "Darslar"]
+    ].forEach(([href, icon, label]) => {
+      const link = make("a", "", icon + " " + label);
+      link.href = href;
+      nav.append(link);
+    });
+    document.body.append(nav);
+  }
+  addMobileNavigation();
   observeExistingFeed();
   setupQuickSearch();
 })();
