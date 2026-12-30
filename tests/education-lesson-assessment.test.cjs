@@ -189,6 +189,17 @@ test("teacher-approved individual learning plans are scoped and visible to the a
   assert.match(studentProgress, /idea_lab_submit_my_education_individual_learning_plan/);
 });
 
+test("student learning timeline combines lessons, exam attempts, individual plans and teacher reviews chronologically", () => {
+  assert.match(studentProgress, /buildLearningTimeline/);
+  assert.match(studentProgress, /Yagona o‘quv rivojlanish tarixi/);
+  assert.match(studentProgress, /O‘quvchi hisobot yubordi/);
+  assert.match(studentProgress, /Ustoz ishni tasdiqladi/);
+  assert.match(studentProgress, /Imtihon natijasi:/);
+  assert.match(studentProgress, /events\.sort\(\(a,b\)=>new Date\(b\.when\)-new Date\(a\.when\)\)/);
+  assert.match(studentProgress, /Promise\.all\(\[/);
+  assert.match(studentProgress, /idea_lab_list_my_education_individual_learning_plans/);
+});
+
 test("learner submits a work report and teacher can approve or request revision", () => {
   const reports = fs.readFileSync("supabase/migrations/20261230260900_idea_lab_learning_plan_reports_and_teacher_review.sql", "utf8");
   assert.match(reports, /idea_lab_submit_my_education_individual_learning_plan/);
