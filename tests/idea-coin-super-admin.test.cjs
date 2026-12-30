@@ -1,0 +1,68 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+
+test("IDEA COIN user wallets display their server-assigned Wallet ID", () => {
+  const page = read("wallet.html");
+  const client = read("assets/idea-coin-wallet.js");
+  assert.match(page, /id="walletId"/);
+  assert.match(page, /idea-coin-wallet\.js\?v=20261231-wallet-id-1/);
+  assert.match(client, /select\("user_id,wallet_id,balance_ic,account_status,environment"\)/);
+  assert.match(client, /account\.wallet_id/);
+});
+
+test("Super Admin wallet dashboard is reachable only through the private admin entry", () => {
+  const admin = read("admin.html");
+  const page = read("wallet-admin.html");
+  const sw = read("sw.js");
+  assert.match(admin, /href="\/wallet-admin\.html"/);
+  assert.match(page, /idea-coin-super-admin/);
+  assert.match(page, /assets\/idea-shell\.js/);
+  assert.match(page, /realMoney/);
+  assert.match(sw, /wallet-admin/);
+  assert.match(sw, /fetch\(request, \{ cache: 'no-store' \}\)/);
+});
+
+test("central reserve is capped at one million test IC and keeps append-only audit", () => {
+  const migration = read("supabase/migrations/20261230190737_idea_coin_super_admin_test_reserve_wallet_ids.sql");
+  assert.match(migration, /authorized_supply_ic bigint not null check \(authorized_supply_ic = 1000000\)/);
+  assert.match(migration, /environment text not null check \(environment = 'test'\)/);
+  assert.match(migration, /reserve_supply_reconciles/);
+  assert.match(migration, /reserve_transactions_no_mutation/);
+  assert.match(migration, /pg_advisory_xact_lock/);
+  assert.match(migration, /super_admin_access/);
+  assert.match(migration, /role = 'super_admin'/);
+});
+
+test("Super Admin RPCs are not directly executable by browser roles", () => {
+  const migration = read("supabase/migrations/20261230190759_idea_coin_super_admin_server_api_gateway.sql");
+  assert.match(migration, /revoke all on function public\.idea_coin_super_admin_distribute_test_ic[\s\S]*from public,anon,authenticated/);
+  assert.match(migration, /grant execute on function public\.idea_coin_super_admin_distribute_test_ic[\s\S]*to service_role/);
+  assert.match(migration, /revoke all on function public\.idea_coin_super_admin_dashboard[\s\S]*from public,anon,authenticated/);
+});
+
+test("legacy unreserved admin credits are disabled", () => {
+  const migration = read("supabase/migrations/20261230190942_idea_coin_disable_unreserved_legacy_test_credit.sql");
+  assert.match(migration, /LEGACY_TEST_CREDIT_DISABLED/);
+});
+
+test("wallet views use invoker permissions", () => {
+  const migration = read("supabase/migrations/20261230191022_idea_coin_wallet_views_security_invoker.sql");
+  assert.match(migration, /wallet_my_summary set \(security_invoker = true\)/);
+  assert.match(migration, /wallet_my_transactions set \(security_invoker = true\)/);
+});
+
+test("new Edge Function requires JWT and binds actions to a verified Super Admin session", () => {
+  const config = read("supabase/config.toml");
+  const edge = read("supabase/functions/idea-coin-super-admin/index.ts");
+  assert.match(config, /\[functions\.idea-coin-super-admin\][\s\S]*verify_jwt = true/);
+  assert.match(edge, /auth\.getUser\(token\)/);
+  assert.match(edge, /sessionIdFromToken/);
+  assert.match(edge, /idea_coin_super_admin_distribute_test_ic/);
+  assert.match(edge, /Access-Control-Allow-Origin/);
+});
