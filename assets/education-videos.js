@@ -55,7 +55,7 @@
       cover.type = "button";
       cover.setAttribute("aria-label", (video.title || "Ustoz tanishtiruv videosi") + " videosini ko‘rish");
       const initials = String(video.teacher_display_name || "Ustoz").trim()
-        .split(/\\s+/).filter(Boolean).slice(0, 2)
+        .split(/\s+/).filter(Boolean).slice(0, 2)
         .map((part) => Array.from(part)[0] || "").join("").toUpperCase() || "U";
       cover.append(
         node("span", "education-video-cover-orbit", initials),
