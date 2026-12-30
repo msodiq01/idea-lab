@@ -314,3 +314,9 @@ body[data-module="education"] #videoDarslar #introVideoFeed .education-video-car
   .education-video-feed-heading span { display: block; margin-top: 3px; }
   .education-video-cover { aspect-ratio: 16/8.8; }
 }
+
+.education-story-avatar img,.education-video-cover-orbit img{
+  display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover;
+}
+.education-story-avatar img{border:0}
+.education-video-cover-orbit img{border:1px solid rgba(225,214,255,.28)}
