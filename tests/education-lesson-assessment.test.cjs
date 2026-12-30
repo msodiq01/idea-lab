@@ -153,3 +153,19 @@ test("student progress advisor uses authenticated learner-owned data and teacher
   assert.match(studentProgress, /Ustozning fikr-mulohazasi/);
   assert.match(studentProgress, /education-student-progress-advisor/);
 });
+
+test("teacher learner insights stay within the teacher-owned learner history", () => {
+  const insights = fs.readFileSync("supabase/functions/education-teacher-learner-insights/index.ts", "utf8");
+  const history = fs.readFileSync("supabase/migrations/20261230260700_idea_lab_teacher_learner_topic_insights.sql", "utf8");
+  assert.match(insights, /idea_lab_get_teacher_education_learner_history/);
+  assert.match(insights, /auth\.getUser/);
+  assert.match(insights, /p_learner_user_id/);
+  assert.match(insights, /Do not invent evidence, grades, or exam questions/);
+  assert.match(history, /sp\.topic/);
+  assert.match(history, /latest_teacher_feedback/);
+  assert.match(history, /s\.teacher_user_id=v_teacher/);
+  assert.match(history, /p\.learner_user_id=p_learner_user_id/);
+  assert.match(teacherUi, /AI o‘zlashtirish tahlili/);
+  assert.match(teacherUi, /education-teacher-learner-insights/);
+  assert.match(teacherUi, /Keyingi dars uchun yo‘nalish/);
+});
