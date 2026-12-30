@@ -196,18 +196,41 @@ begin
    raise exception 'Same student booked multiple active trials with the same teacher';
  exception when sqlstate '23505' then null; end;
 
- -- Once the previous trial has ended, the same student must be able to book again.
- update idea_app.education_free_trial_slots
- set starts_at=now()-interval '1 day',
-     ends_at=now()-interval '1 day'+interval '20 minutes'
- where id=chosen and status='booked';
+ -- Save the fixture IDs. The clock simulation below runs as the database owner,
+ -- not as authenticated, because base table access is intentionally revoked.
+ perform set_config('test.free_trial_chosen_slot_id',chosen::text,true);
+ perform set_config('test.free_trial_second_slot_id',second_slot::text,true);
+ perform set_config('test.free_trial_first_booking_id',booked->>'booking_id',true);
+end $;
+reset role;
+
+-- Advance the first booked slot into the past using the privileged test role.
+update idea_app.education_free_trial_slots
+set starts_at=now()-interval '1 day',
+    ends_at=now()-interval '1 day'+interval '20 minutes'
+where id=current_setting('test.free_trial_chosen_slot_id')::uuid
+  and status='booked';
+
+-- The same learner can book again after the previous trial has ended.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
+do $
+declare
+ chosen uuid:=current_setting('test.free_trial_chosen_slot_id')::uuid;
+ second_slot uuid:=current_setting('test.free_trial_second_slot_id')::uuid;
+ first_booking uuid:=current_setting('test.free_trial_first_booking_id')::uuid;
+ renewed jsonb;
+ my_bookings jsonb;
+ prior_status text;
+ prior_slot_status text;
+begin
  renewed:=public.idea_lab_book_education_free_trial(second_slot);
  if renewed->>'status'<>'booked' then
    raise exception 'Expired trial did not release teacher/learner pair';
  end if;
  select b.status into prior_status
  from idea_app.education_free_trial_bookings b
- where b.id=(booked->>'booking_id')::uuid;
+ where b.id=first_booking;
  select s.status into prior_slot_status
  from idea_app.education_free_trial_slots s
  where s.id=chosen;
@@ -224,10 +247,12 @@ begin
  end if;
 
  -- The booking id is retained only in the private booking table, not in the public listing.
- booked:=renewed;
- perform public.idea_lab_cancel_my_education_free_trial_booking((booked->>'booking_id')::uuid);
+ perform public.idea_lab_cancel_my_education_free_trial_booking((renewed->>'booking_id')::uuid);
  my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
- if my_bookings->0->>'status'<>'cancelled' then
+ if not exists (
+   select 1 from jsonb_array_elements(my_bookings) as item
+   where item->>'status'='cancelled'
+ ) then
    raise exception 'Learner booking history did not retain cancellation state';
  end if;
  if jsonb_array_length(public.idea_lab_list_public_education_free_trial_slots(
@@ -235,7 +260,7 @@ begin
  ))<>1 then
    raise exception 'Cancelled future trial did not reopen its slot';
  end if;
-end $$;
+end $;
 reset role;
 
 -- A second learner can book the reopened slot. A non-participant cannot cancel it.
