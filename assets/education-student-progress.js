@@ -167,6 +167,8 @@
         const statusLabel=make("small","",statusText);
         statusLabel.style.cssText="color:"+(completed?"#76d6b2":submitted?"#e8c77a":"#c6a5ff")+";font-weight:700";
         card.append(statusLabel);
+        if (plan.learner_submitted_at) card.append(make("small","subject-hint","Hisobot yuborilgan: "+formatTime(plan.learner_submitted_at,"Asia/Tashkent")));
+        if (plan.reviewed_at) card.append(make("small","subject-hint","Ustoz ko‘rib chiqqan: "+formatTime(plan.reviewed_at,"Asia/Tashkent")));
         if(plan.teacher_feedback) {
           const feedback=make("p","subject-hint","Ustoz izohi: "+plan.teacher_feedback);
           feedback.style.whiteSpace="pre-wrap";
