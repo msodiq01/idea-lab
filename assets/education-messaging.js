@@ -31,7 +31,13 @@
   };
 
   function attach(card, client, request) {
-    const readOnly = !["pending","accepted"].includes(request.status);
+    const isTrialBooking = Boolean(request.booking_id);
+    const conversationId = isTrialBooking ? request.booking_id : request.request_id;
+    const listRpc = isTrialBooking ? "idea_lab_list_education_trial_messages" : "idea_lab_list_education_lesson_messages";
+    const sendRpc = isTrialBooking ? "idea_lab_send_education_trial_message" : "idea_lab_send_education_lesson_message";
+    const readRpc = isTrialBooking ? "idea_lab_mark_education_trial_messages_read" : "idea_lab_mark_education_lesson_messages_read";
+    const rpcId = isTrialBooking ? {p_booking_id:conversationId} : {p_request_id:conversationId};
+    const readOnly = isTrialBooking ? request.status !== "booked" : !["pending","accepted"].includes(request.status);
     const toggle = make("button","education-chat-toggle",readOnly ? "Xabarlar tarixi" : "Xabar yozish");
     toggle.type = "button";
     toggle.setAttribute("aria-expanded","false");
@@ -67,7 +73,7 @@
       refresh.disabled = true;
       if (!silent) status.textContent = "Xabarlar yuklanmoqda…";
       try {
-        const result = await client.rpc("idea_lab_list_education_lesson_messages",{p_request_id:request.request_id});
+        const result = await client.rpc(listRpc,rpcId);
         if (result?.error || !Array.isArray(result?.data)) throw result?.error || new Error("Invalid response");
         const session = await window.IDEALAB_AUTH.getSession();
         const userId = session?.data?.session?.user?.id;
@@ -84,10 +90,10 @@
           log.append(bubble);
         });
         log.scrollTop = log.scrollHeight;
-        const marked = await client.rpc("idea_lab_mark_education_lesson_messages_read",{p_request_id:request.request_id});
+        const marked = await client.rpc(readRpc,rpcId);
         if (marked?.error) throw marked.error;
         window.dispatchEvent(new Event("idea:education-messages-read"));
-        status.textContent = readOnly ? "Suhbat tarixi. Yangi xabar yuborish yopiq." : "Faqat shu dars so‘rovi ishtirokchilari ko‘ra oladi.";
+        status.textContent = readOnly ? "Suhbat tarixi. Yangi xabar yuborish yopiq." : isTrialBooking ? "Faqat shu sinov darsi ishtirokchilari ko‘ra oladi." : "Faqat shu dars so‘rovi ishtirokchilari ko‘ra oladi.";
       } catch (_) {
         if (!silent) status.textContent = "Xabarlar yuklanmadi. Ulanishni tekshirib, qayta urinib ko‘ring.";
       } finally {
@@ -121,9 +127,7 @@
       if(body.length>2000){status.textContent="Xabar 2000 belgidan oshmasligi kerak.";return;}
       send.disabled=true;input.disabled=true;status.textContent="Xabar yuborilmoqda…";
       try{
-        const result=await client.rpc("idea_lab_send_education_lesson_message",{
-          p_request_id:request.request_id,p_body:body
-        });
+        const result=await client.rpc(sendRpc,{...rpcId,p_body:body});
         if(result?.error)throw result.error;
         input.value="";
         await loadMessages();
