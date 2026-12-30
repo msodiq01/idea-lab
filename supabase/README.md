@@ -176,3 +176,16 @@ Bu hujjatlar deploy bajarmaydi. Staging loyihasi tanlanmagan, migrationlar qo'll
 - Bu funksiya haqiqiy to‘lov emas; pul yechmaydi va tashqi to‘lov provayderiga ulanmagan.
 - Hozir `user_roles` jadvalida admin/moderator roli mavjud emas. Shu sababli sinov krediti hech kimga berilmadi; administrator roli alohida vakolatli tartibda belgilanmaguncha funksiya 403 qaytaradi.
 - Hozirgi Supabase loyihasida admin/moderator roli soni 0; test kredit funksiyasi ishlab turibdi, lekin rol tayinlanmaguncha hech bir foydalanuvchi undan foydalana olmaydi. Rolni tayinlash faqat loyiha egasining aniq tasdig‘i bilan bajariladi.
+
+
+## IDEA COIN — Super Admin markaziy test zaxirasi (2026-12-31)
+
+- Migrationlar: `20261230190737_idea_coin_super_admin_test_reserve_wallet_ids.sql`, `20261230190759_idea_coin_super_admin_server_api_gateway.sql`, `20261230190942_idea_coin_disable_unreserved_legacy_test_credit.sql`, `20261230191022_idea_coin_wallet_views_security_invoker.sql`.
+- Har bir wallet `ICW-########` formatidagi yagona Wallet ID oladi; mavjud 10 test hamyoniga ID biriktirilgan.
+- Markaziy zaxira: `ICW-RESERVE-0001`, 1 000 000 IC, `environment='test'`.
+- Tarqatish faqat Super Admin MFA bilan bog‘langan amaldagi sessiya orqali `idea-coin-super-admin` Edge Function'dan bajariladi.
+- Tarqatish va foydalanuvchi krediti bitta DB tranzaksiyasida; idempotency, append-only reserve audit va 1 000 000 IC emissiya cheklovi mavjud.
+- Eski `idea-coin-test-credit` endpoint'i zaxirani chetlab o‘tmasligi uchun legacy SQL krediti o‘chirildi.
+- `wallet_my_summary` va `wallet_my_transactions` SECURITY INVOKER; underlying accounts/transactions RLS faqat o‘z wallet ma’lumotini ko‘rsatadi.
+- Hozircha barcha operatsiyalar test rejimida. Real to‘lov, cash-out va teacher payout yoqilmagan.
+- Super Admin UI: `wallet-admin.html`; oddiy foydalanuvchi Wallet ID'si `wallet.html` sahifasida ko‘rinadi.
