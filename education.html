@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/education-home-experience.css?v=20261231-discovery-1">
   <style>
     :root{color-scheme:dark;--bg:#090b16;--surface:#111629;--surface2:#171d35;--line:rgba(255,255,255,.09);--text:#f5f6ff;--muted:#a5abc2;--purple:#9667ff;--violet:#6f45df;--cyan:#65d8e8;--radius:20px}
     *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;background:radial-gradient(circle at 85% 0%,rgba(112,69,223,.18),transparent 30%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}button,a{ -webkit-tap-highlight-color:transparent}.wrap{width:min(1160px,92%);margin-inline:auto}
@@ -60,6 +61,18 @@
           <div class="eyebrow">IDEA LAB · TA’LIM VA ILM-FAN</div>
           <h1>Bilim olami.<br><span class="gradient">Imkoniyatlar olami.</span></h1>
           <p class="lead">O‘zingiz qiziqqan fan va kasb yo‘nalishlarini kashf eting. Bilim oling, tajriba ulashing va ilmiy izlanishlarga qo‘shiling. Ta’limga kirish uchun avval kabinet tanlashingiz shart emas.</p>
+          <form class="education-discover-search" id="educationQuickSearch" role="search" aria-label="Ta’lim yo‘nalishlarini qidirish">
+            <span class="search-mark" aria-hidden="true">⌕</span>
+            <input id="educationQuickSearchInput" type="search" maxlength="80" autocomplete="off" placeholder="Qaysi bilim yoki ustozni izlayapsiz?">
+            <button type="submit">Izlash</button>
+          </form>
+          <div class="education-quick-topics" aria-label="Ommabop qidiruvlar">
+            <span>Ommabop:</span>
+            <a href="education-teachers.html?q=Ingliz%20tili" data-education-search="Ingliz tili">Ingliz tili</a>
+            <a href="education-teachers.html?q=Matematika" data-education-search="Matematika">Matematika</a>
+            <a href="education-teachers.html?q=Tarix" data-education-search="Tarix">Tarix</a>
+            <a href="education-teachers.html?q=Dasturlash" data-education-search="Dasturlash">Dasturlash</a>
+          </div>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#yonalishlar">Yo‘nalishlarni kashf etish <span aria-hidden="true">↗</span></a>
             <a class="btn btn-secondary" href="#imkoniyatlar">Ta’lim imkoniyatlari</a>
@@ -125,8 +138,12 @@
           </form>
           <h3>Mening yuborgan videolarim</h3><div id="myIntroVideos"></div>
         </div>
-        <div class="path"><h3>O‘rganishdan oldin tanishing</h3><p>Ustozning dars uslubi va mavzuni tushuntirishini ko‘rib, keyin dars tanlang.</p></div>
+        
       </div>
+      <div class="education-story-rail" id="educationStories" aria-label="Ustozlar hikoyalari" aria-live="polite">
+        <div class="education-story-empty"><span class="empty-symbol">✦</span><span>Tasdiqlangan ustoz tanishtiruvlari yuklanmoqda…</span></div>
+      </div>
+      <div class="education-video-feed-heading"><strong>Tanishtiruvlar lentasi</strong><span>Yoqtirgan ustozingizni toping va profilini ko‘ring.</span></div>
       <div class="format-grid" id="introVideoFeed" aria-live="polite"><div class="format"><b>Videolar yuklanmoqda…</b><span>Tasdiqlangan tanishtiruv videolari shu yerda chiqadi.</span></div></div>
     </section>
 
@@ -155,11 +172,14 @@
     </section>
   </main>
 
+  <dialog class="education-story-dialog" id="educationStoryDialog" aria-label="Ustoz tanishtiruv videosi"></dialog>
+
   <footer class="footer"><div class="wrap footer-inner"><span>IDEA LAB · Ta’lim va ilm-fan</span><span>G‘oyalardan natijalargacha</span></div></footer>
   <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
   <script src="assets/idea-config.js" defer></script>
   <script src="assets/education-catalog.js" defer></script>
   <script src="assets/education-videos.js" defer></script>
+  <script src="assets/education-home-experience.js?v=20261231-discovery-1" defer></script>
   <script src="assets/idea-shell.js" defer></script>
 </body>
 </html>
