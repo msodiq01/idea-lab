@@ -105,6 +105,37 @@
     return wrap;
   }
 
+  async function loadAiRecommendations(client, rows) {
+    const panel=make("section","student-ai-recommendations");
+    panel.style.cssText="display:grid;gap:9px;padding:14px;margin:0 0 14px;border:1px solid rgba(169,138,255,.38);border-radius:13px;background:rgba(115,78,190,.09)";
+    const heading=make("b","","AI shaxsiy o‘quv tavsiyalari");
+    const message=make("p","subject-hint","Natijalaringiz tahlil qilinmoqda…");
+    panel.append(heading,message);
+    const anchor=list.querySelector(".student-progress-overview");
+    if(anchor) anchor.before(panel); else list.prepend(panel);
+    try {
+      const result=await client.functions.invoke("education-student-progress-advisor",{body:{}});
+      if(result?.error || !result?.data) throw result?.error || new Error("AI javobi olinmadi.");
+      message.textContent=result.data.summary || "Tavsiyalar natijalaringiz asosida tayyorlandi.";
+      const recs=Array.isArray(result.data.recommendations)?result.data.recommendations:[];
+      if(!recs.length) {
+        panel.append(make("p","subject-hint","Hozircha alohida tavsiya yo‘q. Yangi dars natijalari qo‘shilgach, qayta tahlil qilishingiz mumkin."));
+      } else {
+        recs.forEach((rec,index)=>{
+          const card=make("article","");
+          card.style.cssText="padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(8,12,28,.35);display:grid;gap:4px";
+          const priority=rec.priority==="high"?"Muhim":rec.priority==="low"?"Keyinroq":"Tavsiya";
+          card.append(make("small","subject-hint",(index+1)+". "+priority+" · "+(rec.topic||"Mavzu")));
+          card.append(make("b","",rec.action||""));
+          if(rec.reason) card.append(make("p","subject-hint",rec.reason));
+          panel.append(card);
+        });
+      }
+    } catch(error) {
+      message.textContent=error?.message || "AI tavsiyalarini yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.";
+    }
+  }
+
   async function load() {
     status.textContent = "Dars natijalari serverdan yuklanmoqda…";
     try {
@@ -121,6 +152,7 @@
         return;
       }
       list.append(buildProgressOverview(result.data));
+      void loadAiRecommendations(client, result.data);
       result.data.forEach((row) => {
         const card = make("article","intro-moderation-card");
         card.style.cssText = "padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);margin:0 0 10px";
@@ -149,6 +181,16 @@
           details.append(tile);
         });
         card.append(heading,meta,details);
+        const teacherNotes=(Array.isArray(row.score_history)?row.score_history:[])
+          .filter(attempt=>typeof attempt.teacher_feedback==="string" && attempt.teacher_feedback.trim())
+          .slice(-2);
+        if(teacherNotes.length) {
+          const feedback=make("div","");
+          feedback.style.cssText="display:grid;gap:6px;margin-top:10px;padding:10px;border-left:3px solid #a98aff;background:rgba(169,138,255,.07);border-radius:0 9px 9px 0";
+          feedback.append(make("b","","Ustozning fikr-mulohazasi"));
+          teacherNotes.forEach(note=>feedback.append(make("p","subject-hint",note.teacher_feedback)));
+          card.append(feedback);
+        }
         if(row.exam_status==="needs_revision") card.append(make("p","subject-hint","Natija qayta tayyorlanish kerakligini ko‘rsatmoqda. Jonli dars xonasiga qaytib, AI bilan mavzuni yana mustahkamlashingiz mumkin."));
         if(row.exam_status==="needs_review") card.append(make("p","subject-hint","Javoblar avtomatik baholash uchun yetarli aniqlik bermadi. Ustoz tekshiruvi kutilmoqda."));
         list.append(card);
