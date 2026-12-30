@@ -120,7 +120,7 @@ Deno.serve(async (req: Request) => {
     const roomName = "idea-lesson-" + sessionId;
     const serviceUrl = new URL(livekitUrl);
     serviceUrl.protocol = "https:";
-    const service = new RoomServiceClient(serviceUrl.toString().replace(/\\/$/, ""), livekitApiKey, livekitApiSecret);
+    const service = new RoomServiceClient(serviceUrl.origin, livekitApiKey, livekitApiSecret);
     const rooms = await service.listRooms([roomName]);
     if (!rooms.some((room) => room.name === roomName)) {
       return json(req, { error: "Sinfxona hozir faol emas." }, 409);
