@@ -56,7 +56,7 @@
   <div class="field"><label for="operationTo">Tugash sanasi</label><input id="operationTo" type="date"></div>
  </div>
  <div class="actions"><button class="btn primary" id="applyOperationFilters" type="button">Filtrni qo‘llash</button><button class="btn" id="clearOperationFilters" type="button">Tozalash</button></div>
- <div id="operationList" class="operation-list" style="margin-top:12px"><div class="muted">Operatsiyalar yuklanmoqda…</div></div></section>
+ <div id="operationList" class="operation-list" style="margin-top:12px"><div class="muted">Operatsiyalar yuklanmoqda…</div></div><div class="actions" style="justify-content:space-between;margin-top:12px"><button class="btn" id="previousOperations" type="button" disabled>← Oldingi 20 ta</button><span class="muted" id="operationPageLabel">1-sahifa</span><button class="btn" id="nextOperations" type="button" disabled>Keyingi 20 ta →</button></div></section>
 <div class="notice"><strong>TEST REJIMI.</strong> 1 IC = 1 000 so‘m faqat loyiha hisob-kitob nisbati sifatida ko‘rsatiladi. Bu zaxira haqiqiy pul emas; karta to‘lovi, naqdlashtirish yoki foydalanuvchilararo o‘tkazma bajarilmaydi. Haqiqiy pul qiymati bilan ishlash alohida huquqiy va vakolatli kattalar nazoratidagi jarayon bo‘lmaguncha yoqilmaydi.</div>
 </main>
 <script src="/api/supabase-sdk.js?v=20261228-sitewide-1"></script>
@@ -67,7 +67,7 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const fmt=n=>new Intl.NumberFormat("uz-UZ",{maximumFractionDigits:0}).format(Number(n||0));
- let client=null,session=null,lastWallets=[],lastOperations=[];
+ let client=null,session=null,lastWallets=[],lastOperations=[],currentOperationOffset=0,operationHasMore=false;
  const setStatus=(message,kind="")=>{$("status").textContent=message;$("status").className="status "+kind};
  async function setup(){
   const configured=window.IDEALAB_AUTH.configure(window.IDEALAB_CONFIG,window.supabase);
@@ -139,9 +139,12 @@
    side.append(balance,choose);row.append(main,side);root.append(row);
   }
  }
- async function loadDashboard(search){
-  setStatus("Zaxira va hamyonlar yuklanmoqda…");
-  const data=await call({action:"dashboard",search:search||"",limit:100});
+ async function loadDashboard(search,operationOffset=0){
+  setStatus("Zaxira, hamyonlar va operatsiyalar yuklanmoqda…");
+  const data=await call({action:"dashboard",search:search||"",limit:100,operationOffset});
+  currentOperationOffset=Number(data.operationsOffset)||0;operationHasMore=data.operationsHasMore===true;
+  $("previousOperations").disabled=currentOperationOffset===0;$("nextOperations").disabled=!operationHasMore;
+  $("operationPageLabel").textContent=(Math.floor(currentOperationOffset/20)+1)+"-sahifa";
   $("reserveId").textContent=data.reserve.walletId;
   $("supply").textContent=fmt(data.reserve.authorizedSupplyIc)+" IC";
   $("reserveBalance").textContent=fmt(data.reserve.balanceIc)+" IC";
@@ -157,7 +160,9 @@
  });
  $("searchButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim()).catch(e=>setStatus(e.message,"bad")));
  $("allWalletsButton").addEventListener("click",()=>{$("walletSearch").value="";loadDashboard("").catch(e=>setStatus(e.message,"bad"))});
- $("refreshButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim()).catch(e=>setStatus(e.message,"bad")));
+ $("refreshButton").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim(),currentOperationOffset).catch(e=>setStatus(e.message,"bad")));
+ $("previousOperations").addEventListener("click",()=>loadDashboard($("walletSearch").value.trim(),Math.max(0,currentOperationOffset-20)).catch(e=>setStatus(e.message,"bad")));
+ $("nextOperations").addEventListener("click",()=>{if(operationHasMore)loadDashboard($("walletSearch").value.trim(),currentOperationOffset+20).catch(e=>setStatus(e.message,"bad"))});
  $("grantForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const targetWalletId=$("targetWallet").value.trim();
@@ -175,7 +180,7 @@
    const data=await call({action:"distribute",targetWalletId,amountIc,distributionType,reason,idempotencyKey:window.crypto.randomUUID()});
    $("operationResult").textContent="Operatsiya ID: "+data.transactionId+" · "+fmt(data.creditedIc)+" IC · Yangi balans: "+fmt(data.balanceIc)+" IC · Zaxira: "+fmt(data.reserveBalanceIc)+" IC.";
    $("reason").value="";$("amountIc").value="";
-   await loadDashboard($("walletSearch").value.trim());
+   await loadDashboard($("walletSearch").value.trim(),0);
   }catch(e){$("operationResult").textContent=e.message;setStatus(e.message,"bad")}
   finally{$("grantButton").disabled=false}
  });
