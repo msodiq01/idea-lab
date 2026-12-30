@@ -470,6 +470,87 @@
     card.append(wrap);
   }
 
+  async function addTeacherLearningPlanReviewPanel(container, learnerUserId) {
+    const panel = make("section", "education-learning-plan-reports");
+    panel.style.cssText = "display:grid;gap:9px;padding:12px;border:1px solid rgba(169,138,255,.3);border-radius:11px;background:rgba(115,78,190,.06)";
+    panel.append(make("strong", "", "Qo‘shimcha dars hisobotlari"));
+    const status = make("p", "subject-hint", "O‘quvchi hisobotlari yuklanmoqda…");
+    panel.append(status);
+    container.append(panel);
+    try {
+      const result = await client.rpc("idea_lab_list_teacher_individual_learning_plan_reports", {
+        p_learner_user_id: learnerUserId
+      });
+      if (result?.error || !Array.isArray(result?.data)) throw result?.error || new Error("Hisobotlarni yuklab bo‘lmadi.");
+      panel.replaceChildren(make("strong", "", "Qo‘shimcha dars hisobotlari"));
+      if (!result.data.length) {
+        panel.append(make("p", "subject-hint", "Bu o‘quvchiga hali qo‘shimcha reja yuborilmagan."));
+        return;
+      }
+      result.data.forEach(plan => {
+        const card = make("article", "");
+        card.style.cssText = "display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:9px";
+        card.append(make("b", "", plan.title || "Qo‘shimcha mashg‘ulot"));
+        card.append(make("small", "subject-hint", "Mavzu: " + (plan.topic || "—")));
+        const state = plan.status === "completed" ? "Ustoz tasdiqlagan" :
+          plan.status === "submitted" ? "Hisobot tekshiruvda" :
+          plan.status === "revision_requested" ? "Tuzatish so‘ralgan" : "O‘quvchi bajarmoqda";
+        card.append(make("small", "subject-hint", "Holat: " + state));
+        if (plan.learner_report) {
+          const report = make("p", "subject-hint", "O‘quvchi hisoboti: " + plan.learner_report);
+          report.style.whiteSpace = "pre-wrap";
+          card.append(report);
+        } else {
+          card.append(make("p", "subject-hint", "O‘quvchi hisoboti hali yuborilmagan."));
+        }
+        if (plan.teacher_feedback) {
+          const feedback = make("p", "subject-hint", "Avvalgi izohingiz: " + plan.teacher_feedback);
+          feedback.style.whiteSpace = "pre-wrap";
+          card.append(feedback);
+        }
+        if (plan.status === "submitted") {
+          const feedbackField = make("textarea", "form-input");
+          feedbackField.rows = 3; feedbackField.maxLength = 1500;
+          feedbackField.placeholder = "Natija bo‘yicha izoh yoki tuzatish bo‘yicha aniq ko‘rsatma (kamida 3 belgi)";
+          const actions = make("div", "");
+          actions.style.cssText = "display:flex;gap:7px;flex-wrap:wrap";
+          const approve = make("button", "profile-primary", "Ishni tasdiqlash");
+          const revise = make("button", "profile-secondary", "Tuzatish so‘rash");
+          [approve, revise].forEach(button => button.type = "button");
+          const feedbackStatus = make("small", "subject-hint", "");
+          const review = async decision => {
+            if (approve.disabled || revise.disabled) return;
+            if (feedbackField.value.trim().length < 3) {
+              feedbackStatus.textContent = "Ustoz izohini kiriting.";
+              return;
+            }
+            approve.disabled = true; revise.disabled = true;
+            feedbackStatus.textContent = "Ko‘rib chiqilmoqda…";
+            try {
+              const saved = await client.rpc("idea_lab_teacher_review_individual_learning_plan", {
+                p_plan_id: plan.id, p_decision: decision, p_feedback: feedbackField.value.trim()
+              });
+              if (saved?.error) throw saved.error;
+              feedbackStatus.textContent = decision === "completed" ?
+                "Ish tasdiqlandi. Reja yakunlandi." : "Tuzatish so‘rovi o‘quvchiga yuborildi.";
+              approve.remove(); revise.remove(); feedbackField.disabled = true;
+            } catch (error) {
+              feedbackStatus.textContent = error?.message || "Ko‘rib chiqishni saqlab bo‘lmadi.";
+              approve.disabled = false; revise.disabled = false;
+            }
+          };
+          approve.addEventListener("click", () => void review("completed"));
+          revise.addEventListener("click", () => void review("revision_requested"));
+          actions.append(approve, revise);
+          card.append(feedbackField, actions, feedbackStatus);
+        }
+        panel.append(card);
+      });
+    } catch (error) {
+      status.textContent = error?.message || "Hisobotlarni yuklab bo‘lmadi.";
+    }
+  }
+
   function addLearnerHistoryPanel(item, learnerUserId) {
     if (!learnerUserId) return;
     const wrap = make("div", "education-learner-history");
@@ -505,6 +586,7 @@
           const insightStatus = make("p", "subject-hint", "Dars natijalari tahlil qilinmoqda…");
           insight.append(insightStatus);
           body.append(insight);
+          void addTeacherLearningPlanReviewPanel(body, learnerUserId);
           void (async () => {
             try {
               const response = await client.functions.invoke("education-teacher-learner-insights", {
