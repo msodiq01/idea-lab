@@ -24,6 +24,9 @@
   let total = 0;
   let requestNumber = 0;
 
+  const initialQuery = new URLSearchParams(window.location.search).get("q") || "";
+  if (initialQuery) search.value = initialQuery.slice(0, 80);
+
   const node = (tag, className, value) => {
     const el = document.createElement(tag);
     if (className) el.className = className;
