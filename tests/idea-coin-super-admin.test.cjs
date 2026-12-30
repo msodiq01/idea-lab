@@ -97,3 +97,45 @@ test("IDEA COIN operation history is paginated server-side in stable 20-row page
  const page=read("wallet-admin.html"); const edge=read("supabase/functions/idea-coin-super-admin/index.ts"); const migration=read("supabase/migrations/20261231040000_idea_coin_super_admin_operation_history_pagination.sql");
  assert.match(page,/id="previousOperations"/); assert.match(page,/id="nextOperations"/); assert.match(page,/currentOperationOffset\+20/); assert.match(edge,/p_operation_offset:/); assert.match(migration,/operationsHasMore/); assert.match(migration,/limit 21/); assert.match(migration,/page_row<=20/);
 });
+
+
+test("Super Admin distribution rejects malformed wallet, amount, type, reason and idempotency key", () => {
+ const edge=read("supabase/functions/idea-coin-super-admin/index.ts");
+ assert.match(edge,/\^ICW-\[0-9\]\{8\}\$/);
+ assert.match(edge,/Number\.isSafeInteger\(amountIc\)/);
+ assert.match(edge,/Number\(amountIc\) < 1/);
+ assert.match(edge,/Number\(amountIc\) > 100000/);
+ assert.match(edge,/allowedTypes\.includes\(distributionType\)/);
+ assert.match(edge,/reason\.length < 5/);
+ assert.match(edge,/reason\.length > 180/);
+ assert.match(edge,/isUuid\(idempotencyKey\)/);
+});
+
+test("Super Admin distribution is idempotent and rejects key reuse with different details", () => {
+ const migration=read("supabase/migrations/20261230190737_idea_coin_super_admin_test_reserve_wallet_ids.sql");
+ assert.match(migration,/idempotency_key uuid not null unique/);
+ assert.match(migration,/pg_advisory_xact_lock\(hashtextextended\(p_idempotency_key::text, 0\)\)/);
+ assert.match(migration,/where idempotency_key = p_idempotency_key/);
+ assert.match(migration,/IDEMPOTENCY_CONFLICT/);
+ assert.match(migration,/'replay',true/);
+});
+
+test("Super Admin distribution checks MFA, active test wallet and reserve before atomic ledger writes", () => {
+ const migration=read("supabase/migrations/20261230190737_idea_coin_super_admin_test_reserve_wallet_ids.sql");
+ assert.match(migration,/ur\.role = 'super_admin'/);
+ assert.match(migration,/sa\.session_id = p_session_id/);
+ assert.match(migration,/sa\.expires_at > now\(\)/);
+ assert.match(migration,/sa\.verified_at > now\(\) - interval '8 hours'/);
+ assert.match(migration,/environment = 'test'[\s\S]*account_status = 'active'/);
+ assert.match(migration,/if v_reserve\.balance_ic < p_amount_ic/);
+ assert.match(migration,/update wallet_private\.reserve_accounts[\s\S]*update wallet_private\.accounts[\s\S]*insert into wallet_private\.reserve_transactions[\s\S]*insert into wallet_private\.transactions/);
+});
+
+test("Super Admin reserve audit is append-only and distribution is test-only", () => {
+ const migration=read("supabase/migrations/20261230190737_idea_coin_super_admin_test_reserve_wallet_ids.sql");
+ assert.match(migration,/environment text not null check \(environment = 'test'\)/);
+ assert.match(migration,/before update or delete on wallet_private\.reserve_transactions/);
+ assert.match(migration,/raise exception 'Reserve ledger is append-only'/);
+ assert.match(migration,/reserve_balance_before_ic = reserve_balance_after_ic \+ amount_ic/);
+ assert.match(migration,/user_balance_after_ic = user_balance_before_ic \+ amount_ic/);
+});
