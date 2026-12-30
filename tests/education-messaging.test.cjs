@@ -102,3 +102,23 @@ test("notifications centre loads participant-scoped Education message alerts", (
   assert.match(migration, /revoke all on function public\.idea_lab_list_my_education_message_notifications\(\) from public,anon,authenticated/i);
   assert.match(migration, /m\.sender_user_id<>v_user/);
 });
+
+
+test("free-trial classroom uses booking-scoped private chat RPCs", () => {
+  const chat = read("assets/education-messaging.js");
+  const classroom = read("assets/education-live-classroom.js");
+  const token = read("supabase/functions/education-livekit-token/index.ts");
+  const migration = read("supabase/migrations/20261230170000_idea_lab_education_free_trial_messaging.sql");
+  assert.match(chat, /idea_lab_list_education_trial_messages/);
+  assert.match(chat, /idea_lab_send_education_trial_message/);
+  assert.match(chat, /idea_lab_mark_education_trial_messages_read/);
+  assert.match(classroom, /data\.bookingId/);
+  assert.match(classroom, /booking_id: data\.bookingId/);
+  assert.match(token, /bookingId: trialBookingId/);
+  assert.match(migration, /force row level security/i);
+  assert.match(migration, /v_user in \(b\.teacher_user_id,b\.learner_user_id\)/);
+  assert.match(migration, /v_booking\.status<>'booked'/);
+  assert.match(migration, /char_length\(btrim\(p_body\)\) not between 1 and 2000/);
+  assert.match(migration, /v_recent_count>=20/);
+  assert.doesNotMatch(migration, /wallet|idea_coin|phone|email/i);
+});
