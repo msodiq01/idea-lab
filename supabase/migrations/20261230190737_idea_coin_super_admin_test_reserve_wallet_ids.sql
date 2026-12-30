@@ -137,7 +137,7 @@ begin
      or p_session_id is null or length(p_session_id) < 20
      or p_target_wallet_id is null or p_target_wallet_id !~ '^ICW-[0-9]{8}$'
      or p_amount_ic is null or p_amount_ic not between 1 and 100000
-     or p_distribution_type is null or p_distribution_type not in ('bonus','reward','promotion','education_reward','support_adjustment')
+     or p_distribution_type not in ('bonus','reward','promotion','education_reward','support_adjustment')
      or p_reason is null or char_length(btrim(p_reason)) not between 5 and 180
      or p_idempotency_key is null then
     return jsonb_build_object('ok',false,'code','INVALID_DISTRIBUTION');
