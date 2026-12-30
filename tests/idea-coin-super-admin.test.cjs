@@ -75,7 +75,7 @@ test("Super Admin dashboard exposes a read-only reserve operation history", () =
   assert.match(page, /renderOperations\(data\.operations\|\|\[\]\)/);
   assert.match(page, /Operatsiya ID:/);
   assert.match(migration, /'operations',v_operations/);
-  assert.match(migration, /order by rt\.created_at desc,rt\.id desc[\s\S]*limit 21/);
+  assert.match(migration, /order by rt\.created_at desc[\s\S]*limit 50/);
   assert.match(migration, /super_admin_access/);
   assert.match(migration, /revoke all on function public\.idea_coin_super_admin_dashboard[\s\S]*from public,anon,authenticated/);
 });
