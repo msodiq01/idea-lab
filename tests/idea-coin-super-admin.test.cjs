@@ -79,3 +79,15 @@ test("Super Admin dashboard exposes a read-only reserve operation history", () =
   assert.match(migration, /super_admin_access/);
   assert.match(migration, /revoke all on function public\.idea_coin_super_admin_dashboard[\s\S]*from public,anon,authenticated/);
 });
+
+
+test("IDEA COIN operation history supports Wallet ID, type and Tashkent date filters", () => {
+  const page = read("wallet-admin.html");
+  assert.match(page, /id="operationWalletFilter"/);
+  assert.match(page, /id="operationTypeFilter"/);
+  assert.match(page, /id="operationFrom"/);
+  assert.match(page, /id="operationTo"/);
+  assert.match(page, /timeZone:"Asia\/Tashkent"/);
+  assert.match(page, /lastOperations\.filter/);
+  assert.match(page, /id="clearOperationFilters"/);
+});
