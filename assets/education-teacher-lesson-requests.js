@@ -331,12 +331,12 @@
         const parts = questionLines[index].split("|").map((part) => part.trim());
         if (type.value === "test") {
           const correct = Number(parts[5]);
-          if (parts.length !== 6 || parts[0].length < 8 || parts.slice(1,5).some((v) => !v) || !Number.isInteger(correct) || correct < 1 || correct > 4) {
+          if (parts.length !== 6 || parts[0].length < 8 || parts[0].length > 700 || parts.slice(1,5).some((v) => !v || v.length > 300) || !Number.isInteger(correct) || correct < 1 || correct > 4) {
             note.textContent = (index + 1) + "-test savoli xato. 6 qism kiriting va to‘g‘ri variant raqamini 1–4 oralig‘ida belgilang."; return;
           }
           authoredQuestions.push({id:"q"+(index+1),question:parts[0],options:parts.slice(1,5),correct_index:correct-1,explanation:""});
         } else {
-          if (parts.length < 2 || parts[0].length < 8 || parts.slice(1).join(" | ").length < 2) {
+          if (parts.length < 2 || parts[0].length < 8 || parts[0].length > 700 || parts.slice(1).join(" | ").length < 2 || parts.slice(1).join(" | ").length > 1200) {
             note.textContent = (index + 1) + "-savolda savol va javob mezonini | belgisi bilan ajrating."; return;
           }
           const criterion = parts.slice(1).join(" | ");
