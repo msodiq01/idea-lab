@@ -182,7 +182,7 @@
     }
   }
 
-  async function loadIndividualPlans(client) {
+  async function loadIndividualPlans(client, providedPlans) {
     const section=make("section","student-individual-learning-plans");
     section.style.cssText="display:grid;gap:10px;margin:0 0 14px;padding:14px;border:1px solid rgba(169,138,255,.32);border-radius:13px;background:rgba(115,78,190,.07)";
     section.append(make("b","","Ustoz yuborgan qo‘shimcha dars rejalari"));
@@ -276,7 +276,7 @@
       if (plansResult?.error || !Array.isArray(plansResult?.data)) throw new Error("Qo‘shimcha darslar tarixini yuklab bo‘lmadi.");
       list.replaceChildren();
       list.append(buildLearningTimeline(result.data, plansResult.data));
-      void loadIndividualPlans(client);
+      void loadIndividualPlans(client, plansResult.data);
       if (!result.data.length) {
         list.append(make("div","empty","Hozircha yakunlangan yoki qatnashuv qayd etilgan dars yo‘q. Darsga kirganingizdan keyin natijalar shu yerda ko‘rinadi."));
         status.textContent = "Hozircha natijalar yo‘q.";
