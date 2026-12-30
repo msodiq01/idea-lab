@@ -211,7 +211,7 @@ reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000001',true);
-do $
+do $free_trial_chat$
 declare booking_id uuid:=current_setting('test.free_trial_first_booking_id')::uuid; messages jsonb;
 begin
  messages:=public.idea_lab_list_education_trial_messages(booking_id);
@@ -222,12 +222,12 @@ begin
   raise exception 'Teacher could not mark learner trial message read';
  end if;
  perform public.idea_lab_send_education_trial_message(booking_id,'Uchrashuvda ko‘rishamiz');
-end $;
+end $free_trial_chat$;
 reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
-do $
+do $free_trial_chat$
 declare booking_id uuid:=current_setting('test.free_trial_first_booking_id')::uuid; messages jsonb;
 begin
  messages:=public.idea_lab_list_education_trial_messages(booking_id);
@@ -235,12 +235,12 @@ begin
     or messages->1->>'body'<>'Uchrashuvda ko‘rishamiz' then
   raise exception 'Learner could not see teacher reply/read receipt';
  end if;
-end $;
+end $free_trial_chat$;
 reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000003',true);
-do $
+do $free_trial_chat$
 declare booking_id uuid:=current_setting('test.free_trial_first_booking_id')::uuid;
 begin
  begin
@@ -251,7 +251,7 @@ begin
   perform public.idea_lab_send_education_trial_message(booking_id,'Ruxsatsiz xabar');
   raise exception 'Unrelated learner sent a free-trial message';
  exception when sqlstate '42501' then null; end;
-end $;
+end $free_trial_chat$;
 reset role;
 
 -- Advance the first booked slot into the past using the privileged test role.
