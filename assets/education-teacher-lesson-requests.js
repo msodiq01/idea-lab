@@ -575,7 +575,9 @@
               " · Urinishlar: " + (row.attempt_count || 0) + " · " + trend));
             const score = make("strong", "", row.best_score == null ? "—" : Number(row.best_score).toFixed(0) + "/100");
             score.style.cssText = "font-size:13px;white-space:nowrap";
-            item.append(rank, info, score);\n            addLearnerHistoryPanel(item, row.learner_user_id);\n            list.append(item);
+            item.append(rank, info, score);
+            addLearnerHistoryPanel(item, row.learner_user_id);
+            list.append(item);
           });
         }
         section.dataset.loaded = "true";
