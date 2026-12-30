@@ -234,9 +234,19 @@
         if (room === attemptRoom && participant) removeParticipantTrack(participant, track);
       });
       attemptRoom.on(RoomEvent.ParticipantConnected, () => {
-        if (room === attemptRoom) {
-          renderParticipants();
-          updatePresenceStatus();
+        if (room !== attemptRoom) return;
+        renderParticipants();
+        updatePresenceStatus();
+        // A learner may join after the teacher has already started. Replay the
+        // current state so the late participant does not remain in "waiting".
+        if (activeRole === "teacher" && lessonStarted) {
+          const payload = new TextEncoder().encode(JSON.stringify({
+            type: "lesson-started",
+            sentAt: new Date().toISOString()
+          }));
+          void attemptRoom.localParticipant.publishData(payload, { reliable: true }).catch(() => {
+            setStatus("O‘quvchi qo‘shildi, lekin dars holatini yuborish kechikdi.", true);
+          });
         }
       });
       attemptRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
