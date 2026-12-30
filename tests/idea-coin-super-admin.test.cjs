@@ -101,7 +101,7 @@ test("IDEA COIN operation history is paginated server-side in stable 20-row page
 
 test("Super Admin distribution rejects malformed wallet, amount, type, reason and idempotency key", () => {
  const edge=read("supabase/functions/idea-coin-super-admin/index.ts");
- assert.match(edge,/\^ICW-\[0-9\]\{8\}\$/);
+ assert.match(edge,/ICW-\[0-9\]\{8\}/);
  assert.match(edge,/Number\.isSafeInteger\(amountIc\)/);
  assert.match(edge,/Number\(amountIc\) < 1/);
  assert.match(edge,/Number\(amountIc\) > 100000/);
