@@ -11,7 +11,7 @@ test("AI tutor is JWT protected and verifies the learner's own scheduled lesson"
   assert.match(tutor, /auth\.getUser\(accessToken\)/);
   assert.match(tutor, /idea_lab_get_my_education_session_plan/);
   assert.match(tutor, /planResult\.error \|\| !planResult\.data/);
-  assert.match(tutor, /auth\.getUser\(accessToken\)/);
+  assert.match(tutor, /planResult\.data\.topic/);
 });
 
 test("AI tutor validates bounded conversation history and question size", () => {
@@ -33,8 +33,8 @@ test("AI tutor teaches conversationally and never assigns an exam grade", () => 
 
 test("student receives the AI tutoring stage only after teacher ends the live lesson", () => {
   assert.match(classroom, /event\?\.type === "lesson-ended" && activeRole === "student"/);
-  assert.match(classroom, /openAiTutor\(\)/);
-  assert.match(classroom, /education-ai-tutor/);
+  assert.match(classroom, /Dars yakunlandi\. Endi mavzuni AI bilan mustahkamlaymiz\./);
+  assert.match(classroom, /if \(currentLessonTitle\) openAiTutor\(\)/);
   assert.match(classroom, /client\.functions\.invoke\("education-ai-tutor"/);
   assert.match(token, /lessonTitle,/);
 });
