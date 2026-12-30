@@ -138,3 +138,18 @@ test("student progress dashboard includes real attempt history and score trend",
   assert.match(studentProgress, /Imtihon urinishlari/);
   assert.match(studentProgress, /score_history/);
 });
+
+
+test("student progress advisor uses authenticated learner-owned data and teacher feedback", () => {
+  const advisor = fs.readFileSync("supabase/functions/education-student-progress-advisor/index.ts", "utf8");
+  const feedbackMigration = fs.readFileSync("supabase/migrations/20261230260600_idea_lab_student_teacher_feedback.sql", "utf8");
+  assert.match(advisor, /idea_lab_list_my_education_learning_progress/);
+  assert.match(advisor, /auth\.getUser/);
+  assert.match(advisor, /GEMINI_API_KEY/);
+  assert.match(advisor, /Do not invent student data or exams/);
+  assert.match(advisor, /Imtihon savollari, javob variantlari yoki ballarni o‘zing yaratma/);
+  assert.match(feedbackMigration, /teacher_feedback/);
+  assert.match(studentProgress, /AI shaxsiy o‘quv tavsiyalari/);
+  assert.match(studentProgress, /Ustozning fikr-mulohazasi/);
+  assert.match(studentProgress, /education-student-progress-advisor/);
+});
