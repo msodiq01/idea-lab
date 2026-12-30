@@ -29,6 +29,24 @@
     status.dataset.state = isError ? "error" : "ok";
   }
 
+  function mountLessonChat(client, data) {
+    const host = byId("liveLessonChat");
+    if (!host) return;
+    host.replaceChildren();
+    if (data.requestId && window.IDEALAB_EDUCATION_CHAT?.attach) {
+      const card = make("div", "live-lesson-chat-card");
+      window.IDEALAB_EDUCATION_CHAT.attach(card, client, {
+        request_id: data.requestId,
+        status: data.requestStatus || "accepted",
+        role: activeRole
+      });
+      host.append(card);
+      return;
+    }
+    host.append(make("p", "education-chat-status",
+      "Bu dars hozircha yozishma so‘roviga bog‘lanmagan. Xabarlar xavfsizligi uchun boshqa suhbat ochilmadi."));
+  }
+
   function make(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -214,6 +232,7 @@
       }
 
       activeRole = data.role;
+      mountLessonChat(client, data);
       roleLabel.textContent = activeRole === "teacher" ? "Ustoz rejimi" : "O‘quvchi rejimi · tomosha qilish";
       byId("roomSchedule").textContent = data.startsAt
         ? new Intl.DateTimeFormat("uz-UZ", {
