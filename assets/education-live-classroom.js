@@ -720,7 +720,7 @@
     state.setAttribute("role", "status"); state.setAttribute("aria-live", "polite");
     const done = make("button", "primary", "Suhbatni yakunlash");
     done.type = "button"; done.disabled = true; done.style.marginTop = "10px";
-    done.addEventListener("click", () => {
+    done.addEventListener("click", async () => {
       const auth = window.IDEALAB_AUTH;
       const client = auth?.getClient?.();
       if (!client) { state.textContent = "Akkaunt xizmati ulanmagan. Sahifani yangilang."; return; }
