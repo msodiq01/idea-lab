@@ -175,6 +175,128 @@
     });
   }
 
+
+  function renderHomeGroups(rows) {
+    const root = byId("educationHomeGroupCards");
+    if (!root) return;
+    root.replaceChildren();
+    const dayNames = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+    const groups = (Array.isArray(rows) ? rows : [])
+      .filter((group) => Number(group.member_count || 0) < Number(group.capacity || 0))
+      .slice(0, 3);
+
+    if (!groups.length) {
+      root.append(make("div", "education-home-group-empty",
+        "Hozircha yangi o‘quvchi qabul qilayotgan guruh topilmadi. Barcha kurslarni ko‘rib turishingiz mumkin."));
+      return;
+    }
+
+    groups.forEach((group) => {
+      const card = make("article", "education-home-group-card");
+      const top = make("div", "education-home-group-card-top");
+      top.append(
+        make("span", "education-home-group-label", "OCHIQ KURS GURUHI"),
+        make("span", "education-home-group-state", "Sinovga ariza ochiq")
+      );
+
+      const title = make("h3", "", group.course_title || group.group_title || "Ta’lim guruhi");
+      const subtitleParts = [group.subject_label, group.grade_label, group.level_title].filter(Boolean);
+      const subtitle = make("p", "education-home-group-subtitle", subtitleParts.join(" · "));
+
+      const teacher = make("div", "education-home-group-teacher");
+      const avatar = make("span", "education-home-group-avatar", initials(group.teacher_display_name));
+      const avatarUrl = safeAvatar(group.teacher_avatar_url);
+      if (avatarUrl) {
+        const image = document.createElement("img");
+        image.src = avatarUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.addEventListener("error", () => image.remove(), { once: true });
+        avatar.replaceChildren(image);
+      }
+      const teacherText = make("div", "");
+      teacherText.append(
+        make("small", "", "USTOZ"),
+        make("strong", "", group.teacher_display_name || "IDEA LAB ustoz")
+      );
+      teacher.append(avatar, teacherText);
+
+      const meta = make("div", "education-home-group-meta");
+      meta.append(
+        make("span", "", (Number(group.level_number) || 1) + "-daraja"),
+        make("span", "", (Number(group.member_count) || 0) + " / " + (Number(group.capacity) || 0) + " o‘quvchi")
+      );
+
+      const schedule = make("div", "education-home-group-schedule");
+      const rules = Array.isArray(group.schedule_rules) ? group.schedule_rules : [];
+      if (rules.length) {
+        rules.slice(0, 4).forEach((rule) => {
+          const type = rule.session_type === "lecture" ? "Ma’ruza" : "Amaliy";
+          const day = dayNames[Number(rule.weekday)] || "Hafta kuni";
+          schedule.append(make("span", "", type + " · " + day + " · " + rule.starts_at));
+        });
+      } else {
+        schedule.append(make("span", "", "Haftalik jadval hozircha ko‘rsatilmagan"));
+      }
+
+      const footer = make("div", "education-home-group-footer");
+      const seats = Math.max(0, Number(group.capacity || 0) - Number(group.member_count || 0));
+      footer.append(make("span", "education-home-group-seats", seats + " ta bo‘sh joy"));
+      const link = make("a", "education-home-group-action", "Bepul sinovga yozilish →");
+      const url = new URL("education-courses.html", window.location.href);
+      url.searchParams.set("q", group.course_title || group.group_title || "");
+      link.href = url.toString();
+      footer.append(link);
+
+      card.append(top, title, subtitle, teacher, meta, schedule, footer);
+      root.append(card);
+    });
+  }
+
+  async function loadHomeGroups() {
+    const root = byId("educationHomeGroupCards");
+    const status = byId("educationHomeGroupsStatus");
+    if (!root || !status) return;
+
+    const config = window.IDEALAB_CONFIG;
+    const sdk = window.supabase;
+    if (!config || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== "function") {
+      status.textContent = "Ochiq guruhlar katalogi hozircha ulanmagan.";
+      root.replaceChildren(make("div", "education-home-group-empty", "Barcha kurs guruhlarini alohida katalogdan ko‘rishingiz mumkin."));
+      return;
+    }
+
+    try {
+      const client = sdk.createClient(config.url, config.anonKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+      const result = await client.rpc("idea_lab_list_public_education_course_groups", {
+        p_search: null, p_limit: 12, p_offset: 0
+      });
+      if (result.error) throw result.error;
+      const data = result.data || {};
+      const rows = Array.isArray(data.items) ? data.items : [];
+      renderHomeGroups(rows);
+      const openCount = rows.filter((group) =>
+        Number(group.member_count || 0) < Number(group.capacity || 0)
+      ).length;
+      status.textContent = openCount
+        ? openCount + " ta ochiq guruhdan tavsiyalar ko‘rsatilmoqda."
+        : "Hozircha bo‘sh joyi bor guruh yo‘q. Yangi guruhlar ochilganda shu yerda ko‘rinadi.";
+    } catch (_) {
+      status.textContent = "Ochiq guruhlarni yuklab bo‘lmadi.";
+      const retry = make("button", "education-home-group-action", "Qayta yuklash");
+      retry.type = "button";
+      retry.addEventListener("click", () => {
+        retry.disabled = true;
+        status.textContent = "Guruhlar qayta yuklanmoqda…";
+        loadHomeGroups();
+      });
+      root.replaceChildren(make("div", "education-home-group-empty", "Aloqani tekshirib, qayta urinib ko‘ring."), retry);
+    }
+  }
+
   if (dialog) {
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) closeStory();
@@ -192,6 +314,7 @@
     [
       ["education.html", "⌂", "Bosh sahifa"],
       ["education-teachers.html", "✦", "Ustozlar"],
+      ["education-courses.html", "◉", "Guruhlar"],
       ["#katalog", "▤", "Darslar"]
     ].forEach(([href, icon, label]) => {
       const link = make("a", "", icon + " " + label);
