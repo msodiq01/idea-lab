@@ -102,6 +102,12 @@
         });
         card.append(cancel);
       }
+      if (slot.booking_status === "booked" && slot.booking_id) {
+        const join = node("a", "student-lesson-request-button", "Jonli xonaga kirish");
+        join.href = "education-classroom.html?sessionId=" + encodeURIComponent(slot.booking_id);
+        join.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;text-decoration:none";
+        card.append(join);
+      }
       list.append(card);
     });
   }
