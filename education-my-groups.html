@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d15">
+  <meta name="description" content="IDEA LAB Education — siz qo‘shilgan ta’lim guruhlari va arizalar.">
+  <title>Mening guruhlarim | IDEA LAB Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/education-design-system.css?v=20261231-core-1">
+  <link rel="stylesheet" href="assets/education-course-workspace.css?v=20261231-cohorts-1">
+</head>
+<body data-module="education">
+  <main class="education-workspace">
+    <header class="education-workspace-header">
+      <a class="education-workspace-brand" href="education.html">IDEA <span>LAB</span> EDUCATION</a>
+      <nav class="education-workspace-links" aria-label="Education navigatsiyasi">
+        <a href="education-courses.html">Guruh topish</a>
+        <a href="student-cabinet.html">O‘quvchi kabineti</a>
+        <a href="education.html">Bosh sahifa</a>
+      </nav>
+    </header>
+    <section class="education-workspace-hero">
+      <div>
+        <div class="eyebrow">O‘QUVCHI UCHUN · SHAXSIY GURUHLAR</div>
+        <h1>Mening guruhlarim</h1>
+        <p>Qabul qilingan guruhlaringiz, bepul sinov bosqichlari va yuborgan arizalaringiz bir joyda.</p>
+      </div>
+    </section>
+    <p id="myGroupsStatus" class="education-workspace-status" role="status" aria-live="polite">Guruhlaringiz yuklanmoqda…</p>
+    <section class="education-workspace-card">
+      <div class="education-card-head"><div><h2>Guruh xonalari</h2><p>Faqat siz qabul qilingan guruhlar ko‘rinadi.</p></div></div>
+      <div id="studentMyGroups" class="education-record-list"><div class="education-empty">Yuklanmoqda…</div></div>
+    </section>
+    <section class="education-workspace-card" style="margin-top:15px">
+      <div class="education-card-head"><div><h2>Yuborgan arizalarim</h2><p>Ustozning javobi va sinov bosqichi holati.</p></div></div>
+      <div id="studentApplications" class="education-record-list"><div class="education-empty">Yuklanmoqda…</div></div>
+      <a href="education-courses.html" class="education-action primary" style="margin-top:13px">Yana guruh topish →</a>
+    </section>
+  </main>
+  <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
+  <script src="assets/idea-config.js" defer></script>
+  <script src="assets/idea-auth.js" defer></script>
+  <script src="assets/education-my-groups.js?v=20261231-cohorts-1" defer></script>
+</body>
+</html>
