@@ -57,8 +57,21 @@
       const initials = String(video.teacher_display_name || "Ustoz").trim()
         .split(/\s+/).filter(Boolean).slice(0, 2)
         .map((part) => Array.from(part)[0] || "").join("").toUpperCase() || "U";
+      const orbit = node("span", "education-video-cover-orbit", initials);
+      try {
+        const avatarUrl = new URL(String(video.teacher_avatar_url || ""));
+        if (avatarUrl.protocol === "https:") {
+          const image = document.createElement("img");
+          image.src = avatarUrl.toString();
+          image.alt = "";
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.addEventListener("error", () => image.remove(), { once: true });
+          orbit.replaceChildren(image);
+        }
+      } catch (_) { /* use initials when a public avatar is unavailable */ }
       cover.append(
-        node("span", "education-video-cover-orbit", initials),
+        orbit,
         node("span", "education-video-play", "▶"),
         node("span", "education-video-cover-label", "TANISHTIRUV")
       );
