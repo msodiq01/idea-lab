@@ -45,7 +45,7 @@
       return;
     }
     host.append(make("p", "education-chat-status",
-      "Bu dars hozircha yozishma so‘rovi yoki sinov bandiga bog‘lanmagan. Xabarlar xavfsizligi uchun boshqa suhbat ochilmadi."));
+      "Bu dars hozircha yozishma so‘roviga bog‘lanmagan yoki sinov bandi topilmadi. Xabarlar xavfsizligi uchun boshqa suhbat ochilmadi."));
   }
 
   function make(tag, className, text) {
