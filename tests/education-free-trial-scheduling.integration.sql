@@ -174,6 +174,13 @@ begin
  if booked->>'status'<>'booked' or booked->>'teacher_name'<>'Verified Trial Teacher' then
    raise exception 'Student free trial booking failed';
  end if;
+ if jsonb_array_length(public.idea_lab_list_education_trial_messages((booked->>'booking_id')::uuid))<>0 then
+   raise exception 'New free-trial conversation should start empty';
+ end if;
+ perform public.idea_lab_send_education_trial_message((booked->>'booking_id')::uuid,'Sinov darsi uchun salom');
+ if jsonb_array_length(public.idea_lab_list_education_trial_messages((booked->>'booking_id')::uuid))<>1 then
+   raise exception 'Learner trial message was not persisted';
+ end if;
  my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
  if jsonb_array_length(my_bookings)<>1
    or my_bookings->0->>'teacher_name'<>'Verified Trial Teacher'
@@ -200,6 +207,51 @@ begin
  perform set_config('test.free_trial_second_slot_id',second_slot::text,true);
  perform set_config('test.free_trial_first_booking_id',booked->>'booking_id',true);
 end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000001',true);
+do $
+declare booking_id uuid:=current_setting('test.free_trial_first_booking_id')::uuid; messages jsonb;
+begin
+ messages:=public.idea_lab_list_education_trial_messages(booking_id);
+ if jsonb_array_length(messages)<>1 or messages->0->>'body'<>'Sinov darsi uchun salom' then
+  raise exception 'Teacher could not read learner free-trial message';
+ end if;
+ if public.idea_lab_mark_education_trial_messages_read(booking_id)<>1 then
+  raise exception 'Teacher could not mark learner trial message read';
+ end if;
+ perform public.idea_lab_send_education_trial_message(booking_id,'Uchrashuvda ko‘rishamiz');
+end $;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
+do $
+declare booking_id uuid:=current_setting('test.free_trial_first_booking_id')::uuid; messages jsonb;
+begin
+ messages:=public.idea_lab_list_education_trial_messages(booking_id);
+ if jsonb_array_length(messages)<>2 or messages->0->>'read_at' is null
+    or messages->1->>'body'<>'Uchrashuvda ko‘rishamiz' then
+  raise exception 'Learner could not see teacher reply/read receipt';
+ end if;
+end $;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000003',true);
+do $
+declare booking_id uuid:=current_setting('test.free_trial_first_booking_id')::uuid;
+begin
+ begin
+  perform public.idea_lab_list_education_trial_messages(booking_id);
+  raise exception 'Unrelated learner read another free-trial conversation';
+ exception when sqlstate '42501' then null; end;
+ begin
+  perform public.idea_lab_send_education_trial_message(booking_id,'Ruxsatsiz xabar');
+  raise exception 'Unrelated learner sent a free-trial message';
+ exception when sqlstate '42501' then null; end;
+end $;
 reset role;
 
 -- Advance the first booked slot into the past using the privileged test role.
