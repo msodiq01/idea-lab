@@ -359,8 +359,12 @@
             card.append(make("b", "", "Bepul sinov darsi"));
             card.append(make("p", "", "O‘quvchi: " + (slot.learner_display_name || "O‘quvchi")));
             card.append(make("p", "", "Holat: Band qilingan"));
+            const durationMinutes = slot.ends_at && slot.starts_at
+              ? Math.max(0, Math.round((new Date(slot.ends_at).getTime() - new Date(slot.starts_at).getTime()) / 60000))
+              : 0;
             card.append(make("p", "", "Dars vaqti: " + formatTime(slot.starts_at, slot.timezone)
               + (slot.timezone ? " (" + slot.timezone + ")" : "")));
+            if (durationMinutes > 0) card.append(make("p", "", "Davomiyligi: " + durationMinutes + " daqiqa"));
             if (slot.ends_at) card.append(make("p", "", "Tugash vaqti: " + formatTime(slot.ends_at, slot.timezone)));
             card.append(make("p", "subject-hint", "Bepul sinov darsi bandi. Bu yozuv oddiy dars so‘rovlaridan alohida saqlanadi."));
             if (slot.booking_id) {
