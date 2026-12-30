@@ -32,9 +32,15 @@ test("only the teacher or learner returned by their own scoped RPC can obtain a 
   assert.match(gateway, /verificationStatus !== "verified"/);
 });
 
-test("scheduled lesson rooms can be joined at any time while tokens remain short lived", () => {
-  assert.doesNotMatch(gateway, /isInsideSessionWindow|startsAt - 15|endsAt \\+ 15|15 daqiqa oldin/);
-  assert.match(gateway, /scheduledSession\.status !== "scheduled"/);
+test("ordinary scheduled lesson rooms are not blocked by an extra time window while tokens remain short lived", () => {
+  const cohortStart = gateway.indexOf("// New course cohorts use the same scheduled lesson ID");
+  assert.ok(cohortStart > 0, "cohort resolution should be an isolated branch");
+  const ordinarySessionPath = gateway.slice(0, cohortStart);
+  assert.doesNotMatch(ordinarySessionPath, /isInsideSessionWindow|startsAt - 15|endsAt \\+ 15|15 daqiqa oldin/);
+  const cohortPath = gateway.slice(cohortStart);
+  assert.match(cohortPath, /now < startsAt - 15 \\* 60 \\* 1000/);
+  assert.match(cohortPath, /now > endsAt \\+ 30 \\* 60 \\* 1000/);
+  assert.match(gateway, /scheduledSession\\.status !== "scheduled"/);
   assert.match(gateway, /ttl: "10m"/);
 });
 
