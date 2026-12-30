@@ -104,6 +104,9 @@
       const result = await client.rpc("idea_lab_list_my_education_lesson_requests");
       const requests = result && !result.error && Array.isArray(result.data) ? result.data : [];
       const requestLoadFailed = !result || Boolean(result.error) || !Array.isArray(result.data);
+      const groupScheduleResult = await client.rpc("idea_lab_list_my_education_lesson_time_proposals");
+      const groupScheduleRows = !groupScheduleResult?.error && Array.isArray(groupScheduleResult?.data)
+        ? groupScheduleResult.data : [];
       ensureFilters();
       activeByLesson = new Map();
       requests.forEach((request) => {
@@ -135,6 +138,9 @@
         card.append(info);
         const proposal = request.schedule_proposal;
         const session = request.scheduled_session;
+        const groupOptions = groupScheduleRows.filter((row) => row.request_id === request.request_id);
+        const groupSelected = groupOptions.find((row) => row.status === "selected" && row.session_id);
+        const groupOpen = groupOptions.filter((row) => row.status === "open" || row.status === "expired");
         const formatTime = (value, timezone) => {
           const date = new Date(value);
           if (Number.isNaN(date.getTime())) return "Sana-vaqt mavjud emas";
@@ -218,9 +224,52 @@
             });
             card.append(choose);
           });
-        } else if (request.status === "accepted") {
+        } else if (request.status === "accepted" && !groupOptions.some((row) => row.status === "open" || row.status === "selected")) {
           card.append(make("small", "", "Ustoz bo‘sh vaqtlarini taklif qilishi kutilmoqda."));
         }
+        if (groupSelected && !(session && session.status === "scheduled")) {
+          card.append(make("p", "student-schedule-confirmed", "Guruh darsi tasdiqlandi: " + formatTime(groupSelected.starts_at, groupSelected.timezone)));
+          const groupJoin = make("a", "student-lesson-request-button", "Guruh sinfxonasiga kirish");
+          groupJoin.href = "education-classroom.html?sessionId=" + encodeURIComponent(groupSelected.session_id);
+          groupJoin.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;text-decoration:none";
+          card.append(groupJoin);
+        }
+        groupOpen.forEach((option) => {
+          const optionStart = new Date(option.starts_at);
+          const expired = option.status === "expired" || Number.isNaN(optionStart.getTime()) || optionStart.getTime() <= Date.now();
+          if (expired) {
+            card.append(make("small", "student-lesson-option-expired", "Guruh darsi uchun vaqt o‘tgan: " + formatTime(option.starts_at, option.timezone)));
+            return;
+          }
+          const chooseGroup = make("button", "student-lesson-request-button",
+            "Guruh vaqtini tanlash: " + formatTime(option.starts_at, option.timezone));
+          chooseGroup.type = "button";
+          chooseGroup.setAttribute("data-time-choice", "");
+          chooseGroup.addEventListener("click", async () => {
+            if (busy || optionStart.getTime() <= Date.now()) return;
+            if (!window.confirm("Shu guruh darsi vaqtini tanlaysizmi?")) return;
+            busy = true;
+            const choiceButtons = Array.from(card.querySelectorAll("[data-time-choice]"));
+            const originalLabels = choiceButtons.map((item) => item.textContent);
+            choiceButtons.forEach((item) => { item.disabled = true; });
+            chooseGroup.textContent = "Guruh joyi tasdiqlanmoqda…";
+            try {
+              const response = await client.rpc("idea_lab_select_education_lesson_time_proposal", {
+                p_proposal_id: option.proposal_id
+              });
+              if (response?.error) throw response.error;
+              status.textContent = "Guruh darsiga joyingiz tasdiqlandi.";
+              await load();
+            } catch (_) {
+              status.textContent = "Guruh darsiga joy band qilinmadi. Boshqa vaqtni tanlab ko‘ring.";
+              choiceButtons.forEach((item, index) => {
+                item.disabled = false;
+                item.textContent = originalLabels[index];
+              });
+            } finally { busy = false; }
+          });
+          card.append(chooseGroup);
+        });
         if (request.status === "pending") {
           const withdraw = make("button", "", "So‘rovni bekor qilish");
           withdraw.type = "button";
