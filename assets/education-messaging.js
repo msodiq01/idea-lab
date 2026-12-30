@@ -60,11 +60,12 @@
 
     let opened = false;
     let loading = false;
-    async function loadMessages() {
+    let pollTimer = null;
+    async function loadMessages(silent = false) {
       if (loading) return;
       loading = true;
       refresh.disabled = true;
-      status.textContent = "Xabarlar yuklanmoqda…";
+      if (!silent) status.textContent = "Xabarlar yuklanmoqda…";
       try {
         const result = await client.rpc("idea_lab_list_education_lesson_messages",{p_request_id:request.request_id});
         if (result?.error || !Array.isArray(result?.data)) throw result?.error || new Error("Invalid response");
@@ -88,7 +89,7 @@
         window.dispatchEvent(new Event("idea:education-messages-read"));
         status.textContent = readOnly ? "Suhbat tarixi. Yangi xabar yuborish yopiq." : "Faqat shu dars so‘rovi ishtirokchilari ko‘ra oladi.";
       } catch (_) {
-        status.textContent = "Xabarlar yuklanmadi. Ulanishni tekshirib, qayta urinib ko‘ring.";
+        if (!silent) status.textContent = "Xabarlar yuklanmadi. Ulanishni tekshirib, qayta urinib ko‘ring.";
       } finally {
         loading = false;
         refresh.disabled = false;
@@ -98,8 +99,18 @@
       opened=!opened;
       panel.hidden=!opened;
       toggle.setAttribute("aria-expanded",String(opened));
-      if(opened){toggle.textContent="Suhbatni yopish";await loadMessages();}
-      else toggle.textContent=readOnly ? "Xabarlar tarixi" : "Xabar yozish";
+      if(opened){
+        toggle.textContent="Suhbatni yopish";
+        await loadMessages();
+        if (pollTimer) window.clearInterval(pollTimer);
+        pollTimer = window.setInterval(() => {
+          if (opened && document.visibilityState !== "hidden") void loadMessages(true);
+        }, 5000);
+      } else {
+        toggle.textContent=readOnly ? "Xabarlar tarixi" : "Xabar yozish";
+        if (pollTimer) window.clearInterval(pollTimer);
+        pollTimer = null;
+      }
     });
     refresh.addEventListener("click",loadMessages);
     form.addEventListener("submit",async(event)=>{
