@@ -76,5 +76,11 @@ test("classroom handles remote tracks, reconnects, disconnects and validates ses
   assert.match(classroom, /updatePresenceStatus/);
   assert.match(classroom, /O‘qituvchi ulanishi kutilmoqda/);
   assert.match(classroom, /leaveButton\.addEventListener/);
+  assert.match(classroom, /RoomEvent\.DataReceived/);
+  assert.match(classroom, /publishLessonEvent/);
+  assert.match(classroom, /lesson-started/);
+  assert.match(classroom, /lesson-ended/);
+  assert.match(page, /id="startLesson"/);
+  assert.match(page, /id="endLesson"/);
   assert.match(page, /id="leaveClassroom"/);
 });
