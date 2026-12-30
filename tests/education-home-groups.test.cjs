@@ -20,7 +20,7 @@ test("Education discovery page exposes a real open-group preview", () => {
 test("home group discovery script parses and calls the existing public cohort RPC", () => {
   assert.doesNotThrow(() => new vm.Script(script));
   assert.match(script, /idea_lab_list_public_education_course_groups/);
-  assert.match(script, /p_limit:\s*12/);
+  assert.match(script, /p_limit:\s*48/);
   assert.match(script, /data\.items/);
   assert.match(script, /education-courses\.html/);
 });
