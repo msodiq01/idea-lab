@@ -195,6 +195,31 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // New course cohorts use the same scheduled lesson ID as the existing
+    // LiveKit, attendance and assessment engine. Membership is checked by a
+    // scoped RPC before a token is issued.
+    let courseGroupId: string | null = null;
+    if (!scheduledSession) {
+      const cohortResult = await supabase.rpc("idea_lab_get_my_education_course_group_session", {
+        p_session_id: sessionId,
+      });
+      const cohort = cohortResult.data;
+      if (cohort && cohort.session_id === sessionId &&
+          ["teacher", "student"].includes(String(cohort.role)) &&
+          cohort.status === "scheduled") {
+        courseGroupId = String(cohort.group_id || "");
+        scheduledSession = {
+          session_id: cohort.session_id,
+          starts_at: cohort.starts_at,
+          ends_at: cohort.ends_at,
+          timezone: cohort.timezone || "Asia/Tashkent",
+          status: cohort.status,
+        };
+        role = cohort.role as "teacher" | "student";
+        lessonTitle = [cohort.course_title, cohort.topic_title].filter(Boolean).join(" · ");
+      }
+    }
+
     // Free-trial classroom links carry booking_id, not a scheduled-session ID.
     // Resolve the same booking from each participant's own scoped RPC so both
     // roles receive the exact same LiveKit room while retaining owner checks.
@@ -306,6 +331,8 @@ Deno.serve(async (req: Request) => {
       requestStatus: conversationRequest?.status || null,
       bookingId: trialBookingId,
       bookingStatus: trialBookingId ? "booked" : null,
+      groupId: courseGroupId,
+      groupTitle: courseGroupId ? lessonTitle : null,
       expiresInSeconds: 600,
     });
   } catch (error) {
