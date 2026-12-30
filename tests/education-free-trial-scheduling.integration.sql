@@ -201,7 +201,7 @@ begin
  perform set_config('test.free_trial_chosen_slot_id',chosen::text,true);
  perform set_config('test.free_trial_second_slot_id',second_slot::text,true);
  perform set_config('test.free_trial_first_booking_id',booked->>'booking_id',true);
-end $;
+end $$;
 reset role;
 
 -- Advance the first booked slot into the past using the privileged test role.
@@ -214,7 +214,7 @@ where id=current_setting('test.free_trial_chosen_slot_id')::uuid
 -- The same learner can book again after the previous trial has ended.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000002',true);
-do $
+do $$
 declare
  chosen uuid:=current_setting('test.free_trial_chosen_slot_id')::uuid;
  second_slot uuid:=current_setting('test.free_trial_second_slot_id')::uuid;
@@ -260,7 +260,7 @@ begin
  ))<>1 then
    raise exception 'Cancelled future trial did not reopen its slot';
  end if;
-end $;
+end $$;
 reset role;
 
 -- A second learner can book the reopened slot. A non-participant cannot cancel it.
