@@ -240,7 +240,13 @@
           if (booking.error) {
             const message = String(booking.error.message || "");
             if (message.includes("active free trial")) {
-              trialStatus.textContent = "Sizda bu ustoz bilan faol bepul sinov darsi bandi mavjud.";
+              trialStatus.textContent = "Sizda bu ustoz bilan faol bepul sinov darsi bandi mavjud. Yangi band yaratish shart emas.";
+              button.disabled = true;
+              button.textContent = "Band allaqachon mavjud";
+              const existingLink = node("a", "role-link", "Mavjud bandni va jonli xonani ochish →");
+              existingLink.href = "student-cabinet.html#student-free-trials-panel";
+              existingLink.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:10px";
+              button.replaceWith(existingLink);
             } else if (message.includes("no longer available")) {
               trialStatus.textContent = "Bu vaqt endi bo‘sh emas. Jadval yangilanmoqda.";
               await loadTrialSlots(client, teacherId);
