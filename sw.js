@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idea-lab-mobile-v10';
+const CACHE_NAME = 'idea-lab-mobile-v11';
 const APP_SHELL = [
   "./app.html",
   "./manifest.webmanifest",
