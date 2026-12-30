@@ -132,6 +132,7 @@ Deno.serve(async (req: Request) => {
     const studentRequest = studentRows.find((row: any) =>
       row?.scheduled_session?.session_id === sessionId
     );
+    let conversationRequest = studentRequest || null;
     let scheduledSession = studentRequest?.scheduled_session || null;
     let role: "teacher" | "student" | null = scheduledSession ? "student" : null;
 
@@ -142,7 +143,10 @@ Deno.serve(async (req: Request) => {
         row?.scheduled_session?.session_id === sessionId
       );
       scheduledSession = teacherRequest?.scheduled_session || null;
-      if (scheduledSession) role = "teacher";
+      if (scheduledSession) {
+        role = "teacher";
+        conversationRequest = teacherRequest;
+      }
     }
 
     // Free-trial classroom links carry booking_id, not a scheduled-session ID.
@@ -229,6 +233,8 @@ Deno.serve(async (req: Request) => {
       startsAt: scheduledSession.starts_at,
       endsAt: scheduledSession.ends_at,
       timezone: scheduledSession.timezone || "Asia/Tashkent",
+      requestId: conversationRequest?.request_id || null,
+      requestStatus: conversationRequest?.status || null,
       expiresInSeconds: 600,
     });
   } catch (error) {
