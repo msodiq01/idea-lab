@@ -111,6 +111,7 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230130000_allow_new_trial_after_past_booking.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230160000_expire_past_free_trials_before_rebooking.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230170000_idea_lab_education_free_trial_messaging.sql
+          psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230180000_idea_lab_education_unified_message_notifications.sql
       - name: Verify public catalogue and teacher projection RLS and grants
         env:
           PGPASSWORD: postgres
