@@ -219,9 +219,6 @@ Deno.serve(async (req: Request) => {
       canSubscribe: true,
       canPublish: role === "teacher",
       canPublishData: role === "teacher",
-      canPublishSources: role === "teacher"
-        ? ["camera", "microphone", "screen_share", "screen_share_audio"] as unknown as Parameters<AccessToken["addGrant"]>[0]["canPublishSources"]
-        : undefined,
     });
     const participantToken = await token.toJwt();
 
