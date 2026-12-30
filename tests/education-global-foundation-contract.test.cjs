@@ -47,6 +47,9 @@ const teacherIntroRestoreMigration = fs.readFileSync(path.join(__dirname, "..", 
 const teacherIntroScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-intro-video.js"), "utf8");
 const teacherIntroModerationScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-intro-moderation.js"), "utf8");
 const trialMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210203000_idea_lab_education_free_trial_scheduling.sql"), "utf8");
+const trialRebookingMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261230160000_expire_past_free_trials_before_rebooking.sql"), "utf8");
+const studentRequestsScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-student-lesson-requests.js"), "utf8");
+const teacherRequestsScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-lesson-requests.js"), "utf8");
 const directoryScript = fs.readFileSync(path.join(__dirname, "..", "assets", "education-teacher-directory.js"), "utf8");
 const directoryMigration = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations", "20261210190000_idea_lab_education_public_teacher_directory.sql"), "utf8");
 const educationLanding = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
@@ -152,6 +155,18 @@ test("free trial integration fixture covers double-booking, cancellation and tim
   assert.match(integration, /Same student booked multiple active trials with the same teacher/);
   assert.match(integration, /Non-participant cancellation unexpectedly succeeded/);
   assert.match(integration, /Cancelled future trial did not reopen its slot/);
+});
+
+test("expired free trials release the learner-teacher pair only after their end time", () => {
+  const integration = fs.readFileSync(path.join(__dirname, "education-free-trial-scheduling.integration.sql"), "utf8");
+  assert.match(trialRebookingMigration, /existing_slot\.ends_at>now\(\)/);
+  assert.match(trialRebookingMigration, /existing_slot\.ends_at<=now\(\)/);
+  assert.match(trialRebookingMigration, /status='expired'/);
+  assert.match(trialRebookingMigration, /education_free_trial_bookings_status_check/);
+  assert.match(integration, /Expired trial did not release teacher\/learner pair/);
+  assert.match(integration, /Learner booking history did not retain expired trial history/);
+  assert.match(studentRequestsScript, /booking\.status === "expired" \? "Vaqti o‘tgan"/);
+  assert.match(teacherRequestsScript, /slot\.booking_status === "booked" \|\| slot\.booking_status === "expired"/);
 });
 
 test("student cabinet displays only the authenticated learner's free trial history", () => {
