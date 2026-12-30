@@ -181,6 +181,12 @@ begin
  if jsonb_array_length(public.idea_lab_list_education_trial_messages((booked->>'booking_id')::uuid))<>1 then
    raise exception 'Learner trial message was not persisted';
  end if;
+ if public.idea_lab_count_my_education_unread_messages()<>0 then
+   raise exception 'Trial sender must not count their own message as unread';
+ end if;
+ if jsonb_array_length(public.idea_lab_list_my_education_message_notifications())<>0 then
+   raise exception 'Trial sender must not receive a notification for their own message';
+ end if;
  my_bookings:=public.idea_lab_get_my_education_free_trial_bookings();
  if jsonb_array_length(my_bookings)<>1
    or my_bookings->0->>'teacher_name'<>'Verified Trial Teacher'
@@ -218,8 +224,19 @@ begin
  if jsonb_array_length(messages)<>1 or messages->0->>'body'<>'Sinov darsi uchun salom' then
   raise exception 'Teacher could not read learner free-trial message';
  end if;
+ if public.idea_lab_count_my_education_unread_messages()<>1 then
+  raise exception 'Teacher unread count must include the incoming free-trial message';
+ end if;
+ if jsonb_array_length(public.idea_lab_list_my_education_message_notifications())<>1
+    or public.idea_lab_list_my_education_message_notifications()->0->>'booking_id'<>booking_id::text
+    or public.idea_lab_list_my_education_message_notifications()->0->>'conversation_type'<>'free_trial' then
+  raise exception 'Teacher must receive a booking-linked free-trial notification';
+ end if;
  if public.idea_lab_mark_education_trial_messages_read(booking_id)<>1 then
   raise exception 'Teacher could not mark learner trial message read';
+ end if;
+ if public.idea_lab_count_my_education_unread_messages()<>0 then
+  raise exception 'Teacher unread count must clear after reading trial message';
  end if;
  perform public.idea_lab_send_education_trial_message(booking_id,'Uchrashuvda ko‘rishamiz');
 end $free_trial_chat$;
@@ -234,6 +251,13 @@ begin
  if jsonb_array_length(messages)<>2 or messages->0->>'read_at' is null
     or messages->1->>'body'<>'Uchrashuvda ko‘rishamiz' then
   raise exception 'Learner could not see teacher reply/read receipt';
+ end if;
+ if public.idea_lab_count_my_education_unread_messages()<>1 then
+  raise exception 'Learner unread count must include teacher free-trial reply';
+ end if;
+ if jsonb_array_length(public.idea_lab_list_my_education_message_notifications())<>1
+    or public.idea_lab_list_my_education_message_notifications()->0->>'booking_id'<>booking_id::text then
+  raise exception 'Learner must receive booking-linked free-trial notification';
  end if;
 end $free_trial_chat$;
 reset role;
