@@ -272,7 +272,7 @@
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
       });
       const result = await client.rpc("idea_lab_list_public_education_course_groups", {
-        p_search: null, p_limit: 12, p_offset: 0
+        p_search: null, p_limit: 48, p_offset: 0
       });
       if (result.error) throw result.error;
       const data = result.data || {};
