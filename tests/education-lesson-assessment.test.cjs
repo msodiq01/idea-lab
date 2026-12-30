@@ -108,3 +108,17 @@ test("teacher group progress reports attempt count and first-to-latest score tre
   assert.match(teacherUi, /O‘sish dinamikasi/);
   assert.match(teacherUi, /Urinishlar:/);
 });
+
+
+test("teacher can inspect an individual learner history only across their own lessons", () => {
+  const history = fs.readFileSync("supabase/migrations/20261230260400_idea_lab_teacher_learner_history.sql", "utf8");
+  assert.match(history, /idea_lab_get_teacher_education_learner_history/);
+  assert.match(history, /p\.user_id=v_teacher and p\.role='teacher'/);
+  assert.match(history, /s\.teacher_user_id=v_teacher/);
+  assert.match(history, /p\.learner_user_id=p_learner_user_id/);
+  assert.match(history, /x\.teacher_user_id=v_teacher/);
+  assert.match(history, /revoke all on function .* from public, anon/);
+  assert.match(teacherUi, /O‘quvchining barcha darslari tarixi/);
+  assert.match(teacherUi, /idea_lab_get_teacher_education_learner_history/);
+  assert.match(teacherUi, /O‘rtacha eng yaxshi natija/);
+});
