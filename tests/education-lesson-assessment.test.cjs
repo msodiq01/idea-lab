@@ -169,3 +169,22 @@ test("teacher learner insights stay within the teacher-owned learner history", (
   assert.match(teacherUi, /education-teacher-learner-insights/);
   assert.match(teacherUi, /Keyingi dars uchun yo‘nalish/);
 });
+
+test("teacher-approved individual learning plans are scoped and visible to the assigned learner", () => {
+  const plans = fs.readFileSync("supabase/migrations/20261230260800_idea_lab_teacher_approved_individual_learning_plans.sql", "utf8");
+  assert.match(plans, /education_individual_learning_plans/);
+  assert.match(plans, /idea_lab_teacher_assign_individual_learning_plan/);
+  assert.match(plans, /s\.teacher_user_id=v_teacher/);
+  assert.match(plans, /p\.learner_user_id=p_learner_user_id/);
+  assert.match(plans, /s\.learner_user_id=p_learner_user_id/);
+  assert.match(plans, /idea_lab_list_my_education_individual_learning_plans/);
+  assert.match(plans, /where p\.learner_user_id=v_user/);
+  assert.match(plans, /idea_lab_complete_my_education_individual_learning_plan/);
+  assert.match(plans, /revoke all on table idea_app\.education_individual_learning_plans from public,anon,authenticated/);
+  assert.match(teacherUi, /Ustoz tasdiqlaydigan qo‘shimcha dars rejasi/);
+  assert.match(teacherUi, /idea_lab_teacher_assign_individual_learning_plan/);
+  assert.match(teacherUi, /Tasdiqlash va o‘quvchiga yuborish/);
+  assert.match(studentProgress, /Ustoz yuborgan qo‘shimcha dars rejalari/);
+  assert.match(studentProgress, /idea_lab_list_my_education_individual_learning_plans/);
+  assert.match(studentProgress, /idea_lab_complete_my_education_individual_learning_plan/);
+});
