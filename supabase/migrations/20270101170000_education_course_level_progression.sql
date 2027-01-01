@@ -96,7 +96,7 @@ begin
   ) then
     raise exception using errcode='42501',message='Teacher profile required';
   end if;
-  if p_pass_score not between 40 and 100
+  if p_pass_score is null or p_pass_score not between 40 and 100
      or char_length(coalesce(p_assessment_instructions,''))>2000
      or jsonb_typeof(p_assessment_questions) is distinct from 'array'
      or case when jsonb_typeof(p_assessment_questions)='array'
@@ -242,7 +242,7 @@ begin
     from idea_app.education_course_groups g
     join idea_app.education_course_group_members m on m.group_id=g.id
     where g.course_id=v_level.course_id and g.level_id=p_level_id
-      and m.learner_user_id=v_user and m.member_status in ('trial','active')
+      and g.status='active' and m.learner_user_id=v_user and m.member_status='active'
   ) into v_has_membership;
 
   if v_has_progress and v_progress.status in ('unlocked','in_progress') then
@@ -258,6 +258,14 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended(v_user::text||':'||p_level_id::text||':'||v_purpose,0));
+  if exists (
+    select 1 from idea_app.education_course_level_exam_attempts a
+    where a.level_id=p_level_id and a.learner_user_id=v_user
+      and a.attempt_purpose=v_purpose and a.status='in_progress'
+  ) then
+    raise exception using errcode='P0001',message='Sizda yakunlanmagan imtihon urinish bor. Avval uni yakunlang';
+  end if;
+
   select coalesce(max(a.attempt_no),0)+1 into v_attempt_no
   from idea_app.education_course_level_exam_attempts a
   where a.level_id=p_level_id and a.learner_user_id=v_user and a.attempt_purpose=v_purpose;
