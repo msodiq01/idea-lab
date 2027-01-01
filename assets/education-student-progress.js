@@ -350,6 +350,46 @@
           if(level.status==="in_progress"&&level.group_status!=="active"&&level.entry_method!=="placement") {
             info.append(make("small","subject-hint","Yakuniy imtihon guruh rasmiy boshlangach ochiladi."));
           }
+          const topics=Array.isArray(level.topic_progress)?level.topic_progress:[];
+          if(topics.length){
+            const details=make("details","student-level-topics");
+            details.style.cssText="grid-column:1/-1;margin-top:7px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.018)";
+            const summary=make("summary","","Mavzular va darslar · "+topics.length);
+            summary.style.cssText="cursor:pointer;color:#d8cbff;font-size:10px;font-weight:700";
+            details.append(summary);
+            const topicList=make("div","");
+            topicList.style.cssText="display:grid;gap:8px;margin-top:10px";
+            topics.forEach(topic=>{
+              const topicCard=make("section","");
+              topicCard.style.cssText="display:grid;gap:5px;padding:9px;border-left:2px solid rgba(150,103,255,.6);background:rgba(255,255,255,.018)";
+              topicCard.append(make("b","",topic.topic_number+"-mavzu · "+topic.title));
+              if(topic.description)topicCard.append(make("p","subject-hint",topic.description));
+              if(topic.learning_objective)topicCard.append(make("small","subject-hint","Maqsad: "+topic.learning_objective));
+              const sessions=Array.isArray(topic.sessions)?topic.sessions:[];
+              topicCard.append(make("small","subject-hint",
+                "Darslar: "+(topic.session_count||0)+" · Qatnashilgan: "+(topic.attended_count||0)+" · Imtihoni yakunlangan: "+(topic.completed_count||0)));
+              if(sessions.length){
+                sessions.forEach(session=>{
+                  const row=make("div","");
+                  row.style.cssText="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)";
+                  const when=session.starts_at?new Intl.DateTimeFormat("uz-UZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Tashkent"}).format(new Date(session.starts_at)):"Vaqt belgilanmagan";
+                  const type=session.session_type==="lecture"?"Ma’ruza":"Amaliy mashg‘ulot";
+                  const title=make("small","subject-hint",type+" · "+(session.plan_topic||topic.title)+" · "+when);
+                  const state=make("small","tag",
+                    session.exam_status==="completed"?"Imtihon yakunlandi":
+                    session.exam_status==="needs_review"?"Ustoz ko‘rigi":
+                    session.attendance_status==="present"?"Qatnashildi":
+                    session.attendance_status==="absent"?"Qatnashilmadi":"Rejalashtirilgan");
+                  row.append(title,state);topicCard.append(row);
+                });
+              }else{
+                topicCard.append(make("small","subject-hint","Bu mavzu uchun guruh darslari hali rejalashtirilmagan."));
+              }
+              topicList.append(topicCard);
+            });
+            details.append(topicList);
+            item.append(details);
+          }
         });
         card.append(listNode);
         root.append(card);
