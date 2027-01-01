@@ -143,6 +143,16 @@
         const message=result.error.message||"So‘rov yuborilmadi.";
         if(message.includes("Student profile required")){
           setStatus("Guruhga ariza yuborish uchun o‘quvchi kabinetini faollashtiring.",true);
+        }else if(message.toLowerCase().includes("darajani aniqlash imtihonidan")){
+          const group=currentGroups.find(item=>item.group_id===groupId);
+          if(group?.level_id){
+            const link=make("a","education-action primary","Darajani aniqlash testini topshirish →");
+            link.href="education-course-level-exam.html?level_id="+encodeURIComponent(group.level_id)+"&group_id="+encodeURIComponent(group.group_id);
+            button.replaceWith(link);
+            setStatus("Bu kurs darajasiga kirishdan oldin bilim darajangizni aniqlaymiz. Testdan o‘ting, so‘ng shu guruhga ariza yuboring.");
+            return;
+          }
+          setStatus("Darajani aniqlash testi kerak, ammo daraja ma’lumoti yuklanmadi. Sahifani yangilang.",true);
         }else setStatus(message,true);
         button.disabled=false;button.textContent=originalText;return;
       }
