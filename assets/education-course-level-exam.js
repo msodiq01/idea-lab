@@ -69,7 +69,7 @@
           :"Kursning oxirgi darajasini muvaffaqiyatli yakunladingiz.");
       if(result.attempt_purpose==="placement"&&groupId){
         const apply=make("button","education-action primary","Tanlangan guruhga ariza yuborish");
-        apply.type="button";apply.addEventListener("click",applyToLinkedGroup);
+        apply.type="button";apply.addEventListener("click",()=>applyToLinkedGroup(apply));
         $("examResultActions").append(apply);
       }else{
         const browse=make("a","education-action primary","Ochiq guruhlarni ko‘rish →");
