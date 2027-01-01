@@ -51,8 +51,9 @@ test("higher level applications require placement or prior level progression", (
   assert.match(migration, /Bu darajaga kirish uchun avval darajani aniqlash imtihonidan muvaffaqiyatli o‘ting/);
   assert.match(migration, /v_level_number=1 and v_progress_status is null/);
   assert.match(migration, /status='unlocked'/);
-  assert.match(migration, /status='completed','entry_method','progression'/);
+  assert.match(migration, /values \(\s*v_attempt\.course_id,v_next_level_id,v_user,'unlocked','progression'/);
   assert.match(migration, /next_level_id/);
+  assert.match(migration, /select a\.id,a\.attempt_no,a\.attempt_purpose,a\.question_set,a\.pass_score[\s\S]+status='in_progress'[\s\S]+for update/);
   assert.match(migration, /g\.status='active' and m\.learner_user_id=v_user and m\.member_status='active'/);
   assert.match(catalogue, /Darajani aniqlash testini topshirish/);
   assert.match(catalogue, /education-course-level-exam\.html\?level_id=/);
