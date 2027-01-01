@@ -22,7 +22,13 @@
       });
       const room=make("a","education-action primary","Guruh xonasiga kirish →");
       room.href="education-group.html?id="+encodeURIComponent(group.group_id);
-      const actions=make("div","education-group-toolbar");actions.append(room);card.append(actions);
+      const actions=make("div","education-group-toolbar");actions.append(room);
+      if(group.member_status==="active"&&group.status==="active"&&group.level_id){
+        const exam=make("a","education-action","Daraja yakuniy imtihoni →");
+        exam.href="education-course-level-exam.html?level_id="+encodeURIComponent(group.level_id);
+        actions.append(exam);
+      }
+      card.append(actions);
       root.append(card);
     });
   }
