@@ -170,5 +170,6 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f tests/education-course-level-progression.fixture.sql
           psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f supabase/migrations/20270101170000_education_course_level_progression.sql
           psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f supabase/migrations/20270101180000_education_student_course_progress_summary.sql
+          psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f supabase/migrations/20270101190000_education_student_course_topic_progress.sql
           psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f tests/education-course-level-progression.integration.sql
           psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f tests/education-student-course-progress.integration.sql
