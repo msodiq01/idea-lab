@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const migration = read("supabase/migrations/20270101153426_education_group_application_lifecycle_guard.sql");
+const applicationLockMigration = read("supabase/migrations/20270101153926_education_group_application_activation_lock.sql");
 const catalogue = read("assets/education-courses.js");
 const learnerGroups = read("assets/education-my-groups.js");
 const teacherStudio = read("assets/education-course-studio.js");
@@ -70,4 +71,15 @@ test("updated cohort scripts parse cleanly and preserve safe DOM rendering", () 
     assert.doesNotThrow(() => new vm.Script(script));
     assert.doesNotMatch(script, /innerHTML\s*=|insertAdjacentHTML\s*\(/);
   }
+});
+
+test("application creation locks the same group row as group activation", () => {
+  assert.match(applicationLockMigration, /for update of g/i);
+  assert.match(applicationLockMigration, /g\.status in \('collecting','trial'\)/);
+  assert.match(applicationLockMigration, /c\.status='published'/);
+  assert.match(applicationLockMigration, /g\.teacher_user_id<>v_user/);
+  assert.match(applicationLockMigration, /on conflict\(group_id,learner_user_id\) do update/);
+  assert.match(applicationLockMigration, /where idea_app\.education_course_group_applications\.status in \('rejected','withdrawn'\)/);
+  assert.match(applicationLockMigration, /revoke all on function public\.idea_lab_apply_to_education_course_group\(uuid,text\)\s+from public,anon,authenticated/i);
+  assert.match(applicationLockMigration, /grant execute on function public\.idea_lab_apply_to_education_course_group\(uuid,text\)\s+to authenticated/i);
 });
