@@ -200,6 +200,141 @@
     level.disabled=false;
   }
 
+  function renderLevelAssessmentEditor(course,level){
+    const savedQuestions=Array.isArray(level.assessment_questions)?level.assessment_questions:[];
+    let questions=savedQuestions.map((q,index)=>({
+      id:String(q.id||("level-"+level.level_id+"-"+(index+1))),
+      question:String(q.question||""),
+      options:Array.isArray(q.options)?q.options.slice(0,4).map(String):["","","",""],
+      correct_index:Number(q.correct_index)||0,
+      explanation:String(q.explanation||"")
+    }));
+    if(!questions.length)questions=[1,2,3].map(i=>({
+      id:"level-"+level.level_id+"-"+i,question:"",options:["","","",""],correct_index:0,explanation:""
+    }));
+
+    const details=node("details","education-level-exam-editor");
+    const summary=node("summary","",level.level_number+"-daraja · Yakuniy imtihon");
+    const count=node("span","education-status-pill",savedQuestions.length?savedQuestions.length+" ta savol":"Sozlanmagan");
+    summary.append(count);details.append(summary);
+    details.append(node("p","education-level-exam-hint",
+      "Ushbu test darajaga kirishni aniqlaydi va keyingi bosqichga o‘tish natijasini belgilaydi. To‘g‘ri javoblar o‘quvchiga ko‘rsatilmaydi."));
+
+    const settings=node("div","education-form-grid");
+    const passScore=input("number","70",String(level.pass_score||70));
+    passScore.min="40";passScore.max="100";passScore.required=true;
+    const instructions=textarea("Imtihon bo‘yicha qisqa ko‘rsatma: vaqt, mavzular yoki talablar…");
+    instructions.value=String(level.assessment_instructions||"");
+    instructions.maxLength=2000;
+    settings.append(
+      makeField("O‘tish bali (%)",passScore,"level-exam-pass-"+level.level_id),
+      makeField("O‘quvchiga ko‘rinadigan ko‘rsatma",instructions,"level-exam-instructions-"+level.level_id,true)
+    );
+
+    const list=node("div","education-level-exam-question-list");
+    const actions=node("div","education-inline-actions");
+    const add=smallButton("+ Savol qo‘shish","",()=>{
+      questions=readRows();
+      if(questions.length>=10){setStatus("Bir daraja imtihonida ko‘pi bilan 10 ta savol bo‘lishi mumkin.",true);return;}
+      questions.push({id:"level-"+level.level_id+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+        question:"",options:["","","",""],correct_index:0,explanation:""});
+      renderRows();
+    });
+    const save=smallButton("Imtihonni saqlash","primary",saveAssessment);
+    actions.append(add,save);
+
+    function readRows(){
+      return [...list.querySelectorAll("[data-level-exam-question]")].map(row=>({
+        id:row.dataset.questionId,
+        question:row.querySelector('[data-exam-field="question"]').value.trim(),
+        options:[...row.querySelectorAll('[data-exam-field="option"]')].map(x=>x.value.trim()),
+        correct_index:Number(row.querySelector('[data-exam-field="correct"]').value),
+        explanation:row.querySelector('[data-exam-field="explanation"]').value.trim()
+      }));
+    }
+
+    function renderRows(){
+      list.replaceChildren();
+      questions.forEach((q,index)=>{
+        const row=node("section","education-level-exam-question");
+        row.dataset.levelExamQuestion="true";row.dataset.questionId=q.id;
+        const head=node("div","education-record-top");
+        head.append(node("strong","","Savol "+(index+1)),
+          smallButton("O‘chirish","danger",()=>{
+            questions=readRows().filter((_,i)=>i!==index);
+            renderRows();
+          }));
+        const question=textarea("Savol matnini kiriting…");
+        question.value=q.question;question.maxLength=700;question.dataset.examField="question";
+        const fields=node("div","education-form-grid");
+        fields.append(makeField("Savol matni",question,"level-exam-question-"+level.level_id+"-"+index,true));
+        const optionFields=node("div","education-level-exam-options");
+        q.options.forEach((value,optionIndex)=>{
+          const option=input("text",(optionIndex+1)+"-variant",value);
+          option.maxLength=300;option.dataset.examField="option";
+          optionFields.append(makeField((optionIndex+1)+"-variant",option,"level-exam-option-"+level.level_id+"-"+index+"-"+optionIndex));
+        });
+        const correct=document.createElement("select");
+        correct.dataset.examField="correct";
+        for(let optionIndex=0;optionIndex<4;optionIndex++){
+          const option=node("option","",(optionIndex+1)+"-variant");
+          option.value=String(optionIndex);correct.append(option);
+        }
+        correct.value=String(q.correct_index);
+        const explanation=textarea("To‘g‘ri javob nima uchun to‘g‘ri ekanini yozing…");
+        explanation.value=q.explanation;explanation.maxLength=1200;
+        explanation.dataset.examField="explanation";
+        fields.append(optionFields,
+          makeField("To‘g‘ri javob",correct,"level-exam-correct-"+level.level_id+"-"+index),
+          makeField("Javob izohi (ixtiyoriy)",explanation,"level-exam-explanation-"+level.level_id+"-"+index,true));
+        row.append(head,fields);list.append(row);
+      });
+    }
+
+    async function saveAssessment(){
+      const rows=readRows();
+      const threshold=Number(passScore.value);
+      if(!Number.isInteger(threshold)||threshold<40||threshold>100){
+        setStatus("Imtihon o‘tish bali 40–100 oralig‘ida bo‘lishi kerak.",true);return;
+      }
+      if(rows.length<3||rows.length>10){
+        setStatus("Daraja yakuniy imtihonida 3–10 ta savol bo‘lishi kerak.",true);return;
+      }
+      for(const [index,q] of rows.entries()){
+        if(q.question.length<8||q.question.length>700){
+          setStatus((index+1)+"-savol matni kamida 8 belgidan iborat bo‘lishi kerak.",true);return;
+        }
+        if(q.options.length!==4||q.options.some(option=>option.length<1||option.length>300)){
+          setStatus((index+1)+"-savol uchun 4 ta javob variantini to‘ldiring.",true);return;
+        }
+        if(!Number.isInteger(q.correct_index)||q.correct_index<0||q.correct_index>3){
+          setStatus((index+1)+"-savolning to‘g‘ri javobini belgilang.",true);return;
+        }
+        if(q.explanation.length>1200){setStatus("Javob izohi 1200 belgidan oshmasin.",true);return;}
+      }
+      save.disabled=true;save.textContent="Saqlanmoqda…";
+      try{
+        const result=await client.rpc("idea_lab_save_education_course_level_assessment",{
+          p_level_id:level.level_id,p_pass_score:threshold,
+          p_assessment_instructions:instructions.value.trim(),p_assessment_questions:rows
+        });
+        if(result.error)throw result.error;
+        level.pass_score=threshold;
+        level.assessment_instructions=instructions.value.trim();
+        level.assessment_questions=rows;
+        setStatus(course.title+" · "+level.level_number+"-daraja imtihoni saqlandi. "+rows.length+" ta savol tayyor.");
+        await load();
+      }catch(error){
+        setStatus(error.message||"Daraja imtihonini saqlab bo‘lmadi.",true);
+      }finally{
+        save.disabled=false;save.textContent="Imtihonni saqlash";
+      }
+    }
+
+    renderRows();details.append(settings,list,actions);
+    return details;
+  }
+
   function renderCourses(){
     const root=$("myCourses");root.replaceChildren();
     if(!snapshot.courses.length){root.append(node("div","education-empty","Hali kurs yaratilmagan. Chapdagi shakldan birinchi kurs va uning o‘quv dasturini tuzing."));}
@@ -212,14 +347,15 @@
       const levelCount=(course.levels||[]).length;
       const topicCount=(course.levels||[]).reduce((n,l)=>n+(l.topics||[]).length,0);
       card.append(top,node("p","",course.subject_label+(course.grade_label?" · "+course.grade_label:"")),
-        node("p","",levelCount+" ta daraja · "+topicCount+" ta mavzu · O‘tish ballari daraja bo‘yicha belgilanadi."));
+        node("p","",levelCount+" ta daraja · "+topicCount+" ta mavzu · Har bir daraja yakuniy imtihon bilan tugaydi."));
       if(course.description)card.append(node("p","",course.description));
+      (course.levels||[]).forEach(level=>card.append(renderLevelAssessmentEditor(course,level)));
       if(course.status==="draft"){
         const publish=smallButton("Kursni e’lon qilish","",async()=>{
           publish.disabled=true;publish.textContent="E’lon qilinmoqda…";
           const res=await client.rpc("idea_lab_publish_my_education_course",{p_course_id:course.course_id});
           if(res.error){setStatus(res.error.message||"Kursni e’lon qilib bo‘lmadi.",true);publish.disabled=false;publish.textContent="Kursni e’lon qilish";return;}
-          setStatus("Kurs e’lon qilindi. Endi unga guruh ochishingiz mumkin.");
+          setStatus("Kurs e’lon qilindi. Daraja imtihonlarini ham sozlab qo‘ying.");
           await load();
         });
         card.append(publish);
@@ -313,6 +449,18 @@
     const result=await client.rpc("idea_lab_list_my_education_courses_and_groups");
     if(result.error)throw result.error;
     snapshot=result.data||{courses:[],groups:[],applications:[]};
+    const exams=await client.rpc("idea_lab_list_my_education_course_level_assessments");
+    if(!exams.error){
+      const byLevel=new Map((Array.isArray(exams.data?.items)?exams.data.items:[]).map(item=>[item.level_id,item]));
+      (snapshot.courses||[]).forEach(course=>(course.levels||[]).forEach(level=>{
+        const exam=byLevel.get(level.level_id);
+        if(exam){
+          level.assessment_instructions=exam.assessment_instructions||"";
+          level.assessment_questions=Array.isArray(exam.assessment_questions)?exam.assessment_questions:[];
+          level.pass_score=exam.pass_score||level.pass_score;
+        }
+      }));
+    }
     renderCourses();renderGroups();renderApplications();populateCourseSelect(snapshot.courses||[]);
   }
 
