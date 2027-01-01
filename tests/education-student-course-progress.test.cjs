@@ -5,7 +5,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 
-const migration=fs.readFileSync("supabase/migrations/20270101180000_education_student_course_progress_summary.sql","utf8");
+const migration=fs.readFileSync("supabase/migrations/20270101190000_education_student_course_topic_progress.sql","utf8");
 const page=fs.readFileSync("student-cabinet.html","utf8");
 const script=fs.readFileSync("assets/education-student-progress.js","utf8");
 const integration=fs.readFileSync("tests/education-student-course-progress.integration.sql","utf8");
@@ -32,6 +32,12 @@ test("student dashboard safely renders level states, progress and relevant next 
   assert.match(script,/idea_lab_list_my_education_course_progress/);
   assert.match(script,/Darajani aniqlash testi/);
   assert.match(script,/Yakuniy imtihon/);
+  assert.match(script,/topic_progress/);
+  assert.match(script,/Mavzular va darslar/);
+  assert.match(migration,/education_course_group_sessions/);
+  assert.match(migration,/education_session_learning_progress/);
+  assert.match(migration,/'attendance_status'/);
+  assert.match(migration,/'exam_status'/);
   assert.match(script,/role","progressbar/);
   assert.doesNotMatch(script,/innerHTML\s*=|insertAdjacentHTML\s*\(/);
   assert.doesNotThrow(()=>new vm.Script(script));
