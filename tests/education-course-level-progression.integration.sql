@@ -84,6 +84,13 @@ begin
     raise exception 'Placement response leaked answer key';
   end if;
   v_attempt:=(v_exam->>'attempt_id')::uuid;
+  -- Reopening the page resumes the same attempt and the same question snapshot.
+  v_result:=public.idea_lab_start_education_course_level_exam(
+    '33333333-3333-4333-8333-333333333333'
+  );
+  if v_result->>'attempt_id'<>v_attempt::text then
+    raise exception 'An unfinished placement attempt was not resumed';
+  end if;
   select question_set into v_question_set
   from idea_app.education_course_level_exam_attempts where id=v_attempt;
   select jsonb_agg(jsonb_build_object(
