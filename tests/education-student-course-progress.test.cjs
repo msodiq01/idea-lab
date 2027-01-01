@@ -5,7 +5,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 
-const migration=fs.readFileSync("supabase/migrations/20270101190000_education_student_course_topic_progress.sql","utf8");
+const migration=fs.readFileSync("supabase/migrations/20270101200000_education_student_course_topic_progress.sql","utf8");
 const page=fs.readFileSync("student-cabinet.html","utf8");
 const script=fs.readFileSync("assets/education-student-progress.js","utf8");
 const integration=fs.readFileSync("tests/education-student-course-progress.integration.sql","utf8");
