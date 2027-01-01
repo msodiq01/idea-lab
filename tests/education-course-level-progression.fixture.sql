@@ -57,6 +57,43 @@ create table idea_app.education_course_groups (
   created_at timestamptz not null default now()
 );
 
+create table idea_app.education_course_topics (
+  id uuid primary key,
+  course_id uuid not null references idea_app.education_courses(id),
+  level_id uuid not null references idea_app.education_course_levels(id),
+  topic_number smallint not null,
+  title text not null,
+  description text not null default '',
+  learning_objective text not null default ''
+);
+
+create table idea_app.education_course_group_sessions (
+  session_id uuid primary key,
+  group_id uuid not null references idea_app.education_course_groups(id),
+  topic_id uuid not null references idea_app.education_course_topics(id),
+  session_type text not null,
+  starts_at timestamptz not null,
+  ends_at timestamptz not null
+);
+
+create table idea_app.education_session_learning_progress (
+  session_id uuid not null,
+  session_kind text not null,
+  learner_user_id uuid not null references auth.users(id),
+  attendance_status text not null default 'pending',
+  reinforcement_status text not null default 'pending',
+  exam_status text not null default 'pending',
+  best_score numeric,
+  primary key(session_kind,session_id,learner_user_id)
+);
+
+create table idea_app.education_session_plans (
+  session_id uuid not null,
+  session_kind text not null,
+  topic text not null,
+  primary key(session_kind,session_id)
+);
+
 create table idea_app.education_course_group_members (
   group_id uuid not null references idea_app.education_course_groups(id) on delete cascade,
   learner_user_id uuid not null references auth.users(id) on delete cascade,
