@@ -122,7 +122,7 @@ body{background:#f4f7fc;color:#17243a;font-family:Inter,Arial,sans-serif}.op-wra
  const root=document.getElementById("educationGroupApplicationList"),status=document.getElementById("educationGroupApplicationStatus");
  const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=String(value);return el;};
  const empty=message=>root.replaceChildren(node("div","op-empty",message));
- const labels={pending:"Kutilmoqda",accepted_trial:"Bepul sinovga qabul qilindi",rejected:"So‘rov rad etildi",withdrawn:"So‘rov qaytarildi"};
+ const labels={pending:"Kutilmoqda",accepted_trial:"Bepul sinovga qabul qilindi",rejected:"So‘rov rad etildi",withdrawn:"Sinov bosqichi yakunlandi"};
  async function load(){
   try{
    const auth=window.IDEALAB_AUTH;
