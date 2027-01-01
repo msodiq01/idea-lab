@@ -114,7 +114,7 @@ begin
        or jsonb_typeof(q.value->'options') is distinct from 'array'
        or jsonb_array_length(case when jsonb_typeof(q.value->'options')='array'
           then q.value->'options' else '[]'::jsonb end)<>4
-       or coalesce(q.value->>'correct_index','') !~ '^[0-3]
+       or coalesce(q.value->>'correct_index','') !~ '^[0-3]$'
        or char_length(coalesce(q.value->>'explanation',''))>1200
   ) then
     raise exception using errcode='22023',message='Imtihon savoli, to‘rtta varianti yoki to‘g‘ri javobi noto‘g‘ri';
