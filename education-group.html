@@ -42,10 +42,15 @@
           <div class="education-empty">Guruh xabarlari yuklanmoqda…</div>
         </div>
         <form id="groupMessageForm" class="education-chat-composer">
-          <textarea id="groupMessageText" maxlength="4000" rows="2" placeholder="Guruhga xabar yozing… (Enter — yuborish, Shift+Enter — yangi qator)" required></textarea>
-          <button id="sendGroupMessage" type="submit">Yuborish</button>
+          <textarea id="groupMessageText" maxlength="4000" rows="2" placeholder="Guruhga xabar yozing… (Enter — yuborish, Shift+Enter — yangi qator)"></textarea>
+          <div class="education-chat-attach-row">
+            <label class="education-chat-attach" for="groupMessageFile"><span aria-hidden="true">＋</span> Rasm, video, ovoz yoki fayl</label>
+            <input id="groupMessageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,audio/wav,application/pdf" hidden>
+            <span id="groupMessageFileName" class="education-chat-file-name">25 MB gacha</span>
+            <button id="sendGroupMessage" type="submit">Yuborish</button>
+          </div>
         </form>
-        <p style="color:#8e8c9d;font-size:9px;line-height:1.6;margin:9px 0 0">Hozir matnli xabarlar yoqilgan. Rasm, video, ovozli xabar va fayllar uchun shaxsiy yuklash ruxsatlari alohida ulanadi.</p>
+        <p class="education-chat-note">Biriktirilgan materiallar faqat ushbu guruh a’zolariga ko‘rinadi. Maksimal fayl hajmi 25 MB.</p>
       </section>
       <aside class="education-workspace-side">
         <section class="education-workspace-card">
@@ -83,6 +88,6 @@
   <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
   <script src="assets/idea-config.js" defer></script>
   <script src="assets/idea-auth.js" defer></script>
-  <script src="assets/education-group-room.js?v=20261231-cohorts-1" defer></script>
+  <script src="assets/education-group-room.js?v=20270101-group-media-1" defer></script>
 </body>
 </html>
