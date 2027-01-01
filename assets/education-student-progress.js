@@ -261,6 +261,106 @@
     }
   }
 
+  function courseLevelLabel(level) {
+    if(level.status==="completed") return "Daraja yakunlandi";
+    if(level.status==="unlocked") return "Keyingi daraja ochildi";
+    if(level.status==="in_progress" && level.entry_method==="placement") return "Bilim darajasi aniqlandi";
+    if(level.status==="in_progress" && level.member_status==="active" && level.group_status==="active") return "Faol guruh";
+    if(level.status==="in_progress") return "O‘qish davom etmoqda";
+    if(level.status==="available") return "Boshlash mumkin";
+    return "Hali ochilmagan";
+  }
+
+  async function loadCourseProgress(client) {
+    const statusNode=document.getElementById("student-course-progress-status");
+    const root=document.getElementById("student-course-progress-list");
+    if(!statusNode||!root)return;
+    statusNode.textContent="Kurs progressi serverdan olinmoqda…";
+    try {
+      const result=await client.rpc("idea_lab_list_my_education_course_progress");
+      if(result?.error)throw result.error;
+      const courses=Array.isArray(result?.data?.items)?result.data.items:[];
+      root.replaceChildren();
+      if(!courses.length) {
+        root.append(make("div","empty","Siz hali kursga qo‘shilmagansiz. Ochiq guruhlarni ko‘rib, birinchi darajadan boshlashingiz mumkin."));
+        statusNode.textContent="Hozircha kurs progressi yo‘q.";
+        return;
+      }
+      courses.forEach(course=>{
+        const levels=Array.isArray(course.levels)?course.levels:[];
+        const completed=levels.filter(level=>level.status==="completed").length;
+        const percent=levels.length?Math.round(completed*100/levels.length):0;
+        const card=make("article","");
+        card.style.cssText="display:grid;gap:11px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(8,12,28,.34);min-width:0";
+        const head=make("div","");
+        head.style.cssText="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap";
+        const title=make("div","");
+        title.style.cssText="min-width:0";
+        title.append(make("b","",course.title||"Kurs"));
+        title.append(make("small","subject-hint",(course.subject_label||"Fan")+(course.grade_label?" · "+course.grade_label:"")));
+        const summary=make("span","tag",completed+" / "+levels.length+" daraja");
+        head.append(title,summary);
+        const track=make("div","");
+        track.setAttribute("role","progressbar");
+        track.setAttribute("aria-label",course.title+" bo‘yicha yakunlangan darajalar");
+        track.setAttribute("aria-valuemin","0");
+        track.setAttribute("aria-valuemax","100");
+        track.setAttribute("aria-valuenow",String(percent));
+        track.style.cssText="height:7px;border-radius:10px;background:rgba(255,255,255,.09);overflow:hidden";
+        const fill=make("span","");
+        fill.style.cssText="display:block;width:"+percent+"%;height:100%;border-radius:10px;background:linear-gradient(90deg,#8b68e8,#65d8e8)";
+        track.append(fill);
+        card.append(head,track);
+        const listNode=make("div","");
+        listNode.style.cssText="display:grid;gap:8px";
+        levels.forEach(level=>{
+          const item=make("div","");
+          item.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.018)";
+          const info=make("div","");
+          info.style.cssText="min-width:0;display:grid;gap:3px";
+          info.append(make("b","",level.level_number+"-daraja · "+level.title));
+          info.append(make("small","subject-hint",courseLevelLabel(level)));
+          const meta=[];
+          if(level.attempt_count)meta.push(level.attempt_count+" ta urinish");
+          if(level.last_score!==null&&level.last_score!==undefined)meta.push("Oxirgi ball: "+Number(level.last_score).toFixed(0)+"/100");
+          if(level.best_score!==null&&level.best_score!==undefined)meta.push("Eng yaxshi: "+Number(level.best_score).toFixed(0)+"/100");
+          if(meta.length)info.append(make("small","subject-hint",meta.join(" · ")));
+          item.append(info);
+          const badge=make("span","tag",level.status==="completed"?"✓":level.status==="locked"?"🔒":level.status==="unlocked"?"↗":"•");
+          item.append(badge);
+          listNode.append(item);
+          let href=null,label=null;
+          if(level.status==="locked"&&Number(level.level_number)>1&&level.assessment_ready) {
+            href="education-course-level-exam.html?level_id="+encodeURIComponent(level.level_id);
+            label="Darajani aniqlash testi";
+          } else if(level.status==="in_progress"&&level.member_status==="active"&&level.group_status==="active") {
+            href="education-course-level-exam.html?level_id="+encodeURIComponent(level.level_id);
+            label="Yakuniy imtihon";
+          } else if(["available","unlocked"].includes(level.status)
+            ||(level.status==="in_progress"&&level.entry_method==="placement")) {
+            href="education-courses.html";
+            label=level.entry_method==="placement"?"Guruh tanlash":"Guruhlarni ko‘rish";
+          }
+          if(href) {
+            const action=make("a","student-lesson-actions",label+" →");
+            action.href=href;
+            action.style.cssText="display:inline-flex;align-items:center;justify-content:center;justify-self:end;min-height:32px;padding:6px 9px;border:1px solid rgba(150,103,255,.3);border-radius:8px;color:#e4d8ff;font-size:10px;font-weight:700;white-space:nowrap";
+            item.append(action);
+          }
+          if(level.status==="in_progress"&&level.group_status!=="active"&&level.entry_method!=="placement") {
+            info.append(make("small","subject-hint","Yakuniy imtihon guruh rasmiy boshlangach ochiladi."));
+          }
+        });
+        card.append(listNode);
+        root.append(card);
+      });
+      statusNode.textContent=courses.length+" ta kurs bo‘yicha daraja progressi yangilandi.";
+    } catch(error) {
+      statusNode.textContent=error?.message||"Kurs progressini yuklab bo‘lmadi.";
+      root.replaceChildren(make("div","empty",statusNode.textContent));
+    }
+  }
+
   async function load() {
     status.textContent = "Dars natijalari serverdan yuklanmoqda…";
     try {
@@ -272,6 +372,7 @@
         client.rpc("idea_lab_list_my_education_learning_progress"),
         client.rpc("idea_lab_list_my_education_individual_learning_plans")
       ]);
+      void loadCourseProgress(client);
       if (result?.error || !Array.isArray(result?.data)) throw new Error("Dars natijalarini yuklab bo‘lmadi.");
       if (plansResult?.error || !Array.isArray(plansResult?.data)) throw new Error("Qo‘shimcha darslar tarixini yuklab bo‘lmadi.");
       list.replaceChildren();
