@@ -50,6 +50,8 @@ declare
   v_answers jsonb;
   v_blocked boolean;
   v_progress text;
+  v_catalog jsonb;
+  v_group jsonb;
 begin
   perform set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',true);
   perform public.idea_lab_save_education_course_level_assessment(
@@ -126,6 +128,15 @@ begin
     raise exception 'Placement pass did not unlock entry into level 2: %',v_progress;
   end if;
 
+  -- The public catalogue exposes only this learner's own level-entry state.
+  v_catalog:=public.idea_lab_list_public_education_course_groups(null,48,0);
+  select value into v_group from jsonb_array_elements(v_catalog->'items')
+  where value->>'group_id'='55555555-5555-4555-8555-555555555555';
+  if v_group->>'learner_level_status'<>'in_progress'
+     or v_group->>'learner_level_entry_method'<>'placement' then
+    raise exception 'Placement eligibility missing from learner catalogue: %',v_group;
+  end if;
+
   -- A placement-passed learner can apply to the higher-level group.
   perform public.idea_lab_apply_to_education_course_group(
     '55555555-5555-4555-8555-555555555555',''
@@ -168,6 +179,14 @@ begin
     and learner_user_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   if v_progress<>'unlocked' then
     raise exception 'Next level progress should be unlocked: %',v_progress;
+  end if;
+
+  v_catalog:=public.idea_lab_list_public_education_course_groups(null,48,0);
+  select value into v_group from jsonb_array_elements(v_catalog->'items')
+  where value->>'group_id'='55555555-5555-4555-8555-555555555555';
+  if v_group->>'learner_level_status'<>'unlocked'
+     or v_group->>'learner_level_entry_method'<>'progression' then
+    raise exception 'Progression eligibility missing from learner catalogue: %',v_group;
   end if;
 
   perform public.idea_lab_apply_to_education_course_group(

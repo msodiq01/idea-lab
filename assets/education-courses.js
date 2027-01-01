@@ -73,11 +73,14 @@
       head.append(titleBox,make("span","education-status-pill",badge));
       card.append(head);
       card.append(make("p","",group.course_description||"Ustoz tomonidan tuzilgan bosqichma-bosqich kurs."));
+      const levelEntryGranted=["unlocked","in_progress","completed"].includes(group.learner_level_status);
       if(Number(group.level_number)>1){
         card.append(make("p","education-level-exam-hint",
-          group.assessment_ready
-            ?"Bu darajaga kirishdan oldin bilim darajangiz qisqa imtihon orqali aniqlanadi."
-            :"Bu daraja uchun ustoz yakuniy imtihon savollarini hali tayyorlamagan. Keyinroq qayta urinib ko‘ring."
+          !group.assessment_ready
+            ?"Bu daraja uchun ustoz imtihon savollarini hali tayyorlamagan. Keyinroq qayta urinib ko‘ring."
+            :levelEntryGranted
+              ?"Siz bu darajaga kirish huquqini olgansiz. Endi guruhga ariza yuborishingiz mumkin."
+              :"Bu darajaga kirishdan oldin bilim darajangiz qisqa imtihon orqali aniqlanadi."
         ));
       }
       const chips=make("div","education-record-meta");
@@ -107,16 +110,25 @@
         waiting.type="button";waiting.disabled=true;
         controls.append(waiting);
       }else{
-        const label=Number(group.level_number)>1
-          ?"Darajani aniqlash va guruhga ariza"
-          :application?.status==="rejected"
-            ?"Qayta sinov so‘rovini yuborish"
-            :application?.status==="withdrawn"
-              ?"Yangi sinov so‘rovini yuborish"
-              :"Bepul sinov uchun so‘rov yuborish";
+        const needsPlacement=Number(group.level_number)>1&&!levelEntryGranted;
+        const label=needsPlacement
+          ?"Darajani aniqlash imtihonini topshirish"
+          :Number(group.level_number)>1
+            ?"Guruhga ariza yuborish"
+            :application?.status==="rejected"
+              ?"Qayta sinov so‘rovini yuborish"
+              :application?.status==="withdrawn"
+                ?"Yangi sinov so‘rovini yuborish"
+                :"Bepul sinov uchun so‘rov yuborish";
         const apply=make("button","education-action primary",label);
         apply.type="button";
-        apply.addEventListener("click",()=>applyToGroup(group.group_id,apply));
+        if(needsPlacement){
+          apply.addEventListener("click",()=>{
+            location.href="education-course-level-exam.html?level_id="+encodeURIComponent(group.level_id)+"&group_id="+encodeURIComponent(group.group_id);
+          });
+        }else{
+          apply.addEventListener("click",()=>applyToGroup(group.group_id,apply));
+        }
         controls.append(apply);
       }
       card.append(controls);
