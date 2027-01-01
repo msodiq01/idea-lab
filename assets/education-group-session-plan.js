@@ -158,6 +158,128 @@
     }catch(error){setStatus(error.message||"Dars rejasini saqlab bo‘lmadi.",true);button.textContent="Dars rejasi va imtihonni saqlash";}
     finally{button.disabled=false;}
   }
+  function assessmentStatusLabel(status){
+    if(status==="needs_review")return "Ustoz ko‘rigi kutilmoqda";
+    if(status==="completed")return "Imtihondan o‘tgan";
+    if(status==="needs_revision")return "Qayta mustahkamlash kerak";
+    return status||"Holat noma’lum";
+  }
+
+  async function loadAssessmentResults(){
+    const refresh=$("refreshAssessmentResults");
+    const status=$("assessmentResultsStatus");
+    const root=$("assessmentResultsList");
+    if(!session||session.role!=="teacher"||!refresh||!status||!root)return;
+    refresh.disabled=true;
+    refresh.textContent="Yangilanmoqda…";
+    status.textContent="O‘quvchilar topshirgan imtihonlar yuklanmoqda…";
+    status.classList.remove("error");
+    try{
+      const result=await client.rpc("idea_lab_list_teacher_education_assessment_results",{p_session_id:sessionId});
+      if(result.error)throw result.error;
+      const attempts=Array.isArray(result.data)?result.data:[];
+      root.replaceChildren();
+      if(!attempts.length){
+        status.textContent="Hozircha ushbu dars bo‘yicha topshirilgan imtihon yo‘q. O‘quvchi imtihonni topshirgach, natija shu yerda ko‘rinadi.";
+        return;
+      }
+      status.textContent=attempts.length+" ta imtihon urinishlari topildi. Har bir natijani alohida ko‘rib chiqing.";
+      attempts.forEach(attempt=>{
+        const item=make("article","education-level-editor");
+        const heading=make("div","education-level-editor-head");
+        heading.append(
+          make("strong","",attempt.learner_name||"O‘quvchi"),
+          make("span","education-level-number",(Number(attempt.attempt_no)||1)+"-urinish")
+        );
+        item.append(heading);
+        const aiScore=attempt.score===null||attempt.score===undefined?"—":Number(attempt.score).toFixed(0)+"/100";
+        const teacherScore=attempt.teacher_score===null||attempt.teacher_score===undefined
+          ?"Hali tasdiqlanmagan":Number(attempt.teacher_score).toFixed(0)+"/100";
+        item.append(make("p","", "AI dastlabki bahosi: "+aiScore+" · Ustoz yakuniy bahosi: "+teacherScore));
+        item.append(make("p","education-status-pill",assessmentStatusLabel(attempt.status)));
+        const questions=Array.isArray(attempt.question_set)?attempt.question_set:[];
+        const answers=Array.isArray(attempt.answers)?attempt.answers:[];
+        const answerMap=new Map(answers.map(answer=>[String(answer.question_id),answer]));
+        const details=make("details","education-assessment-answer-details");
+        details.append(make("summary","","Savollar va o‘quvchi javoblarini ko‘rish"));
+        questions.forEach((question,index)=>{
+          const answer=answerMap.get(String(question.id))||{};
+          details.append(make("p",""," "+(index+1)+". "+(question.question||"Savol")));
+          if(attempt.assessment_type==="test"){
+            const answerIndex=Number(answer.answer_index);
+            const selected=Number.isInteger(answerIndex)&&Array.isArray(question.options)
+              ?question.options[answerIndex]||"Javob berilmagan":"Javob berilmagan";
+            const correct=Array.isArray(question.options)
+              ?question.options[Number(question.correct_index)]||"—":"—";
+            details.append(make("p","","O‘quvchi javobi: "+selected));
+            details.append(make("p","","To‘g‘ri javob: "+correct));
+            if(question.explanation)details.append(make("small","","Izoh: "+question.explanation));
+          }else{
+            details.append(make("p","","O‘quvchi javobi: "+(answer.answer||"Javob yo‘q")));
+            details.append(make("p","","Kutiladigan javob: "+(question.expected_answer||"—")));
+            details.append(make("p","","Baholash mezoni: "+(question.criteria||"—")));
+          }
+        });
+        if(attempt.feedback)details.append(make("p","","AI izohi: "+attempt.feedback));
+        item.append(details);
+        const review=make("form","education-assessment-review-form");
+        const scoreLabel=make("label","","Ustoz tasdiqlaydigan yakuniy ball (0–100)");
+        const scoreInput=make("input","");
+        scoreInput.type="number";scoreInput.min="0";scoreInput.max="100";scoreInput.step="1";
+        scoreInput.required=true;
+        const startingScore=attempt.teacher_score??attempt.score??0;
+        scoreInput.value=String(Math.round(Number(startingScore)));
+        scoreLabel.append(scoreInput);
+        const feedbackLabel=make("label","","O‘quvchiga ustoz izohi");
+        const feedbackInput=make("textarea","");
+        feedbackInput.rows=3;feedbackInput.maxLength=3000;
+        feedbackInput.value=attempt.teacher_feedback||"";
+        feedbackInput.placeholder="Kuchli jihatlar, xatolar va keyingi mashq bo‘yicha tavsiya…";
+        feedbackLabel.append(feedbackInput);
+        const save=make("button","education-action primary",attempt.reviewed_at?"Yakuniy bahoni yangilash":"Bahoni tasdiqlash");
+        save.type="submit";
+        const note=make("p","education-workspace-status",attempt.reviewed_at
+          ?"Bu urinish avval ustoz tomonidan ko‘rib chiqilgan. Bahoni yangilashingiz mumkin."
+          :"AI bahosi dastlabki natija hisoblanadi. Yakuniy qaror ustoz tomonidan belgilanadi.");
+        review.append(scoreLabel,feedbackLabel,save,note);
+        review.addEventListener("submit",async event=>{
+          event.preventDefault();
+          const value=Number(scoreInput.value);
+          if(!Number.isInteger(value)||value<0||value>100){
+            note.textContent="Yakuniy ball 0–100 oralig‘idagi butun son bo‘lishi kerak.";
+            return;
+          }
+          save.disabled=true;
+          save.textContent="Saqlanmoqda…";
+          try{
+            const saved=await client.rpc("idea_lab_teacher_review_education_assessment",{
+              p_attempt_id:attempt.attempt_id,
+              p_teacher_score:value,
+              p_teacher_feedback:feedbackInput.value.trim()
+            });
+            if(saved.error)throw saved.error;
+            note.textContent=value>=Number(attempt.pass_score||60)
+              ?"Yakuniy baho saqlandi. O‘quvchi ushbu imtihondan o‘tdi."
+              :"Yakuniy baho saqlandi. O‘quvchiga mavzuni qayta mustahkamlash belgilanadi.";
+            await loadAssessmentResults();
+          }catch(error){
+            note.textContent=error.message||"Yakuniy bahoni saqlab bo‘lmadi. Qayta urinib ko‘ring.";
+            save.disabled=false;
+            save.textContent=attempt.reviewed_at?"Yakuniy bahoni yangilash":"Bahoni tasdiqlash";
+          }
+        });
+        item.append(review);
+        root.append(item);
+      });
+    }catch(error){
+      status.textContent=error.message||"Imtihon natijalarini yuklab bo‘lmadi.";
+      status.classList.add("error");
+    }finally{
+      refresh.disabled=false;
+      refresh.textContent="Natijalarni yangilash";
+    }
+  }
+
   async function init(){
     if(!uuid.test(sessionId)){setStatus("Dars identifikatori noto‘g‘ri.",true);return;}
     const auth=window.IDEALAB_AUTH;
@@ -186,6 +308,8 @@
       return;
     }
     $("sessionPlanFormCard").hidden=false;
+    $("teacherAssessmentResultsCard").hidden=false;
+    $("refreshAssessmentResults").addEventListener("click",loadAssessmentResults);
     const plan=await client.rpc("idea_lab_get_teacher_education_session_plan",{p_session_id:sessionId});
     if(plan.error)throw plan.error;
     $("sessionTopic").value=session.topic_title||"";
@@ -202,6 +326,7 @@
     renderQuestions();
     $("sessionPlanForm").addEventListener("submit",savePlan);
     setStatus(plan.data?"Saqlangan dars rejasi yuklandi. O‘zgartirib qayta saqlashingiz mumkin.":"Dars uchun kamida 3 ta savol bilan imtihon yarating. Darsni boshlashdan oldin saqlash shart.");
+    await loadAssessmentResults();
   }
   init().catch(error=>setStatus(error.message||"Dars rejasini yuklab bo‘lmadi.",true));
 })();
