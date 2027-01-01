@@ -7,6 +7,7 @@ const vm = require("node:vm");
 
 const read = (path) => fs.readFileSync(path, "utf8");
 const migration = read("supabase/migrations/20270101170000_education_course_level_progression.sql");
+const resumeMigration = read("supabase/migrations/20270101210000_education_level_exam_resume_snapshot.sql");
 const teacherStudio = read("assets/education-course-studio.js");
 const learnerExam = read("assets/education-course-level-exam.js");
 const catalogue = read("assets/education-courses.js");
@@ -36,6 +37,14 @@ test("teacher-authored level exams validate question count, answer choices and o
   assert.match(teacherStudio, /idea_lab_save_education_course_level_assessment/);
   assert.match(teacherStudio, /3–10 ta savol/);
   assert.match(teacherStudio, /To‘g‘ri javob/);
+});
+
+test("resumed level exams preserve their original pass threshold", () => {
+  assert.match(resumeMigration, /v_attempt_pass_score:=v_existing\.pass_score/);
+  assert.match(resumeMigration, /v_attempt_pass_score:=v_level\.pass_score/);
+  assert.match(resumeMigration, /'pass_score',v_attempt_pass_score/);
+  assert.match(resumeMigration, /revoke all on function public\.idea_lab_start_education_course_level_exam\(uuid\) from public,anon/);
+  assert.match(resumeMigration, /grant execute on function public\.idea_lab_start_education_course_level_exam\(uuid\) to authenticated/);
 });
 
 test("learner never receives answer keys and score is calculated by PostgreSQL", () => {
