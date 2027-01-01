@@ -264,21 +264,31 @@
     const mine=snapshot.applications.filter(a=>snapshot.groups.some(g=>g.group_id===a.group_id&&g.teacher_owner));
     if(!mine.length){root.append(node("div","education-empty","Hozircha yangi qabul so‘rovlari yo‘q."));return;}
     mine.forEach(app=>{
+      const group=snapshot.groups.find(g=>g.group_id===app.group_id&&g.teacher_owner);
       const item=node("article","education-application");
       const head=node("div","education-application-head");
+      let stateLabel="Yopilgan";
+      if(app.status==="pending")stateLabel="Ko‘rib chiqish kerak";
+      else if(app.status==="accepted_trial"&&app.member_status==="trial")stateLabel="Bepul sinovda";
+      else if(app.status==="accepted_trial"&&app.member_status==="active")stateLabel="Rasmiy a’zo";
+      else if(app.status==="accepted_trial")stateLabel="A’zolik tekshirilmoqda";
+      else if(app.status==="rejected")stateLabel="Rad etilgan";
+      else if(app.status==="withdrawn")stateLabel="Sinov yakunlangan";
       head.append(node("strong","",app.learner_name||"O‘quvchi"),
-        node("span","education-status-pill",app.status==="pending"?"Kutilmoqda":app.status==="accepted_trial"?"Sinovda":app.status==="rejected"?"Rad etilgan":"Yopilgan"));
+        node("span","education-status-pill",stateLabel));
       item.append(head,node("p","",app.course_title+" · "+app.group_title));
       if(app.message)item.append(node("p","",app.message));
       const actions=node("div","education-group-toolbar");
-      if(app.status==="pending"){
+      if(app.status==="pending"&&["collecting","trial"].includes(group?.status)){
         actions.append(
           smallButton("Bepul sinovga qabul","",()=>reviewApplication(app,"accept_trial")),
           smallButton("Rad etish","danger",()=>reviewApplication(app,"reject"))
         );
-      }else if(app.status==="accepted_trial"){
+      }else if(app.status==="accepted_trial"&&app.member_status==="trial"&&["collecting","trial"].includes(group?.status)){
         actions.append(smallButton("Rasmiy guruhga o‘tkazish","",()=>promoteMember(app)));
         actions.append(smallButton("Guruh xonasi","",()=>location.href="education-group.html?id="+encodeURIComponent(app.group_id)));
+      }else if(app.status==="accepted_trial"&&app.member_status==="active"){
+        actions.append(smallButton("Rasmiy guruh xonasi","",()=>location.href="education-group.html?id="+encodeURIComponent(app.group_id)));
       }
       item.append(actions);root.append(item);
     });
