@@ -188,6 +188,7 @@ declare
   v_level record;
   v_progress record;
   v_has_membership boolean:=false;
+  v_has_progress boolean:=false;
   v_purpose text;
   v_attempt_no integer;
   v_attempt_id uuid;
@@ -226,8 +227,9 @@ begin
   where p.course_id=v_level.course_id and p.level_id=p_level_id
     and p.learner_user_id=v_user
   for update;
+  v_has_progress:=found;
 
-  if found and v_progress.status='completed' then
+  if v_has_progress and v_progress.status='completed' then
     raise exception using errcode='P0001',message='Siz bu darajani muvaffaqiyatli yakunlagansiz';
   end if;
 
@@ -239,7 +241,7 @@ begin
       and m.learner_user_id=v_user and m.member_status in ('trial','active')
   ) into v_has_membership;
 
-  if found and v_progress.status in ('unlocked','in_progress') then
+  if v_has_progress and v_progress.status in ('unlocked','in_progress') then
     if v_has_membership then
       v_purpose:='completion';
     elsif v_progress.entry_method='placement' or v_progress.status='unlocked' then
@@ -477,7 +479,7 @@ begin
     insert into idea_app.education_course_level_progress(
       course_id,level_id,learner_user_id,status,entry_method
     ) values(v_course_id,v_level_id,v_user,'in_progress','initial');
-  elsif v_progress_status not in ('unlocked','in_progress','completed') then
+  elsif v_progress_status is null or v_progress_status not in ('unlocked','in_progress','completed') then
     raise exception using errcode='P0001',
       message='Bu darajaga kirish uchun avval darajani aniqlash imtihonidan muvaffaqiyatli o‘ting';
   elsif v_progress_status='unlocked' then
