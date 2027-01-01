@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Check career and shared data adapter JavaScript syntax
-        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js && node --check assets/education-teacher-directory.js && node --check assets/education-teacher-public-detail.js && node --check assets/education-teacher-free-trials.js && node --check assets/education-student-free-trials.js && node --check assets/education-teacher-intro-video.js && node --check assets/education-teacher-intro-moderation.js && node --check assets/education-teacher-overview-status.js && node --check assets/education-teacher-public-profile.js && node --check assets/education-teacher-profile-moderation.js && node --check assets/education-teacher-identity.js && node --check assets/education-student-lessons.js && node --check assets/education-student-lesson-requests.js && node --check assets/education-teacher-lesson-requests.js && node --check assets/education-live-classroom.js && node --check assets/education-courses.js && node --check assets/education-my-groups.js && node --check assets/education-course-studio.js && node --check assets/education-messaging.js && node --check assets/education-message-notifications.js && node --check assets/education-group-session-plan.js
+        run: node --check assets/idea-careers-server.js && node --check assets/idea-data.js && node --check assets/idea-location-picker.js && node --check assets/idea-job-map-page.js && node --check assets/education-teacher-directory.js && node --check assets/education-teacher-public-detail.js && node --check assets/education-teacher-free-trials.js && node --check assets/education-student-free-trials.js && node --check assets/education-teacher-intro-video.js && node --check assets/education-teacher-intro-moderation.js && node --check assets/education-teacher-overview-status.js && node --check assets/education-teacher-public-profile.js && node --check assets/education-teacher-profile-moderation.js && node --check assets/education-teacher-identity.js && node --check assets/education-student-lessons.js && node --check assets/education-student-lesson-requests.js && node --check assets/education-teacher-lesson-requests.js && node --check assets/education-live-classroom.js && node --check assets/education-courses.js && node --check assets/education-my-groups.js && node --check assets/education-course-studio.js && node --check assets/education-messaging.js && node --check assets/education-message-notifications.js && node --check assets/education-course-level-exam.js && node --check assets/education-group-session-plan.js
       - name: Run regression tests
         run: node --test tests/*.test.cjs
 
@@ -141,3 +141,32 @@ jobs:
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-messaging.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-free-trial-lock-order.integration.sql
           psql -h postgres -U postgres -d idea_lab_test -v ON_ERROR_STOP=1 -f tests/education-teacher-profile-moderation.integration.sql
+
+  education-level-progression-postgres:
+    runs-on: ubuntu-latest
+    container: postgres:16
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: idea_lab_level_tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d idea_lab_level_tests"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Build isolated course-level schema and apply migration
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;"
+          psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f tests/education-course-level-progression.fixture.sql
+          psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f supabase/migrations/20270101170000_education_course_level_progression.sql
+          psql -h postgres -U postgres -d idea_lab_level_tests -v ON_ERROR_STOP=1 -f tests/education-course-level-progression.integration.sql
