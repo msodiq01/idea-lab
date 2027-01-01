@@ -44,7 +44,8 @@
         <form id="groupMessageForm" class="education-chat-composer">
           <textarea id="groupMessageText" maxlength="4000" rows="2" placeholder="Guruhga xabar yozing… (Enter — yuborish, Shift+Enter — yangi qator)"></textarea>
           <div class="education-chat-attach-row">
-            <label class="education-chat-attach" for="groupMessageFile"><span aria-hidden="true">＋</span> Rasm, video, ovoz yoki fayl</label>
+            <label class="education-chat-attach" for="groupMessageFile"><span aria-hidden="true">＋</span> Rasm, video yoki fayl</label>
+            <button id="recordGroupVoice" class="education-chat-voice" type="button">Ovoz yozish</button>
             <input id="groupMessageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,audio/wav,application/pdf" hidden>
             <span id="groupMessageFileName" class="education-chat-file-name">25 MB gacha</span>
             <button id="sendGroupMessage" type="submit">Yuborish</button>
@@ -88,6 +89,6 @@
   <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
   <script src="assets/idea-config.js" defer></script>
   <script src="assets/idea-auth.js" defer></script>
-  <script src="assets/education-group-room.js?v=20270101-group-media-1" defer></script>
+  <script src="assets/education-group-room.js?v=20270101-group-media-2" defer></script>
 </body>
 </html>
