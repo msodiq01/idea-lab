@@ -49,19 +49,47 @@
     });
   }
 
-  function renderMessages(rows){
+  async function renderMessages(rows){
     const root=$("groupMessages");
     const atBottom=root.scrollHeight-root.scrollTop-root.clientHeight<90;
     root.replaceChildren();
     if(!rows.length){root.append(make("div","education-empty","Guruhda hali xabar yo‘q. Birinchi xabarni yuboring."));return;}
-    rows.forEach(message=>{
+    const rendered=await Promise.all(rows.map(async message=>{
       const own=message.sender_user_id===activeUserId;
       const bubble=make("article","education-chat-message"+(own?" mine":""));
       bubble.append(make("strong","",own?"Siz":message.sender_name||"Ishtirokchi"));
-      bubble.append(make("p","",message.body||"Biriktirilgan fayl"));
+      if(message.body)bubble.append(make("p","",message.body));
+      if(message.attachment_path){
+        const attachment=make("div","education-chat-attachment");
+        const result=await client.storage.from("education-group-media").createSignedUrl(message.attachment_path,3600);
+        if(result.error){
+          attachment.append(make("span","education-chat-attachment-error","Biriktirilgan faylni ochib bo‘lmadi."));
+        }else{
+          const url=result.data.signedUrl;
+          const type=message.message_type;
+          if(type==="image"){
+            const preview=document.createElement("img");
+            preview.src=url;preview.alt=message.attachment_name||"Guruh rasmi";preview.loading="lazy";
+            attachment.append(preview);
+          }else if(type==="video"){
+            const preview=document.createElement("video");
+            preview.src=url;preview.controls=true;preview.preload="metadata";
+            attachment.append(preview);
+          }else if(type==="audio"){
+            const preview=document.createElement("audio");
+            preview.src=url;preview.controls=true;preview.preload="metadata";
+            attachment.append(preview);
+          }
+          const link=make("a","education-chat-file-link",message.attachment_name||"Biriktirilgan fayl");
+          link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+          attachment.append(link);
+        }
+        bubble.append(attachment);
+      }
       bubble.append(make("time","",formatTime(message.created_at)));
-      root.append(bubble);
-    });
+      return bubble;
+    }));
+    rendered.forEach(node=>root.append(node));
     if(atBottom)root.scrollTop=root.scrollHeight;
   }
 
@@ -226,23 +254,53 @@
       if(!silent)setStatus(result.error.message||"Guruh xabarlarini yuklab bo‘lmadi.",true);
       return;
     }
-    renderMessages(Array.isArray(result.data)?result.data:[]);
+    await renderMessages(Array.isArray(result.data)?result.data:[]);
+  }
+
+  function classifyFile(file){
+    const type=file.type||"";
+    if(type.startsWith("image/")&&["image/jpeg","image/png","image/webp","image/gif"].includes(type))return "image";
+    if(type.startsWith("video/")&&["video/mp4","video/webm"].includes(type))return "video";
+    if(type.startsWith("audio/")&&["audio/webm","audio/ogg","audio/mpeg","audio/wav"].includes(type))return "audio";
+    if(type==="application/pdf")return "file";
+    throw new Error("Bu fayl turi qo‘llab-quvvatlanmaydi. Rasm, MP4/WebM video, audio yoki PDF yuboring.");
   }
 
   async function sendMessage(event){
     event.preventDefault();
     if(busy)return;
-    const field=$("groupMessageText"),button=$("sendGroupMessage"),value=field.value.trim();
-    if(!value)return;
+    const field=$("groupMessageText"),fileInput=$("groupMessageFile");
+    const button=$("sendGroupMessage"),value=field.value.trim(),file=fileInput.files?.[0]||null;
+    if(!value&&!file)return;
+    if(file&&file.size>25*1024*1024){setStatus("Fayl hajmi 25 MB dan oshmasligi kerak.",true);return;}
     busy=true;button.disabled=true;button.textContent="Yuborilmoqda…";
+    let uploadedPath=null;
     try{
-      const result=await client.rpc("idea_lab_send_education_course_group_message",{p_group_id:groupId,p_body:value});
+      let attachmentPath=null,attachmentType="text";
+      if(file){
+        attachmentType=classifyFile(file);
+        const cleanName=file.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120)||"attachment";
+        const extension=(cleanName.match(/\.([a-zA-Z0-9]{1,8})$/)||[])[1]||"bin";
+        uploadedPath=groupId+"/"+activeUserId+"/"+crypto.randomUUID()+"."+extension;
+        const upload=await client.storage.from("education-group-media").upload(uploadedPath,file,{contentType:file.type,upsert:false});
+        if(upload.error)throw upload.error;
+        attachmentPath=uploadedPath;
+      }
+      const result=await client.rpc("idea_lab_send_education_course_group_message",{
+        p_group_id:groupId,p_body:value,p_attachment_path:attachmentPath,
+        p_attachment_name:file?.name||null,p_message_type:attachmentType
+      });
       if(result.error)throw result.error;
-      field.value="";
+      field.value="";fileInput.value="";
+      $("groupMessageFileName").textContent="25 MB gacha";
       await loadMessages();
-      setStatus("Xabar guruhga yuborildi.");
-    }catch(error){setStatus(error.message||"Xabar yuborilmadi.",true);}
-    finally{busy=false;button.disabled=false;button.textContent="Yuborish";field.focus();}
+      setStatus(file?"Xabar va biriktirma guruhga yuborildi.":"Xabar guruhga yuborildi.");
+    }catch(error){
+      if(uploadedPath)await client.storage.from("education-group-media").remove([uploadedPath]).catch(()=>{});
+      setStatus(error.message||"Xabar yuborilmadi.",true);
+    }finally{
+      busy=false;button.disabled=false;button.textContent="Yuborish";field.focus();
+    }
   }
 
   async function init(){
@@ -271,6 +329,7 @@
     await loadMessages();
     setStatus("Guruh xonasi ochildi. Guruh darslari, taqvim va xabarlar faqat a’zolarga ko‘rinadi.");
     $("groupMessageForm").addEventListener("submit",sendMessage);
+    $("groupMessageFile").addEventListener("change",()=>{$("groupMessageFileName").textContent=$("groupMessageFile").files?.[0]?.name||"25 MB gacha";});
     $("groupSessionCreateForm").addEventListener("submit",createCourseGroupSession);
     $("groupSessionType").addEventListener("change",populateSessionSlots);
     $("groupMessageText").addEventListener("keydown",(event)=>{
