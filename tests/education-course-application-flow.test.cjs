@@ -43,6 +43,9 @@ test("the public catalogue displays pending, trial and active application states
   assert.match(catalogue, /So‘rov ustoz ko‘rib chiqishida/);
   assert.match(catalogue, /membership\?\.member_status==="active"/);
   assert.match(catalogue, /membership\?\.member_status==="trial"/);
+  assert.match(catalogue, /if\(membership\)\{/);
+  assert.doesNotMatch(catalogue, /if\(membership\|\|application\?\.status==="accepted_trial"\)/);
+  assert.match(catalogue, /catch\(_\)\{\s*return false;\s*\}/);
   assert.match(catalogue, /renderGroups\(currentGroups\)/);
   assert.doesNotMatch(catalogue, /innerHTML\s*=/);
 });
