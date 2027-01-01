@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d15">
+  <meta name="description" content="IDEA LAB Education — kurs darajasini aniqlash va yakuniy imtihon.">
+  <title>Daraja imtihoni | IDEA LAB Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/education-design-system.css?v=20261231-core-1">
+  <link rel="stylesheet" href="assets/education-course-workspace.css?v=20270101-group-flow-2">
+  <link rel="stylesheet" href="assets/education-course-level-exam.css?v=20270101-level-exam-1">
+</head>
+<body data-module="education">
+  <main class="education-workspace education-level-exam-page">
+    <header class="education-workspace-header">
+      <a class="education-workspace-brand" href="education.html">IDEA <span>LAB</span> EDUCATION</a>
+      <nav class="education-workspace-links" aria-label="Education navigatsiyasi">
+        <a href="education.html">Kashf etish</a>
+        <a href="education-courses.html">Kurs guruhlari</a>
+        <a href="education-my-groups.html">Mening guruhlarim</a>
+      </nav>
+    </header>
+
+    <section class="education-workspace-hero">
+      <div>
+        <div class="eyebrow">BILIMNI ANIQLASH · YAKUNIY NAZORAT</div>
+        <h1 id="examPageTitle">Daraja imtihoni</h1>
+        <p id="examPageDescription">Savollarga mustaqil javob bering. Natija serverda hisoblanadi va kursdagi keyingi qadamingizni belgilaydi.</p>
+      </div>
+    </section>
+
+    <p class="education-workspace-status" id="examStatus" role="status" aria-live="polite">Imtihon tayyorlanmoqda…</p>
+
+    <section class="education-workspace-card" id="examCard" hidden>
+      <div class="education-card-head">
+        <div>
+          <h2 id="examCourseTitle">Kurs imtihoni</h2>
+          <p id="examInstructions">Ustoz ko‘rsatmasi</p>
+        </div>
+        <span class="education-status-pill" id="examAttemptLabel">1-urinish</span>
+      </div>
+      <div class="education-level-exam-meta" id="examMeta"></div>
+      <form id="levelExamForm">
+        <div class="education-level-exam-question-list" id="levelExamQuestions"></div>
+        <div class="education-form-actions">
+          <button class="education-action primary" id="submitLevelExam" type="submit">Javoblarni topshirish</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="education-workspace-card" id="examResultCard" hidden>
+      <div class="eyebrow">IMTIHON NATIJASI</div>
+      <h2 id="examResultTitle">Natija</h2>
+      <div class="education-level-exam-result-score" id="examResultScore">—</div>
+      <p class="education-level-exam-result-note" id="examResultNote"></p>
+      <div class="education-level-exam-actions" id="examResultActions"></div>
+    </section>
+  </main>
+  <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
+  <script src="assets/idea-config.js" defer></script>
+  <script src="assets/idea-auth.js" defer></script>
+  <script src="assets/education-course-level-exam.js?v=20270101-level-exam-1" defer></script>
+</body>
+</html>
