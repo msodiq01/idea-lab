@@ -13,6 +13,7 @@ const integration=fs.readFileSync("tests/education-student-course-progress.integ
 test("student cabinet contains one integrated course progress area",()=>{
   assert.match(page,/id="student-course-progress-list"/);
   assert.match(page,/Kurslarim va darajalarim/);
+  assert.match(page,/id="refresh-student-progress"/);
   assert.match(page,/education-student-progress\.js/);
 });
 
@@ -29,6 +30,10 @@ test("course progress RPC is private, learner-scoped and returns no answer keys"
 });
 
 test("student dashboard safely renders level states, progress and relevant next actions",()=>{
+  assert.match(script,/refresh-student-progress/);
+  assert.match(script,/visibilitychange/);
+  assert.match(script,/refreshWhenReturned/);
+  assert.match(script,/lastLoadedAt/);
   assert.match(script,/idea_lab_list_my_education_course_progress/);
   assert.match(script,/Darajani aniqlash testi/);
   assert.match(script,/Yakuniy imtihon/);
