@@ -26,17 +26,26 @@
       root.append(card);
     });
   }
+  function applicationLabel(app){
+    if(app.status==="pending")return "Ustoz arizangizni ko‘rib chiqmoqda";
+    if(app.status==="accepted_trial"&&app.member_status==="active")return "Rasmiy guruh a’zosiga aylandingiz";
+    if(app.status==="accepted_trial"&&app.member_status==="trial")return "Bepul sinov guruhiga qabul qilindingiz";
+    if(app.status==="accepted_trial")return "Sinovga qabul qarori saqlangan";
+    if(app.status==="rejected")return "Ustoz bu safar arizani qabul qilmadi";
+    if(app.status==="withdrawn")return "Sinov bosqichi yakunlandi; ushbu guruhga kirish yopilgan";
+    return app.status||"Holat aniqlanmagan";
+  }
   function renderApplications(apps){
     const root=$("studentApplications");root.replaceChildren();
     const mine=apps.filter(a=>a.learner_user_id===window.IDEALAB_CURRENT_USER_ID);
     if(!mine.length){root.append(make("div","education-empty","Hali guruhga ariza yubormagansiz."));return;}
     mine.forEach(app=>{
       const card=make("article","education-record");
-      const label=app.status==="pending"?"Ustoz ko‘rib chiqmoqda":app.status==="accepted_trial"?"Bepul sinovga qabul qilindingiz":app.status==="rejected"?"Qabul qilinmadi":app.status;
-      card.append(make("h3","",app.course_title+" · "+app.group_title),make("p","",label));
-      if(app.status==="accepted_trial"){
-        const link=make("a","education-action primary","Sinov guruhini ochish →");
-        link.href="education-group.html?id="+encodeURIComponent(app.group_id);card.append(link);
+      card.append(make("h3","",app.course_title+" · "+app.group_title),make("p","",applicationLabel(app)));
+      if(app.status==="accepted_trial"&&["trial","active"].includes(app.member_status)){
+        const link=make("a","education-action primary",app.member_status==="active"?"Rasmiy guruh xonasini ochish →":"Sinov guruhini ochish →");
+        link.href="education-group.html?id="+encodeURIComponent(app.group_id);
+        card.append(link);
       }
       root.append(card);
     });
@@ -54,7 +63,7 @@
     const groups=Array.isArray(result.data?.groups)?result.data.groups:[];
     const apps=Array.isArray(result.data?.applications)?result.data.applications:[];
     renderGroups(groups);renderApplications(apps);
-    status("Guruhlaringiz va arizalaringiz yangilandi.");
+    status("Guruhlaringiz, a’zolik bosqichlari va arizalaringiz serverdan yangilandi.");
   }
   init().catch(error=>status(error.message||"Guruh ma’lumotlarini yuklab bo‘lmadi.",true));
 })();
