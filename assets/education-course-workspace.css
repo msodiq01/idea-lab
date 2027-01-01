@@ -127,3 +127,17 @@
 .education-chat-file-link{color:#c9b9f2;font-size:10px;overflow-wrap:anywhere}
 .education-chat-attachment-error{color:#e7a7a7;font-size:10px}
 @media(max-width:560px){.education-chat-attach-row{align-items:stretch}.education-chat-attach-row button{margin-left:auto}.education-chat-file-name{order:3;flex-basis:100%}}
+
+
+/* Clear, non-destructive guidance for teachers before cohort activation. */
+.education-course-start-note{
+  margin:10px 0 0;
+  padding:11px 13px;
+  border:1px solid rgba(214,183,123,.2);
+  border-radius:12px;
+  background:rgba(214,183,123,.045);
+  color:#c9bea9;
+  font-size:10px;
+  line-height:1.7;
+}
+.education-course-start-note strong{color:#ead9b9;font-weight:750}
