@@ -197,6 +197,8 @@ declare
   v_attempt_no integer;
   v_attempt_id uuid;
   v_safe_questions jsonb;
+  v_existing record;
+  v_question_set jsonb;
 begin
   if v_user is null then
     raise exception using errcode='28000',message='Authentication required';
@@ -257,33 +259,42 @@ begin
     v_purpose:='placement';
   end if;
 
-  perform pg_advisory_xact_lock(hashtextextended(v_user::text||':'||p_level_id::text||':'||v_purpose,0));
-  if exists (
-    select 1 from idea_app.education_course_level_exam_attempts a
-    where a.level_id=p_level_id and a.learner_user_id=v_user
-      and a.attempt_purpose=v_purpose and a.status='in_progress'
-  ) then
-    raise exception using errcode='P0001',message='Sizda yakunlanmagan imtihon urinish bor. Avval uni yakunlang';
-  end if;
-
-  select coalesce(max(a.attempt_no),0)+1 into v_attempt_no
+  -- Serialize attempts per learner and level, then resume an unfinished attempt if one exists.
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text||':'||p_level_id::text,0));
+  select a.id,a.attempt_no,a.attempt_purpose,a.question_set,a.pass_score
+  into v_existing
   from idea_app.education_course_level_exam_attempts a
-  where a.level_id=p_level_id and a.learner_user_id=v_user and a.attempt_purpose=v_purpose;
-  if v_attempt_no>20 then
-    raise exception using errcode='P0001',message='Bu imtihon uchun urinishlar chegarasiga yetdingiz';
-  end if;
+  where a.level_id=p_level_id and a.learner_user_id=v_user and a.status='in_progress'
+  order by a.created_at desc
+  limit 1
+  for update;
 
-  insert into idea_app.education_course_level_exam_attempts(
-    course_id,level_id,learner_user_id,teacher_user_id,attempt_purpose,
-    attempt_no,question_set,pass_score
-  ) values (
-    v_level.course_id,p_level_id,v_user,v_level.teacher_user_id,v_purpose,
-    v_attempt_no,v_level.assessment_questions,v_level.pass_score
-  ) returning id into v_attempt_id;
+  if found then
+    v_attempt_id:=v_existing.id;
+    v_attempt_no:=v_existing.attempt_no;
+    v_purpose:=v_existing.attempt_purpose;
+    v_question_set:=v_existing.question_set;
+  else
+    select coalesce(max(a.attempt_no),0)+1 into v_attempt_no
+    from idea_app.education_course_level_exam_attempts a
+    where a.level_id=p_level_id and a.learner_user_id=v_user and a.attempt_purpose=v_purpose;
+    if v_attempt_no>20 then
+      raise exception using errcode='P0001',message='Bu imtihon uchun urinishlar chegarasiga yetdingiz';
+    end if;
+
+    insert into idea_app.education_course_level_exam_attempts(
+      course_id,level_id,learner_user_id,teacher_user_id,attempt_purpose,
+      attempt_no,question_set,pass_score
+    ) values (
+      v_level.course_id,p_level_id,v_user,v_level.teacher_user_id,v_purpose,
+      v_attempt_no,v_level.assessment_questions,v_level.pass_score
+    ) returning id into v_attempt_id;
+    v_question_set:=v_level.assessment_questions;
+  end if;
 
   select coalesce(jsonb_agg(q.value-'correct_index'-'explanation' order by q.ordinality),'[]'::jsonb)
   into v_safe_questions
-  from jsonb_array_elements(v_level.assessment_questions) with ordinality q(value,ordinality);
+  from jsonb_array_elements(v_question_set) with ordinality q(value,ordinality);
 
   return jsonb_build_object(
     'attempt_id',v_attempt_id,
