@@ -14,7 +14,7 @@ test("course-group session page exposes exam results only in the teacher branch"
   assert.match(html, /id="teacherAssessmentResultsCard" hidden/);
   assert.match(script, /idea_lab_list_teacher_education_assessment_results/);
   assert.match(script, /idea_lab_teacher_review_education_assessment/);
-  assert.match(script, /O‘quvchilar imtihon natijalari/);
+  assert.match(html, /O‘quvchilar imtihon natijalari/);
 });
 
 test("teacher can inspect answers and confirm a final score with feedback", () => {
