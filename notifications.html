@@ -7,7 +7,12 @@ body{background:#f4f7fc;color:#17243a;font-family:Inter,Arial,sans-serif}.op-wra
  <div class="op-row"><h2>Server bildirishnomalari</h2><span class="op-pill" id="serverActivityStatus">Tekshirilmoqda</span></div>
  <p class="op-muted">Ish beruvchi va ish izlovchi o‘rtasidagi arizalar bo‘yicha xabarlar Supabase’dan olinadi. Bu ma’lumotlar shaxsiy akkauntga tegishli.</p>
  <div id="serverActivityList" class="op-list"><div class="op-empty">Server bildirishnomalari yuklanmoqda…</div></div>
-</section><section class="op-panel" id="educationMessageNotifications">
+</section><section class="op-panel" id="educationGroupApplicationNotifications">
+ <div class="op-row"><h2>Ta’lim — guruh arizalari</h2><span class="op-pill" id="educationGroupApplicationStatus">Tekshirilmoqda</span></div>
+ <p class="op-muted">Guruhga qabul so‘rovlari va ustoz qarorlari. Arizani qabul qilish yoki rad etish faqat ustoz kabinetidagi guruh boshqaruvida amalga oshiriladi.</p>
+ <div id="educationGroupApplicationList" class="op-list"><div class="op-empty">Guruh arizalari yuklanmoqda…</div></div>
+</section>
+<section class="op-panel" id="educationMessageNotifications">
  <div class="op-row"><h2>Ta’lim — yangi xabarlar</h2><span class="op-pill" id="educationMessageStatus">Tekshirilmoqda</span></div>
  <p class="op-muted">O‘qituvchi va o‘quvchi o‘rtasidagi dars hamda bepul sinov darslariga bog‘langan shaxsiy xabarlar.</p>
  <div id="educationMessageList" class="op-list"><div class="op-empty">Ta’lim xabarlari yuklanmoqda…</div></div>
@@ -108,6 +113,49 @@ body{background:#f4f7fc;color:#17243a;font-family:Inter,Arial,sans-serif}.op-wra
     root.append(card);
    });
   }catch(_){status.textContent="Ulanish xatosi";empty("Ta’lim xabarlarini yuklashda xatolik yuz berdi.");}
+ }
+ load();
+})();
+</script>
+<script>
+(()=>{"use strict";
+ const root=document.getElementById("educationGroupApplicationList"),status=document.getElementById("educationGroupApplicationStatus");
+ const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=String(value);return el;};
+ const empty=message=>root.replaceChildren(node("div","op-empty",message));
+ const labels={pending:"Ustoz ko‘rib chiqmoqda",accepted_trial:"Bepul sinovga qabul qilindi",rejected:"So‘rov rad etildi",withdrawn:"So‘rov qaytarildi"};
+ async function load(){
+  try{
+   const auth=window.IDEALAB_AUTH;
+   if(!auth||!window.IDEALAB_CONFIG||!window.supabase){status.textContent="Ulanish tayyor emas";empty("Server modullari yuklanmadi. Sahifani yangilang.");return;}
+   const configured=auth.getStatus()?.configured?{ok:true}:auth.configure(window.IDEALAB_CONFIG,window.supabase);
+   if(!configured.ok){status.textContent="Backend xatosi";empty("Supabase konfiguratsiyasini tekshirish kerak.");return;}
+   const session=await auth.getSession();
+   const userId=session?.data?.session?.user?.id;
+   if(!session?.ok||!userId){status.textContent="Kirish kerak";empty("Guruh arizalarini ko‘rish uchun IDEA LAB akkauntingizga kiring.");return;}
+   const client=auth.getClient();
+   const result=await client.rpc("idea_lab_list_my_education_courses_and_groups");
+   if(result.error){status.textContent="Server xatosi";empty("Guruh arizalari olinmadi. Keyinroq qayta urinib ko‘ring.");return;}
+   const apps=Array.isArray(result.data?.applications)?result.data.applications:[];
+   const groups=Array.isArray(result.data?.groups)?result.data.groups:[];
+   const teacherGroupIds=new Set(groups.filter(g=>g.teacher_owner).map(g=>g.group_id));
+   const relevant=apps.filter(a=>teacherGroupIds.has(a.group_id)&&a.status==="pending" || a.learner_user_id===userId&&a.status!=="pending");
+   status.textContent=relevant.length+" ta tegishli ariza";
+   root.replaceChildren();
+   if(!relevant.length){empty("Hozircha guruh arizalari bo‘yicha yangi xabar yo‘q.");return;}
+   relevant.slice(0,60).forEach(app=>{
+    const isTeacher=teacherGroupIds.has(app.group_id)&&app.status==="pending";
+    const card=node("article","op-item"),row=node("div","op-row");
+    row.append(node("b","",isTeacher?"Yangi guruhga qabul so‘rovi": "Guruh arizangiz holati"),node("span","op-pill",labels[app.status]||app.status));
+    const detail=isTeacher
+      ? (app.learner_name||"O‘quvchi")+" · "+(app.course_title||"Kurs")+" · "+(app.group_title||"Guruh")
+      : (app.course_title||"Kurs")+" · "+(app.group_title||"Guruh")+" — "+(labels[app.status]||app.status);
+    card.append(row,node("p","",detail),node("small","op-muted",app.created_at?new Date(app.created_at).toLocaleString("uz-UZ"):"Sana ko‘rsatilmagan"));
+    const link=node("a","op-btn alt",isTeacher?"Guruh so‘rovlarini boshqarish":"Mening guruhlarimni ochish");
+    link.href=isTeacher?"education-course-studio.html#groupApplications":"education-my-groups.html";
+    link.style.display="inline-flex";link.style.alignItems="center";link.style.textDecoration="none";
+    card.append(link);root.append(card);
+   });
+  }catch(_){status.textContent="Ulanish xatosi";empty("Guruh arizalarini yuklashda xatolik yuz berdi.");}
  }
  load();
 })();
