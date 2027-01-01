@@ -59,6 +59,8 @@ test("higher level applications require placement or prior level progression", (
   assert.match(migration, /select a\.id,a\.attempt_no,a\.attempt_purpose,a\.question_set,a\.pass_score[\s\S]+status='in_progress'[\s\S]+for update/);
   assert.match(migration, /g\.status='active' and m\.learner_user_id=v_user and m\.member_status='active'/);
   assert.match(catalogue, /Darajani aniqlash testini topshirish/);
+  assert.match(catalogue, /group\.assessment_ready/);
+  assert.match(catalogue, /Imtihon savollari tayyorlanmoqda/);
   assert.match(catalogue, /education-course-level-exam\.html\?level_id=/);
   assert.match(myGroups, /Daraja yakuniy imtihoni/);
 });
