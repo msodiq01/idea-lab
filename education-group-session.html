@@ -50,6 +50,14 @@
         </div>
       </form>
     </section>
+    <section class="education-workspace-card" id="teacherAssessmentResultsCard" hidden>
+      <div class="education-card-head">
+        <div><h2>O‘quvchilar imtihon natijalari</h2><p>AI dastlabki bahoni beradi. Ustoz javoblarni tekshiradi va yakuniy natijani tasdiqlaydi.</p></div>
+        <button class="education-small-button" type="button" id="refreshAssessmentResults">Natijalarni yangilash</button>
+      </div>
+      <p id="assessmentResultsStatus" class="education-workspace-status" role="status" aria-live="polite">Natijalar hali yuklanmagan.</p>
+      <div id="assessmentResultsList" class="education-record-list"></div>
+    </section>
     <section class="education-workspace-card" id="studentSessionPlanCard" hidden>
       <div class="education-card-head"><div><h2>Dars ma’lumotlari</h2><p>Imtihon dars yakunida jonli sinfxona orqali ochiladi.</p></div></div>
       <div id="studentSessionPlanDetails" class="education-record-list"></div>
@@ -59,6 +67,6 @@
   <script src="/api/supabase-sdk.js?v=20261228-sitewide-1" defer></script>
   <script src="assets/idea-config.js" defer></script>
   <script src="assets/idea-auth.js" defer></script>
-  <script src="assets/education-group-session-plan.js?v=20261231-cohorts-1" defer></script>
+  <script src="assets/education-group-session-plan.js?v=20270101-assessment-results-1" defer></script>
 </body>
 </html>
