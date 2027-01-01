@@ -76,6 +76,7 @@ revoke all on table idea_app.education_course_level_exam_attempts,
 
 create or replace function public.idea_lab_save_education_course_level_assessment(
   p_level_id uuid,
+  p_pass_score integer,
   p_assessment_instructions text,
   p_assessment_questions jsonb
 ) returns jsonb
@@ -95,9 +96,11 @@ begin
   ) then
     raise exception using errcode='42501',message='Teacher profile required';
   end if;
-  if char_length(coalesce(p_assessment_instructions,''))>2000
+  if p_pass_score not between 40 and 100
+     or char_length(coalesce(p_assessment_instructions,''))>2000
      or jsonb_typeof(p_assessment_questions) is distinct from 'array'
-     or jsonb_array_length(p_assessment_questions) not between 3 and 10 then
+     or case when jsonb_typeof(p_assessment_questions)='array'
+        then jsonb_array_length(p_assessment_questions) not between 3 and 10 else true end then
     raise exception using errcode='22023',message='Daraja imtihonida 3–10 ta savol bo‘lishi kerak';
   end if;
 
@@ -141,7 +144,8 @@ begin
   end if;
 
   update idea_app.education_course_levels
-  set assessment_instructions=coalesce(p_assessment_instructions,''),
+  set pass_score=p_pass_score,
+      assessment_instructions=coalesce(p_assessment_instructions,''),
       assessment_questions=p_assessment_questions
   where id=p_level_id and course_id=v_course_id;
 
@@ -573,14 +577,14 @@ begin
 end;
 $function$;
 
-revoke all on function public.idea_lab_save_education_course_level_assessment(uuid,text,jsonb) from public,anon,authenticated;
+revoke all on function public.idea_lab_save_education_course_level_assessment(uuid,integer,text,jsonb) from public,anon,authenticated;
 revoke all on function public.idea_lab_list_my_education_course_level_assessments() from public,anon,authenticated;
 revoke all on function public.idea_lab_start_education_course_level_exam(uuid) from public,anon,authenticated;
 revoke all on function public.idea_lab_submit_education_course_level_exam(uuid,jsonb) from public,anon,authenticated;
 revoke all on function public.idea_lab_apply_to_education_course_group(uuid,text) from public,anon,authenticated;
 revoke all on function public.idea_lab_list_public_education_course_groups(text,integer,integer) from public,anon,authenticated;
 
-grant execute on function public.idea_lab_save_education_course_level_assessment(uuid,text,jsonb) to authenticated;
+grant execute on function public.idea_lab_save_education_course_level_assessment(uuid,integer,text,jsonb) to authenticated;
 grant execute on function public.idea_lab_list_my_education_course_level_assessments() to authenticated;
 grant execute on function public.idea_lab_start_education_course_level_exam(uuid) to authenticated;
 grant execute on function public.idea_lab_submit_education_course_level_exam(uuid,jsonb) to authenticated;
