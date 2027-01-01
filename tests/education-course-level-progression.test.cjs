@@ -45,6 +45,7 @@ test("learner never receives answer keys and score is calculated by PostgreSQL",
   assert.match(learnerExam, /idea_lab_submit_education_course_level_exam/);
   assert.doesNotMatch(learnerExam, /correct_index/);
   assert.doesNotMatch(learnerExam, /explanation/);
+  assert.match(learnerExam, /addEventListener\("click",\(\)=>applyToLinkedGroup\(apply\)\)/);
 });
 
 test("higher level applications require placement or prior level progression", () => {
