@@ -28,19 +28,23 @@
 
   async function refreshMyGroupState(){
     if(!signedInUserId)return false;
-    const result=await client.rpc("idea_lab_list_my_education_courses_and_groups");
-    if(result.error)return false;
-    const apps=Array.isArray(result.data?.applications)?result.data.applications:[];
-    const groups=Array.isArray(result.data?.groups)?result.data.groups:[];
-    myApplications=new Map(
-      apps.filter(app=>app.learner_user_id===signedInUserId)
-        .map(app=>[app.group_id,app])
-    );
-    myMemberships=new Map(
-      groups.filter(group=>!group.teacher_owner&&["trial","active"].includes(group.member_status))
-        .map(group=>[group.group_id,group])
-    );
-    return true;
+    try{
+      const result=await client.rpc("idea_lab_list_my_education_courses_and_groups");
+      if(result.error)return false;
+      const apps=Array.isArray(result.data?.applications)?result.data.applications:[];
+      const groups=Array.isArray(result.data?.groups)?result.data.groups:[];
+      myApplications=new Map(
+        apps.filter(app=>app.learner_user_id===signedInUserId)
+          .map(app=>[app.group_id,app])
+      );
+      myMemberships=new Map(
+        groups.filter(group=>!group.teacher_owner&&["trial","active"].includes(group.member_status))
+          .map(group=>[group.group_id,group])
+      );
+      return true;
+    }catch(_){
+      return false;
+    }
   }
 
   function renderGroups(rows){
@@ -83,7 +87,7 @@
       card.append(schedule);
 
       const controls=make("div","education-group-toolbar");
-      if(membership||application?.status==="accepted_trial"){
+      if(membership){
         const room=make("a","education-action primary","Guruh xonasiga kirish →");
         room.href="education-group.html?id="+encodeURIComponent(group.group_id);
         controls.append(room);
