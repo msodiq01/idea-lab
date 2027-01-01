@@ -401,7 +401,14 @@
     }
   }
 
+  let loading=false;
+  let lastLoadedAt=0;
+  const refreshButton=document.getElementById("refresh-student-progress");
+
   async function load() {
+    if(loading)return;
+    loading=true;
+    if(refreshButton){refreshButton.disabled=true;refreshButton.textContent="Yangilanmoqda…";}
     status.textContent = "Dars natijalari serverdan yuklanmoqda…";
     try {
       const auth = window.IDEALAB_AUTH;
@@ -471,14 +478,25 @@
     } catch (error) {
       status.textContent = error?.message || "Natijalarni yuklashda xatolik yuz berdi.";
       list.replaceChildren(make("div","empty",status.textContent));
+    } finally {
+      loading=false;
+      lastLoadedAt=Date.now();
+      if(refreshButton){refreshButton.disabled=false;refreshButton.textContent="Natijalarni yangilash";}
     }
   }
+
+  refreshButton?.addEventListener("click",()=>void load());
+  const refreshWhenReturned=()=>{
+    if(document.visibilityState==="hidden"||Date.now()-lastLoadedAt<15000)return;
+    if(window.IDEALAB_AUTH?.getClient?.())void load();
+  };
+  document.addEventListener("visibilitychange",refreshWhenReturned);
+  window.addEventListener("focus",refreshWhenReturned);
 
   const auth=window.IDEALAB_AUTH;
   if (auth?.getClient?.()) void load();
   else {
     window.addEventListener("idea:student-auth-ready", () => void load(), { once:true });
     window.addEventListener("idea:teacher-auth-ready", () => void load(), { once:true });
-    window.addEventListener("focus", () => { if(auth?.getClient?.()) void load(); }, { once:true });
   }
 })();
