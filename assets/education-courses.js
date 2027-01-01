@@ -131,6 +131,7 @@
         location.href="auth.html?next="+encodeURIComponent("education-courses.html");return;
       }
       signedInUserId=session.data.session.user.id;
+      const quickLink=$("myGroupsQuickLink");if(quickLink)quickLink.hidden=false;
       const result=await client.rpc("idea_lab_apply_to_education_course_group",{
         p_group_id:groupId,p_message:""
       });
@@ -159,6 +160,7 @@
     const session=await auth.getSession();
     if(session?.ok&&session.data?.session?.user?.id){
       signedInUserId=session.data.session.user.id;
+      const quickLink=$("myGroupsQuickLink");if(quickLink)quickLink.hidden=false;
       const loaded=await refreshMyGroupState();
       if(!loaded)setStatus("Shaxsiy ariza holatini yuklab bo‘lmadi. Ochiq guruhlar ko‘rsatiladi.",true);
     }
