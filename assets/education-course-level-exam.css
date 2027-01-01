@@ -1,0 +1,93 @@
+/* IDEA LAB Education — course-level assessment surfaces. */
+.education-level-exam-editor{
+  margin-top:14px;
+  padding:16px;
+  border:1px solid rgba(162,137,255,.2);
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(111,79,194,.09),rgba(16,18,30,.6));
+}
+.education-level-exam-editor>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  cursor:pointer;
+  color:#f0edff;
+  font-weight:700;
+  list-style:none;
+}
+.education-level-exam-editor>summary::-webkit-details-marker{display:none}
+.education-level-exam-hint{
+  color:#aaa8ba;
+  font-size:12px;
+  line-height:1.7;
+  margin:12px 0;
+}
+.education-level-exam-question-list{display:grid;gap:12px;margin-top:12px}
+.education-level-exam-question{
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:13px;
+  background:rgba(8,10,18,.55);
+  padding:14px;
+}
+.education-level-exam-options{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.education-level-exam-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:14px;
+}
+.education-level-exam-page{max-width:920px;margin:0 auto}
+.education-level-exam-page .education-workspace-hero{margin-bottom:18px}
+.education-level-exam-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px 0 18px;
+}
+.education-level-exam-meta span{
+  padding:7px 10px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;
+  color:#c9c5d9;
+  font-size:12px;
+}
+.education-level-exam-question h3{
+  color:#f5f2ff;
+  font-size:15px;
+  line-height:1.55;
+  margin:0 0 14px;
+}
+.education-level-exam-option-list{display:grid;gap:9px}
+.education-level-exam-option{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:11px;
+  padding:12px;
+  background:rgba(255,255,255,.025);
+  color:#d8d5e3;
+  cursor:pointer;
+}
+.education-level-exam-option:has(input:checked){
+  border-color:rgba(164,133,255,.65);
+  background:rgba(119,82,210,.13);
+}
+.education-level-exam-option input{accent-color:#a78bfa;margin-top:3px}
+.education-level-exam-result-score{
+  font-family:Manrope,Inter,sans-serif;
+  font-size:clamp(32px,6vw,52px);
+  font-weight:800;
+  letter-spacing:-.04em;
+  color:#f4f0ff;
+}
+.education-level-exam-result-note{color:#aaa8ba;line-height:1.7}
+@media(max-width:620px){
+  .education-level-exam-options{grid-template-columns:1fr}
+  .education-level-exam-question{padding:12px}
+}
