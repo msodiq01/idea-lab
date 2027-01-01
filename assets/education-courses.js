@@ -5,6 +5,10 @@
   const weekdayNames=["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
   let client=null;
   let searchTimer=null;
+  let signedInUserId=null;
+  let currentGroups=[];
+  let myApplications=new Map();
+  let myMemberships=new Map();
 
   const make=(tag,className,value)=>{
     const el=document.createElement(tag);
@@ -21,20 +25,48 @@
     if(!Array.isArray(rules)||!rules.length)return "Jadval hozircha kiritilmagan";
     return rules.map(r=>(r.session_type==="lecture"?"Ma’ruza":"Amaliy")+" · "+weekdayNames[Number(r.weekday)]+" · "+r.starts_at).join("  /  ");
   }
+
+  async function refreshMyGroupState(){
+    if(!signedInUserId)return false;
+    const result=await client.rpc("idea_lab_list_my_education_courses_and_groups");
+    if(result.error)return false;
+    const apps=Array.isArray(result.data?.applications)?result.data.applications:[];
+    const groups=Array.isArray(result.data?.groups)?result.data.groups:[];
+    myApplications=new Map(
+      apps.filter(app=>app.learner_user_id===signedInUserId)
+        .map(app=>[app.group_id,app])
+    );
+    myMemberships=new Map(
+      groups.filter(group=>!group.teacher_owner&&["trial","active"].includes(group.member_status))
+        .map(group=>[group.group_id,group])
+    );
+    return true;
+  }
+
   function renderGroups(rows){
+    currentGroups=Array.isArray(rows)?rows:[];
     const root=$("courseGroupList");root.replaceChildren();
-    if(!rows.length){
+    if(!currentGroups.length){
       root.append(make("div","education-empty","Bu qidiruv bo‘yicha hozircha ochiq guruh topilmadi. Boshqa fan yoki mavzu nomini qidirib ko‘ring."));
       return;
     }
-    rows.forEach(group=>{
+    currentGroups.forEach(group=>{
+      const application=myApplications.get(group.group_id);
+      const membership=myMemberships.get(group.group_id);
       const card=make("article","education-workspace-card");
       const head=make("div","education-record-top");
       const titleBox=make("div","");
       titleBox.append(make("div","eyebrow","IDEA LAB · OCHIQ GURUH"));
       titleBox.append(make("h2","",group.course_title));
       titleBox.append(make("p","",group.subject_label+(group.grade_label?" · "+group.grade_label:"")));
-      head.append(titleBox,make("span","education-status-pill","Arizalar ochiq"));
+      let badge="Arizalar ochiq";
+      if(membership?.member_status==="active")badge="Rasmiy a’zo";
+      else if(membership?.member_status==="trial")badge="Sinov a’zosi";
+      else if(application?.status==="pending")badge="So‘rov yuborilgan";
+      else if(application?.status==="accepted_trial")badge="Sinovga qabul";
+      else if(application?.status==="rejected")badge="Oldingi so‘rov rad etilgan";
+      else if(application?.status==="withdrawn")badge="Oldingi sinov yakunlangan";
+      head.append(titleBox,make("span","education-status-pill",badge));
       card.append(head);
       card.append(make("p","",group.course_description||"Ustoz tomonidan tuzilgan bosqichma-bosqich kurs."));
       const chips=make("div","education-record-meta");
@@ -49,11 +81,27 @@
       schedule.style.marginTop="12px";
       schedule.append(make("h3","","Haftalik jadval"),make("p","",scheduleText(group.schedule_rules)));
       card.append(schedule);
+
       const controls=make("div","education-group-toolbar");
-      const apply=make("button","education-action primary","Bepul sinov uchun so‘rov yuborish");
-      apply.type="button";
-      apply.addEventListener("click",()=>applyToGroup(group.group_id,apply));
-      controls.append(apply);
+      if(membership||application?.status==="accepted_trial"){
+        const room=make("a","education-action primary","Guruh xonasiga kirish →");
+        room.href="education-group.html?id="+encodeURIComponent(group.group_id);
+        controls.append(room);
+      }else if(application?.status==="pending"){
+        const pending=make("button","education-action","So‘rov ustoz ko‘rib chiqishida");
+        pending.type="button";pending.disabled=true;
+        controls.append(pending);
+      }else{
+        const label=application?.status==="rejected"
+          ?"Qayta sinov so‘rovini yuborish"
+          :application?.status==="withdrawn"
+            ?"Yangi sinov so‘rovini yuborish"
+            :"Bepul sinov uchun so‘rov yuborish";
+        const apply=make("button","education-action primary",label);
+        apply.type="button";
+        apply.addEventListener("click",()=>applyToGroup(group.group_id,apply));
+        controls.append(apply);
+      }
       card.append(controls);
       root.append(card);
     });
@@ -67,10 +115,14 @@
     if(result.error){setStatus(result.error.message||"Guruhlarni yuklab bo‘lmadi.",true);renderGroups([]);return;}
     const items=Array.isArray(result.data?.items)?result.data.items:[];
     renderGroups(items);
-    setStatus(items.length+" ta ochiq guruh topildi. Ariza yuborish bepul; ustoz tasdiqlagach sinov guruhiga qo‘shilasiz.");
+    const personalNote=signedInUserId
+      ? " Siz yuborgan arizalar va a’zolik holatingiz kartalarda ko‘rsatiladi."
+      : " Akkauntga kirganingizdan so‘ng ariza yuborishingiz mumkin.";
+    setStatus(items.length+" ta ochiq guruh topildi. Ariza yuborish bepul; ustoz tasdiqlagach sinov guruhiga qo‘shilasiz."+personalNote);
   }
 
   async function applyToGroup(groupId,button){
+    const originalText=button.textContent;
     button.disabled=true;button.textContent="So‘rov yuborilmoqda…";
     try{
       const auth=window.IDEALAB_AUTH;
@@ -78,6 +130,7 @@
       if(!session?.ok||!session.data?.session?.user?.id){
         location.href="auth.html?next="+encodeURIComponent("education-courses.html");return;
       }
+      signedInUserId=session.data.session.user.id;
       const result=await client.rpc("idea_lab_apply_to_education_course_group",{
         p_group_id:groupId,p_message:""
       });
@@ -86,13 +139,15 @@
         if(message.includes("Student profile required")){
           setStatus("Guruhga ariza yuborish uchun o‘quvchi kabinetini faollashtiring.",true);
         }else setStatus(message,true);
-        button.disabled=false;button.textContent="Bepul sinov uchun so‘rov yuborish";return;
+        button.disabled=false;button.textContent=originalText;return;
       }
-      button.textContent=result.data?.status==="pending"?"So‘rov yuborildi":"So‘rov holati: "+(result.data?.status||"saqlandi");
-      setStatus("So‘rovingiz saqlandi. Ustoz ko‘rib chiqqach, kabinetda bildirishnoma olasiz.");
+      myApplications.set(groupId,{status:result.data?.status||"pending",group_id:groupId,learner_user_id:signedInUserId});
+      await refreshMyGroupState();
+      renderGroups(currentGroups);
+      setStatus("So‘rovingiz saqlandi. Ustoz qaror qilgach, shu sahifada va bildirishnomalarda holat yangilanadi.");
     }catch(error){
       setStatus(error.message||"So‘rov yuborishda xatolik yuz berdi.",true);
-      button.disabled=false;button.textContent="Bepul sinov uchun so‘rov yuborish";
+      button.disabled=false;button.textContent=originalText;
     }
   }
 
@@ -101,6 +156,12 @@
     const configured=auth?.configure?.(window.IDEALAB_CONFIG,window.supabase);
     if(!configured?.ok){setStatus("Katalog xizmati hozircha ulanmagan. Sahifani yangilang.",true);return;}
     client=auth.getClient();
+    const session=await auth.getSession();
+    if(session?.ok&&session.data?.session?.user?.id){
+      signedInUserId=session.data.session.user.id;
+      const loaded=await refreshMyGroupState();
+      if(!loaded)setStatus("Shaxsiy ariza holatini yuklab bo‘lmadi. Ochiq guruhlar ko‘rsatiladi.",true);
+    }
     $("courseSearchForm").addEventListener("submit",async(event)=>{
       event.preventDefault();await load($("courseSearch").value.trim());
     });
