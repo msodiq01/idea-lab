@@ -30,6 +30,29 @@ begin
     raise exception 'Learner progress endpoint leaked private exam data';
   end if;
 
+  -- The progress summary also returns only this learner's group-topic and session progress.
+  insert into idea_app.education_course_topics(
+    id,course_id,level_id,topic_number,title,description,learning_objective
+  ) values(
+    '66666666-6666-4666-8666-666666666666',
+    '11111111-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',1,'Ancient history','Topic outline','Understand chronology'
+  );
+  insert into idea_app.education_course_group_sessions(
+    session_id,group_id,topic_id,session_type,starts_at,ends_at
+  ) values(
+    '77777777-7777-4777-8777-777777777777',
+    '44444444-4444-4444-8444-444444444444',
+    '66666666-6666-4666-8666-666666666666','lecture',now(),now()+interval '60 minutes'
+  );
+  insert into idea_app.education_session_plans(session_id,session_kind,topic)
+  values('77777777-7777-4777-8777-777777777777','group','Ancient history lecture');
+  insert into idea_app.education_session_learning_progress(
+    session_id,session_kind,learner_user_id,attendance_status,exam_status,best_score
+  ) values(
+    '77777777-7777-4777-8777-777777777777','group',
+    'cccccccc-cccc-4ccc-8ccc-cccccccccccc','present','completed',90
+  );
   -- A learner who passed the first level sees the next level as unlocked.
   perform set_config('request.jwt.claim.sub','cccccccc-cccc-4ccc-8ccc-cccccccccccc',true);
   v_data:=public.idea_lab_list_my_education_course_progress();
