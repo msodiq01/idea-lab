@@ -73,6 +73,13 @@
       head.append(titleBox,make("span","education-status-pill",badge));
       card.append(head);
       card.append(make("p","",group.course_description||"Ustoz tomonidan tuzilgan bosqichma-bosqich kurs."));
+      if(Number(group.level_number)>1){
+        card.append(make("p","education-level-exam-hint",
+          group.assessment_ready
+            ?"Bu darajaga kirishdan oldin bilim darajangiz qisqa imtihon orqali aniqlanadi."
+            :"Bu daraja uchun ustoz yakuniy imtihon savollarini hali tayyorlamagan. Keyinroq qayta urinib ko‘ring."
+        ));
+      }
       const chips=make("div","education-record-meta");
       chips.append(
         make("span","",group.level_number+"-daraja · "+group.level_title),
@@ -96,11 +103,13 @@
         pending.type="button";pending.disabled=true;
         controls.append(pending);
       }else{
-        const label=application?.status==="rejected"
-          ?"Qayta sinov so‘rovini yuborish"
-          :application?.status==="withdrawn"
-            ?"Yangi sinov so‘rovini yuborish"
-            :"Bepul sinov uchun so‘rov yuborish";
+        const label=Number(group.level_number)>1
+          ?"Darajani aniqlash va guruhga ariza"
+          :application?.status==="rejected"
+            ?"Qayta sinov so‘rovini yuborish"
+            :application?.status==="withdrawn"
+              ?"Yangi sinov so‘rovini yuborish"
+              :"Bepul sinov uchun so‘rov yuborish";
         const apply=make("button","education-action primary",label);
         apply.type="button";
         apply.addEventListener("click",()=>applyToGroup(group.group_id,apply));
