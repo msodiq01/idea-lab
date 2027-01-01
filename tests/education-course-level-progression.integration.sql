@@ -91,6 +91,21 @@ begin
   if v_result->>'attempt_id'<>v_attempt::text then
     raise exception 'An unfinished placement attempt was not resumed';
   end if;
+  if (v_result->>'pass_score')::integer<>70 then
+    raise exception 'Resumed attempt did not return its original pass score: %',v_result->>'pass_score';
+  end if;
+  -- A teacher may edit the level while a learner has an open attempt. The active attempt
+  -- must keep the original pass threshold shown when it was created.
+  update idea_app.education_course_levels set pass_score=85
+  where id='33333333-3333-4333-8333-333333333333';
+  v_result:=public.idea_lab_start_education_course_level_exam(
+    '33333333-3333-4333-8333-333333333333'
+  );
+  if (v_result->>'pass_score')::integer<>70 then
+    raise exception 'Resumed attempt threshold changed after teacher edit: %',v_result->>'pass_score';
+  end if;
+  update idea_app.education_course_levels set pass_score=70
+  where id='33333333-3333-4333-8333-333333333333';
   select question_set into v_question_set
   from idea_app.education_course_level_exam_attempts where id=v_attempt;
   select jsonb_agg(jsonb_build_object(
