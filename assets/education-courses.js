@@ -102,6 +102,10 @@
         const pending=make("button","education-action","So‘rov ustoz ko‘rib chiqishida");
         pending.type="button";pending.disabled=true;
         controls.append(pending);
+      }else if(Number(group.level_number)>1&&!group.assessment_ready){
+        const waiting=make("button","education-action","Imtihon savollari tayyorlanmoqda");
+        waiting.type="button";waiting.disabled=true;
+        controls.append(waiting);
       }else{
         const label=Number(group.level_number)>1
           ?"Darajani aniqlash va guruhga ariza"
