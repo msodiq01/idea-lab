@@ -66,7 +66,7 @@ test("learner applications distinguish trial membership, official membership and
   assert.match(learnerGroups, /app\.status==="withdrawn"/);
   assert.match(learnerGroups, /\["trial","active"\]\.includes\(app\.member_status\)/);
   assert.match(learnerPage, /Mening guruhlarim/);
-  assert.match(cataloguePage, /education-courses\\.js\\?v=20270101-level-exam-1/);
+  assert.match(cataloguePage, /education-courses\.js\?v=20270101-level-exam-1/);
 });
 
 test("updated cohort scripts parse cleanly and preserve safe DOM rendering", () => {
