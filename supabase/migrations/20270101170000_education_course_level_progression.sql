@@ -250,10 +250,10 @@ begin
   if v_has_progress and v_progress.status in ('unlocked','in_progress') then
     if v_has_membership then
       v_purpose:='completion';
-    elsif v_progress.entry_method='placement' or v_progress.status='unlocked' then
-      v_purpose:='placement';
+    elsif v_progress.entry_method='placement' then
+      raise exception using errcode='P0001',message='Darajangiz aniqlangan. Endi shu darajadagi ochiq guruhga ariza yuboring';
     else
-      raise exception using errcode='P0001',message='Daraja yakuniy imtihoni guruhga qabul qilinganingizdan keyin ochiladi';
+      raise exception using errcode='P0001',message='Daraja yakuniy imtihoni guruh rasmiy boshlangach ochiladi';
     end if;
   else
     v_purpose:='placement';
