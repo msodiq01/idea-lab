@@ -69,6 +69,15 @@ test("learner applications distinguish trial membership, official membership and
   assert.match(cataloguePage, /education-courses\.js\?v=20270101-level-exam-1/);
 });
 
+test("teacher admission actions prevent duplicate submissions and recover after errors", () => {
+  assert.match(teacherStudio, /event=>reviewApplication\(app,"accept_trial",event\.currentTarget\)/);
+  assert.match(teacherStudio, /event=>promoteMember\(app,event\.currentTarget\)/);
+  assert.match(teacherStudio, /if\(button\?\.disabled\)return/);
+  assert.match(teacherStudio, /button\.disabled=true;button\.dataset\.originalText=button\.textContent/);
+  assert.match(teacherStudio, /button\.disabled=false;button\.textContent=button\.dataset\.originalText/);
+  assert.match(teacherStudio, /await load\(\)/);
+});
+
 test("updated cohort scripts parse cleanly and preserve safe DOM rendering", () => {
   for (const script of [catalogue, learnerGroups, teacherStudio]) {
     assert.doesNotThrow(() => new vm.Script(script));

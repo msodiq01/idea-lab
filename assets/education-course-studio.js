@@ -417,11 +417,11 @@
       const actions=node("div","education-group-toolbar");
       if(app.status==="pending"&&["collecting","trial"].includes(group?.status)){
         actions.append(
-          smallButton("Bepul sinovga qabul","",()=>reviewApplication(app,"accept_trial")),
-          smallButton("Rad etish","danger",()=>reviewApplication(app,"reject"))
+          smallButton("Bepul sinovga qabul","",event=>reviewApplication(app,"accept_trial",event.currentTarget)),
+          smallButton("Rad etish","danger",event=>reviewApplication(app,"reject",event.currentTarget))
         );
       }else if(app.status==="accepted_trial"&&app.member_status==="trial"&&["collecting","trial"].includes(group?.status)){
-        actions.append(smallButton("Rasmiy guruhga o‘tkazish","",()=>promoteMember(app)));
+        actions.append(smallButton("Rasmiy guruhga o‘tkazish","",event=>promoteMember(app,event.currentTarget)));
         actions.append(smallButton("Guruh xonasi","",()=>location.href="education-group.html?id="+encodeURIComponent(app.group_id)));
       }else if(app.status==="accepted_trial"&&app.member_status==="active"){
         actions.append(smallButton("Rasmiy guruh xonasi","",()=>location.href="education-group.html?id="+encodeURIComponent(app.group_id)));
@@ -430,19 +430,33 @@
     });
   }
 
-  async function reviewApplication(app,decision){
+  async function reviewApplication(app,decision,button){
+    if(button?.disabled)return;
+    if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="Bajarilmoqda…";}
     setStatus(decision==="accept_trial"?"Nomzod sinov guruhiga qabul qilinmoqda…":"So‘rov rad etilmoqda…");
-    const result=await client.rpc("idea_lab_review_education_course_group_application",{p_application_id:app.application_id,p_decision:decision});
-    if(result.error){setStatus(result.error.message||"Ariza holatini yangilab bo‘lmadi.",true);return;}
-    setStatus(decision==="accept_trial"?"Nomzod bepul sinov guruhiga qabul qilindi.":"So‘rov rad etildi.");
-    await load();
+    try{
+      const result=await client.rpc("idea_lab_review_education_course_group_application",{p_application_id:app.application_id,p_decision:decision});
+      if(result.error)throw result.error;
+      setStatus(decision==="accept_trial"?"Nomzod bepul sinov guruhiga qabul qilindi.":"So‘rov rad etildi.");
+      await load();
+    }catch(error){
+      setStatus(error.message||"Ariza holatini yangilab bo‘lmadi.",true);
+      if(button){button.disabled=false;button.textContent=button.dataset.originalText||"Qayta urinish";}
+    }
   }
 
-  async function promoteMember(app){
-    const result=await client.rpc("idea_lab_promote_education_course_group_member",{p_group_id:app.group_id,p_learner_user_id:app.learner_user_id});
-    if(result.error){setStatus(result.error.message||"O‘quvchini rasmiy guruhga o‘tkazib bo‘lmadi.",true);return;}
-    setStatus("O‘quvchi rasmiy guruh a’zosiga aylandi. Endi guruhni boshlash mumkin.");
-    await load();
+  async function promoteMember(app,button){
+    if(button?.disabled)return;
+    if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="O‘tkazilmoqda…";}
+    try{
+      const result=await client.rpc("idea_lab_promote_education_course_group_member",{p_group_id:app.group_id,p_learner_user_id:app.learner_user_id});
+      if(result.error)throw result.error;
+      setStatus("O‘quvchi rasmiy guruh a’zosiga aylandi. Endi guruhni boshlash mumkin.");
+      await load();
+    }catch(error){
+      setStatus(error.message||"O‘quvchini rasmiy guruhga o‘tkazib bo‘lmadi.",true);
+      if(button){button.disabled=false;button.textContent=button.dataset.originalText||"Qayta urinish";}
+    }
   }
 
   async function load(){
