@@ -81,7 +81,7 @@ test("higher level applications require placement or prior level progression", (
 
 test("course level exam pages load and interactive scripts parse without unsafe HTML insertion", () => {
   assert.match(teacherPage, /education-course-level-exam\.css/);
-  assert.match(teacherPage, /education-course-studio\.js\?v=20270101-level-exam-1/);
+  assert.match(teacherPage, /education-course-studio\\.js\\?v=20270102-admission-actions-1/);
   assert.match(cataloguePage, /education-courses\.js\?v=20270101-level-exam-1/);
   assert.match(examPage, /id="levelExamForm"/);
   assert.match(examPage, /education-course-level-exam\.js\?v=20270101-level-exam-1/);
